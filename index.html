@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Minha Civilização</title>
+<meta name="claude:search" content="Jogo educativo em 3D, em primeira pessoa, para o 6º ano. O jogador acorda na savana africana há cerca de 300 mil anos, conversa com o ancião, dá nome ao seu povo, escava um fóssil com o dedo, responde a perguntas de História e Geografia, lê o mapa da África, constrói um abrigo, decifra uma mensagem em pixels, cria o símbolo do povo e conta um mito de origem sob as estrelas. Visual low-poly ao amanhecer, com fogueira, rio, acácias e girafas. Funciona no celular e no computador.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1f0b12">
+<link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+<canvas id="cena" aria-label="Cenário 3D da savana"></canvas>
+
+<div id="hud" hidden>
+  <div id="mira"></div>
+  <div id="marca" hidden><div><svg viewBox="0 0 30 30" aria-hidden="true"><g class="g"><path d="M15 27L4 11a13 13 0 0 1 22 0z" fill="#f3b65c" stroke="#2a0e10" stroke-width="2" stroke-linejoin="round"/></g></svg><b></b></div></div>
+  <div class="topo">
+    <div id="objetivo" hidden role="status"><div id="obj-m"></div><div id="obj-t"></div><div id="obj-n"></div></div>
+    <div class="lado">
+      <div class="ponto" id="p-memoria" hidden>Memória <b>0</b></div>
+      <div class="ponto" id="p-territorio" hidden>Território <b>0</b></div>
+      <div class="ponto" id="p-codigo" hidden>Código <b>0</b></div>
+      <button class="icone" id="abre-album" aria-label="Diário do povo"><svg viewBox="0 0 24 24"><path d="M12 6c-2-2-5-2-8-2v14c3 0 6 0 8 2 2-2 5-2 8-2V4c-3 0-6 0-8 2zM12 6v14"/></svg></button>
+      <button class="icone" id="abre-menu" aria-label="Pausa e ajustes"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+    </div>
+  </div>
+  <div id="povo"></div>
+  <button id="acao" hidden><kbd>E</kbd><span></span></button>
+</div>
+<div id="manche"><div id="pino"></div></div>
+
+<div id="obra" hidden><h2>Toque no chão para escolher o lugar</h2><p id="lugar-aviso" role="status"></p><button id="construir" class="cheio">Construir aqui</button></div>
+
+<div id="escavar" hidden>
+  <div class="cab"><p class="dica" role="status"></p><div class="barra"><i></i></div><button class="ajuda">Limpar um pouco</button></div>
+  <div class="q"><canvas aria-label="Terra que cobre o achado"></canvas></div>
+</div>
+
+<div id="pintura" hidden><p class="dica" role="status"></p><div class="q"><canvas tabindex="0"></canvas></div><div class="lado-p"></div></div>
+
+<div id="conversa" hidden><div id="quem"></div><p id="fala"></p><button id="seguir" class="cheio">Continuar</button></div>
+<div id="painel" hidden role="dialog" aria-modal="true"><div class="corpo"></div></div>
+<div id="missao" role="status"><span></span><b></b></div>
+<div id="aviso" role="status"></div>
+
+<main id="titulo">
+  <div><h1>Minha<br>Civilização</h1><p class="cap">Jornada 1: Origem</p></div>
+  <div class="pe"><button id="comecar" class="cheio" disabled>Carregando…</button><button id="nova" class="outro" hidden>Começar de novo</button><button id="ver-jornadas" class="outro">Jornadas</button><p>Use fones de ouvido, se puder. No celular, jogue com a tela deitada.</p></div>
+</main>
+<div id="preto"><p></p></div>
+<div id="sem3d" hidden><h2>Este aparelho não conseguiu abrir o 3D</h2><p>Tente atualizar o navegador ou jogar em outro aparelho.</p></div>
+
+<script type="module" src="js/principal.js"></script>
+</body>
+</html>

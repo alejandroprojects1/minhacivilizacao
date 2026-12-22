@@ -1,0 +1,266 @@
+// Cenário: terreno, céu, rio, plantas e animais
+import * as T from '../vendor/three.min.js';
+
+export const SOL_AZ = Math.PI - .33;   // o sol nasce atrás do rio, um pouco à direita
+
+// ---------- números aleatórios repetíveis, para o mundo ser sempre o mesmo
+let semente = 7;
+export const sorte = () => { semente = (semente * 16807) % 2147483647; return semente / 2147483647; };
+export const entre = (a, b) => a + (b - a) * sorte();
+export const suave = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+
+// ---------- relevo
+export const NIVEL_AGUA = -1;
+export const rioZ = x => -32 + 5 * Math.sin(x * .06) + 2.5 * Math.sin(x * .13 + 1);
+export const distRio = (x, z) => Math.abs(z - rioZ(x));
+function relevo(x, z) {
+  const r = Math.hypot(x, z);
+  let h = (.9 * Math.sin(x * .05 + 1) * Math.cos(z * .06) + .45 * Math.sin(x * .13) * Math.sin(z * .11 + 2)) * suave(5, 22, r);
+  h += 2.6 * Math.exp(-((x + 16) ** 2 + (z - 7) ** 2) / 70);           // colina do acampamento
+  h += (1.5 + 2.5 * suave(-40, 40, z)) * suave(64, 112, r) * (1 + .5 * Math.sin(x * .07 + z * .05)); // bordas do vale
+  const k = suave(13, 4.5, distRio(x, z));
+  return h * (1 - k) - 2.3 * k;
+}
+const LADO = 240, N = 120, PASSO = LADO / N;
+const grade = new Float32Array((N + 1) ** 2);
+for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) grade[j * (N + 1) + i] = relevo(i * PASSO - LADO / 2, j * PASSO - LADO / 2);
+// altura exata sobre os triângulos desenhados
+export function altura(x, z) {
+  const fx = Math.min(N - .001, Math.max(0, (x + LADO / 2) / PASSO)), fz = Math.min(N - .001, Math.max(0, (z + LADO / 2) / PASSO));
+  const i = Math.floor(fx), j = Math.floor(fz), u = fx - i, v = fz - j, g = (a, b) => grade[b * (N + 1) + a];
+  const a = g(i, j), b = g(i, j + 1), c = g(i + 1, j + 1), d = g(i + 1, j);
+  return u + v <= 1 ? a + (d - a) * u + (b - a) * v : c + (b - c) * (1 - u) + (d - c) * (1 - v);
+}
+
+// ---------- peças: junta várias formas coloridas em uma malha só
+const _c = new T.Color();
+export function peca(geo, cor, { p = [0, 0, 0], r = [0, 0, 0], s = [1, 1, 1], q = null, var: v = .06 } = {}) {
+  const g = geo.index ? geo.toNonIndexed() : geo.clone();
+  const quat = q || new T.Quaternion().setFromEuler(new T.Euler(...r));
+  g.applyMatrix4(new T.Matrix4().compose(new T.Vector3(...p), quat, new T.Vector3(...s)));
+  const n = g.attributes.position.count, col = new Float32Array(n * 3);
+  for (let i = 0; i < n; i += 3) {
+    _c.set(Array.isArray(cor) ? cor[Math.floor(sorte() * cor.length)] : cor).multiplyScalar(1 + (sorte() - .5) * 2 * v);
+    for (let k = 0; k < 3; k++) col.set([_c.r, _c.g, _c.b], (i + k) * 3);
+  }
+  g.setAttribute('color', new T.BufferAttribute(col, 3));
+  return g;
+}
+export function juntar(lista) {
+  const total = lista.reduce((s, g) => s + g.attributes.position.count, 0);
+  const pos = new Float32Array(total * 3), col = new Float32Array(total * 3);
+  let o = 0;
+  for (const g of lista) { pos.set(g.attributes.position.array, o); col.set(g.attributes.color.array, o); o += g.attributes.position.array.length; g.dispose(); }
+  const r = new T.BufferGeometry();
+  r.setAttribute('position', new T.BufferAttribute(pos, 3));
+  r.setAttribute('color', new T.BufferAttribute(col, 3));
+  r.computeVertexNormals();
+  return r;
+}
+const _cima = new T.Vector3(0, 1, 0);
+export function haste(a, b, r1, r2, cor, lados = 6, extra = {}) {
+  const A = new T.Vector3(...a), B = new T.Vector3(...b), d = B.clone().sub(A), len = d.length();
+  return peca(new T.CylinderGeometry(r2, r1, len, lados, 1), cor, { p: A.add(B).multiplyScalar(.5).toArray(), q: new T.Quaternion().setFromUnitVectors(_cima, d.normalize()), ...extra });
+}
+export const bola = (p, r, cor, s = [1, 1, 1], det = 1, extra = {}) => peca(new T.IcosahedronGeometry(r, det), cor, { p, s, ...extra });
+export const matPadrao = new T.MeshLambertMaterial({ vertexColors: true });
+
+// ---------- céu e luz (0 = antes do sol, 1 = manhã clara, 2 = noite com lua)
+const HORAS = [
+  { t: 0, topo: '#1c1433', meio: '#7a2a44', horiz: '#ef7f3d', sol: '#ffb36b', fs: 1.7, ceuL: '#b98a8e', chao: '#7a3a22', fh: 1.5, el: 5.2 },
+  { t: .5, topo: '#465089', meio: '#dd8f62', horiz: '#fbc67d', sol: '#ffd39a', fs: 2.6, ceuL: '#c9a9b0', chao: '#96562c', fh: 1.7, el: 14 },
+  { t: 1, topo: '#3f86bd', meio: '#9fcbd8', horiz: '#f7e2b6', sol: '#fff0d2', fs: 3, ceuL: '#cfe3ee', chao: '#a8743c', fh: 1.8, el: 34 },
+  { t: 2, topo: '#070a20', meio: '#161c44', horiz: '#34305c', sol: '#2c3768', disco: '#efe9d2', luz: '#8fa2e6', fs: 1.1, ceuL: '#56609c', chao: '#33263a', fh: 1, el: 36, az: Math.PI - 1.15 }
+];
+
+// figuras que aparecem nas estrelas durante o mito: pontos e ligações
+const FIGURAS = {
+  girafa: { p: [[-.75, .95], [-1.02, .84], [-.3, .1], [.5, -.02], [.74, -.38], [-.25, -.2], [-.36, -.95], [-.12, -.95], [.42, -.25], [.34, -.95], [.6, -.95], [-.7, 1.12]], l: [1, 0, 0, 11, 0, 2, 2, 3, 3, 4, 2, 5, 5, 6, 5, 7, 5, 8, 3, 8, 8, 9, 8, 10] },
+  garca: { p: [[-1.15, .35], [-.8, .42], [-.5, .12], [0, .05], [.55, -.1], [1.05, -.25], [-.05, .6], [.45, 1.02], [.35, .35], [.15, -.45], [.62, -.85]], l: [0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 3, 6, 6, 7, 7, 8, 8, 3, 3, 9, 9, 10, 10, 4] },
+  tartaruga: { p: [[-.5, .27], [0, .5], [.5, .27], [.5, -.27], [0, -.5], [-.5, -.27], [0, 0], [-1, .02], [-.72, .68], [.72, .62], [.72, -.62], [-.72, -.68], [.82, 0]], l: [0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 0, 6, 0, 6, 2, 6, 4, 0, 7, 7, 5, 0, 8, 2, 9, 3, 10, 5, 11, 2, 12, 12, 3] }
+};
+const glslCeu = `
+uniform vec3 uTopo,uMeio,uHoriz,uSol,uCorSol;
+vec3 ceu(vec3 d){float y=max(d.y,0.);
+ vec3 c=mix(uHoriz,uMeio,smoothstep(0.,.26,y));c=mix(c,uTopo,smoothstep(.14,.75,y));
+ float s=max(dot(d,uSol),0.);return c+uCorSol*(pow(s,5.)*.16+pow(s,40.)*.3);}`;
+
+export function criarMundo(cena, { leve }) {
+  const U = { uTopo: { value: new T.Color() }, uMeio: { value: new T.Color() }, uHoriz: { value: new T.Color() }, uSol: { value: new T.Vector3() }, uCorSol: { value: new T.Color() }, uDisco: { value: new T.Color() }, uT: { value: 0 } };
+  const obstaculos = [];                       // {x,z,r}
+  cena.fog = new T.Fog('#ef7f3d', 30, 175);
+
+  // céu
+  const ceu = new T.Mesh(new T.SphereGeometry(420, 24, 16), new T.ShaderMaterial({
+    side: T.BackSide, depthWrite: false, fog: false, uniforms: U,
+    vertexShader: 'varying vec3 vD;void main(){vD=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader: glslCeu + `uniform vec3 uDisco;varying vec3 vD;void main(){vec3 d=normalize(vD);vec3 c=ceu(d);
+      float s=dot(d,uSol);c=mix(c,uDisco*1.25,smoothstep(.99885,.9991,s));gl_FragColor=vec4(c,1.);
+      #include <colorspace_fragment>
+    }`
+  }));
+  ceu.renderOrder = -10; cena.add(ceu);
+  const NE = 900, pe = new Float32Array(NE * 3);
+  for (let i = 0; i < NE; i++) { const a = entre(0, 6.283), y = entre(.18, 1), r = Math.sqrt(1 - y * y); pe.set([Math.cos(a) * r * 400, y * 400, Math.sin(a) * r * 400], i * 3); }
+  const estrelas = new T.Points(new T.BufferGeometry().setAttribute('position', new T.BufferAttribute(pe, 3)), new T.PointsMaterial({ color: '#ffe9d0', size: 1.6, sizeAttenuation: false, transparent: true, fog: false, depthWrite: false }));
+  cena.add(estrelas);
+  const figura = new T.Group(); figura.visible = false; cena.add(figura); let figT = 0;
+
+  // luzes
+  const sol = new T.DirectionalLight('#fff', 2);
+  sol.shadow.mapSize.set(2048, 2048);
+  Object.assign(sol.shadow.camera, { left: -42, right: 42, top: 34, bottom: -34, near: 10, far: 220 });
+  sol.shadow.bias = -.0006; sol.shadow.normalBias = .06;
+  sol.target.position.set(0, 0, -8); cena.add(sol, sol.target);
+  const hemi = new T.HemisphereLight('#fff', '#844', 1.5); cena.add(hemi);
+
+  // montes distantes, em duas camadas
+  const montes = [[300, 30, .42, 3], [235, 17, .24, 8]].map(([raio, alt, mist, f]) => {
+    const v = [], M = 90;
+    const hh = a => { const da = Math.abs(((a - SOL_AZ + 9.4248) % 6.2832) - 3.1416); return (4 + alt * (.35 + .3 * Math.sin(a * f) + .22 * Math.sin(a * f * 2.7 + 2) + .13 * Math.sin(a * f * 6.1))) * (.28 + .72 * suave(.12, .7, da)); };
+    for (let i = 0; i < M; i++) { const a = i / M * 6.2832, b = (i + 1) / M * 6.2832, P = (q, y) => [Math.sin(q) * raio, y, Math.cos(q) * raio]; v.push(...P(a, -12), ...P(b, -12), ...P(b, hh(b)), ...P(a, -12), ...P(b, hh(b)), ...P(a, hh(a))); }
+    const m = new T.Mesh(new T.BufferGeometry().setAttribute('position', new T.BufferAttribute(new Float32Array(v), 3)), new T.MeshBasicMaterial({ fog: false, side: T.DoubleSide }));
+    m.userData.mist = mist; cena.add(m); return m;
+  });
+
+  // chão
+  const gt = new T.PlaneGeometry(LADO, LADO, N, N).rotateX(-Math.PI / 2), pa = gt.attributes.position;
+  for (let i = 0; i < pa.count; i++) pa.setY(i, grade[i]);
+  const chaoG = gt.toNonIndexed(), P = chaoG.attributes.position, cc = new Float32Array(P.count * 3), c = new T.Color(), c2 = new T.Color();
+  for (let i = 0; i < P.count; i += 3) {
+    const x = (P.getX(i) + P.getX(i + 1) + P.getX(i + 2)) / 3, z = (P.getZ(i) + P.getZ(i + 1) + P.getZ(i + 2)) / 3, d = distRio(x, z), r = Math.hypot(x, z);
+    c.set('#c58f42').lerp(c2.set('#a96f2f'), .5 + .5 * Math.sin(x * .17 + 2 * Math.sin(z * .09)));
+    c.lerp(c2.set('#8c8f3f'), suave(24, 13, d) * .75);
+    c.lerp(c2.set('#c99a5e'), suave(12.5, 9.5, d)); c.lerp(c2.set('#7c5233'), suave(8.5, 6, d));
+    c.lerp(c2.set('#b98350'), suave(8, 4, r));
+    c.multiplyScalar(1 + (sorte() - .5) * .1);
+    for (let k = 0; k < 3; k++) cc.set([c.r, c.g, c.b], (i + k) * 3);
+  }
+  chaoG.setAttribute('color', new T.BufferAttribute(cc, 3)); chaoG.computeVertexNormals();
+  const chao = new T.Mesh(chaoG, matPadrao); chao.receiveShadow = true; cena.add(chao);
+
+  // rio: reflete o próprio céu
+  const rio = new T.Mesh(new T.PlaneGeometry(LADO, 44, 1, 1).rotateX(-Math.PI / 2), new T.ShaderMaterial({
+    uniforms: U,
+    vertexShader: 'varying vec3 vP;void main(){vec4 w=modelMatrix*vec4(position,1.);vP=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
+    fragmentShader: glslCeu + `uniform float uT;varying vec3 vP;
+     void main(){vec3 V=normalize(vP-cameraPosition);float D=length(vP-cameraPosition);
+      float f=1./(1.+D*.035);
+      vec2 g=vec2(sin(vP.x*1.7+uT*1.1+sin(vP.z*.9))+.6*sin(vP.x*3.9-uT*1.7+vP.z*2.3),sin(vP.z*2.1-uT*.9+sin(vP.x*.7))+.6*sin(vP.z*4.7+uT*1.4+vP.x*1.9));
+      vec3 n=normalize(vec3(g.x*.05*f,1.,g.y*.085*f));
+      vec3 R=reflect(V,n);R.y=abs(R.y);float fr=.12+.88*pow(1.-max(dot(-V,n),0.),3.);
+      vec3 c=mix(vec3(.05,.075,.07)+uHoriz*.12,ceu(normalize(R)),fr);
+      float s=max(dot(normalize(R),uSol),0.);c+=uCorSol*pow(s,260.)*1.4;
+      c=mix(c,uHoriz,smoothstep(30.,175.,D));gl_FragColor=vec4(c,1.);
+      #include <colorspace_fragment>
+     }`
+  }));
+  rio.position.set(0, NIVEL_AGUA, -32); cena.add(rio);
+
+  // ---------- plantas e pedras
+  const semear = (geo, mat, pontos, sombra) => {
+    const m = new T.InstancedMesh(geo, mat, pontos.length), o = new T.Object3D(), k = new T.Color();
+    pontos.forEach((p, i) => { o.position.set(p.x, p.y ?? altura(p.x, p.z) - .05, p.z); o.rotation.set(0, p.g ?? entre(0, 6.28), 0); o.scale.setScalar(p.s ?? 1); if (p.sy) o.scale.y *= p.sy; o.updateMatrix(); m.setMatrixAt(i, o.matrix); const l = entre(.85, 1.12); m.setColorAt(i, k.setRGB(l, l, l * .98)); });
+    m.castShadow = !!sombra; m.computeBoundingSphere(); cena.add(m); return m;
+  };
+  const acacia = (v) => {
+    const L = [], tr = ['#6b4a35', '#5c3e2c'], fo = ['#66712f', '#57642a', '#7a8238'];
+    const pts = v ? [[-1.7, 4.3, .3], [1.5, 4.7, -.5], [.2, 4.9, 1.2]] : [[-1.4, 4.6, -.4], [1.9, 4.2, .5]];
+    L.push(haste([0, -.3, 0], [.15, 2, .1], .24, .17, tr));
+    pts.forEach(p => { L.push(haste([.13, 1.9, .1], [p[0] * .55, 3.3, p[2] * .55], .13, .09, tr, 5), haste([p[0] * .55, 3.25, p[2] * .55], [p[0], p[1], p[2]], .09, .04, tr, 5)); });
+    pts.forEach((p, i) => { L.push(bola([p[0], p[1] + .15, p[2]], 1.75 - i * .15, fo, [1.2, .27, 1.1]), bola([p[0] * 1.5, p[1] - .05, p[2] * 1.7 + .4], 1.05, fo, [1.2, .26, 1.1])); });
+    L.push(bola([.1, 4.95, 0], 1.7, fo, [1.25, .24, 1.15]));
+    return juntar(L);
+  };
+  const livre = (x, z, folga) => distRio(x, z) > folga && Math.hypot(x, z) > 11;
+  const arv = [[], []];
+  const fixas = [[-14.5, 9, 1.05, 1], [17, -6, 1.2, 0], [-19, -9, 1, 1], [10, 15, 1.1, 0], [24, 8, 1.3, 1], [-27, 1, 1.25, 0], [30, -14, 1.1, 1], [-8, 24, 1.2, 1]];
+  fixas.forEach(([x, z, s, v]) => { arv[v].push({ x, z, s }); obstaculos.push({ x, z, r: .55 * s, arvore: true }); });
+  for (let i = 0; i < 90; i++) { const a = entre(0, 6.28), r = entre(38, 112), x = Math.cos(a) * r, z = Math.sin(a) * r; if (!livre(x, z, 15)) continue; if (z < -40 && Math.abs(x - z * -.33) < 9) continue; const s = entre(.85, 1.6); arv[i % 2].push({ x, z, s }); obstaculos.push({ x, z, r: .55 * s, arvore: true }); }
+  arv.forEach((p, v) => semear(acacia(v), matPadrao, p, true));
+
+  const pedras = [];
+  for (let i = 0; i < 70; i++) { const x = entre(-60, 60), z = entre(-46, 55), s = entre(.15, .75); if (!livre(x, z, 7.5)) continue; pedras.push({ x, z, s, sy: entre(.6, 1) }); if (s > .4) obstaculos.push({ x, z, r: s * .9 }); }
+  semear(juntar([peca(new T.DodecahedronGeometry(1, 0), ['#94765c', '#7f6450', '#a5866a'], { s: [1.1, .8, .9] })]), matPadrao, pedras, true);
+
+  const arbustos = [];
+  for (let i = 0; i < 80; i++) { const x = entre(-62, 62), z = entre(-55, 58); if (livre(x, z, 12) && Math.hypot(x - 14, z + 21) > 5) arbustos.push({ x, z, s: entre(.5, 1.1) }); }
+  semear(juntar([bola([0, .4, 0], .7, ['#7c7a38', '#6a6b30'], [1, .7, 1], 0), bola([.5, .3, .2], .5, ['#8a823c', '#6a6b30'], [1, .7, 1], 0), bola([-.4, .25, -.3], .45, ['#7c7a38'], [1, .7, 1], 0)]), matPadrao, arbustos, true);
+
+  // capim com vento
+  const lam = [];
+  for (let i = 0; i < 7; i++) { const a = i * .9 + .2, x = Math.cos(a) * .13, z = Math.sin(a) * .13, h = .55 + .35 * ((i * 37) % 10) / 10, lx = Math.cos(a) * .16, lz = Math.sin(a) * .16, w = .028, px = -Math.sin(a) * w, pz = Math.cos(a) * w; lam.push(x - px, 0, z - pz, x + px, 0, z + pz, x + lx, h, z + lz); }
+  const gc = new T.BufferGeometry(), nl = lam.length / 3, nn = new Float32Array(nl * 3), nc = new Float32Array(nl * 3);
+  for (let i = 0; i < nl; i++) { nn.set([0, 1, 0], i * 3); c.set(i % 3 === 2 ? '#f0cf86' : '#9c6f31'); nc.set([c.r, c.g, c.b], i * 3); }
+  gc.setAttribute('position', new T.BufferAttribute(new Float32Array(lam), 3)); gc.setAttribute('normal', new T.BufferAttribute(nn, 3)); gc.setAttribute('color', new T.BufferAttribute(nc, 3));
+  const mc = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide });
+  mc.onBeforeCompile = s => { s.uniforms.uT = U.uT; s.vertexShader = 'uniform float uT;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+    float fv=sin(uT*1.6+instanceMatrix[3].x*.35+instanceMatrix[3].z*.22)+.4*sin(uT*3.7+instanceMatrix[3].x*1.3);transformed.x+=fv*.09*position.y;transformed.z+=fv*.05*position.y;`)
+    // luz igual dos dois lados da folha
+    ; s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', 'vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;'); };
+  const tufos = [], alvo = leve ? 2600 : 5200;
+  for (let i = 0; i < alvo * 3 && tufos.length < alvo; i++) { const a = entre(0, 6.28), r = 6.2 + Math.pow(sorte(), .75) * 56, x = Math.cos(a) * r, z = Math.sin(a) * r, d = distRio(x, z); if (d < 12 || Math.hypot(x - 14, z + 21) < 3.2) continue; if (Math.sin(x * .21 + 1.7) + Math.sin(z * .19 + x * .07) < -.9 && sorte() < .85) continue; tufos.push({ x, z, s: entre(.7, 1.35) }); }
+  const capim = semear(gc, mc, tufos, false); capim.frustumCulled = false;
+
+  // ---------- animais
+  const animais = [];
+  const girafa = () => {
+    const p = ['#dca25a', '#dca25a', '#d3944a', '#8a4b25', '#8a4b25'], g = new T.Group();
+    const corpo = juntar([bola([0, 2.55, 0], .62, p, [.8, .95, 1.55], 2), haste([0, 2.8, .75], [0, 4.55, 1.45], .3, .15, p, 7), bola([0, 4.7, 1.62], .2, '#d8a05c', [.8, .85, 1.7]), bola([0, 4.6, 1.95], .11, '#6b4530', [1, .8, 1]), haste([.07, 4.8, 1.45], [.09, 5.05, 1.4], .025, .03, '#4a2c1c', 4), haste([-.07, 4.8, 1.45], [-.09, 5.05, 1.4], .025, .03, '#4a2c1c', 4), haste([0, 2.8, -.9], [0, 1.9, -1.05], .04, .05, '#5a3420', 4)]);
+    g.add(new T.Mesh(corpo, matPadrao));
+    const pg = juntar([haste([0, 0, 0], [0, -1.2, 0], .13, .075, '#d49a52', 6), haste([0, -1.2, 0], [0, -2.3, 0], .075, .06, '#e3bd84', 6), haste([0, -2.3, 0], [0, -2.4, .02], .09, .09, '#4a2c1c', 6)]);
+    g.userData.pernas = [[.25, .7, 0], [-.25, .7, Math.PI], [.25, -.7, Math.PI * 1.1], [-.25, -.7, .1]].map(([x, z, f]) => { const m = new T.Mesh(pg, matPadrao); m.position.set(x, 2.4, z); m.userData.f = f; g.add(m); return m; });
+    return g;
+  };
+  [[-34, -58, 1.1, 1], [-41, -62, 1.22, 1], [-47, -56, .8, 1]].forEach(([x, z, s, v], i) => { const g = girafa(); g.scale.setScalar(s); g.userData.andar = { x, z, v: .55, i }; cena.add(g); animais.push(g); });
+  const gazela = pasta => {
+    const p = ['#b9773b', '#a9682f', '#c68a4e'], L = [bola([0, .85, 0], .3, p, [.75, .85, 1.5]), bola([0, .74, 0], .27, '#ecd9b4', [.7, .7, 1.35])];
+    [[.13, .3], [-.13, .3], [.13, -.32], [-.13, -.32]].forEach(([x, z]) => L.push(haste([x, .75, z], [x, 0, z + .04], .05, .025, '#b9773b', 5)));
+    const c = pasta ? [0, .32, .85] : [0, 1.45, .62];
+    L.push(haste([0, .95, .34], c, .11, .07, p, 6), bola([c[0], c[1] + (pasta ? -.02 : .03), c[2] + .1], .1, p, [.8, .85, 1.6]));
+    [-1, 1].forEach(l => L.push(haste([l * .04, c[1] + .08, c[2]], [l * .1, c[1] + .42, c[2] - .14], .018, .008, '#3b271c', 4), bola([l * .11, c[1] + .08, c[2] - .02], .05, '#c68a4e', [1, .5, .5], 0)));
+    return juntar(L);
+  };
+  const manada = [[[-22, 33], [27, 26], [33, 31], [36, -2], [-38, -12]], [[-25, 36], [30, 28], [38, 1], [-41, -9]]];
+  manada.forEach((l, v) => semear(gazela(!v), matPadrao, l.map(([x, z]) => ({ x, z, s: entre(.95, 1.15) })), true));
+  manada.flat().forEach(([x, z]) => obstaculos.push({ x, z, r: .6 }));
+
+  // aves
+  const NA = 9, av = new Float32Array(NA * 18), ga = new T.BufferGeometry().setAttribute('position', new T.BufferAttribute(av, 3).setUsage(T.DynamicDrawUsage));
+  const aves = new T.Mesh(ga, new T.MeshBasicMaterial({ color: '#2a1420', side: T.DoubleSide })); aves.frustumCulled = false; cena.add(aves);
+
+  // ---------- atualização
+  const A = new T.Color(), B = new T.Color(); let hora = -1, ultimaSombra = -9;
+  const estado = {
+    obstaculos, sol, capim, tufos: tufos.length, U, rio, chao,
+    definirHora(t) {
+      const i = t < .5 ? 0 : t <= 1 ? 1 : 2, a = HORAS[i], b = HORAS[i + 1], k = Math.min(1, Math.max(0, (t - a.t) / (b.t - a.t))), mix = (n, d) => d.copy(A.set(a[n])).lerp(B.set(b[n]), k), num = n => a[n] + (b[n] - a[n]) * k;
+      mix('topo', U.uTopo.value); mix('meio', U.uMeio.value); mix('horiz', U.uHoriz.value); mix('sol', U.uCorSol.value); U.uDisco.value.set(a.disco || a.sol).lerp(B.set(b.disco || b.sol), k);
+      const e = num('el') * Math.PI / 180, az = (a.az ?? SOL_AZ) + ((b.az ?? SOL_AZ) - (a.az ?? SOL_AZ)) * k; U.uSol.value.set(Math.sin(az) * Math.cos(e), Math.sin(e), Math.cos(az) * Math.cos(e));
+      sol.color.set(a.luz || a.sol).lerp(B.set(b.luz || b.sol), k); sol.intensity = num('fs'); sol.position.copy(U.uSol.value).multiplyScalar(110).add(sol.target.position);
+      mix('ceuL', hemi.color); mix('chao', hemi.groundColor); hemi.intensity = num('fh');
+      cena.fog.color.copy(U.uHoriz.value);
+      montes.forEach(m => m.material.color.set(t < .5 ? '#5a2440' : t > 1.5 ? '#12132e' : '#6f6a86').lerp(U.uHoriz.value, .42 + m.userData.mist + Math.min(t, 1) * .08));
+      estrelas.material.opacity = Math.max(0, .75 - t * 3.2, (t - 1.5) * 1.8); estrelas.visible = estrelas.material.opacity > .01;
+      hora = t;
+    },
+    // desenha uma figura nas estrelas, do lado do rio
+    constelar(nome) {
+      figura.clear(); figura.visible = !!nome; figT = 0; if (!nome) return;
+      const f = FIGURAS[nome], v = f.p.flatMap(([x, y]) => [x * 82, y * 82, 0]), g = new T.BufferGeometry().setAttribute('position', new T.BufferAttribute(new Float32Array(v), 3)), gl = g.clone(); gl.setIndex(f.l);
+      figura.add(new T.LineSegments(gl, new T.LineBasicMaterial({ color: '#f3c67a', transparent: true, opacity: .75, fog: false, depthWrite: false })), new T.Points(g, new T.PointsMaterial({ color: '#fff3cf', size: 5, sizeAttenuation: false, transparent: true, fog: false, depthWrite: false })));
+      figura.children[0].geometry.setDrawRange(0, 0);
+    },
+    // tira o capim de um círculo, para o abrigo ficar limpo por dentro
+    capinar(x, z, r) { const m = new T.Matrix4().makeScale(0, 0, 0); tufos.forEach((t, i) => { if (Math.hypot(t.x - x, t.z - z) < r) capim.setMatrixAt(i, m); }); capim.instanceMatrix.needsUpdate = true; },
+    atualizar(dt, tempo, cam, render) {
+      U.uT.value = tempo; ceu.position.copy(cam.position); estrelas.position.copy(cam.position);
+      if (figura.visible) { figT += dt; const e = .56; figura.position.set(0, Math.sin(e) * 380, -Math.cos(e) * 380).add(cam.position); figura.lookAt(cam.position); const g = figura.children[0].geometry; g.setDrawRange(0, Math.min(g.index.count, Math.floor(figT * 4.5) * 2)); }
+      if (render.shadowMap.enabled && Math.abs(hora - ultimaSombra) > .012) { render.shadowMap.needsUpdate = true; ultimaSombra = hora; }
+      for (const g of animais) { const a = g.userData.andar; a.x += a.v * dt; if (a.x > 78) a.x = -78; const z = a.z + Math.sin(a.x * .05 + a.i) * 4; g.position.set(a.x, altura(a.x, z), z); g.rotation.y = Math.PI / 2; g.userData.pernas.forEach(p => p.rotation.x = Math.sin(tempo * 1.5 + a.i + p.userData.f) * .26); }
+      for (let i = 0; i < NA; i++) { const f = tempo * 4.5 + i * 1.7, w = Math.sin(f) * .5, cx = -90 + ((tempo * 5 + 60) % 190) - Math.abs(i - 4) * 2.4, y = 27 + Math.sin(tempo * .3 + i) * .8, z = -62 + (i - 4) * 2.2; av.set([cx + .5, y, z, cx - .3, y, z, cx - .25, y + w, z - 1.5, cx + .5, y, z, cx - .3, y, z, cx - .25, y + w, z + 1.5], i * 18); }
+      ga.attributes.position.needsUpdate = true;
+    }
+  };
+  return estado;
+}

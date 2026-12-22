@@ -27,40 +27,80 @@ function criarFogo(cena, y0) {
   const halo = new T.Sprite(new T.SpriteMaterial({ map: mancha('255,140,50'), color: '#ff9a48', transparent: true, opacity: .3, depthWrite: false, depthTest: false, blending: T.AdditiveBlending, fog: false })); halo.position.set(0, y0 + .55, 0); halo.scale.setScalar(3.4); halo.renderOrder = 3; cena.add(halo);
   // fumaça: manchas que sobem, crescem e somem
   const tf = mancha('120,104,100'), fumos = Array.from({ length: 9 }, (_, i) => { const s = new T.Sprite(new T.SpriteMaterial({ map: tf, transparent: true, depthWrite: false, opacity: 0 })); s.renderOrder = 2; s.userData = { v: i / 9, a: entre(0, 6.28) }; cena.add(s); return s; });
-  return { atualizar(dt, t, cam, brilho) {
+  return { mostrar(v) { chamas.forEach(m => m.visible = v); fumos.forEach(m => m.visible = v); halo.visible = v; }, atualizar(dt, t, cam, brilho) {
     for (const m of chamas) { m.material.uniforms.uT.value = t; m.rotation.y = Math.atan2(cam.x - m.position.x, cam.z - m.position.z); const e = brilho > 1 ? 1.14 : 1; m.scale.set(e, e, 1); }
     halo.material.opacity = (.2 + .03 * Math.sin(t * 9)) * brilho; halo.scale.setScalar(3 + brilho * .7);
     for (const s of fumos) { const u = s.userData; u.v = (u.v + dt * .085) % 1; const v = u.v; s.position.set(Math.sin(u.a + v * 2) * .2 + v * v * 1.5, y0 + 1 + v * 5, Math.cos(u.a + v * 3) * .2 - v * .5); s.scale.setScalar(.5 + v * 2.1); s.material.rotation = u.a + v; s.material.opacity = .26 * Math.sin(Math.min(1, v * 5) * 1.57) * (1 - v); }
   } };
 }
 
-const O2 = tex => ({ tex, liso: true });
-const rocha = (p, s, cor, seed, x = {}) => peca(pedraGeo(seed, 1), cor, { p, s, tex: 'rocha', liso: true, ...x });
-// pele de animal estendida no chão, com a borda irregular
-const couroNoChao = (P, r, cor, seed) => { const g = new T.CircleGeometry(1, 40, 0).rotateX(-Math.PI / 2), a = g.attributes.position; for (let i = 1; i < a.count; i++) { const t = Math.atan2(a.getZ(i), a.getX(i)), k = 1 + .16 * Math.sin(t * 4 + seed) + .07 * Math.sin(t * 9 + seed * 2); a.setXYZ(i, a.getX(i) * k * r * 1.15, -.02, a.getZ(i) * k * r * .85); } g.computeVertexNormals(); return peca(g, cor, { p: P, ...O2('couro'), r: [0, seed, 0], var: 0 }); };
-
-export function criarAcampamento(cena, mundo) {
-  const por = (o, x, z, olhar = null, dy = 0) => { o.position.set(x, altura(x, z) + dy, z); if (olhar) o.rotation.y = Math.atan2(olhar[0] - x, olhar[1] - z); cena.add(o); return o; };
-  const gente = [], P = (x, z, y = 0) => [x, altura(x, z) + y, z];
-  const add = (nome, cfg, x, z, olhar, fala) => { const m = por(pessoa(cfg), x, z, olhar); Object.assign(m.userData, { nome, fala, olharBase: m.rotation.y }); gente.push(m); mundo.obstaculos.push({ x, z, r: .5 }); return m; };
-  const anciao = add('Ancião', { pose: 'banco', tom: 1, roupa: '#a5673a', velho: true, objeto: 'cajado' }, -.75, -2.35, [0, 0]);
-  add('Mulher do grupo', { tom: 2, roupa: '#c58a4f', cabelo: 'coque', pintura: 'pontos', brinco: '#f3ead8' }, 1.75, -1.75, [0, 0], 0);
-  add('Menina', { tom: 0, roupa: '#a5673a', cabelo: 'cheio', escala: .7, crianca: true, pintura: 'testa' }, -2.35, -.5, [0, 0], 2);
-  add('Menino', { tom: 3, roupa: '#c58a4f', cabelo: 'curto', escala: .65, crianca: true }, -2.3, .75, [0, 0], 1);
-  add('Caçador', { pose: 'em pe', tom: 3, roupa: '#8a5530', objeto: 'lanca', cabelo: 'curto', pintura: 'faixas' }, 6.6, -4.6, [16, -14], 3);
-  add('Mãe', { pose: 'em pe', tom: 0, roupa: '#b57a44', cabelo: 'trancas', bebe: true, brinco: '#d98a34' }, -4.4, -3.2, [0, -.5], 4);
-
-  // fogueira: pedras em volta, lenha e brasas
-  const F = [], y0 = altura(0, 0), lenha = ['#5a4030', '#6b4a35', '#4a3428'];
+export const LENHA = ['#5a4030', '#6b4a35', '#4a3428'];
+// fogueira do centro do acampamento; "acesa" pode mudar durante a jornada
+export function criarFogueira(cena, mundo, acesa = true) {
+  const F = [], y0 = altura(0, 0), lenha = LENHA;
   for (let i = 0; i < 10; i++) { const a = i / 10 * 6.28, k = .15 + .035 * Math.sin(i * 4); F.push(rocha([Math.cos(a) * .64, .05, Math.sin(a) * .64], [k * 1.2, k, k * 1.05], ['#8f7a6b', '#a08a78', '#77665a'][i % 3], i + 2, { r: [0, i * 2, 0] })); }
   for (let i = 0; i < 6; i++) { const a = i * 1.047 + .3; F.push(haste([Math.cos(a) * .52, .05, Math.sin(a) * .52], [Math.cos(a + .3) * -.07, .36, Math.sin(a + .3) * -.07], .06, .042, lenha[i % 3], 9)); }
-  const base = new T.Mesh(juntar(F), matPadrao); base.castShadow = base.receiveShadow = true; por(base, 0, 0);
+  const base = new T.Mesh(juntar(F), matPadrao); base.castShadow = base.receiveShadow = true; base.position.set(0, y0, 0); cena.add(base);
   const brasa = new T.Mesh(new T.CircleGeometry(.5, 24).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ map: mancha('255,96,24'), transparent: true, depthWrite: false })); brasa.position.set(0, y0 + .05, 0); brasa.renderOrder = 1; cena.add(brasa);
   const fogo = criarFogo(cena, y0);
   const NB = 34, fp = new Float32Array(NB * 3), fv = Array.from({ length: NB }, (_, i) => ({ v: i / NB, a: entre(0, 6.28), k: entre(.5, 1.2) }));
   const fag = new T.Points(new T.BufferGeometry().setAttribute('position', new T.BufferAttribute(fp, 3)), new T.PointsMaterial({ map: mancha(), color: '#ffb04a', size: .05, transparent: true, opacity: .95, blending: T.AdditiveBlending, depthWrite: false })); fag.frustumCulled = false; fag.renderOrder = 6; cena.add(fag);
   const luz = new T.PointLight('#ff8a3a', 9, 12, 1.5); luz.position.set(0, y0 + .9, 0); cena.add(luz);
   mundo.obstaculos.push({ x: 0, z: 0, r: .95 });
+  const f = {
+    luz, acesa, mostrar(v) { f.acesa = v; brasa.visible = fag.visible = v; if (!v) luz.intensity = 0; fogo.mostrar(v); },
+    atualizar(dt, t, cam, brilho) {
+      if (!f.acesa) return; fogo.atualizar(dt, t, cam.position, brilho); brasa.material.opacity = .75 + .2 * Math.sin(t * 5);
+      luz.intensity = (8 + Math.sin(t * 11) * 1 + Math.sin(t * 27) * .8) * brilho;
+      fv.forEach((f, i) => { f.v = (f.v + dt * .38 * f.k) % 1; fp.set([Math.cos(f.a + f.v * 3) * .22 * (1 + f.v), y0 + .3 + f.v * 2.5, Math.sin(f.a + f.v * 3) * .22 * (1 + f.v)], i * 3); }); fag.geometry.attributes.position.needsUpdate = true;
+    }
+  }; if (!acesa) f.mostrar(false); return f;
+}
+// coluna de luz e círculo no chão que mostram, de longe, para onde ir
+export function criarFarol(cena) {
+  const farol = new T.Mesh(new T.CylinderGeometry(.42, .62, 9, 28, 1, true).translate(0, 4.5, 0), new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending, uniforms: { uT: { value: 0 } }, vertexShader: 'varying vec2 vU;varying float vB;void main(){vU=uv;vec4 p=modelViewMatrix*vec4(position,1.);vB=abs(dot(normalize(normalMatrix*normal),normalize(-p.xyz)));gl_Position=projectionMatrix*p;}', fragmentShader: 'varying vec2 vU;varying float vB;uniform float uT;void main(){float a=pow(1.-vU.y,1.6)*smoothstep(0.,.75,vB)*(.42+.1*sin(uT*2.6)+.08*sin(vU.y*26.-uT*3.));gl_FragColor=vec4(vec3(1.,.8,.4)*a,a);}' }));
+  const roda = new T.Mesh(new T.RingGeometry(.9, 1, 48).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: '#ffd98a', transparent: true, opacity: .8, depthWrite: false, depthTest: false })); farol.add(roda); roda.position.y = .12; farol.visible = false; farol.renderOrder = roda.renderOrder = 7; cena.add(farol);
+  farol.userData.apontar = (o, k = 1) => { farol.visible = !!o; if (o) { farol.position.set(o.x, altura(o.x, o.z), o.z); farol.scale.set(k, 1, k); } }; farol.userData.pulsar = t => { farol.material.uniforms.uT.value = t; roda.material.opacity = .55 + .3 * Math.sin(t * 2.6); }; return farol;
+}
+// olhar, respiração, gestos e rosto; estado traz quem fala (fala) e a reação (humor)
+export function animarGente(gente, dt, t, jog, atento, cam, estado) {
+  for (const g of gente) {
+      const u = g.userData, dx = jog.x - g.position.x, dz = jog.z - g.position.z, d = Math.hypot(dx, dz), perto = Math.hypot(cam.position.x - g.position.x, cam.position.z - g.position.z) < 16, falando = atento === g && estado.fala, humor = atento === g ? estado.humor : null; if (!perto) continue;
+      let yaw = Math.sin(t * .35 + u.fase) * .3, pit = .04;
+      if (d < 5.5 || atento === g) { yaw = Math.atan2(dx, dz) - g.rotation.y; yaw = Math.atan2(Math.sin(yaw), Math.cos(yaw)); yaw = Math.max(-1.1, Math.min(1.1, yaw)); pit = -Math.atan2(jog.y - (g.position.y + u.alturaOlhos), Math.max(.8, d)); }
+      if (falando) { pit += Math.sin(t * 4.1) * .045; yaw += Math.sin(t * 1.7) * .06; } let rol = humor === 'nao' ? .13 : Math.sin(t * .6 + u.fase) * .02; if (humor === 'feliz') pit += Math.sin(t * 7) * .05; if (humor === 'nao') yaw += Math.sin(t * 6) * .06;
+      const k = 1 - Math.exp(-dt * 5), c = u.cabeca.rotation; c.y += (yaw - c.y) * k; c.x += (Math.max(-.5, Math.min(.35, pit)) - c.x) * k; c.z += (rol - c.z) * k;
+      u.corpo.scale.y = 1 + Math.sin(t * 1.5 + u.fase) * .005; u.expressao(dt, t + u.fase, { fala: falando, humor });
+      if (u.solto) { const s = u.solto.rotation, a = falando ? -.35 - .22 * Math.sin(t * 2.3) : humor === 'feliz' ? -.75 : 0, b = falando ? .18 * Math.sin(t * 1.7) : 0; s.x += (a - s.x) * k * .7; s.y += (b - s.y) * k * .7; }
+    }
+}
+// as pessoas do grupo são as mesmas em todas as jornadas
+export const ELENCO = {
+  'Ancião': { pose: 'banco', tom: 1, roupa: '#a5673a', velho: true, objeto: 'cajado' },
+  'Mulher do grupo': { tom: 2, roupa: '#c58a4f', cabelo: 'coque', pintura: 'pontos', brinco: '#f3ead8' },
+  'Menina': { tom: 0, roupa: '#a5673a', cabelo: 'cheio', escala: .7, crianca: true, pintura: 'testa' },
+  'Menino': { tom: 3, roupa: '#c58a4f', cabelo: 'curto', escala: .65, crianca: true },
+  'Caçador': { pose: 'em pe', tom: 3, roupa: '#8a5530', objeto: 'lanca', cabelo: 'curto', pintura: 'faixas' },
+  'Mãe': { pose: 'em pe', tom: 0, roupa: '#b57a44', cabelo: 'trancas', bebe: true, brinco: '#d98a34' }
+};
+
+const O2 = tex => ({ tex, liso: true });
+export const rocha = (p, s, cor, seed, x = {}) => peca(pedraGeo(seed, 1), cor, { p, s, tex: 'rocha', liso: true, ...x });
+// pele de animal estendida no chão, com a borda irregular
+export const couroNoChao = (P, r, cor, seed) => { const g = new T.CircleGeometry(1, 40, 0).rotateX(-Math.PI / 2), a = g.attributes.position; for (let i = 1; i < a.count; i++) { const t = Math.atan2(a.getZ(i), a.getX(i)), k = 1 + .16 * Math.sin(t * 4 + seed) + .07 * Math.sin(t * 9 + seed * 2); a.setXYZ(i, a.getX(i) * k * r * 1.15, -.02, a.getZ(i) * k * r * .85); } g.computeVertexNormals(); return peca(g, cor, { p: P, ...O2('couro'), r: [0, seed, 0], var: 0 }); };
+
+export function criarAcampamento(cena, mundo) {
+  const por = (o, x, z, olhar = null, dy = 0) => { o.position.set(x, altura(x, z) + dy, z); if (olhar) o.rotation.y = Math.atan2(olhar[0] - x, olhar[1] - z); cena.add(o); return o; };
+  const gente = [], P = (x, z, y = 0) => [x, altura(x, z) + y, z];
+  const add = (nome, cfg, x, z, olhar, fala) => { const m = por(pessoa(cfg), x, z, olhar); Object.assign(m.userData, { nome, fala, olharBase: m.rotation.y }); gente.push(m); mundo.obstaculos.push({ x, z, r: .5 }); return m; };
+  const anciao = add('Ancião', ELENCO['Ancião'], -.75, -2.35, [0, 0]);
+  add('Mulher do grupo', ELENCO['Mulher do grupo'], 1.75, -1.75, [0, 0], 0);
+  add('Menina', ELENCO['Menina'], -2.35, -.5, [0, 0], 2);
+  add('Menino', ELENCO['Menino'], -2.3, .75, [0, 0], 1);
+  add('Caçador', ELENCO['Caçador'], 6.6, -4.6, [16, -14], 3);
+  add('Mãe', ELENCO['Mãe'], -4.4, -3.2, [0, -.5], 4);
+
+  const fogueira = criarFogueira(cena, mundo), luz = fogueira.luz, lenha = LENHA;
 
   // assentos e coisas do dia a dia
   const O = [], ps = (x, z, y, s, cor, seed) => O.push(rocha(P(x, z, y), s, cor, seed));
@@ -96,28 +136,17 @@ export function criarAcampamento(cena, mundo) {
   // brilho em cima do que ainda não foi observado
   const tb = mancha('255,226,150'); obs.forEach((o, i) => { const s = new T.Sprite(new T.SpriteMaterial({ map: tb, color: '#ffe6a6', transparent: true, depthWrite: false, blending: T.AdditiveBlending, fog: false })); s.position.set(o.x, altura(o.x, o.z) + o.h, o.z); s.userData.f = i; s.visible = false; s.renderOrder = 7; cena.add(s); o.brilho = s; });
   // coluna de luz que mostra, de longe, o próximo detalhe
-  const farol = new T.Mesh(new T.CylinderGeometry(.42, .62, 9, 28, 1, true).translate(0, 4.5, 0), new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending, uniforms: { uT: { value: 0 } }, vertexShader: 'varying vec2 vU;varying float vB;void main(){vU=uv;vec4 p=modelViewMatrix*vec4(position,1.);vB=abs(dot(normalize(normalMatrix*normal),normalize(-p.xyz)));gl_Position=projectionMatrix*p;}', fragmentShader: 'varying vec2 vU;varying float vB;uniform float uT;void main(){float a=pow(1.-vU.y,1.6)*smoothstep(0.,.75,vB)*(.42+.1*sin(uT*2.6)+.08*sin(vU.y*26.-uT*3.));gl_FragColor=vec4(vec3(1.,.8,.4)*a,a);}' }));
-  const roda = new T.Mesh(new T.RingGeometry(.9, 1, 48).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: '#ffd98a', transparent: true, opacity: .8, depthWrite: false, depthTest: false })); farol.add(roda); roda.position.y = .12; farol.visible = false; farol.renderOrder = roda.renderOrder = 7; cena.add(farol);
+  const farol = criarFarol(cena);
 
   return {
-    apontar(o) { farol.visible = !!o; if (o) { farol.position.set(o.x, altura(o.x, o.z), o.z); const k = { baoba: 3, cupinzeiro: 1.5, fogo: 1.2 }[o.id] || 1; farol.scale.set(k, 1, k); } },
+    apontar(o) { farol.userData.apontar(o, { baoba: 3, cupinzeiro: 1.5, fogo: 1.2 }[o?.id] || 1); },
     gente, anciao, luz, obs, farol, brilho: 1, humor: null, fala: false,
     // humor: 'feliz', 'nao' ou nulo; fala: quem está de boca aberta agora
     atualizar(dt, t, jog, atento, cam) {
-      fogo.atualizar(dt, t, cam.position, this.brilho); brasa.material.opacity = .75 + .2 * Math.sin(t * 5);
-      luz.intensity = (8 + Math.sin(t * 11) * 1 + Math.sin(t * 27) * .8) * this.brilho;
-      fv.forEach((f, i) => { f.v = (f.v + dt * .38 * f.k) % 1; fp.set([Math.cos(f.a + f.v * 3) * .22 * (1 + f.v), y0 + .3 + f.v * 2.5, Math.sin(f.a + f.v * 3) * .22 * (1 + f.v)], i * 3); }); fag.geometry.attributes.position.needsUpdate = true;
-      farol.material.uniforms.uT.value = t; roda.material.opacity = .55 + .3 * Math.sin(t * 2.6);
+      fogueira.atualizar(dt, t, cam, this.brilho);
+      farol.userData.pulsar(t);
       for (const o of obs) if (o.brilho.visible) o.brilho.scale.setScalar(.26 + .07 * Math.sin(t * 2.6 + o.brilho.userData.f));
-      for (const g of gente) {
-        const u = g.userData, dx = jog.x - g.position.x, dz = jog.z - g.position.z, d = Math.hypot(dx, dz), perto = Math.hypot(cam.position.x - g.position.x, cam.position.z - g.position.z) < 16, falando = atento === g && this.fala, humor = atento === g ? this.humor : null; if (!perto) continue;
-        let yaw = Math.sin(t * .35 + u.fase) * .3, pit = .04;
-        if (d < 5.5 || atento === g) { yaw = Math.atan2(dx, dz) - g.rotation.y; yaw = Math.atan2(Math.sin(yaw), Math.cos(yaw)); yaw = Math.max(-1.1, Math.min(1.1, yaw)); pit = -Math.atan2(jog.y - (g.position.y + u.alturaOlhos), Math.max(.8, d)); }
-        if (falando) { pit += Math.sin(t * 4.1) * .045; yaw += Math.sin(t * 1.7) * .06; } let rol = humor === 'nao' ? .13 : Math.sin(t * .6 + u.fase) * .02; if (humor === 'feliz') pit += Math.sin(t * 7) * .05; if (humor === 'nao') yaw += Math.sin(t * 6) * .06;
-        const k = 1 - Math.exp(-dt * 5), c = u.cabeca.rotation; c.y += (yaw - c.y) * k; c.x += (Math.max(-.5, Math.min(.35, pit)) - c.x) * k; c.z += (rol - c.z) * k;
-        u.corpo.scale.y = 1 + Math.sin(t * 1.5 + u.fase) * .005; u.expressao(dt, t + u.fase, { fala: falando, humor });
-        if (u.solto) { const s = u.solto.rotation, a = falando ? -.35 - .22 * Math.sin(t * 2.3) : humor === 'feliz' ? -.75 : 0, b = falando ? .18 * Math.sin(t * 1.7) : 0; s.x += (a - s.x) * k * .7; s.y += (b - s.y) * k * .7; }
-      }
+      animarGente(gente, dt, t, jog, atento, cam, this);
     }
   };
 }

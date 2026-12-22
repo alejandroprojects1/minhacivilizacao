@@ -167,15 +167,19 @@ export const missoes = {
   1: { disciplina: 'História', nome: 'O que o chão guarda', resumo: 'Vocês escavaram com cuidado e aprenderam a tratar ossos e pedras como fontes históricas.' },
   2: { disciplina: 'Geografia', nome: 'Ler a paisagem', resumo: 'Vocês observaram a paisagem, compararam com o mapa e escolheram um lugar para viver.' },
   3: { disciplina: 'Inclusão Digital', nome: 'A mensagem na pedra', resumo: 'Vocês leram uma imagem escrita em números e criaram o símbolo do seu povo, pixel por pixel.' },
-  4: { disciplina: 'Observação', nome: 'Olhar atento', resumo: 'Vocês observaram os sete detalhes do lugar. É assim que arqueólogos e geógrafos trabalham: olhando com calma e anotando.' },
+  4: { disciplina: 'Observação', nome: 'Olhar atento', resumo: 'Vocês observaram os sete detalhes do lugar. Olhar com calma é o primeiro passo. Na Jornada 2, vocês vão perguntar como e por que as marcas da paisagem surgiram.' },
   5: { disciplina: 'Encerramento', nome: 'A noite do mito' }
 };
 
-// Os selos são as 20 dimensões do projeto. Esta jornada entrega três.
+// Os selos são as 20 dimensões do projeto. A Jornada 1 entrega três, e a Jornada 2, quatro.
 export const selos = {
   comunicacao: { numero: 12, nome: 'Comunicação', texto: 'O povo sabe ler e deixar mensagens.' },
   identidade: { numero: 1, nome: 'Identidade', texto: 'O povo tem nome, símbolo e região de partida.' },
-  religiosidade: { numero: 11, nome: 'Religiosidade', texto: 'O povo tem um mito de origem.' }
+  religiosidade: { numero: 11, nome: 'Religiosidade', texto: 'O povo tem um mito de origem.' },
+  alimentacao: { numero: 7, nome: 'Alimentação', texto: 'O povo sabe coletar, pescar e conservar o alimento.' },
+  tecnologia: { numero: 9, nome: 'Tecnologia', texto: 'O povo domina o fogo e faz as próprias ferramentas.' },
+  cultura: { numero: 10, nome: 'Cultura', texto: 'O povo tem uma expressão artística.' },
+  saude: { numero: 15, nome: 'Saúde', texto: 'O povo usa plantas e conhece os riscos de cada estação.' }
 };
 
 export const jornadas = [

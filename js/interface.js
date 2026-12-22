@@ -1,11 +1,11 @@
 // Painéis: conversa, perguntas, cartas, objetivo e avisos
 import { som } from './som.js';
 import { mapa } from './mapa-africa.js';
-import { regioes, selos, observar, etapasDaJornada } from './conteudo.js';
+import { regioes, selos, observar } from './conteudo.js';
 import { pintura } from './simbolo.js';
 const $ = s => document.querySelector(s);
 const el = (tag, txt, cls) => { const e = document.createElement(tag); if (txt != null) e.textContent = txt; if (cls) e.className = cls; return e; };
-export const ui = { $, el };
+export const ui = { $, el, etapas: [] };   // etapas: os cinco passos da jornada aberta
 
 // conversa: mostra as falas uma a uma
 ui.aoFalar = () => {};   // avisa o cenário quando alguém começa e termina de falar
@@ -18,7 +18,7 @@ ui.falar = (nome, linhas, voz = false) => new Promise(fim => {
   cx.onclick = avancar; setTimeout(() => addEventListener('keydown', tecla), 60); mostrar(); bt.focus({ preventScroll: true });
 });
 
-const abrirPainel = (largo = false) => { const p = $('#painel'), c = $('#painel .corpo'); c.classList.toggle('largo', largo); p.classList.remove('ronda'); c.replaceChildren(); p.hidden = false; c.scrollTop = 0; return c; };
+const abrirPainel = (largo = false) => { const p = $('#painel'), c = $('#painel .corpo'); c.classList.toggle('largo', largo); c.classList.remove('respondida'); p.classList.remove('ronda'); c.replaceChildren(); p.hidden = false; c.scrollTop = 0; return c; };
 ui.fecharPainel = () => { $('#painel').hidden = true; ui.aoFalar(false); };
 
 ui.pedirNome = () => new Promise(fim => {
@@ -41,15 +41,17 @@ ui.colar = (contas, nova = false) => {
 };
 // pergunta do ancião: ele fica à vista, e o painel ocupa só um lado da tela
 // julgar(i) devolve { certo, titulo, texto, botao }
-ui.perguntar = ({ sobre, pergunta, opcoes, fora = [], dica = '', contas }, julgar) => new Promise(fim => {
-  const c = abrirPainel(); $('#painel').classList.add('ronda'); const topo = el('div', null, 'topo-r'), h = el('h2', pergunta), g = el('div', null, 'opcoes'), pista = el('p', null, 'pista'), bp = el('button', 'Pedir uma pista', 'vazio'); let colar = ui.colar(contas()); topo.append(el('p', sobre, 'nota'), colar); pista.hidden = true; pista.setAttribute('role', 'status');
+// passos e contexto servem ao olhar geográfico: [lista de passos, qual está aceso] e o que se vê na paisagem
+ui.perguntar = ({ sobre, pergunta, opcoes, fora = [], dica = '', contas = null, passos = null, contexto = '' }, julgar) => new Promise(fim => {
+  const c = abrirPainel(); $('#painel').classList.add('ronda'); const topo = el('div', null, 'topo-r'), h = el('h2', pergunta), g = el('div', null, 'opcoes'), pista = el('p', null, 'pista'), baixa = innerHeight <= 430, bp = el('button', baixa ? 'Pista' : 'Pedir uma pista', 'vazio'); let colar = contas ? ui.colar(contas()) : null; topo.append(el('p', sobre, 'nota')); if (colar) topo.append(colar); pista.hidden = true; pista.setAttribute('role', 'status');
   const falar = t => { ui.aoFalar(true); let n = Math.min(18, Math.ceil(t.length / 8)); const id = setInterval(() => { if (c.contains(h) && n-- > 0) som.voz(); else { clearInterval(id); ui.aoFalar(false); } }, 150); };
   opcoes.forEach((o, i) => { const b = el('button', o); if (fora.includes(i)) b.disabled = true; b.onclick = () => {
-    const r = julgar(i); [...g.children].forEach(x => { if (x !== b) x.remove(); }); b.disabled = true; b.classList.add(r.certo ? 'sim' : 'nao'); bp.remove(); pista.remove(); if (r.certo) { const novo = ui.colar(contas(), true); colar.replaceWith(novo); colar = novo; som.acerto(); som.conta(); } else som.erro();
+    const r = julgar(i); [...g.children].forEach(x => { if (x !== b) x.remove(); }); b.disabled = true; b.classList.add(r.certo ? 'sim' : 'nao'); bp.remove(); pista.remove(); c.classList.add('respondida'); if (r.certo) { if (colar) { const novo = ui.colar(contas(), true); colar.replaceWith(novo); colar = novo; som.conta(); } som.acerto(); } else som.erro();
     const d = el('div', null, 'resposta'), ok = el('button', r.botao, 'cheio'); d.setAttribute('role', 'status'); d.append(el('h3', r.titulo, r.certo ? 'certo' : 'tente'), el('p', r.texto)); ok.onclick = () => { som.toque(); ui.fecharPainel(); fim(i); }; c.append(d, ok); ok.focus({ preventScroll: true }); c.scrollTop = 0;
   }; g.append(b); });
-  bp.onclick = () => { bp.remove(); pista.textContent = dica; pista.hidden = false; pista.scrollIntoView({ block: 'nearest' }); som.toque(); falar(dica); }; c.append(topo, h, g, pista); if (dica) c.append(bp); falar(pergunta);
+  bp.onclick = () => { bp.remove(); pista.textContent = dica; pista.hidden = false; pista.scrollIntoView({ block: 'nearest' }); som.toque(); falar(dica); }; c.append(topo); if (passos) c.append(ui.passosDoOlhar(...passos)); if (contexto) c.append(el('p', contexto, 'contexto')); c.append(h, g, pista); if (dica) (baixa ? topo : c).append(bp); falar(pergunta);
 });
+ui.passosDoOlhar = (nomes, aceso) => { const l = el('ol', null, 'olhar'); nomes.forEach((n, i) => { const li = el('li', n, i < aceso ? 'feita' : i === aceso ? 'agora' : ''); if (i === aceso) li.setAttribute('aria-current', 'step'); l.append(li); }); return l; };
 ui.retorno = (certo, titulo, texto, botao = 'Continuar') => new Promise(fim => {
   const c = abrirPainel(); c.append(el('h2', titulo, certo ? 'certo' : 'tente'), el('p', texto)); const b = el('button', botao, 'cheio'); b.onclick = () => { som.toque(); ui.fecharPainel(); fim(); }; c.append(b); b.focus({ preventScroll: true }); certo ? som.acerto() : som.erro();
 });
@@ -59,8 +61,14 @@ const DES = {
   biface: '<path d="M62 8c18 20 32 44 28 62-3 16-18 24-32 21-17-3-25-17-21-35C41 38 50 20 62 8z" fill="#8d8279"/><path d="M62 8L48 40l13 9zM48 40L37 58l16 5zM61 49l14-8-6 23zM53 63l16 1-12 27z" fill="#b0a497"/><path d="M62 8l13 33-14 8zM75 41l15 25-21-2zM69 64l21 2-33 25z" fill="#5f544e"/>',
   ocre: '<path d="M20 74c2-22 18-34 40-34s42 14 42 34c0 10-20 16-42 16S18 84 20 74z" fill="#a5341a"/><path d="M34 62c8-10 20-14 32-12" fill="none" stroke="#d8674a" stroke-width="5" stroke-linecap="round"/><path d="M74 14l14 34M84 10l10 32" stroke="#e6cf9f" stroke-width="6" stroke-linecap="round"/>',
   mito: '<path d="M22 70l18-34 26 12 20-30 16 26" fill="none" stroke="#f3c67a" stroke-width="2.5"/><g fill="#fff3cf"><circle cx="22" cy="70" r="5"/><circle cx="40" cy="36" r="5"/><circle cx="66" cy="48" r="5"/><circle cx="86" cy="18" r="5"/><circle cx="102" cy="44" r="5"/></g><path d="M52 92c-6-10 4-14 6-24 8 8 14 14 8 24z" fill="#f2801f"/>',
-  abrigo: '<path d="M12 84C14 44 34 18 60 18s46 26 48 66z" fill="#c99c4c"/><path d="M46 84c0-20 5-32 14-32s14 12 14 32z" fill="#2a1420"/><path d="M60 18C44 34 32 56 28 84M60 18c16 16 28 38 32 66M60 18v34" fill="none" stroke="#7a5638" stroke-width="3"/>'
+  abrigo: '<path d="M12 84C14 44 34 18 60 18s46 26 48 66z" fill="#c99c4c"/><path d="M46 84c0-20 5-32 14-32s14 12 14 32z" fill="#2a1420"/><path d="M60 18C44 34 32 56 28 84M60 18c16 16 28 38 32 66M60 18v34" fill="none" stroke="#7a5638" stroke-width="3"/>',
+  olhar: '<path d="M6 82c18-20 30-24 46-14 14 8 34-10 62 0v32H6z" fill="#5d7a3c"/><path d="M60 94c-6-12 8-16 0-28" fill="none" stroke="#e6cf9f" stroke-width="7" stroke-linecap="round"/><path d="M14 38c14-22 78-22 92 0-14 22-78 22-92 0z" fill="#fdf1da"/><circle cx="60" cy="38" r="15" fill="#35a08e"/><circle cx="60" cy="38" r="7" fill="#1f0b12"/><circle cx="65" cy="33" r="3" fill="#fff"/>',
+  plantas: '<path d="M60 92V34" stroke="#5a6b30" stroke-width="5" stroke-linecap="round"/><g fill="#8fae4e"><path d="M60 78C40 78 26 66 22 50c18 0 34 8 38 28zM60 78c20 0 34-12 38-28-18 0-34 8-38 28zM60 54C46 52 36 42 34 28c14 2 24 10 26 26zM60 54c14-2 24-12 26-26-14 2-24 10-26 26z"/></g><path d="M60 34c-6-8-4-18 0-24 4 6 6 16 0 24z" fill="#a9c766"/>',
+  arpao: '<path d="M16 88L80 28" stroke="#7a5638" stroke-width="6" stroke-linecap="round"/><path d="M74 34l30-26-10 14 2 6-8 1 0 7-8 0-1 6z" fill="#f0e2c2" stroke="#8a6a4e" stroke-width="1.5"/><path d="M66 74c12-16 32-12 40 0-8 12-28 16-40 0l-12 9V65z" fill="#6f92a8"/><circle cx="95" cy="71" r="2.6" fill="#1f0b12"/>',
+  fogo: '<path d="M30 86l60-14M30 72l60 14" stroke="#7a5638" stroke-width="9" stroke-linecap="round"/><path d="M60 80c-24 0-30-20-16-36 2 9 7 11 9 11 0-18 4-30 16-42 0 18 22 28 18 48-2 13-13 19-27 19z" fill="#f2801f"/><path d="M61 80c-12 0-15-10-8-19 3 5 5 6 7 6 0-9 3-14 8-19 1 9 9 14 7 23-2 6-7 9-14 9z" fill="#ffd77a"/>',
+  mao: '<rect x="8" y="6" width="104" height="88" rx="14" fill="#cdaa86"/><path d="M60 10c30 0 44 18 42 42S84 92 58 90 16 70 18 46 34 10 60 10z" fill="#a5341a"/><path d="M46 82c-4-8-10-16-16-23-4-6 2-10 7-6l9 8-4-28c-1-7 7-8 9-1l5 20 1-26c0-7 9-7 9 0l1 26 6-21c2-6 10-4 8 3l-5 25 7-10c4-5 10-2 7 4-6 11-9 20-12 29z" fill="#cdaa86"/>'
 };
+ui.carta = (id, c) => carta(id, c);
 const carta = (id, c) => { const d = el('article', null, 'carta'); d.innerHTML = `<svg viewBox="0 0 120 100" aria-hidden="true">${DES[id]}</svg>`; const t = el('div'); t.append(el('h3', c.nome), el('p', c.texto)); d.append(t); return d; };
 ui.descoberta = (titulo, lista) => new Promise(fim => { const c = abrirPainel(); c.append(el('h2', titulo)); lista.forEach(([id, x]) => c.append(carta(id, x))); const b = el('button', 'Guardar no álbum', 'cheio'); b.onclick = () => { som.colher(); ui.fecharPainel(); fim(); }; c.append(b); });
 
@@ -68,7 +76,11 @@ ui.descoberta = (titulo, lista) => new Promise(fim => { const c = abrirPainel();
 const ICONE = {
   comunicacao: '<path d="M20 24h40v26H42L31 60V50H20z"/><path d="M28 33h24M28 41h15"/>',
   identidade: '<path d="M27 46V28a4 4 0 0 1 8 0v12-18a4 4 0 0 1 8 0v18-15a4 4 0 0 1 8 0v17-9a4 4 0 0 1 8 0v15c0 11-7 17-16 17-10 0-14-6-21-17-3-5 2-8 5-4z"/>',
-  religiosidade: '<path d="M40 62c-13 0-17-13-9-22 1 5 4 6 5 6 0-9 2-15 8-21 0 9 13 14 11 26-1 7-7 11-15 11z"/><path d="M22 20v8M18 24h8M59 15v8M55 19h8"/>'
+  religiosidade: '<path d="M40 62c-13 0-17-13-9-22 1 5 4 6 5 6 0-9 2-15 8-21 0 9 13 14 11 26-1 7-7 11-15 11z"/><path d="M22 20v8M18 24h8M59 15v8M55 19h8"/>',
+  alimentacao: '<path d="M18 40c8-14 26-14 36 0-10 14-28 14-36 0zM54 40l10-9v18z"/><path d="M27 38h.1M36 32c3 5 3 11 0 16"/><path d="M30 60c4-6 16-6 20 0"/>',
+  tecnologia: '<path d="M40 15c9 10 14 22 12 31-2 8-8 12-14 11-8-1-12-9-10-18 1-9 6-18 12-24z"/><path d="M40 15l-5 17 8 6-6 19M43 38l9 4"/>',
+  cultura: '<path d="M22 30c0-5 8-9 18-9s18 4 18 9-8 9-18 9-18-4-18-9z"/><path d="M22 30l5 27c2 4 24 4 26 0l5-27M27 40l10 17M53 40L43 57"/>',
+  saude: '<path d="M40 60V30M40 46c-10 0-16-6-17-15 10 0 16 5 17 15zM40 40c9 0 15-6 16-15-9 0-15 5-16 15z"/><path d="M29 60h22"/>'
 };
 export const selo = (id, novo = false) => { const x = selos[id], d = el('figure', null, 'selo' + (novo ? ' novo' : '')); d.innerHTML = `<svg viewBox="0 0 80 80" aria-hidden="true"><path d="M40 2l9 6 11-2 5 10 10 5-1 11 6 8-6 9 1 11-10 4-5 10-11-1-9 6-9-6-11 1-5-10-10-4 1-11-6-9 6-8-1-11 10-5 5-10 11 2z" fill="#f3b65c"/><circle cx="40" cy="40" r="30" fill="#7e2712"/><g fill="none" stroke="#fdf1da" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">${ICONE[id]}</g></svg>`; d.append(el('figcaption', x.nome)); return d; };
 const fileiraSelos = (l, novo) => { const f = el('div', null, 'selos'); l.forEach(i => f.append(selo(i, novo))); return f; };
@@ -88,7 +100,7 @@ ui.diario = (J, cartas) => new Promise(fim => {
   const b = el('button', 'Voltar ao jogo', 'cheio'); b.onclick = () => { ui.fecharPainel(); fim(); }; c.append(b);
 });
 // lista dos cinco passos: "atual" vai de 1 a 5; 6 quer dizer que a jornada terminou
-ui.trilha = atual => { const l = el('ol', null, 'trilha'); etapasDaJornada.forEach(([n, q], i) => { const e = i + 1 < atual ? 'feita' : i + 1 === atual ? 'agora' : '', li = el('li', null, e), d = el('div'); d.append(el('strong', n), el('p', q)); li.append(el('b', e === 'feita' ? '✓' : i + 1), d); if (e) li.append(el('em', e === 'feita' ? 'Concluída' : 'Agora')); l.append(li); }); return l; };
+ui.trilha = atual => { const l = el('ol', null, 'trilha'); ui.etapas.forEach(([n, q], i) => { const e = i + 1 < atual ? 'feita' : i + 1 === atual ? 'agora' : '', li = el('li', null, e), d = el('div'); d.append(el('strong', n), el('p', q)); li.append(el('b', e === 'feita' ? '✓' : i + 1), d); if (e) li.append(el('em', e === 'feita' ? 'Concluída' : 'Agora')); l.append(li); }); return l; };
 ui.passo = n => { document.querySelectorAll('#obj-p i').forEach((e, i) => e.className = i + 1 < n ? 'feita' : i + 1 === n ? 'agora' : ''); };
 ui.caminho = (atual, titulo, nota, botao, vistos = null) => new Promise(fim => {
   const c = abrirPainel(); c.append(el('h2', titulo), el('p', nota), ui.trilha(atual)); if (vistos) c.append(ui.detalhes(vistos));
@@ -97,7 +109,7 @@ ui.caminho = (atual, titulo, nota, botao, vistos = null) => new Promise(fim => {
 ui.detalhes = vistos => { const d = el('div'), l = el('ul', null, 'checar'); Object.entries(observar).forEach(([i, o]) => { const ok = vistos.includes(i); l.append(el('li', `${ok ? '✓' : '○'} ${o.nome}`, ok ? 'feita' : '')); }); d.append(el('h3', `Detalhes observados: ${vistos.length} de ${Object.keys(observar).length}`), l); return d; };
 ui.missaoCompleta = (n, m, premios, novos, salvo, contas) => new Promise(fim => {
   const c = abrirPainel(); c.append(el('p', `Etapa ${n} de 5 concluída`, 'nota'), el('h2', m.nome, 'certo'), el('p', m.resumo)); const f = el('div', null, 'premios'), l = el('ul', null, 'resumo'); if (novos.length) f.append(fileiraSelos(novos, true)); c.append(f); premios.forEach(([r, v]) => { const i = el('li'); i.append(el('b', '+' + v), el('span', r)); l.append(i); }); f.append(l); c.append(ui.colar(contas)); if (salvo) c.append(el('p', 'Progresso salvo neste aparelho. Dá para parar aqui e continuar depois.', 'nota'));
-  const b = el('button', `Ir para a etapa ${n + 1}: ${etapasDaJornada[n][0]}`, 'cheio'); b.onclick = () => { som.toque(); ui.fecharPainel(); fim(); }; c.append(b); som.acerto();
+  const b = el('button', `Ir para a etapa ${n + 1}: ${ui.etapas[n][0]}`, 'cheio'); b.onclick = () => { som.toque(); ui.fecharPainel(); fim(); }; c.append(b); som.acerto();
 });
 ui.selos = fileiraSelos;
 let rm; ui.missao = (n, m) => { const e = $('#missao'); $('#aviso').classList.remove('on'); $('#missao b').textContent = m.nome; $('#missao span').textContent = `Etapa ${n} de 5: ${m.disciplina}`; e.classList.add('on'); clearTimeout(rm); rm = setTimeout(() => e.classList.remove('on'), 4200); };
@@ -111,7 +123,7 @@ ui.mapa = (titulo, sobre, botao, fora = []) => new Promise(fim => {
   b.onclick = () => { som.toque(); fim(sel); };
 });
 // texto curto e opcional
-ui.escrever = (titulo, nota, max) => new Promise(fim => { const c = abrirPainel(), lb = el('label', titulo), t = el('textarea'), ok = el('button', 'Contar o mito', 'cheio'); lb.htmlFor = t.id = 'texto-livre'; t.maxLength = max; t.rows = 3; c.append(lb, t, el('p', nota, 'nota'), ok); ok.onclick = () => { t.blur(); ui.fecharPainel(); fim(t.value.trim().replace(/\s+/g, ' ')); }; });
+ui.escrever = (titulo, nota, max, { botao = 'Contar o mito', min = 0, modelo = '' } = {}) => new Promise(fim => { const c = abrirPainel(), lb = el('label', titulo), t = el('textarea'), ok = el('button', botao, 'cheio'); t.placeholder = modelo; const ver = () => { ok.disabled = t.value.trim().length < min; }; t.oninput = ver; ver(); lb.htmlFor = t.id = 'texto-livre'; t.maxLength = max; t.rows = 3; c.append(lb, t, el('p', nota, 'nota'), ok); ok.onclick = () => { t.blur(); ui.fecharPainel(); fim(t.value.trim().replace(/\s+/g, ' ')); }; });
 ui.livre = (montar, largo) => { const c = abrirPainel(largo); montar(c); return c; };
 
 ui.objetivo = (t, n = '', m = null) => { const o = $('#objetivo'); if (m !== null) $('#obj-m').textContent = m; const igual = $('#obj-t').textContent === t; o.hidden = !t; $('#obj-t').textContent = t || ''; $('#obj-n').textContent = n; if (t && !igual) { o.classList.remove('novo'); void o.offsetWidth; o.classList.add('novo'); } };

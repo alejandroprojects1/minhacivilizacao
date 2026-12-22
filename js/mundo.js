@@ -1,23 +1,36 @@
 // Cenário: terreno, céu, rio, plantas e animais
 import * as T from '../vendor/three.min.js';
+import { jornada } from './qual.js';
 import { camada, detalhar, texturaFolhas, mancha } from './texturas.js';
 
 export const SOL_AZ = Math.PI - .33;   // o sol nasce atrás do rio, um pouco à direita
 
 // ---------- números aleatórios repetíveis, para o mundo ser sempre o mesmo
-let semente = 7;
+let semente = jornada === 2 ? 4421 : 7;
 export const sorte = () => { semente = (semente * 16807) % 2147483647; return semente / 2147483647; };
 export const entre = (a, b) => a + (b - a) * sorte();
 export const suave = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
+// ---------- cada jornada acontece em um lugar diferente
+const LUGAR = {
+  1: { rio: x => -32 + 5 * Math.sin(x * .06) + 2.5 * Math.sin(x * .13 + 1), colina: [-16, 7, 2.6, 70], trilhas: [[[.5, -3.6], [5, -9], [9.5, -13], [12.8, -16.2]], [[-2.8, .6], [-8, 3], [-14.5, 6]], [[-2, -3.4], [-7, -6]]],
+    limpo: [14, -18], arvore: [25, -1], batido: [],
+    fixas: [[-14.5, 9, 1.05, 1], [17, -6, 1.2, 0], [-19, -9, 1, 1], [10, 15, 1.1, 0], [24, 8, 1.3, 1], [-27, 1, 1.25, 0], [30, -14, 1.1, 1], [-8, 24, 1.2, 1]],
+    manada: [[[-22, 33], [27, 26], [33, 31], [36, -2], [-38, -12]], [[-25, 36], [30, 28], [38, 1], [-41, -9]]] },
+  2: { rio: x => -30 + 6 * Math.sin(x * .045 + 2.2) + 2 * Math.sin(x * .15), colina: [17, 11, 3.1, 80], trilhas: [[[9, -6], [10.4, -9.5], [10.6, -12.5], [13, -16.3], [13.4, -18.5]], [[2, -3], [5.5, -5], [8.2, -6]], [[-2.4, -3], [-6, -4.6]]],
+    limpo: [3, -17], arvore: [9, -6], batido: [[9, -6, 3.4], [13, -16.3, 2.2], [-5.2, -14.6, 2.6]],
+    fixas: [[-14, 11, 1.15, 0], [21, -8, 1.25, 1], [-21, -13, 1.1, 0], [8, 17, 1, 1], [-6, 21, 1.25, 0], [29, 3, 1.3, 0], [-29, 2, 1.2, 1], [33, -15, 1.1, 1]],
+    manada: [[[-26, 30], [24, 33], [31, 35], [40, 6], [-35, -9]], [[-29, 33], [27, 36], [-38, -6]]] }
+}[jornada];
+
 // ---------- relevo
 export const NIVEL_AGUA = -1;
-export const rioZ = x => -32 + 5 * Math.sin(x * .06) + 2.5 * Math.sin(x * .13 + 1);
+export const rioZ = LUGAR.rio;
 export const distRio = (x, z) => Math.abs(z - rioZ(x));
 function relevo(x, z) {
   const r = Math.hypot(x, z);
   let h = (.9 * Math.sin(x * .05 + 1) * Math.cos(z * .06) + .45 * Math.sin(x * .13) * Math.sin(z * .11 + 2)) * suave(5, 22, r);
-  h += 2.6 * Math.exp(-((x + 16) ** 2 + (z - 7) ** 2) / 70);           // colina do acampamento
+  h += LUGAR.colina[2] * Math.exp(-((x - LUGAR.colina[0]) ** 2 + (z - LUGAR.colina[1]) ** 2) / LUGAR.colina[3]);   // colina do acampamento
   h += (1.5 + 2.5 * suave(-40, 40, z)) * suave(64, 112, r) * (1 + .5 * Math.sin(x * .07 + z * .05)); // bordas do vale
   const k = suave(13, 4.5, distRio(x, z));
   return h * (1 - k) - 2.3 * k;
@@ -34,7 +47,7 @@ export function altura(x, z) {
 }
 
 // ---------- caminhos batidos entre o acampamento e os lugares da história
-const TRILHAS = [[[.5, -3.6], [5, -9], [9.5, -13], [12.8, -16.2]], [[-2.8, .6], [-8, 3], [-14.5, 6]], [[-2, -3.4], [-7, -6]]];
+const TRILHAS = LUGAR.trilhas, [LX, LZ] = LUGAR.limpo;
 export function distTrilha(x, z) { let m = 99; for (const t of TRILHAS) for (let i = 0; i < t.length - 1; i++) { const [a, b] = t[i], [c, d] = t[i + 1], k = Math.max(0, Math.min(1, ((x - a) * (c - a) + (z - b) * (d - b)) / ((c - a) ** 2 + (d - b) ** 2))); m = Math.min(m, Math.hypot(a + (c - a) * k - x, b + (d - b) * k - z)); } return m + .35 * Math.sin(x * 1.3 + z); }
 
 // ---------- peças: junta várias formas, com cor e textura, em uma malha só
@@ -95,7 +108,7 @@ vec3 ceu(vec3 d){float y=max(d.y,0.);
 
 let estadoCopa;
 export function criarMundo(cena, { leve }) {
-  const U = { uTopo: { value: new T.Color() }, uMeio: { value: new T.Color() }, uHoriz: { value: new T.Color() }, uSol: { value: new T.Vector3() }, uCorSol: { value: new T.Color() }, uDisco: { value: new T.Color() }, uT: { value: 0 } };
+  const U = { uTopo: { value: new T.Color() }, uMeio: { value: new T.Color() }, uHoriz: { value: new T.Color() }, uSol: { value: new T.Vector3() }, uCorSol: { value: new T.Color() }, uDisco: { value: new T.Color() }, uT: { value: 0 }, uNub: { value: 0 } };
   const obstaculos = [];                       // {x,z,r}
   cena.fog = new T.Fog('#ef7f3d', 30, 175);
 
@@ -103,10 +116,10 @@ export function criarMundo(cena, { leve }) {
   const ceu = new T.Mesh(new T.SphereGeometry(420, 24, 16), new T.ShaderMaterial({
     side: T.BackSide, depthWrite: false, fog: false, uniforms: U,
     vertexShader: 'varying vec3 vD;void main(){vD=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader: glslCeu + glslNuvens + `uniform vec3 uDisco;uniform float uT;varying vec3 vD;void main(){vec3 d=normalize(vD);vec3 c=ceu(d);
+    fragmentShader: glslCeu + glslNuvens + `uniform vec3 uDisco;uniform float uT,uNub;varying vec3 vD;void main(){vec3 d=normalize(vD);vec3 c=ceu(d);
       float s=dot(d,uSol);c=mix(c,uDisco*1.25,smoothstep(.99885,.9991,s));
-      if(d.y>.015){vec2 q=d.xz/(d.y+.16);q=vec2(q.x*.55,q.y*1.25)*1.15+vec2(uT*.006,0.);float n=fN(q+.35*fN(q*2.+4.)),k=smoothstep(.47,.72,n)*smoothstep(.015,.16,d.y);
-       float lz=fN(q+uSol.xz*.12);vec3 nu=mix(uMeio*.78,uHoriz*1.08+uCorSol*.1,clamp(.45+(n-lz)*3.+max(s,0.)*.45,0.,1.));c=mix(c,nu,k*.8);}gl_FragColor=vec4(c,1.);
+      if(d.y>.015){vec2 q=d.xz/(d.y+.16);q=vec2(q.x*.55,q.y*1.25)*1.15+vec2(uT*.006,0.);float n=fN(q+.35*fN(q*2.+4.)),k=smoothstep(.47-uNub*.34,.72-uNub*.3,n)*smoothstep(.015,.16,d.y);
+       float lz=fN(q+uSol.xz*.12);vec3 nu=mix(uMeio*.78,uHoriz*1.08+uCorSol*.1,clamp(.45+(n-lz)*3.+max(s,0.)*.45,0.,1.));c=mix(c,mix(nu,nu*vec3(.66,.7,.78),uNub),k*(.8+uNub*.18));}gl_FragColor=vec4(c,1.);
       #include <colorspace_fragment>
     }`
   }));
@@ -139,7 +152,7 @@ export function criarMundo(cena, { leve }) {
   for (let i = 0; i < pa.count; i++) pa.setY(i, grade[i]);
   const cc = new Float32Array(pa.count * 3), rel = new Float32Array(pa.count), c = new T.Color(), c2 = new T.Color();
   for (let i = 0; i < pa.count; i++) {
-    const x = pa.getX(i), z = pa.getZ(i), d = distRio(x, z), r = Math.hypot(x, z), tr = 1 - suave(.7, 2.1, distTrilha(x, z)), camp = 1 - suave(5, 8.5, r + .8 * Math.sin(x * .9) * Math.sin(z * 1.1));
+    const x = pa.getX(i), z = pa.getZ(i), d = distRio(x, z), r = Math.hypot(x, z), tr = 1 - suave(.7, 2.1, distTrilha(x, z)), camp = Math.max(1 - suave(5, 8.5, r + .8 * Math.sin(x * .9) * Math.sin(z * 1.1)), ...LUGAR.batido.map(([a, b, q]) => 1 - suave(q * .55, q, Math.hypot(x - a, z - b) + .4 * Math.sin(x * 1.7 + z))));
     c.set('#cf9a4c').lerp(c2.set('#b57a38'), .5 + .5 * Math.sin(x * .17 + 2 * Math.sin(z * .09)));
     c.lerp(c2.set('#97994a'), suave(24, 13, d) * .8);
     c.lerp(c2.set('#d3a76c'), suave(12.5, 9.5, d)); c.lerp(c2.set('#80573a'), suave(8.5, 6, d));
@@ -196,9 +209,9 @@ export function criarMundo(cena, { leve }) {
   };
   const livre = (x, z, folga) => distRio(x, z) > folga && Math.hypot(x, z) > 11;
   const arv = [[], []];
-  const fixas = [[-14.5, 9, 1.05, 1], [17, -6, 1.2, 0], [-19, -9, 1, 1], [10, 15, 1.1, 0], [24, 8, 1.3, 1], [-27, 1, 1.25, 0], [30, -14, 1.1, 1], [-8, 24, 1.2, 1]];
+  const fixas = LUGAR.fixas;
   fixas.forEach(([x, z, s, v]) => { arv[v].push({ x, z, s }); obstaculos.push({ x, z, r: .55 * s, arvore: true }); });
-  for (let i = 0; i < 90; i++) { const a = entre(0, 6.28), r = entre(38, 112), x = Math.cos(a) * r, z = Math.sin(a) * r; if (!livre(x, z, 15)) continue; if (z < -40 && Math.abs(x - z * -.33) < 9) continue; if (Math.hypot(x - 25, z + 1) < 7) continue; const s = entre(.85, 1.6); arv[i % 2].push({ x, z, s }); obstaculos.push({ x, z, r: .55 * s, arvore: true }); }
+  for (let i = 0; i < 90; i++) { const a = entre(0, 6.28), r = entre(38, 112), x = Math.cos(a) * r, z = Math.sin(a) * r; if (!livre(x, z, 15)) continue; if (z < -40 && Math.abs(x - z * -.33) < 9) continue; if (Math.hypot(x - LUGAR.arvore[0], z - LUGAR.arvore[1]) < 7) continue; const s = entre(.85, 1.6); arv[i % 2].push({ x, z, s }); obstaculos.push({ x, z, r: .55 * s, arvore: true }); }
   arv.forEach((p, v) => { const [tr, fo] = acacia(v); p.forEach(q => q.g = entre(0, 6.28)); semear(tr, matPadrao, p, true); semear(fo, matFolha, p, true); });
   estadoCopa = { copa, matFolha };
 
@@ -210,7 +223,7 @@ export function criarMundo(cena, { leve }) {
   semear(juntar([peca(pedraGeo(5, 0), '#b79a7e', { tex: 'rocha', liso: true })]), matPadrao, casc, false);
 
   const arbustos = [];
-  for (let i = 0; i < 80; i++) { const x = entre(-62, 62), z = entre(-55, 58); if (livre(x, z, 12) && Math.hypot(x - 14, z + 18) > 5) arbustos.push({ x, z, s: entre(.5, 1.1) }); }
+  for (let i = 0; i < 80; i++) { const x = entre(-62, 62), z = entre(-55, 58); if (livre(x, z, 12) && Math.hypot(x - LX, z - LZ) > 5 && !LUGAR.batido.some(([a, b, q]) => Math.hypot(x - a, z - b) < q + 1.4)) arbustos.push({ x, z, s: entre(.5, 1.1) }); }
   { const g = juntar([haste([0, -.1, 0], [.1, .5, 0], .035, .015, '#8a6a4e', 5), haste([0, 0, 0], [-.3, .5, .2], .03, .012, '#8a6a4e', 5), haste([0, 0, 0], [.2, .45, -.3], .03, .012, '#8a6a4e', 5)]); arbustos.forEach(p => p.g = entre(0, 6.28)); semear(g, matPadrao, arbustos, false); semear(copa([[0, .5, 0, .75, .4], [.45, .35, .2, .5, .3], [-.35, .33, -.3, .5, .3]], 13, .33), matFolha, arbustos, true); }
 
   // capim com vento
@@ -227,10 +240,10 @@ export function criarMundo(cena, { leve }) {
     // luz igual dos dois lados da folha
     ; s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', 'vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;'); };
   const tufos = [], alvo = leve ? 3200 : 7500;
-  for (let i = 0; i < alvo * 3 && tufos.length < alvo; i++) { const a = entre(0, 6.28), r = 6.2 + Math.pow(sorte(), .75) * 56, x = Math.cos(a) * r, z = Math.sin(a) * r, d = distRio(x, z); if (d < 12 || Math.hypot(x - 14, z + 18) < 3.2 || distTrilha(x, z) < 1.15) continue; if (Math.sin(x * .21 + 1.7) + Math.sin(z * .19 + x * .07) < -.9 && sorte() < .85) continue; tufos.push({ x, z, s: entre(.7, 1.35) }); }
+  for (let i = 0; i < alvo * 3 && tufos.length < alvo; i++) { const a = entre(0, 6.28), r = 6.2 + Math.pow(sorte(), .75) * 56, x = Math.cos(a) * r, z = Math.sin(a) * r, d = distRio(x, z); if (d < 12 || Math.hypot(x - LX, z - LZ) < 3.2 || LUGAR.batido.some(([a, b, q]) => Math.hypot(x - a, z - b) < q * .8) || distTrilha(x, z) < 1.15) continue; if (Math.sin(x * .21 + 1.7) + Math.sin(z * .19 + x * .07) < -.9 && sorte() < .85) continue; tufos.push({ x, z, s: entre(.7, 1.35) }); }
   const capim = semear(gc, mc, tufos, false); capim.frustumCulled = false;
   // juncos verdes na beira da água
-  const juncos = []; for (let i = 0; i < 900 && juncos.length < (leve ? 170 : 320); i++) { const x = entre(-62, 62), l = sorte() < .5 ? 1 : -1, d = entre(5.2, 7.6), z = rioZ(x) + d * l; if (Math.sin(x * .5) + Math.sin(x * .17 + 1) < -.1 || Math.hypot(x - 14, z + 18) < 5) continue; juncos.push({ x, z, s: entre(.8, 1.5) }); }
+  const juncos = []; for (let i = 0; i < 900 && juncos.length < (leve ? 170 : 320); i++) { const x = entre(-62, 62), l = sorte() < .5 ? 1 : -1, d = entre(5.2, 7.6), z = rioZ(x) + d * l; if (Math.sin(x * .5) + Math.sin(x * .17 + 1) < -.1 || Math.hypot(x - LX, z - LZ) < 5) continue; juncos.push({ x, z, s: entre(.8, 1.5) }); }
   semear(lamina(8, 1.25, .02, '#5d6b2f', '#7f8d3f', '#b9b562', .2), mc, juncos, false);
 
   // ---------- animais
@@ -252,7 +265,7 @@ export function criarMundo(cena, { leve }) {
     [-1, 1].forEach(l => L.push(haste([l * .04, c[1] + .08, c[2]], [l * .1, c[1] + .42, c[2] - .14], .018, .008, '#3b271c', 4), bola([l * .11, c[1] + .08, c[2] - .02], .05, '#c68a4e', [1, .5, .5], 0)));
     return juntar(L);
   };
-  const manada = [[[-22, 33], [27, 26], [33, 31], [36, -2], [-38, -12]], [[-25, 36], [30, 28], [38, 1], [-41, -9]]];
+  const manada = LUGAR.manada;
   manada.forEach((l, v) => semear(gazela(!v), matPadrao, l.map(([x, z]) => ({ x, z, s: entre(.95, 1.15) })), true));
   manada.flat().forEach(([x, z]) => obstaculos.push({ x, z, r: .6 }));
 
@@ -265,21 +278,33 @@ export function criarMundo(cena, { leve }) {
   const NP = leve ? 46 : 90, pp = new Float32Array(NP * 3), pb = Array.from({ length: NP }, () => [entre(-9, 9), entre(.2, 3.4), entre(-9, 9), entre(0, 6.28)]);
   const poeira = new T.Points(new T.BufferGeometry().setAttribute('position', new T.BufferAttribute(pp, 3)), new T.PointsMaterial({ map: mancha(), color: '#ffe2ae', size: .045, transparent: true, opacity: .5, depthWrite: false, blending: T.AdditiveBlending })); poeira.frustumCulled = false; cena.add(poeira);
 
+  // chuva: riscos que caem em volta de quem olha
+  const NR = leve ? 420 : 800, rp = new Float32Array(NR * 6), rq = new Float32Array(NR * 2);
+  for (let i = 0; i < NR; i++) { const x = Math.random() * 26 - 13, y = Math.random() * 13, z = Math.random() * 26 - 13; rp.set([x, y, z, x, y, z], i * 6); rq.set([0, 1], i * 2); }
+  const gr = new T.BufferGeometry(); gr.setAttribute('position', new T.BufferAttribute(rp, 3)); gr.setAttribute('aP', new T.BufferAttribute(rq, 1));
+  const chuva = new T.LineSegments(gr, new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uT: U.uT, uA: { value: 0 } }, vertexShader: 'attribute float aP;uniform float uT;varying float vA;void main(){vec3 p=position;p.y=mod(p.y-uT*15.,13.)-4.5;p.y+=aP*.55;p.x+=aP*.05;vA=aP;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}', fragmentShader: 'uniform float uA;varying float vA;void main(){gl_FragColor=vec4(.86,.92,1.,uA*(.12+.34*vA));}' })); chuva.frustumCulled = false; chuva.visible = false; chuva.renderOrder = 9; cena.add(chuva);
+
   // aves
   const NA = 9, av = new Float32Array(NA * 18), ga = new T.BufferGeometry().setAttribute('position', new T.BufferAttribute(av, 3).setUsage(T.DynamicDrawUsage));
   const aves = new T.Mesh(ga, new T.MeshBasicMaterial({ color: '#2a1420', side: T.DoubleSide })); aves.frustumCulled = false; cena.add(aves);
 
   // ---------- atualização
-  const A = new T.Color(), B = new T.Color(); let hora = -1, ultimaSombra = -9;
+  const A = new T.Color(), B = new T.Color(); let caindo = 0, hora = -1, ultimaSombra = -9;
   const estado = {
     obstaculos, sombras, ...estadoCopa, sol, capim, tufos: tufos.length, U, rio, chao,
+    // estação do ano: 0 é a seca, 1 é a das chuvas; "forca" é quanto chove agora
+    estacao(k, forca = 0) {
+      const m = (a, b) => A.set(a).lerp(B.set(b), k); mc.color.copy(m('#fff0d8', '#6fc25a')); matChao.color.copy(m('#ffeccf', '#86b96a')); matFolha.color.copy(m('#ecc487', '#a6e07c'));
+      rio.position.y = NIVEL_AGUA - .62 + .78 * k; caindo = forca; U.uNub.value = Math.max(k * .35, forca); chuva.visible = forca > .02; chuva.material.uniforms.uA.value = forca; if (hora >= 0) estado.definirHora(hora);
+    },
     definirHora(t) {
       const i = t < .5 ? 0 : t <= 1 ? 1 : 2, a = HORAS[i], b = HORAS[i + 1], k = Math.min(1, Math.max(0, (t - a.t) / (b.t - a.t))), mix = (n, d) => d.copy(A.set(a[n])).lerp(B.set(b[n]), k), num = n => a[n] + (b[n] - a[n]) * k;
       mix('topo', U.uTopo.value); mix('meio', U.uMeio.value); mix('horiz', U.uHoriz.value); mix('sol', U.uCorSol.value); U.uDisco.value.set(a.disco || a.sol).lerp(B.set(b.disco || b.sol), k);
       const e = num('el') * Math.PI / 180, az = (a.az ?? SOL_AZ) + ((b.az ?? SOL_AZ) - (a.az ?? SOL_AZ)) * k; U.uSol.value.set(Math.sin(az) * Math.cos(e), Math.sin(e), Math.cos(az) * Math.cos(e));
       sol.color.set(a.luz || a.sol).lerp(B.set(b.luz || b.sol), k); sol.intensity = num('fs'); sol.position.copy(U.uSol.value).multiplyScalar(110).add(sol.target.position);
       mix('ceuL', hemi.color); mix('chao', hemi.groundColor); hemi.intensity = num('fh');
-      cena.fog.color.copy(U.uHoriz.value);
+      if (caindo) { const cz = A.set('#8f9ba3'); for (const [u, f] of [['uHoriz', .75], ['uMeio', .7], ['uTopo', .55], ['uCorSol', .6]]) U[u].value.lerp(cz, f * caindo); sol.intensity *= 1 - .6 * caindo; }
+      cena.fog.color.copy(U.uHoriz.value); cena.fog.far = 175 - 80 * caindo;
       montes.forEach(m => m.material.color.set(t < .5 ? '#5a2440' : t > 1.5 ? '#12132e' : '#6f6a86').lerp(U.uHoriz.value, .42 + m.userData.mist + Math.min(t, 1) * .08));
       estrelas.material.opacity = Math.max(0, .75 - t * 3.2, (t - 1.5) * 1.8); estrelas.visible = estrelas.material.opacity > .01;
       matFolha.emissiveIntensity = t > 1.5 ? .12 : .75; hora = t;
@@ -294,7 +319,7 @@ export function criarMundo(cena, { leve }) {
     // tira o capim de um círculo, para o abrigo ficar limpo por dentro
     capinar(x, z, r) { const m = new T.Matrix4().makeScale(0, 0, 0); tufos.forEach((t, i) => { if (Math.hypot(t.x - x, t.z - z) < r) capim.setMatrixAt(i, m); }); capim.instanceMatrix.needsUpdate = true; },
     atualizar(dt, tempo, cam, render) {
-      U.uT.value = tempo; ceu.position.copy(cam.position); estrelas.position.copy(cam.position);
+      U.uT.value = tempo; if (chuva.visible) chuva.position.copy(cam.position); ceu.position.copy(cam.position); estrelas.position.copy(cam.position);
       if (figura.visible) { figT += dt; const e = .56; figura.position.set(0, Math.sin(e) * 380, -Math.cos(e) * 380).add(cam.position); figura.lookAt(cam.position); const g = figura.children[0].geometry; g.setDrawRange(0, Math.min(g.index.count, Math.floor(figT * 4.5) * 2)); }
       if (render.shadowMap.enabled && Math.abs(hora - ultimaSombra) > .012) { render.shadowMap.needsUpdate = true; ultimaSombra = hora; }
       const noite = hora > 1.5; poeira.material.size = noite ? .11 : .04; poeira.material.color.set(noite ? '#d9f27a' : '#ffe2ae'); poeira.material.opacity = noite ? .55 + .35 * Math.sin(tempo * 2.2) : .45;

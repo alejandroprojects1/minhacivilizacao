@@ -2,12 +2,13 @@
 import * as T from '../vendor/three.min.js';
 import { criarMundo, altura, distRio, rioZ, NIVEL_AGUA } from './mundo.js';
 import { criarAcampamento, criarEscavacao, criarPedra, material3d, criarAbrigo } from './gente.js';
+import { maoComPedra } from './figuras.js';
 import { criarControles } from './controles.js';
 import { escavar } from './escavacao.js';
 import { pintar, pintura } from './simbolo.js';
 import { iniciarSom, ligarSom, pausarSom, som, ambiente } from './som.js';
 import { ui } from './interface.js';
-import { abertura, falas, perguntas, cartas, porques, avisosDeLugar, missoes, jornadas, pistas, textosMapa, regioes, mensagem, perguntasDigital, mito, perguntasMito } from './conteudo.js';
+import { abertura, falas, perguntas, cartas, porques, avisosDeLugar, missoes, jornadas, pistas, textosMapa, regioes, mensagem, perguntasDigital, mito, perguntasMito, observar as detalhes, dicaPorque } from './conteudo.js';
 
 const { $, el } = ui, espera = ms => new Promise(r => setTimeout(r, ms));
 const toque = matchMedia('(pointer: coarse)').matches; document.body.classList.toggle('toque', toque);
@@ -23,14 +24,7 @@ mundo.sol.castShadow = true;
 const DIG = { x: 14, z: rioZ(14) + 9.6 }; criarEscavacao(cena, mundo, DIG.x, DIG.z);
 
 // pedra lascada na mão, depois da escavação
-const mao = new T.Group(); {
-  const pele = new T.MeshLambertMaterial({ color: '#5d3722', flatShading: true }), pedra = new T.MeshLambertMaterial({ color: '#8f857b', flatShading: true });
-  const br = new T.Mesh(new T.CylinderGeometry(.036, .062, .6, 8), pele), dir = new T.Vector3(-.3, .42, -.75).normalize(); br.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), dir); br.position.copy(dir).multiplyScalar(-.3);
-  const pu = new T.Mesh(new T.IcosahedronGeometry(.055, 1), pele); pu.scale.set(1, .85, 1.15); pu.position.set(0, 0, 0);
-  const pd = new T.Mesh(new T.IcosahedronGeometry(.07, 1), pedra); pd.scale.set(.72, 1.35, .34); pd.position.set(-.012, .07, -.03); pd.rotation.set(-.35, .3, .2);
-  mao.add(br, pu, pd); for (let i = 0; i < 3; i++) { const d = new T.Mesh(new T.CapsuleGeometry(.014, .045, 2, 6), pele); d.position.set(-.035 + i * .028, .035, -.062); d.rotation.x = .3; mao.add(d); }
-  mao.position.set(.25, -.24, -.55); mao.visible = false; cam.add(mao);
-}
+const mao = maoComPedra(); mao.position.set(.28, -.27, -.58); mao.visible = false; cam.add(mao);
 
 // qualidade: começa boa e cai sozinha se o aparelho não acompanhar
 const niveis = [{ px: 2, s: 1, c: 1 }, { px: 1.5, s: 1, c: 1 }, { px: 1.25, s: 1, c: .7 }, { px: 1, s: 1, c: .5 }, { px: .85, s: 0, c: .3 }, { px: .7, s: 0, c: .15 }];
@@ -40,14 +34,19 @@ function aplicarNivel() {
   if (render.shadowMap.enabled !== !!n.s) { render.shadowMap.enabled = !!n.s; mundo.sol.castShadow = !!n.s; cena.traverse(o => { if (o.material) o.material.needsUpdate = true; }); }
   render.shadowMap.needsUpdate = true; tamanho();
 }
-function tamanho() { const w = innerWidth, h = innerHeight; render.setSize(w, h, false); cam.aspect = w / h; cam.fov = w < h ? 78 : 66; mao.position.x = Math.min(.25, .07 + .12 * w / h); cam.updateProjectionMatrix(); }
-addEventListener('resize', tamanho); aplicarNivel();
-
+function tamanho() { const w = innerWidth, h = innerHeight; render.setSize(w, h, false); cam.aspect = w / h; lente.base = w < h ? 78 : 66; lente.suja = true; mao.position.x = Math.min(.29, .07 + .12 * w / h); }
+// de perto, a lente fecha no rosto do ancião e deixa espaço para o painel
+const lente = { base: 66, k: 0, alvo: 0, x: 0, y: 0, ax: 0, ay: 0, suja: true };
+function focar(dt) {
+  const q = J.suave ? 1 : 1 - Math.exp(-dt * 4.5), L = lente; if (!L.suja && Math.abs(L.k - L.alvo) + Math.abs(L.x - L.ax) + Math.abs(L.y - L.ay) < .0004) return; L.suja = false;
+  L.k += (L.alvo - L.k) * q; L.x += (L.ax - L.x) * q; L.y += (L.ay - L.y) * q; const w = innerWidth, h = innerHeight; cam.fov = L.base + (36 - L.base) * L.k; Math.abs(L.x) + Math.abs(L.y) > .002 ? cam.setViewOffset(w, h, L.x * w, L.y * h, w, h) : cam.clearViewOffset(); cam.updateProjectionMatrix();
+}
+addEventListener('resize', tamanho); 
 // ---------- estado
 const jog = { x: .55, y: 1.5, z: 4.1, yaw: 0, pit: -.06, olhos: .85, passo: 0, vx: 0, vz: 0 };
-const J = { etapa: 'titulo', povo: '', memoria: 0, territorio: 0, codigo: 0, album: [], selos: [], motivo: '', regiao: '', regiaoPorque: '', mito: null, simbolo: null, lugar: null, sentado: false, vistas: {}, noAlto: false, hora: 0, horaAlvo: 0, alvo: null, conversa: null, colhidos: { galho: 0, capim: 0 }, camera: 'jogador', suave: matchMedia('(prefers-reduced-motion: reduce)').matches };
+const J = { etapa: 'titulo', povo: '', memoria: 0, territorio: 0, codigo: 0, album: [], selos: [], contas: [], vistos: [], salva: 'rio', mao: false, motivo: '', regiao: '', regiaoPorque: '', mito: null, simbolo: null, lugar: null, sentado: false, vistas: {}, noAlto: false, hora: 0, horaAlvo: 0, alvo: null, conversa: null, colhidos: { galho: 0, capim: 0 }, camera: 'jogador', suave: matchMedia('(prefers-reduced-motion: reduce)').matches };
 const ctl = criarControles($('#cena'), $('#manche'), $('#pino'));
-mundo.definirHora(0);
+mundo.definirHora(0); aplicarNivel();
 const v3 = new T.Vector3(), acoes = [];             // {x,z,r,texto,fazer,ativa}
 
 let golpe = 0;
@@ -73,6 +72,18 @@ function olharPara(x, y, z, dur = 700) {
   const d0 = performance.now(), y0 = jog.yaw, p0 = jog.pit; let dy = Math.atan2(jog.x - x, jog.z - z) - y0; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); const pf = Math.atan2(y - jog.y, Math.hypot(x - jog.x, z - jog.z));
   return new Promise(ok => { const f = () => { const t = Math.min(1, (performance.now() - d0) / dur), k = t * t * (3 - 2 * t); jog.yaw = y0 + dy * k; jog.pit = p0 + (pf - p0) * k; t < 1 ? requestAnimationFrame(f) : ok(); }; f(); });
 }
+// close no ancião: 'fala' deixa espaço embaixo; 'pergunta', ao lado (ou embaixo, com o celular em pé)
+function enquadrar(modo) { const pe = innerWidth < innerHeight; lente.alvo = 1; lente.ax = modo === 'pergunta' && !pe ? .23 : 0; lente.ay = modo === 'pergunta' ? (pe ? .25 : .02) : .11; }
+async function aproximar(modo = 'fala') {
+  const g = camp.anciao, a = g.rotation.y - .2, y = g.position.y + g.userData.alturaOlhos, d = innerWidth < innerHeight ? 1.75 : 1.5, novo = J.perto !== true; J.conversa = g; J.perto = true; enquadrar(modo);
+  if (novo) await voar(new T.Vector3(g.position.x + Math.sin(a) * d, y + .02, g.position.z + Math.cos(a) * d), new T.Vector3(g.position.x, y - .09, g.position.z), .9); else await espera(J.suave ? 0 : 350);
+}
+async function afastar() {
+  if (!J.perto) return; J.perto = false; lente.alvo = lente.ax = lente.ay = 0; const p = new T.Vector3(jog.x, altura(jog.x, jog.z) + jog.olhos, jog.z);
+  await voar(p, p.clone().add(new T.Vector3(-Math.sin(jog.yaw) * Math.cos(jog.pit), Math.sin(jog.pit), -Math.cos(jog.yaw) * Math.cos(jog.pit))), .6); J.camera = 'jogador';
+}
+const dizer = linhas => ui.falar('Ancião', linhas, true);
+ui.aoFalar = v => { camp.fala = v; };
 const olharPessoa = g => { J.conversa = g; return olharPara(g.position.x, g.position.y + g.userData.alturaOlhos - .12, g.position.z); };
 
 // ---------- marcador do objetivo e botão de ação
@@ -86,7 +97,7 @@ function marcador() {
   marca.hidden = false; marca.style.transform = `translate(${x}px,${y}px)`; marca.classList.toggle('fora', fora); marca.classList.toggle('esq', x < w / 2); $('#marca b').textContent = Math.round(d) + ' m';
 }
 function acharAcao() {
-  let m = null, md = 9; if (ctl.ativo) for (const a of acoes) { if (a.ativa && !a.ativa()) continue; const dx = a.x - jog.x, dz = a.z - jog.z, d = Math.hypot(dx, dz); if (d > a.r) continue; const fr = (-Math.sin(jog.yaw) * dx - Math.cos(jog.yaw) * dz) / (d || 1); if (fr < .35 && d > .9) continue; const nota = d - fr + (a.prior ? -3 : 0); if (nota < md) { md = nota; m = a; } }
+  let m = null, md = 9; if (ctl.ativo) for (const a of acoes) { if (a.ativa && !a.ativa()) continue; const dx = a.x - jog.x, dz = a.z - jog.z, d = Math.hypot(dx, dz); if (d > a.r) continue; const fr = (-Math.sin(jog.yaw) * dx - Math.cos(jog.yaw) * dz) / (d || 1); if (fr < .35 && d > .9) continue; const nota = d - fr * 2.5 + (a.prior ? -3 : 0); if (nota < md) { md = nota; m = a; } }
   if (m !== atual) { atual = m; btn.hidden = !m; if (m) $('#acao span').textContent = typeof m.texto === 'function' ? m.texto() : m.texto; }
 }
 const agir = () => { if (atual && ctl.ativo) { const a = atual; som.toque(); a.fazer(a); } }; ctl.aoAgir = agir; btn.onclick = agir;
@@ -101,30 +112,39 @@ acoes.push({ x: ANC.x, z: ANC.z, r: 2.9, prior: true, texto: 'Falar com o anciã
 acoes.push({ ...DIG, r: 3.2, prior: true, texto: 'Escavar com cuidado', ativa: () => J.etapa === 'rio', fazer: cavar });
 acoes.push({ x: pedra.x, z: pedra.z, r: 4, prior: true, texto: 'Ler a pedra', ativa: () => J.etapa === 'pedra', fazer: lerPedra });
 
+// ---------- detalhes do acampamento: chegar perto, observar e guardar no diário
+camp.obs.forEach(o => acoes.push({ x: o.x, z: o.z, r: o.r, texto: 'Observar', ativa: () => !!J.povo && !J.vistos.includes(o.id), fazer: async () => {
+  const d = detalhes[o.id], total = Object.keys(detalhes).length; controle(false); await olharPara(o.x, altura(o.x, o.z) + o.h * .62, o.z, 600); await ui.falar(d.nome, [d.ver, d.saber]);
+  J.vistos.push(o.id); som.colher(); const fim = J.vistos.length === total; if (fim) { J.contas.push(3); som.acerto(); } salvar(); ui.aviso(fim ? 'Vocês observaram tudo! Uma concha foi para o colar.' : `Olhar atento: ${J.vistos.length} de ${total}`, fim ? 5000 : 2600); controle(true);
+} }));
+
 // ---------- progresso salvo no aparelho (sem nome de estudante e sem internet)
-const CHAVE = 'minha-civilizacao-jornada-1', GUARDAR = ['etapa', 'povo', 'memoria', 'territorio', 'codigo', 'album', 'selos', 'motivo', 'regiao', 'regiaoPorque', 'mito', 'simbolo', 'lugar'];
+const CHAVE = 'minha-civilizacao-jornada-1', GUARDAR = ['povo', 'contas', 'vistos', 'memoria', 'territorio', 'codigo', 'album', 'selos', 'motivo', 'regiao', 'regiaoPorque', 'mito', 'simbolo', 'lugar'];
 const lerSalvo = () => { try { const s = JSON.parse(localStorage.getItem(CHAVE)); return s && s.v === 1 && ORDEM.includes(s.etapa) && s.povo ? s : null; } catch { return null; } };
-function salvar() { try { localStorage.setItem(CHAVE, JSON.stringify({ v: 1, ...Object.fromEntries(GUARDAR.map(k => [k, J[k]])) })); return true; } catch { return false; } }
+function salvar() { try { localStorage.setItem(CHAVE, JSON.stringify({ v: 1, etapa: J.salva, ...Object.fromEntries(GUARDAR.map(k => [k, J[k]])) })); return true; } catch { return false; } }
 const premiar = (recurso, n) => { J[recurso] += n; ui.pontos({ [recurso]: J[recurso] }); };
 const guardarCarta = (...ids) => ids.forEach(i => { if (!J.album.includes(i)) J.album.push(i); });
 
 // ---------- etapas: cada uma arruma o mundo, o objetivo e a hora
-const ORDEM = ['rio', 'mirante', 'colher', 'simbolo', 'noite', 'fim'];   // pontos em que o progresso é salvo
+const ORDEM = ['rio', 'conta1', 'mirante', 'conta2', 'colher', 'simbolo', 'conta3', 'noite', 'fim'];   // pontos em que o progresso é salvo
 const m1 = 'Missão 1: História', m2 = 'Missão 2: Geografia', m3 = 'Missão 3: Inclusão Digital';
 const etapas = {
   rio() { J.horaAlvo = .34; J.alvo = { ...DIG, h: 1 }; ui.objetivo('Vá até a margem do rio', '', m1); ui.missao(1, missoes[1]); },
-  mirante() { J.horaAlvo = .5; mao.visible = true; J.vistas = {}; J.alvo = { ...COLINA, h: 1.4 }; ui.objetivo('Suba a colina', '', m2); ui.missao(2, missoes[2]); },
+  conta1() { J.horaAlvo = .42; J.mao = true; J.alvo = ANC; ui.objetivo('Conte ao ancião o que você achou', '', m1); },
+  mirante() { J.horaAlvo = .5; J.mao = true; J.vistas = {}; J.alvo = { ...COLINA, h: 1.4 }; ui.objetivo('Suba a colina', '', m2); ui.missao(2, missoes[2]); },
+  conta2() { J.alvo = ANC; ui.objetivo('Conte ao ancião o que você viu', '', m2); },
   colher() { J.horaAlvo = .62; J.colhidos = { galho: 0, capim: 0 }; espalhar(); contar(); },
   simbolo() { J.horaAlvo = .9; J.alvo = ANC; ui.objetivo('Fale com o ancião', '', m3); ui.missao(3, missoes[3]); },
   pedra() { J.alvo = { x: pedra.x, z: pedra.z, h: 2.7 }; ui.objetivo('Leia a mensagem na pedra', '', m3); },
-  noite() { J.horaAlvo = 1; J.alvo = ANC; ui.objetivo('Volte para a fogueira', '', 'Fim do dia'); },
+  conta3() { J.alvo = ANC; ui.objetivo('Conte ao ancião o que você leu', '', m3); },
+  noite() { J.horaAlvo = 1; J.alvo = ANC; ui.objetivo('Fale com o ancião para encerrar o dia', 'Se quiser, explore mais um pouco', 'Fim do dia'); },
   fim() { J.alvo = null; ui.objetivo(''); }
 };
-function entrar(nome) { J.etapa = nome; const ok = ORDEM.includes(nome) && salvar(); etapas[nome](); return ok; }
+function entrar(nome) { J.etapa = nome; let ok = false; if (ORDEM.includes(nome)) { J.salva = nome; ok = salvar(); } etapas[nome](); return ok; }
 // avança e salva antes do painel, para nada se perder se a página for fechada
 async function concluir(n, proxima, premios, novos = []) {
-  novos.forEach(s => { if (!J.selos.includes(s)) J.selos.push(s); }); const antes = J.etapa; J.etapa = proxima; const ok = salvar(); J.etapa = antes;
-  await ui.missaoCompleta(n, missoes[n], premios, novos, ok);
+  novos.forEach(s => { if (!J.selos.includes(s)) J.selos.push(s); }); J.salva = proxima; const ok = salvar();
+  await ui.missaoCompleta(n, missoes[n], premios, novos, ok, J.contas);
 }
 
 async function escuro(textos, meio) {
@@ -141,25 +161,34 @@ async function comecar() {
   if (toque && innerWidth < innerHeight) setTimeout(() => ui.aviso('Vire o celular de lado para enxergar melhor.', 4000), 7200);
 }
 async function retomar(s) {
-  abrirSom(); $('#titulo').classList.add('sai'); GUARDAR.forEach(k => { if (s[k] !== undefined) J[k] = s[k]; }); const i = ORDEM.indexOf(J.etapa), etapa = J.etapa; J.etapa = 'abrindo';
+  abrirSom(); $('#titulo').classList.add('sai'); GUARDAR.forEach(k => { if (s[k] !== undefined) J[k] = s[k]; }); const etapa = J.salva = s.etapa, i = ORDEM.indexOf(etapa), ja = e => i >= ORDEM.indexOf(e); J.etapa = 'abrindo';
+  if (!s.contas) J.contas = [...(ja('mirante') ? [0, 0] : []), ...(ja('colher') ? [1, 1] : []), ...(ja('simbolo') ? [1] : []), ...(ja('noite') ? [2, 2] : []), ...(ja('fim') ? [0] : [])];   // progresso de versão anterior
   await escuro([`${J.povo}: a jornada continua.`], () => {
     $('#titulo').hidden = true; J.camera = 'jogador'; Object.assign(jog, { x: 1.2, z: 4.4, yaw: .15, pit: -.06, olhos: 1.56 });
-    if (i >= 1) mao.visible = true;
-    if (J.lugar && i >= 3) { Object.assign(lugar, J.lugar); assentar(); abrigo.userData.erguer(99); if (Math.hypot(lugar.x - jog.x, lugar.z - jog.z) < 3.5) Object.assign(jog, { x: 1.6, z: -3.4, yaw: 2.6 }); }
-    pedra.pintar(J.simbolo && i >= 4 ? simboloNaPedra : mensagemNaPedra);
-    mundo.definirHora(J.hora = J.horaAlvo = [.3, .5, .6, .85, 1, 2][i]); if (i === 5) camp.brilho = 1.9; ui.pontos({ memoria: J.memoria, territorio: J.territorio, codigo: J.codigo }); $('#povo').textContent = J.povo;
+    J.mao = ja('conta1');
+    if (J.lugar && ja('simbolo')) { Object.assign(lugar, J.lugar); assentar(); abrigo.userData.erguer(99); if (Math.hypot(lugar.x - jog.x, lugar.z - jog.z) < 3.5) Object.assign(jog, { x: 1.6, z: -3.4, yaw: 2.6 }); }
+    pedra.pintar(J.simbolo && ja('conta3') ? simboloNaPedra : mensagemNaPedra);
+    mundo.definirHora(J.hora = J.horaAlvo = ({ rio: .3, conta1: .4, mirante: .48, conta2: .5, colher: .6, simbolo: .85, conta3: .9, noite: 1, fim: 2 })[etapa]); if (etapa === 'fim') camp.brilho = 1.9; ui.pontos({ memoria: J.memoria, territorio: J.territorio, codigo: J.codigo }); $('#povo').textContent = J.povo;
   });
   $('#hud').hidden = false; entrar(etapa); controle(true); if (etapa === 'fim') { await espera(600); controle(false); painelFinal(); }
 }
 
 async function falarAnciao() {
-  controle(false); await olharPessoa(camp.anciao);
+  controle(false); await aproximar();
   if (J.etapa === 'chegada') {
-    await ui.falar('Ancião', falas.anciao1); J.povo = await ui.pedirNome(); $('#povo').textContent = J.povo; await espera(300); await ui.falar('Ancião', nomear(falas.anciao2)); entrar('rio');
-  } else if (J.etapa === 'pronto') { await montar(); return; }
-  else if (J.etapa === 'simbolo') { await ui.falar('Ancião', falas.simbolo); entrar('pedra'); }
-  else if (J.etapa === 'noite') { await anoitecer(); return; }
-  else await ui.falar('Ancião', [falas.dicas[J.etapa] || falas.dicas.fim]);
+    await dizer(falas.anciao1); J.povo = await ui.pedirNome(); $('#povo').textContent = J.povo; await espera(300); await dizer(nomear(falas.anciao2)); await afastar(); entrar('rio');
+    setTimeout(() => ui.aviso('Chegue perto do que brilha para observar os detalhes.', 5000), 5200);
+  } else if (J.etapa === 'conta1') {
+    await dizer(falas.conta1); const antes = J.memoria; await desafio(perguntas, 2, 2, 0);
+    await concluir(1, 'mirante', [['Memória', J.memoria - antes], ['Pedra lascada', 1]]); await afastar(); entrar('mirante');
+  } else if (J.etapa === 'conta2') await lerMapa();
+  else if (J.etapa === 'pronto') { await montar(); return; }
+  else if (J.etapa === 'simbolo') { await dizer(falas.simbolo); await afastar(); entrar('pedra'); }
+  else if (J.etapa === 'conta3') {
+    await dizer(falas.conta3); const antes = J.codigo; await desafio(perguntasDigital, 2, 2, 2);
+    await concluir(3, 'noite', [['Código', J.codigo - antes + 1]], ['comunicacao', 'identidade']); await afastar(); entrar('noite');
+  } else if (J.etapa === 'noite') { J.perto = false; lente.alvo = lente.ax = lente.ay = 0; await anoitecer(); return; }
+  else { await dizer([falas.dicas[J.etapa] || falas.dicas.fim]); await afastar(); }
   controle(true);
 }
 
@@ -167,17 +196,19 @@ async function falarAnciao() {
 async function cavar() {
   controle(false); await olharPara(DIG.x, altura(DIG.x, DIG.z), DIG.z, 600); await escavar($('#escavar'));
   await ui.descoberta('O que a terra guardava', [['fossil', cartas.fossil], ['biface', cartas.biface]]); guardarCarta('fossil', 'biface');
-  const antes = J.memoria; await desafio(perguntas, 2, 2, 'História', 'memoria');
-  await concluir(1, 'mirante', [['Memória', J.memoria - antes], ['Pedra lascada', 1]]); entrar('mirante'); controle(true);
+  entrar('conta1'); controle(true);
 }
-// pede "total" acertos; as primeiras "fixas" vêm em ordem, e as outras entram se houver erro
-async function desafio(lista, fixas, total, disciplina, recurso) {
-  const usar = [...lista.slice(0, fixas), ...lista.slice(fixas).sort(() => Math.random() - .5)]; let certas = 0, n = 0;
+// O ancião pergunta até a dupla juntar "total" acertos. As primeiras "fixas" vêm em ordem, e as outras entram se houver erro.
+const RECURSO = ['memoria', 'territorio', 'codigo'], NOMES = ['História', 'Geografia', 'Inclusão Digital'], sorteio = l => l[Math.floor(Math.random() * l.length)];
+const reagir = certo => { camp.humor = certo ? 'feliz' : 'nao'; setTimeout(() => camp.humor = null, 2600); return sorteio(certo ? falas.acertou : falas.errou); };
+async function desafio(lista, fixas, total, disc) {
+  const usar = [...lista.slice(0, fixas), ...lista.slice(fixas).sort(() => Math.random() - .5)]; let certas = 0, n = 0; await aproximar('pergunta');
   while (certas < total) {
     const q = usar[n++ % usar.length], ordem = q.opcoes.map((_, i) => i).sort(() => Math.random() - .5);
-    const r = await ui.escolher(q.pergunta, ordem.map(i => q.opcoes[i]), { sobre: total > 1 ? `Desafio de ${disciplina}: ${certas} de ${total} respostas certas` : `Desafio de ${disciplina}` });
-    if (ordem[r] === q.certa) { certas++; premiar(recurso, 1); await ui.retorno(true, 'Isso mesmo!', q.explicacao, certas < total ? 'Próxima pergunta' : 'Continuar'); }
-    else await ui.retorno(false, 'Ainda não.', q.explicacao, usar.length > 1 ? 'Tentar outra pergunta' : 'Tentar de novo');
+    await ui.perguntar({ sobre: `O ancião pergunta: ${NOMES[disc]}`, pergunta: q.pergunta, opcoes: ordem.map(i => q.opcoes[i]), dica: q.dica, contas: () => J.contas }, i => {
+      const certo = ordem[i] === q.certa; if (certo) { certas++; premiar(RECURSO[disc], 1); J.contas.push(disc); }
+      return { certo, titulo: reagir(certo), texto: q.explicacao, botao: certo ? (certas < total ? 'Próxima pergunta' : 'Continuar') : usar.length > 1 ? 'Tentar outra pergunta' : 'Tentar de novo' };
+    });
   }
 }
 
@@ -191,15 +222,15 @@ function observar(dt) {
   cam.getWorldDirection(frente); let m = null, ma = .13;
   for (const [id, l] of Object.entries(VISTAS)) if (!J.vistas[id]) for (const p of l) { const a = frente.angleTo(v3.set(...p).sub(cam.position)); if (a < ma) { ma = a; m = id; } }
   if (m !== mirando) { mirando = m; tMira = 0; } if (m) tMira += dt; mira.classList.toggle('foco', !!m); mira.style.setProperty('--p', Math.min(1, tMira / .9));
-  if (m && tMira > .9) { J.vistas[m] = true; tMira = 0; mirando = null; som.colher(); ui.aviso(pistas[m].texto, 4200); listarPistas(); if (Object.keys(J.vistas).length === 4) { mira.classList.remove('foco'); J.etapa = 'mapa'; ui.objetivo('Compare com o mapa'); setTimeout(function abre() { ctl.ativo ? lerMapa() : setTimeout(abre, 300); }, 2600); } }
+  if (m && tMira > .9) { J.vistas[m] = true; tMira = 0; mirando = null; som.colher(); ui.aviso(pistas[m].texto, 4200); listarPistas(); if (Object.keys(J.vistas).length === 4) { mira.classList.remove('foco'); J.noAlto = false; entrar('conta2'); } }
 }
 function listarPistas() { const f = Object.keys(pistas).filter(i => !J.vistas[i]); ui.objetivo('Observe a paisagem', f.length ? `Procure: ${f.map(i => pistas[i].nome).join(', ')}` : ''); }
 async function lerMapa() {
-  controle(false); const fora = [];
-  for (;;) { const r = await ui.mapa(textosMapa.comparar, textosMapa.compararSobre, 'É esta região', fora); if (r === 'rift') { premiar('territorio', fora.length ? 1 : 2); await ui.retorno(true, 'Isso mesmo!', textosMapa.acerto); break; } fora.push(r); await ui.retorno(false, 'Olhe de novo.', regioes[r].comparar, 'Voltar ao mapa'); }
+  await dizer(falas.conta2); const fora = [];
+  for (;;) { const r = await ui.mapa(textosMapa.comparar, textosMapa.compararSobre, 'É esta região', fora); if (r === 'rift') { premiar('territorio', fora.length ? 1 : 2); J.contas.push(1); som.conta(); await ui.retorno(true, 'Isso mesmo!', textosMapa.acerto); break; } fora.push(r); await ui.retorno(false, 'Olhe de novo.', regioes[r].comparar, 'Voltar ao mapa'); }
   J.regiao = await ui.mapa(textosMapa.partida, textosMapa.partidaSobre, 'Partimos daqui'); const g = regioes[J.regiao]; J.regiaoPorque = g.motivos[g.certa];
-  await desafio([{ pergunta: `${g.nome}: ${textosMapa.justificar.charAt(0).toLowerCase() + textosMapa.justificar.slice(1)}`, opcoes: g.motivos, certa: g.certa, explicacao: g.explicacao }], 1, 1, 'Geografia', 'territorio');
-  ui.aviso('Agora, junte galhos e capim para erguer o abrigo.', 5000); entrar('colher'); controle(true);
+  await desafio([{ pergunta: `${g.nome}. ${textosMapa.justificar}`, opcoes: g.motivos, certa: g.certa, dica: textosMapa.justificarDica, explicacao: g.explicacao }], 1, 1, 1);
+  await afastar(); entrar('colher'); ui.aviso('Agora, junte galhos e capim para erguer o abrigo.', 5000);
 }
 // materiais do abrigo
 const META = { galho: 4, capim: 3 }, itens = [];
@@ -236,19 +267,22 @@ function assentar() {
   for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283; if (Math.cos(a) > .8) continue; mundo.obstaculos.push({ x: x + Math.sin(ang + a) * 1.6, z: z + Math.cos(ang + a) * 1.6, r: .3 }); }
 }
 async function montar() {
-  await ui.falar('Ancião', [falas.aposColher]); mao.visible = false; J.alvo = null; ui.objetivo(''); const alt = innerWidth < innerHeight ? 41 : 27;
+  await dizer([falas.aposColher]); J.alvo = null; J.perto = false; lente.alvo = lente.ax = lente.ay = 0; ui.objetivo(''); const alt = innerWidth < innerHeight ? 41 : 27;
   await voar(new T.Vector3(0, alt, alt * .62), new T.Vector3(0, 0, -1.5), 1.8); previa.visible = true; avaliar(); $('#obra').hidden = false; let ap = false;
   ctl.aoTocar = (f, e) => { if (f === 'inicio') { ap = true; apontar(e); } else if (f === 'mover' && (ap || e.pointerType === 'mouse' && e.buttons)) apontar(e); else if (f === 'fim') ap = false; };
   await new Promise(ok => { $('#construir').onclick = () => { if (lugar.ok) ok(); }; }); ctl.aoTocar = null; $('#obra').hidden = true; previa.visible = false;
   J.lugar = { x: lugar.x, z: lugar.z }; assentar(); const { x, z } = lugar, y = altura(x, z), dx = -x / Math.hypot(x, z), dz = -z / Math.hypot(x, z); await voar(new T.Vector3(x + dx * 5.4 - dz * 2.4, y + 2.3, z + dz * 5.4 + dx * 2.4), new T.Vector3(x, y + 1, z), 1.5);
   const t0 = performance.now(); let b = 0; await new Promise(ok => { const f = () => { const t = (performance.now() - t0) / 1000 * .62; abrigo.userData.erguer(t); render.shadowMap.needsUpdate = true; if (t > b * .26 && t < abrigo.userData.duracao - .4) { b++; som.bater(); } t < abrigo.userData.duracao ? requestAnimationFrame(f) : ok(); }; f(); });
-  guardarCarta('abrigo'); som.acerto(); await espera(700); await justificar();
+  guardarCarta('abrigo'); som.acerto(); await espera(900); await aproximar('fala'); await justificar();
   Object.assign(jog, { x: x + dx * 4.6, z: z + dz * 4.6, vx: 0, vz: 0, pit: -.04 }); jog.yaw = Math.atan2(jog.x - ANC.x, jog.z - ANC.z);
-  await concluir(2, 'simbolo', [['Território', J.territorio], ['Abrigo', 1]]); J.camera = 'jogador'; mao.visible = true; entrar('simbolo'); controle(true);
+  await concluir(2, 'simbolo', [['Território', J.territorio], ['Abrigo', 1]]); await afastar(); entrar('simbolo'); controle(true);
 }
 async function justificar() {
-  const { x, z } = lugar, d = Math.hypot(x, z), base = altura(0, 0), vale = { agua: distRio(x, z) < 25, alto: altura(x, z) > base + 1.3, fogo: d < 10, espaco: d >= 10 }, fora = []; await ui.falar('Ancião', [falas.porque]);
-  for (;;) { const i = await ui.escolher('Por que aqui?', porques.map(p => p.texto), { sobre: 'Desafio de Geografia: leia o lugar que você escolheu', fora }), p = porques[i]; if (vale[p.id]) { premiar('territorio', fora.length ? 1 : 2); J.motivo = p.texto; await ui.retorno(true, 'Bem pensado!', p.sim, 'Continuar'); return; } fora.push(i); await ui.retorno(false, 'Olhe de novo.', p.nao, 'Escolher outro motivo'); }
+  const { x, z } = lugar, d = Math.hypot(x, z), base = altura(0, 0), vale = { agua: distRio(x, z) < 25, alto: altura(x, z) > base + 1.3, fogo: d < 10, espaco: d >= 10 }, fora = []; let ok = false; await dizer([falas.porque]); await aproximar('pergunta');
+  while (!ok) await ui.perguntar({ sobre: 'O ancião pergunta: Geografia', pergunta: 'Por que você escolheu aquele lugar?', opcoes: porques.map(p => p.texto), fora, dica: dicaPorque, contas: () => J.contas }, i => {
+    const p = porques[i]; ok = vale[p.id]; if (ok) { premiar('territorio', fora.length ? 1 : 2); J.contas.push(1); J.motivo = p.texto; } else fora.push(i);
+    return { certo: ok, titulo: reagir(ok), texto: ok ? p.sim : p.nao, botao: ok ? 'Continuar' : 'Escolher outro motivo' };
+  });
 }
 
 // ---------- missão 3: Inclusão Digital
@@ -256,35 +290,34 @@ const mensagemNaPedra = (c, t) => pintura(c, mensagem.desenho, t, { cor: '#8d3a2
 pedra.pintar(mensagemNaPedra);
 async function lerPedra() {
   controle(false); await olharPara(pedra.x, altura(pedra.x, pedra.z) + 1.15, pedra.z, 700); const caixa = $('#pintura');
-  await pintar(caixa, { ler: true }); await ui.retorno(true, mensagem.titulo, mensagem.texto, 'Criar o nosso símbolo'); const antes = J.codigo; premiar('codigo', 1);
-  J.simbolo = await pintar(caixa); guardarCarta('ocre'); mao.visible = false;
+  await pintar(caixa, { ler: true }); await ui.retorno(true, mensagem.titulo, mensagem.texto, 'Criar o nosso símbolo'); premiar('codigo', 1);
+  J.simbolo = await pintar(caixa); guardarCarta('ocre');
   // a câmera chega perto e a pintura aparece na pedra, fileira por fileira
   const y = altura(pedra.x, pedra.z), [fx, fz] = pedra.frente; voar(new T.Vector3(fx, y + 1.5, fz), new T.Vector3(pedra.x, y + 1.05, pedra.z), 1);
   for (let i = 0; i <= 12; i++) { pedra.pintar((c, t) => pintura(c, J.simbolo.map((l, k) => k < i ? l : '0'.repeat(12)), t)); if (i) som.pincel(); await espera(150); }
-  som.tambores(); await espera(2300); await desafio(perguntasDigital, 2, 2, 'Inclusão Digital', 'codigo');
-  await concluir(3, 'noite', [['Código', J.codigo - antes]], ['comunicacao', 'identidade']);
-  Object.assign(jog, { x: fx, z: fz, vx: 0, vz: 0, pit: -.05, yaw: Math.atan2(fx - pedra.x, fz - pedra.z) }); J.camera = 'jogador'; mao.visible = true; entrar('noite'); controle(true);
+  som.tambores(); await espera(2300);
+  Object.assign(jog, { x: fx, z: fz, vx: 0, vz: 0, pit: -.05, yaw: Math.atan2(fx - pedra.x, fz - pedra.z) }); J.camera = 'jogador'; entrar('conta3'); controle(true);
 }
 
 // ---------- fechamento: a noite do mito
 async function anoitecer() {
   ui.objetivo(''); J.alvo = null;
-  await escuro(['A noite chegou.', 'O grupo se reuniu em volta do fogo.'], () => { mundo.definirHora(J.hora = J.horaAlvo = 2); camp.brilho = 1.9; mao.visible = false; J.sentado = true; Object.assign(jog, { x: .5, z: 3.1, vx: 0, vz: 0, olhos: 1.05, yaw: 0, pit: -.08 }); });
-  await olharPessoa(camp.anciao); await ui.falar('Ancião', falas.noite); J.conversa = null; const partes = [], ceuY = jog.y + 24;
+  await escuro(['A noite chegou.', 'O grupo se reuniu em volta do fogo.'], () => { mundo.definirHora(J.hora = J.horaAlvo = 2); camp.brilho = 1.9; J.mao = false; J.camera = 'jogador'; lente.k = 0; J.sentado = true; Object.assign(jog, { x: .5, z: 3.1, vx: 0, vz: 0, olhos: 1.05, yaw: 0, pit: -.08 }); });
+  await aproximar(); await dizer(falas.noite); await afastar(); J.conversa = null; const partes = [], ceuY = jog.y + 24;
   for (const p of mito) {
     const i = await ui.escolher(p.pergunta, p.partes.map(x => x[0]), { sobre: 'Criem o mito de origem do povo' }), e = p.partes[i]; ui.fecharPainel(); partes.push(e[1]);
     await olharPara(0, ceuY, jog.z - 40, 1300); if (p.guia) { mundo.constelar(e[2]); for (let k = 0; k < 6; k++) { som.estrela(); await espera(420); } } else som.estrela();
     await ui.falar(J.povo, [e[1]]);
   }
   const livre = await ui.escrever('Como termina essa história?', 'Se quiserem, escrevam o final com as palavras da dupla. Não usem nomes de vocês.', 160); if (livre) { partes.push(livre); await espera(300); som.estrela(); await ui.falar(J.povo, [livre]); }
-  J.mito = partes; guardarCarta('mito'); await desafio(perguntasMito, 1, 1, 'História', 'memoria');
-  await olharPessoa(camp.anciao); await ui.falar('Ancião', nomear(falas.fim)); som.tambores(); if (!J.selos.includes('religiosidade')) J.selos.push('religiosidade'); J.sentado = false; entrar('fim'); painelFinal();
+  J.mito = partes; guardarCarta('mito'); await desafio(perguntasMito, 1, 1, 0);
+  enquadrar('fala'); await dizer(nomear(falas.fim)); await afastar(); som.tambores(); if (!J.selos.includes('religiosidade')) J.selos.push('religiosidade'); J.sentado = false; entrar('fim'); painelFinal();
 }
 function painelFinal() {
   ui.livre(c => {
-    c.append(el('p', 'Jornada 1 concluída', 'nota'), el('h2', 'Seu povo já tem uma origem')); c.append(ui.ficha(J), ui.selos(J.selos, true), el('p', `${J.selos.length} de 20 selos. Mostrem a ficha aos professores: ela é o produto da semana 1.`, 'nota'));
+    c.append(el('p', 'Jornada 1 concluída', 'nota'), el('h2', 'Seu povo já tem uma origem')); c.append(ui.ficha(J), ui.colar(J.contas), ui.selos(J.selos, true), el('p', `${J.selos.length} de 20 selos. Mostrem a ficha aos professores: ela é o produto da semana 1.`, 'nota'));
     const l = el('ul', null, 'resumo'); [['Memória', J.memoria], ['Território', J.territorio], ['Código', J.codigo]].forEach(([n, v]) => { const i = el('li'); i.append(el('b', v), el('span', n)); l.append(i); }); c.append(l);
-    const a = el('button', 'Continuar explorando', 'cheio'), b = el('button', 'Voltar ao início', 'vazio'); a.onclick = () => { ui.fecharPainel(); mundo.constelar(null); mao.visible = true; controle(true); ui.aviso('A ficha fica guardada no diário do povo.', 4000); }; b.onclick = () => location.reload(); c.append(a, b);
+    const a = el('button', 'Continuar explorando', 'cheio'), b = el('button', 'Voltar ao início', 'vazio'); a.onclick = () => { ui.fecharPainel(); mundo.constelar(null); J.mao = true; controle(true); ui.aviso('A ficha fica guardada no diário do povo.', 4000); }; b.onclick = () => location.reload(); c.append(a, b);
   });
 }
 
@@ -312,13 +345,13 @@ function quadro(agora) {
   requestAnimationFrame(quadro); if (document.hidden) { antes = agora; return; }
   const bruto = (agora - antes) / 1000, dt = Math.min(.05, bruto); antes = agora; tempo += dt;
   if (Math.abs(J.horaAlvo - J.hora) > .0005) { const passo = dt * .022; J.hora += Math.sign(J.horaAlvo - J.hora) * Math.min(passo, Math.abs(J.horaAlvo - J.hora)); mundo.definirHora(J.hora); }
-  mover(dt);
+  mover(dt); focar(dt);
   if (J.camera === 'titulo') { cam.position.set(3.2 + Math.sin(tempo * .09) * .5, altura(3, 7) + 1.75, 7.2); cam.rotation.set(-.035, .3 + Math.sin(tempo * .07) * .05, 0); }
-  else if (J.camera === 'jogador') { const b = J.suave ? 0 : Math.min(1, Math.hypot(jog.vx, jog.vz) / 3); cam.position.set(jog.x, jog.y + Math.sin(jog.passo * 6.283) * .022 * b, jog.z); cam.rotation.set(jog.pit, jog.yaw, 0); mao.position.y = -.24 + Math.sin(jog.passo * 6.283) * .008 * b; if (golpe > 0) { golpe = Math.max(0, golpe - dt * 3); mao.rotation.x = -Math.sin(golpe * 3.14) * .7; } }
+  else if (J.camera === 'jogador') { const b = J.suave ? 0 : Math.min(1, Math.hypot(jog.vx, jog.vz) / 3); cam.position.set(jog.x, jog.y + Math.sin(jog.passo * 6.283) * .022 * b, jog.z); cam.rotation.set(jog.pit, jog.yaw, 0); mao.position.y = -.27 + Math.sin(jog.passo * 6.283) * .008 * b; if (golpe > 0) { golpe = Math.max(0, golpe - dt * 3); mao.rotation.x = -Math.sin(golpe * 3.14) * .7; } }
   else { voo.t = Math.min(1, voo.t + dt / voo.dur); const k = voo.t < .5 ? 4 * voo.t ** 3 : 1 - (-2 * voo.t + 2) ** 3 / 2; cam.position.lerpVectors(voo.de.p, voo.ate.p, k); cam.quaternion.copy(voo.de.q).slerp(voo.ate.q, k); }
   itens.forEach(i => { if (i.vivo) { const s = 1 + Math.sin(tempo * 3) * .06; i.o.userData.anel.scale.set(s, 1, s); i.o.userData.anel.material.opacity = .55 + .3 * Math.sin(tempo * 3); } });
   if (J.etapa === 'colher' && Math.floor(tempo * 2) !== Math.floor((tempo - dt) * 2)) proximo();
-  mundo.atualizar(dt, tempo, cam, render); camp.atualizar(dt, tempo, jog, J.conversa); ambiente(dt, tempo, Math.hypot(jog.x, jog.z), distRio(jog.x, jog.z), J.hora);
+  mundo.atualizar(dt, tempo, cam, render); camp.atualizar(dt, tempo, J.camera === 'jogador' ? jog : cam.position, J.conversa, cam); mao.visible = J.mao && J.camera === 'jogador'; const livre = ctl.ativo && !!J.povo; camp.obs.forEach(o => o.brilho.visible = livre && !J.vistos.includes(o.id)); ambiente(dt, tempo, Math.hypot(jog.x, jog.z), distRio(jog.x, jog.z), J.hora);
   observar(dt); acharAcao(); render.render(cena, cam); marcador();
   if (auto && J.etapa !== 'titulo') { soma += bruto; if (++quadros >= 70) { const m = soma / quadros; if (m > .031 && nivel < niveis.length - 1) { nivel++; aplicarNivel(); } soma = quadros = 0; } }
 }
@@ -335,4 +368,4 @@ $('#ver-jornadas').onclick = () => ui.livre(c => {
   c.append(el('h2', 'As oito jornadas')); const l = el('ol', null, 'jornadas'); jornadas.forEach(([n, q], i) => { const li = el('li', null, i ? '' : 'atual'), d = el('div'); d.append(el('strong', n), el('p', q)); li.append(el('b', i + 1), d, el('em', i ? 'Em breve' : salvo?.etapa === 'fim' ? 'Concluída' : 'Disponível')); l.append(li); }); c.append(l);
   const b = el('button', 'Voltar', 'cheio'); b.onclick = ui.fecharPainel; c.append(b);
 });
-window.jogo = { VISTAS, COLINA, pedra, J, jog, ctl, camp, lugar, render, mundo, avaliar, itens, DIG, nivel: v => { auto = false; nivel = v; aplicarNivel(); } };   // para testes
+window.jogo = { VISTAS, COLINA, pedra, J, jog, ctl, camp, lugar, render, mundo, avaliar, itens, DIG, enquadrar, aproximar, afastar, cam, lente, nivel: v => { auto = false; nivel = v; aplicarNivel(); } };   // para testes

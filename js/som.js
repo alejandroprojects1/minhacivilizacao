@@ -22,6 +22,8 @@ export const som = {
   acerto: () => [392, 494, 587, 784].forEach((f, i) => nota(f, .4, .12, { tipo: 'triangle', em: i * .09 })),
   tambores: () => [[0, 92, .7], [.32, 92, .45], [.48, 140, .4], [.8, 92, .7], [1.12, 140, .4], [1.28, 140, .4], [1.6, 82, .85]].forEach(([t, f, v]) => tambor(f, v, t)),
   pincel: () => sopro(1900 + Math.random() * 500, .07, .1), estrela: () => { const f = [784, 880, 988, 1175][Math.floor(Math.random() * 4)]; nota(f, 1.4, .045, { ataque: .05 }); nota(f * 1.5, 1.6, .02, { ataque: .1, em: .1 }); },
+  voz: () => { const f = 96 + Math.random() * 38; nota(f, .13, .05, { tipo: 'triangle', ate: f * (.86 + Math.random() * .3), ataque: .02 }); sopro(420 + Math.random() * 380, .1, .035); },
+  conta: () => { sopro(3400, .05, .2); [659, 988].forEach((f, i) => nota(f, .3, .09, { tipo: 'triangle', em: i * .1 })); },
   bater: () => tambor(170 + Math.random() * 60, .3, 0)
 };
 export function ambiente(dt, tempo, distFogo, distRio, hora) {

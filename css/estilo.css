@@ -58,3 +58,14 @@ textarea{font:inherit;width:100%;background:#fdf1da;color:#2a0e10;border:0;borde
 @media(max-height:430px){.mapa svg{max-height:calc(100vh - 92px)}#painel .corpo.largo{width:min(800px,100%);gap:18px;align-items:start}.mapa-t{gap:7px}.mapa-t p{line-height:1.3}.lado-p{gap:8px;justify-content:start}.lado-p h2{font-size:20px}.codigo{min-height:0}#missao{top:20%}.selo{width:84px}.selo svg{width:62px}#aviso{bottom:auto;top:calc(84px + var(--c))}.ajustes{grid-template-columns:1fr 1fr}#painel .corpo{padding:15px 20px;gap:9px;width:min(700px,100%)}#painel h2{font-size:21px}.opcoes{gap:7px}.opcoes button{padding:9px 14px}#fala{font-size:17px}#conversa{padding:11px 18px 10px}.carta{padding:8px 14px 8px 8px;grid-template-columns:78px 1fr}.carta p{font-size:15px;line-height:1.32}#escavar{gap:6px}label{font-size:22px}}
 @media(prefers-reduced-motion:reduce){#marca svg,#objetivo.novo,.sobe,#painel .corpo,.selo.novo svg{animation:none}}
 .premios{display:flex;flex-wrap:wrap;gap:14px 30px;align-items:center}
+
+/* perguntas do ancião: ele aparece de um lado, e o painel fica do outro */
+#painel.ronda{background:linear-gradient(90deg,rgba(18,5,10,0) 30%,rgba(18,5,10,.5) 62%);place-items:center end}
+#painel.ronda .corpo{width:min(520px,56vw);background:rgba(52,15,22,.94);gap:12px;padding:18px 20px}#painel.ronda h2{font-size:clamp(20px,2.5vw,26px);line-height:1.18}
+.topo-r{display:flex;justify-content:space-between;align-items:center;gap:14px}.topo-r .nota{flex:1}.colar svg{display:block;height:38px;max-width:100%}.colar .nova{animation:carimbo .6s cubic-bezier(.2,1.6,.4,1) both}
+.opcoes .sim,.opcoes .nao{opacity:1}.opcoes .sim{background:#2f6a3c}.opcoes .nao{background:#7a3a2a}.resposta{display:grid;gap:5px}.resposta h3{font-size:21px}.pista{border-radius:12px;background:#6e3a1c;padding:10px 14px}.vistos{list-style:none;margin:0;padding:0;display:grid;gap:9px}.vistos li{display:grid}.vistos span{font-size:16px;line-height:1.4}
+@media(orientation:portrait){#painel.ronda{place-items:end center;background:linear-gradient(180deg,rgba(18,5,10,0) 34%,rgba(18,5,10,.55) 60%)}#painel.ronda .corpo{width:min(560px,100%);max-height:66%}}
+@media(max-height:430px){#painel.ronda .corpo{width:min(480px,57vw);padding:12px 16px;gap:8px}#painel.ronda h2{font-size:18.5px}#painel.ronda .opcoes button{min-height:44px;padding:7px 13px;font-size:16px;line-height:1.22}.colar svg{height:30px}.topo-r .nota{font-size:14px;line-height:1.2}#painel.ronda .vazio{min-height:44px;padding:6px 13px}.resposta p,.pista{font-size:16px;line-height:1.35}}
+@media(prefers-reduced-motion:reduce){.colar .nova{animation:none}}
+#painel.ronda .corpo>.vazio{position:sticky;bottom:0;background:#34101a}#painel.ronda .pista{scroll-margin-bottom:14px}
+#painel.ronda .resposta~.cheio{position:sticky;bottom:0}

@@ -1,23 +1,25 @@
 // Painéis: conversa, perguntas, cartas, objetivo e avisos
 import { som } from './som.js';
 import { mapa } from './mapa-africa.js';
-import { regioes, selos } from './conteudo.js';
+import { regioes, selos, observar } from './conteudo.js';
 import { pintura } from './simbolo.js';
 const $ = s => document.querySelector(s);
 const el = (tag, txt, cls) => { const e = document.createElement(tag); if (txt != null) e.textContent = txt; if (cls) e.className = cls; return e; };
 export const ui = { $, el };
 
 // conversa: mostra as falas uma a uma
-ui.falar = (nome, linhas) => new Promise(fim => {
+ui.aoFalar = () => {};   // avisa o cenário quando alguém começa e termina de falar
+ui.falar = (nome, linhas, voz = false) => new Promise(fim => {
   const cx = $('#conversa'), tx = $('#fala'), bt = $('#seguir'); $('#quem').textContent = nome; cx.hidden = false; let i = 0, n = 0, rel;
-  const mostrar = () => { n = 0; clearInterval(rel); rel = setInterval(() => { n += 2; tx.textContent = linhas[i].slice(0, n); if (n >= linhas[i].length) clearInterval(rel); }, 26); };
-  const avancar = () => { if (n < linhas[i].length) { n = 999; clearInterval(rel); tx.textContent = linhas[i]; return; } som.toque(); if (++i >= linhas.length) { cx.hidden = true; cx.onclick = null; removeEventListener('keydown', tecla); fim(); } else mostrar(); };
+  const calar = () => { clearInterval(rel); ui.aoFalar(false); };
+  const mostrar = () => { n = 0; clearInterval(rel); ui.aoFalar(true); let q = 0; rel = setInterval(() => { n += 2; tx.textContent = linhas[i].slice(0, n); if (voz && q++ % 5 === 0) som.voz(); if (n >= linhas[i].length) calar(); }, 26); };
+  const avancar = () => { if (n < linhas[i].length) { n = 999; calar(); tx.textContent = linhas[i]; return; } som.toque(); if (++i >= linhas.length) { cx.hidden = true; cx.onclick = null; removeEventListener('keydown', tecla); fim(); } else mostrar(); };
   const tecla = e => { if (e.repeat || (e.code !== 'KeyE' && e.target.tagName === 'BUTTON')) return; if (/^(KeyE|Enter|Space)$/.test(e.code)) { e.preventDefault(); avancar(); } };
   cx.onclick = avancar; setTimeout(() => addEventListener('keydown', tecla), 60); mostrar(); bt.focus({ preventScroll: true });
 });
 
-const abrirPainel = (largo = false) => { const p = $('#painel'), c = $('#painel .corpo'); c.classList.toggle('largo', largo); c.replaceChildren(); p.hidden = false; c.scrollTop = 0; return c; };
-ui.fecharPainel = () => { $('#painel').hidden = true; };
+const abrirPainel = (largo = false) => { const p = $('#painel'), c = $('#painel .corpo'); c.classList.toggle('largo', largo); p.classList.remove('ronda'); c.replaceChildren(); p.hidden = false; c.scrollTop = 0; return c; };
+ui.fecharPainel = () => { $('#painel').hidden = true; ui.aoFalar(false); };
 
 ui.pedirNome = () => new Promise(fim => {
   const c = abrirPainel(), f = el('form'); const lb = el('label', 'Qual é o nome do seu povo?'), inp = el('input'), b = el('button', 'Este é o nosso nome', 'cheio');
@@ -29,6 +31,24 @@ ui.pedirNome = () => new Promise(fim => {
 ui.escolher = (titulo, opcoes, { sobre = null, fora = [] } = {}) => new Promise(fim => {
   const c = abrirPainel(); if (sobre) c.append(el('p', sobre, 'nota')); c.append(el('h2', titulo)); const g = el('div', null, 'opcoes');
   opcoes.forEach((o, i) => { const b = el('button', o); if (fora.includes(i)) b.disabled = true; b.onclick = () => { som.toque(); fim(i); }; g.append(b); }); c.append(g);
+});
+// colar do conhecimento: uma conta para cada saber (0 História, 1 Geografia, 2 Inclusão Digital, 3 olhar atento)
+const CONTAS = ['#d8572c', '#35a08e', '#6f92e6', '#f6ecd9'], TOTAL = 8;
+ui.colar = (contas, nova = false) => {
+  const c = contas.filter(x => x < 3), n = TOTAL, extra = contas.includes(3), W = 26 * n + 20, P = i => { const t = (i + .5) / n; return [10 + t * (W - 20), 9 + Math.sin(t * Math.PI) * 20]; };
+  const d = el('div', null, 'colar'); d.setAttribute('role', 'img'); d.setAttribute('aria-label', `Colar do conhecimento: ${c.length} de ${n} contas${extra ? ' e uma concha' : ''}`);
+  d.innerHTML = `<svg viewBox="0 0 ${W} ${extra ? 52 : 42}" aria-hidden="true"><path d="M2 3Q${W / 2} 57 ${W - 2} 3" fill="none" stroke="#c99a63" stroke-width="2.5"/>${Array.from({ length: n }, (_, i) => { const [x, y] = P(i); return i < c.length ? `<g class="${nova && i === c.length - 1 ? 'nova' : ''}" style="transform-origin:${x}px ${y}px"><circle cx="${x}" cy="${y}" r="10" fill="${CONTAS[c[i]]}"/><circle cx="${x - 3}" cy="${y - 3.5}" r="2.6" fill="#fff" opacity=".55"/></g>` : `<circle cx="${x}" cy="${y}" r="7" fill="#3d1319" stroke="#a5714f" stroke-width="2"/>`; }).join('')}${extra ? `<path d="M${W / 2} 36c-7 4-7 12 0 15 7-3 7-11 0-15z" fill="${CONTAS[3]}"/>` : ''}</svg>`; return d;
+};
+// pergunta do ancião: ele fica à vista, e o painel ocupa só um lado da tela
+// julgar(i) devolve { certo, titulo, texto, botao }
+ui.perguntar = ({ sobre, pergunta, opcoes, fora = [], dica = '', contas }, julgar) => new Promise(fim => {
+  const c = abrirPainel(); $('#painel').classList.add('ronda'); const topo = el('div', null, 'topo-r'), h = el('h2', pergunta), g = el('div', null, 'opcoes'), pista = el('p', null, 'pista'), bp = el('button', 'Pedir uma pista', 'vazio'); let colar = ui.colar(contas()); topo.append(el('p', sobre, 'nota'), colar); pista.hidden = true; pista.setAttribute('role', 'status');
+  const falar = t => { ui.aoFalar(true); let n = Math.min(18, Math.ceil(t.length / 8)); const id = setInterval(() => { if (c.contains(h) && n-- > 0) som.voz(); else { clearInterval(id); ui.aoFalar(false); } }, 150); };
+  opcoes.forEach((o, i) => { const b = el('button', o); if (fora.includes(i)) b.disabled = true; b.onclick = () => {
+    const r = julgar(i); [...g.children].forEach(x => { if (x !== b) x.remove(); }); b.disabled = true; b.classList.add(r.certo ? 'sim' : 'nao'); bp.remove(); pista.remove(); if (r.certo) { const novo = ui.colar(contas(), true); colar.replaceWith(novo); colar = novo; som.acerto(); som.conta(); } else som.erro();
+    const d = el('div', null, 'resposta'), ok = el('button', r.botao, 'cheio'); d.setAttribute('role', 'status'); d.append(el('h3', r.titulo, r.certo ? 'certo' : 'tente'), el('p', r.texto)); ok.onclick = () => { som.toque(); ui.fecharPainel(); fim(i); }; c.append(d, ok); ok.focus({ preventScroll: true }); c.scrollTop = 0;
+  }; g.append(b); });
+  bp.onclick = () => { bp.remove(); pista.textContent = dica; pista.hidden = false; pista.scrollIntoView({ block: 'nearest' }); som.toque(); falar(dica); }; c.append(topo, h, g, pista); if (dica) c.append(bp); falar(pergunta);
 });
 ui.retorno = (certo, titulo, texto, botao = 'Continuar') => new Promise(fim => {
   const c = abrirPainel(); c.append(el('h2', titulo, certo ? 'certo' : 'tente'), el('p', texto)); const b = el('button', botao, 'cheio'); b.onclick = () => { som.toque(); ui.fecharPainel(); fim(); }; c.append(b); b.focus({ preventScroll: true }); certo ? som.acerto() : som.erro();
@@ -61,11 +81,14 @@ ui.ficha = J => {
 ui.diario = (J, cartas) => new Promise(fim => {
   const c = abrirPainel(); c.append(el('h2', 'Diário do povo')); if (J.povo) c.append(ui.ficha(J));
   c.append(el('h3', `Selos: ${J.selos.length} de 20`)); if (J.selos.length) c.append(fileiraSelos(J.selos)); else c.append(el('p', 'Os selos chegam na terceira missão.', 'nota'));
+  c.append(el('h3', 'Colar do conhecimento'), ui.colar(J.contas), el('p', 'Cada conta é uma pergunta do ancião que vocês acertaram.', 'nota'));
   c.append(el('h3', 'Descobertas')); if (!J.album.length) c.append(el('p', 'Ainda não há nenhuma. Explore o lugar e converse com as pessoas.', 'nota')); J.album.forEach(id => c.append(carta(id, cartas[id])));
+  const tot = Object.keys(observar).length; c.append(el('h3', `Olhar atento: ${J.vistos.length} de ${tot}`)); if (!J.vistos.length) c.append(el('p', 'Cheguem perto do que brilha no acampamento para observar.', 'nota'));
+  const lv = el('ul', null, 'vistos'); J.vistos.forEach(i => { const li = el('li'); li.append(el('b', observar[i].nome), el('span', observar[i].saber)); lv.append(li); }); if (J.vistos.length) c.append(lv);
   const b = el('button', 'Voltar ao jogo', 'cheio'); b.onclick = () => { ui.fecharPainel(); fim(); }; c.append(b);
 });
-ui.missaoCompleta = (n, m, premios, novos, salvo) => new Promise(fim => {
-  const c = abrirPainel(); c.append(el('p', `Missão ${n} de 3 concluída`, 'nota'), el('h2', m.nome, 'certo'), el('p', m.resumo)); const f = el('div', null, 'premios'), l = el('ul', null, 'resumo'); if (novos.length) f.append(fileiraSelos(novos, true)); c.append(f); premios.forEach(([r, v]) => { const i = el('li'); i.append(el('b', '+' + v), el('span', r)); l.append(i); }); f.append(l); if (salvo) c.append(el('p', 'Progresso salvo neste aparelho. Dá para parar aqui e continuar depois.', 'nota'));
+ui.missaoCompleta = (n, m, premios, novos, salvo, contas) => new Promise(fim => {
+  const c = abrirPainel(); c.append(el('p', `Missão ${n} de 3 concluída`, 'nota'), el('h2', m.nome, 'certo'), el('p', m.resumo)); const f = el('div', null, 'premios'), l = el('ul', null, 'resumo'); if (novos.length) f.append(fileiraSelos(novos, true)); c.append(f); premios.forEach(([r, v]) => { const i = el('li'); i.append(el('b', '+' + v), el('span', r)); l.append(i); }); f.append(l); c.append(ui.colar(contas)); if (salvo) c.append(el('p', 'Progresso salvo neste aparelho. Dá para parar aqui e continuar depois.', 'nota'));
   const b = el('button', 'Continuar a jornada', 'cheio'); b.onclick = () => { som.toque(); ui.fecharPainel(); fim(); }; c.append(b); som.acerto();
 });
 ui.selos = fileiraSelos;

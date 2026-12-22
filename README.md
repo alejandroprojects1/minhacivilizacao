@@ -1,6 +1,6 @@
 # Minha Civilização
 
-Jogo educativo em 3D, em primeira pessoa, para o 6º ano. Integra História, Geografia e Inclusão Digital. Esta versão traz a Jornada 1, Origem, que corresponde à semana 1 do projeto: três missões, uma por disciplina, e o mito de origem contado à noite. O ancião é o guardião do conhecimento: é ele quem faz as perguntas, dá pistas e entrega uma conta do colar a cada acerto. O produto final é a ficha de identidade do povo.
+Jogo educativo em 3D, em primeira pessoa, para o 6º ano. Integra História, Geografia e Inclusão Digital. Esta versão traz a Jornada 1, Origem, que corresponde à semana 1 do projeto. Ela tem cinco etapas: três missões, uma por disciplina; o Olhar atento, em que uma luz guia a dupla por sete detalhes do lugar; e a noite do mito, que encerra a jornada. O ancião é o guardião do conhecimento: é ele quem faz as perguntas, dá pistas e entrega uma conta do colar a cada acerto. O produto final é a ficha de identidade do povo.
 
 O progresso fica salvo só no navegador do aparelho. O jogo não pede nome de estudante e não envia dados.
 

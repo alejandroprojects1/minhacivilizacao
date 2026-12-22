@@ -95,14 +95,19 @@ export function criarAcampamento(cena, mundo) {
   mundo.sombras([...gente.map(g => ({ x: g.position.x, z: g.position.z, r: .75 })), { x: 0, z: 0, r: 1.25 }, { x: 2.45, z: 1.15, r: 1.1 }, { x: 2.9, z: -2.5, r: .55 }, { x: 3.5, z: 2.9, r: .8 }, { x: -10.6, z: -.9, r: 1.7 }, { x: 25, z: -1, r: 4.2 }, { x: -.8, z: 5.4, r: .95 }]);
   // brilho em cima do que ainda não foi observado
   const tb = mancha('255,226,150'); obs.forEach((o, i) => { const s = new T.Sprite(new T.SpriteMaterial({ map: tb, color: '#ffe6a6', transparent: true, depthWrite: false, blending: T.AdditiveBlending, fog: false })); s.position.set(o.x, altura(o.x, o.z) + o.h, o.z); s.userData.f = i; s.visible = false; s.renderOrder = 7; cena.add(s); o.brilho = s; });
+  // coluna de luz que mostra, de longe, o próximo detalhe
+  const farol = new T.Mesh(new T.CylinderGeometry(.42, .62, 9, 28, 1, true).translate(0, 4.5, 0), new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending, uniforms: { uT: { value: 0 } }, vertexShader: 'varying vec2 vU;varying float vB;void main(){vU=uv;vec4 p=modelViewMatrix*vec4(position,1.);vB=abs(dot(normalize(normalMatrix*normal),normalize(-p.xyz)));gl_Position=projectionMatrix*p;}', fragmentShader: 'varying vec2 vU;varying float vB;uniform float uT;void main(){float a=pow(1.-vU.y,1.6)*smoothstep(0.,.75,vB)*(.42+.1*sin(uT*2.6)+.08*sin(vU.y*26.-uT*3.));gl_FragColor=vec4(vec3(1.,.8,.4)*a,a);}' }));
+  const roda = new T.Mesh(new T.RingGeometry(.9, 1, 48).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: '#ffd98a', transparent: true, opacity: .8, depthWrite: false, depthTest: false })); farol.add(roda); roda.position.y = .12; farol.visible = false; farol.renderOrder = roda.renderOrder = 7; cena.add(farol);
 
   return {
-    gente, anciao, luz, obs, brilho: 1, humor: null, fala: false,
+    apontar(o) { farol.visible = !!o; if (o) { farol.position.set(o.x, altura(o.x, o.z), o.z); const k = { baoba: 3, cupinzeiro: 1.5, fogo: 1.2 }[o.id] || 1; farol.scale.set(k, 1, k); } },
+    gente, anciao, luz, obs, farol, brilho: 1, humor: null, fala: false,
     // humor: 'feliz', 'nao' ou nulo; fala: quem está de boca aberta agora
     atualizar(dt, t, jog, atento, cam) {
       fogo.atualizar(dt, t, cam.position, this.brilho); brasa.material.opacity = .75 + .2 * Math.sin(t * 5);
       luz.intensity = (8 + Math.sin(t * 11) * 1 + Math.sin(t * 27) * .8) * this.brilho;
       fv.forEach((f, i) => { f.v = (f.v + dt * .38 * f.k) % 1; fp.set([Math.cos(f.a + f.v * 3) * .22 * (1 + f.v), y0 + .3 + f.v * 2.5, Math.sin(f.a + f.v * 3) * .22 * (1 + f.v)], i * 3); }); fag.geometry.attributes.position.needsUpdate = true;
+      farol.material.uniforms.uT.value = t; roda.material.opacity = .55 + .3 * Math.sin(t * 2.6);
       for (const o of obs) if (o.brilho.visible) o.brilho.scale.setScalar(.26 + .07 * Math.sin(t * 2.6 + o.brilho.userData.f));
       for (const g of gente) {
         const u = g.userData, dx = jog.x - g.position.x, dz = jog.z - g.position.z, d = Math.hypot(dx, dz), perto = Math.hypot(cam.position.x - g.position.x, cam.position.z - g.position.z) < 16, falando = atento === g && this.fala, humor = atento === g ? this.humor : null; if (!perto) continue;

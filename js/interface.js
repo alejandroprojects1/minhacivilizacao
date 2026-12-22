@@ -1,7 +1,7 @@
 // Painéis: conversa, perguntas, cartas, objetivo e avisos
 import { som } from './som.js';
 import { mapa } from './mapa-africa.js';
-import { regioes, selos, observar } from './conteudo.js';
+import { regioes, selos, observar, etapasDaJornada } from './conteudo.js';
 import { pintura } from './simbolo.js';
 const $ = s => document.querySelector(s);
 const el = (tag, txt, cls) => { const e = document.createElement(tag); if (txt != null) e.textContent = txt; if (cls) e.className = cls; return e; };
@@ -80,19 +80,27 @@ ui.ficha = J => {
 };
 ui.diario = (J, cartas) => new Promise(fim => {
   const c = abrirPainel(); c.append(el('h2', 'Diário do povo')); if (J.povo) c.append(ui.ficha(J));
-  c.append(el('h3', `Selos: ${J.selos.length} de 20`)); if (J.selos.length) c.append(fileiraSelos(J.selos)); else c.append(el('p', 'Os selos chegam na terceira missão.', 'nota'));
+  c.append(el('h3', `Selos: ${J.selos.length} de 20`)); if (J.selos.length) c.append(fileiraSelos(J.selos)); else c.append(el('p', 'Os selos chegam na etapa 3.', 'nota'));
   c.append(el('h3', 'Colar do conhecimento'), ui.colar(J.contas), el('p', 'Cada conta é uma pergunta do ancião que vocês acertaram.', 'nota'));
   c.append(el('h3', 'Descobertas')); if (!J.album.length) c.append(el('p', 'Ainda não há nenhuma. Explore o lugar e converse com as pessoas.', 'nota')); J.album.forEach(id => c.append(carta(id, cartas[id])));
-  const tot = Object.keys(observar).length; c.append(el('h3', `Olhar atento: ${J.vistos.length} de ${tot}`)); if (!J.vistos.length) c.append(el('p', 'Cheguem perto do que brilha no acampamento para observar.', 'nota'));
+  const tot = Object.keys(observar).length; c.append(el('h3', `Olhar atento: ${J.vistos.length} de ${tot}`)); if (!J.vistos.length) c.append(el('p', 'Na etapa 4, o ancião vai pedir que vocês observem sete detalhes.', 'nota'));
   const lv = el('ul', null, 'vistos'); J.vistos.forEach(i => { const li = el('li'); li.append(el('b', observar[i].nome), el('span', observar[i].saber)); lv.append(li); }); if (J.vistos.length) c.append(lv);
   const b = el('button', 'Voltar ao jogo', 'cheio'); b.onclick = () => { ui.fecharPainel(); fim(); }; c.append(b);
 });
+// lista dos cinco passos: "atual" vai de 1 a 5; 6 quer dizer que a jornada terminou
+ui.trilha = atual => { const l = el('ol', null, 'trilha'); etapasDaJornada.forEach(([n, q], i) => { const e = i + 1 < atual ? 'feita' : i + 1 === atual ? 'agora' : '', li = el('li', null, e), d = el('div'); d.append(el('strong', n), el('p', q)); li.append(el('b', e === 'feita' ? '✓' : i + 1), d); if (e) li.append(el('em', e === 'feita' ? 'Concluída' : 'Agora')); l.append(li); }); return l; };
+ui.passo = n => { document.querySelectorAll('#obj-p i').forEach((e, i) => e.className = i + 1 < n ? 'feita' : i + 1 === n ? 'agora' : ''); };
+ui.caminho = (atual, titulo, nota, botao, vistos = null) => new Promise(fim => {
+  const c = abrirPainel(); c.append(el('h2', titulo), el('p', nota), ui.trilha(atual)); if (vistos) c.append(ui.detalhes(vistos));
+  const b = el('button', botao, 'cheio'); b.onclick = () => { som.toque(); ui.fecharPainel(); fim(); }; c.append(b); if (atual > 1) c.querySelector('.agora')?.scrollIntoView({ block: 'nearest' });
+});
+ui.detalhes = vistos => { const d = el('div'), l = el('ul', null, 'checar'); Object.entries(observar).forEach(([i, o]) => { const ok = vistos.includes(i); l.append(el('li', `${ok ? '✓' : '○'} ${o.nome}`, ok ? 'feita' : '')); }); d.append(el('h3', `Detalhes observados: ${vistos.length} de ${Object.keys(observar).length}`), l); return d; };
 ui.missaoCompleta = (n, m, premios, novos, salvo, contas) => new Promise(fim => {
-  const c = abrirPainel(); c.append(el('p', `Missão ${n} de 3 concluída`, 'nota'), el('h2', m.nome, 'certo'), el('p', m.resumo)); const f = el('div', null, 'premios'), l = el('ul', null, 'resumo'); if (novos.length) f.append(fileiraSelos(novos, true)); c.append(f); premios.forEach(([r, v]) => { const i = el('li'); i.append(el('b', '+' + v), el('span', r)); l.append(i); }); f.append(l); c.append(ui.colar(contas)); if (salvo) c.append(el('p', 'Progresso salvo neste aparelho. Dá para parar aqui e continuar depois.', 'nota'));
-  const b = el('button', 'Continuar a jornada', 'cheio'); b.onclick = () => { som.toque(); ui.fecharPainel(); fim(); }; c.append(b); som.acerto();
+  const c = abrirPainel(); c.append(el('p', `Etapa ${n} de 5 concluída`, 'nota'), el('h2', m.nome, 'certo'), el('p', m.resumo)); const f = el('div', null, 'premios'), l = el('ul', null, 'resumo'); if (novos.length) f.append(fileiraSelos(novos, true)); c.append(f); premios.forEach(([r, v]) => { const i = el('li'); i.append(el('b', '+' + v), el('span', r)); l.append(i); }); f.append(l); c.append(ui.colar(contas)); if (salvo) c.append(el('p', 'Progresso salvo neste aparelho. Dá para parar aqui e continuar depois.', 'nota'));
+  const b = el('button', `Ir para a etapa ${n + 1}: ${etapasDaJornada[n][0]}`, 'cheio'); b.onclick = () => { som.toque(); ui.fecharPainel(); fim(); }; c.append(b); som.acerto();
 });
 ui.selos = fileiraSelos;
-let rm; ui.missao = (n, m) => { const e = $('#missao'); $('#aviso').classList.remove('on'); $('#missao b').textContent = m.nome; $('#missao span').textContent = `Missão ${n} de 3: ${m.disciplina}`; e.classList.add('on'); clearTimeout(rm); rm = setTimeout(() => e.classList.remove('on'), 4200); };
+let rm; ui.missao = (n, m) => { const e = $('#missao'); $('#aviso').classList.remove('on'); $('#missao b').textContent = m.nome; $('#missao span').textContent = `Etapa ${n} de 5: ${m.disciplina}`; e.classList.add('on'); clearTimeout(rm); rm = setTimeout(() => e.classList.remove('on'), 4200); };
 
 // mapa físico da África com as quatro regiões; devolve a região escolhida
 ui.mapa = (titulo, sobre, botao, fora = []) => new Promise(fim => {

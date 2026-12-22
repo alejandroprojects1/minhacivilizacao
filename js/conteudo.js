@@ -35,6 +35,11 @@ export const falas = {
     'Às vezes, sonho com gente de um tempo muito distante, que carrega pedras de luz cheias de desenhos.',
     'Acho que o que você aprendeu na pedra também serve para elas. Vamos ver.'
   ],
+  olhar: [
+    'Você já sabe escavar, ler a terra e ler a pedra. Falta treinar o olhar.',
+    'Há sete detalhes neste lugar que contam como nós vivemos. Uma luz vai mostrar cada um deles.',
+    'Siga a luz, chegue perto e observe. Depois do sétimo, volte aqui: a noite vai fechar esta jornada.'
+  ],
   // o que ele diz logo depois de cada resposta
   acertou: ['Isso mesmo!', 'Muito bem!', 'Você escuta com atenção.', 'Uma conta para o seu colar!'],
   errou: ['Ainda não.', 'Pense comigo mais uma vez.', 'Não foi desta vez.'],
@@ -60,7 +65,8 @@ export const falas = {
     mirante: 'Suba a colina, do lado esquerdo do acampamento. De lá se vê longe.',
     colher: 'Procure os galhos embaixo das acácias e o capim alto, já seco.',
     pedra: 'A pedra grande está aqui perto, do lado do rio.',
-    fim: 'Descanse. Amanhã, a caminhada começa cedo.'
+    olhar: 'Procure a luz no chão e vá até ela. A seta mostra o caminho.',
+    fim: 'Esta jornada terminou. Descanse. Amanhã, a caminhada começa cedo.'
   },
   outros: [
     'O fogo nos aquece e afasta os animais. Não podemos deixá-lo apagar.',
@@ -110,15 +116,16 @@ export const perguntas = [
   }
 ];
 
-// O que a dupla pode observar no acampamento e em volta. São descobertas livres, sem nota.
+// Etapa 4: os sete detalhes que a dupla observa, um de cada vez, seguindo a luz.
+// "alvo" completa as frases "Observar..." e "Siga a luz até...".
 export const observar = {
-  fogo: { nome: 'Fogueira', ver: 'As pedras em volta seguram o calor e impedem o fogo de se espalhar pelo capim.', saber: 'Restos de fogueiras com centenas de milhares de anos já foram achados na África e em outras regiões.' },
-  ovos: { nome: 'Ovos de avestruz', ver: 'As cascas estão furadas em cima e tampadas com couro. Dentro delas há água.', saber: 'Na África do Sul, foram achadas cascas gravadas há cerca de 60 mil anos, que podem ter guardado água. No jogo, adiantamos essa história.' },
-  oficina: { nome: 'Oficina de pedra', ver: 'Há lascas espalhadas em volta de uma pedra maior. Alguém trabalhou aqui ontem.', saber: 'Uma pedra batia na outra até soltar lascas. Pelas lascas que sobram, os arqueólogos descobrem como a ferramenta foi feita.' },
-  varal: { nome: 'Varal de carne', ver: 'As tiras são finas e estão penduradas ao sol e ao vento.', saber: 'Carne seca demora mais para estragar. Muitos povos ainda conservam alimentos assim.' },
-  cupinzeiro: { nome: 'Cupinzeiro', ver: 'Parece uma pedra, mas é uma construção de terra, dura e cheia de túneis.', saber: 'Insetos bem pequenos trabalham juntos para erguer essas torres. Na savana africana, algumas passam de cinco metros.' },
-  baoba: { nome: 'Baobá', ver: 'O tronco é tão largo que o grupo inteiro precisaria dar as mãos para abraçá-lo.', saber: 'O baobá guarda muita água no tronco e resiste à seca. Alguns viveram mais de mil anos.' },
-  pegadas: { nome: 'Pegadas', ver: 'São marcas de casco dividido em dois, como o das gazelas. Todas vão na direção do rio.', saber: 'Ler pegadas é ler o território: elas contam que animal passou, para onde foi e onde há água.' }
+  fogo: { alvo: 'a fogueira', nome: 'Fogueira', ver: 'As pedras em volta seguram o calor e impedem o fogo de se espalhar pelo capim.', saber: 'Restos de fogueiras com centenas de milhares de anos já foram achados na África e em outras regiões.' },
+  ovos: { alvo: 'os ovos de avestruz', nome: 'Ovos de avestruz', ver: 'As cascas estão furadas em cima e tampadas com couro. Dentro delas há água.', saber: 'Na África do Sul, foram achadas cascas gravadas há cerca de 60 mil anos, que podem ter guardado água. No jogo, adiantamos essa história.' },
+  oficina: { alvo: 'a oficina de pedra', nome: 'Oficina de pedra', ver: 'Há lascas espalhadas em volta de uma pedra maior. Alguém trabalhou aqui ontem.', saber: 'Uma pedra batia na outra até soltar lascas. Pelas lascas que sobram, os arqueólogos descobrem como a ferramenta foi feita.' },
+  varal: { alvo: 'o varal de carne', nome: 'Varal de carne', ver: 'As tiras são finas e estão penduradas ao sol e ao vento.', saber: 'Carne seca demora mais para estragar. Muitos povos ainda conservam alimentos assim.' },
+  cupinzeiro: { alvo: 'o cupinzeiro', nome: 'Cupinzeiro', ver: 'Parece uma pedra, mas é uma construção de terra, dura e cheia de túneis.', saber: 'Insetos bem pequenos trabalham juntos para erguer essas torres. Na savana africana, algumas passam de cinco metros.' },
+  baoba: { alvo: 'o baobá', nome: 'Baobá', ver: 'O tronco é tão largo que o grupo inteiro precisaria dar as mãos para abraçá-lo.', saber: 'O baobá guarda muita água no tronco e resiste à seca. Alguns viveram mais de mil anos.' },
+  pegadas: { alvo: 'as pegadas', nome: 'Pegadas', ver: 'São marcas de casco dividido em dois, como o das gazelas. Todas vão na direção do rio.', saber: 'Ler pegadas é ler o território: elas contam que animal passou, para onde foi e onde há água.' }
 };
 
 export const cartas = {
@@ -147,10 +154,21 @@ export const avisosDeLugar = {
 };
 
 // ---------- organização da jornada
+// Os cinco passos da jornada, sempre visíveis para a dupla. Toque no objetivo, no alto da tela, para ver a lista.
+export const etapasDaJornada = [
+  ['O que o chão guarda', 'História: escavar a margem do rio'],
+  ['Ler a paisagem', 'Geografia: subir a colina, ler o mapa e erguer o abrigo'],
+  ['A mensagem na pedra', 'Inclusão Digital: decifrar a pedra e criar o símbolo'],
+  ['Olhar atento', 'Observar sete detalhes do lugar'],
+  ['A noite do mito', 'Contar a origem do povo e fechar a ficha']
+];
+
 export const missoes = {
   1: { disciplina: 'História', nome: 'O que o chão guarda', resumo: 'Vocês escavaram com cuidado e aprenderam a tratar ossos e pedras como fontes históricas.' },
   2: { disciplina: 'Geografia', nome: 'Ler a paisagem', resumo: 'Vocês observaram a paisagem, compararam com o mapa e escolheram um lugar para viver.' },
-  3: { disciplina: 'Inclusão Digital', nome: 'A mensagem na pedra', resumo: 'Vocês leram uma imagem escrita em números e criaram o símbolo do seu povo, pixel por pixel.' }
+  3: { disciplina: 'Inclusão Digital', nome: 'A mensagem na pedra', resumo: 'Vocês leram uma imagem escrita em números e criaram o símbolo do seu povo, pixel por pixel.' },
+  4: { disciplina: 'Observação', nome: 'Olhar atento', resumo: 'Vocês observaram os sete detalhes do lugar. É assim que arqueólogos e geógrafos trabalham: olhando com calma e anotando.' },
+  5: { disciplina: 'Encerramento', nome: 'A noite do mito' }
 };
 
 // Os selos são as 20 dimensões do projeto. Esta jornada entrega três.

@@ -20,7 +20,7 @@ const LUGAR = {
   2: { rio: x => -30 + 6 * Math.sin(x * .045 + 2.2) + 2 * Math.sin(x * .15), colina: [17, 11, 3.1, 80], trilhas: [[[9, -6], [10.4, -9.5], [10.6, -12.5], [13, -16.3], [13.4, -18.5]], [[2, -3], [5.5, -5], [8.2, -6]], [[-2.4, -3], [-6, -4.6]]],
     limpo: [3, -17], arvore: [9, -6], batido: [[9, -6, 3.4], [13, -16.3, 2.2], [-5.2, -14.6, 2.6]],
     fixas: [[-14, 11, 1.15, 0], [21, -8, 1.25, 1], [-21, -13, 1.1, 0], [8, 17, 1, 1], [-6, 21, 1.25, 0], [29, 3, 1.3, 0], [-29, 2, 1.2, 1], [33, -15, 1.1, 1]],
-    manada: [[[-26, 30], [24, 33], [31, 35], [40, 6], [-35, -9]], [[-29, 33], [27, 36], [-38, -6]]] }
+    manada: [[[-26, 30], [24, 33], [31, 35], [40, 6], [-35, -9], [-33.5, -12]], [[-29, 33], [27, 36], [-38, -6], [-36.5, -11.5], [-33, -4.5]]] }
 }[jornada];
 
 // ---------- relevo
@@ -163,18 +163,22 @@ export function criarMundo(cena, { leve }) {
   const chao = new T.Mesh(chaoG, matChao); chao.receiveShadow = true; cena.add(chao);
 
   // rio: reflete o próprio céu
-  const rio = new T.Mesh(new T.PlaneGeometry(LADO, 44, 1, 1).rotateX(-Math.PI / 2), new T.ShaderMaterial({
-    uniforms: U,
-    vertexShader: 'varying vec3 vP;void main(){vec4 w=modelMatrix*vec4(position,1.);vP=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
-    fragmentShader: glslCeu + `uniform float uT;varying vec3 vP;
-     void main(){vec3 V=normalize(vP-cameraPosition);float D=length(vP-cameraPosition);
+  // na beira, a água é rasa: fica clara, deixa ver o fundo e faz uma linha de espuma
+  const gRio = new T.PlaneGeometry(LADO, 44, 160, 44).rotateX(-Math.PI / 2), fundo = new Float32Array(gRio.attributes.position.count); for (let i = 0; i < fundo.length; i++) fundo[i] = altura(gRio.attributes.position.getX(i), gRio.attributes.position.getZ(i) - 32); gRio.setAttribute('aF', new T.BufferAttribute(fundo, 1));
+  const rio = new T.Mesh(gRio, new T.ShaderMaterial({
+    uniforms: U, transparent: true,
+    vertexShader: 'attribute float aF;varying float vF;varying vec3 vP;void main(){vF=aF;vec4 w=modelMatrix*vec4(position,1.);vP=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
+    fragmentShader: glslCeu + `uniform float uT;varying vec3 vP;varying float vF;
+     void main(){float P=vP.y-vF;vec3 V=normalize(vP-cameraPosition);float D=length(vP-cameraPosition);
       float f=1./(1.+D*.035);
       vec2 g=vec2(sin(vP.x*1.7+uT*1.1+sin(vP.z*.9))+.6*sin(vP.x*3.9-uT*1.7+vP.z*2.3),sin(vP.z*2.1-uT*.9+sin(vP.x*.7))+.6*sin(vP.z*4.7+uT*1.4+vP.x*1.9));
       vec3 n=normalize(vec3(g.x*.05*f,1.,g.y*.085*f));
       vec3 R=reflect(V,n);R.y=abs(R.y);float fr=.12+.88*pow(1.-max(dot(-V,n),0.),3.);
       vec3 c=mix(vec3(.05,.075,.07)+uHoriz*.12,ceu(normalize(R)),fr);
       float s=max(dot(normalize(R),uSol),0.);c+=uCorSol*pow(s,260.)*1.4;
-      c=mix(c,uHoriz,smoothstep(30.,175.,D));gl_FragColor=vec4(c,1.);
+      float ra=1.-smoothstep(.05,.95,P);c=mix(c,vec3(.36,.3,.19)*(.35+uHoriz*.8)+c*.35,ra*.55);
+      float es=smoothstep(.13,.02,abs(P-.07-.05*sin(uT*.8+vP.x*.6)-.025*sin(vP.x*3.1+uT*.5)))*(.6+.4*sin(vP.x*9.+vP.z*7.));c+=uHoriz*max(es,0.)*.3;
+      c=mix(c,uHoriz,smoothstep(30.,175.,D));gl_FragColor=vec4(c,max(smoothstep(0.,.75,P)*.62+.38*smoothstep(.0,.06,P),smoothstep(45.,80.,D)));
       #include <colorspace_fragment>
      }`
   }));

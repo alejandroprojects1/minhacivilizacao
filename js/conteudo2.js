@@ -4,7 +4,8 @@
 // {povo} é trocado pelo nome do povo da dupla.
 //
 // A ideia que atravessa a jornada é a de paisagem em Milton Santos: olhar não basta.
-// Diante de cada marca, a dupla passa por três passos: ver, como foi feita e por que está ali.
+// Diante de cada marca, a dupla passa por três passos: ver (tocar em três pistas), como foi feita e por que está ali.
+// Entre o "como" e o "por quê", a memória do lugar mostra as pessoas que fizeram a marca.
 
 export const etapas2 = [
   ['Ler as marcas', 'Geografia: ver, perguntar como e perguntar por quê'],
@@ -67,6 +68,7 @@ export const falas2 = {
     colher: 'Frutos ficam nos arbustos. Raízes, embaixo da terra. A seta mostra o mais próximo.',
     pescar: 'Os peixes ficam na parte rasa do rio. A seta mostra o lugar.',
     rastro: 'O nosso caçador está perto dos rastros, depois da rocha pintada. Fale com ele.',
+    seguir: 'Siga a luz ao longo dos rastros, sempre para o norte. Em cada parada há um sinal para ler.',
     acender: 'A lenha está no centro do acampamento. Falta o fogo.',
     mao: 'A rocha pintada fica do lado esquerdo do acampamento.',
     fim: 'Esta jornada terminou. Descanse. Amanhã, vamos escolher o caminho.'
@@ -86,6 +88,8 @@ export const marcas = {
   fogueira: {
     alvo: 'a fogueira antiga', nome: 'Fogueira antiga',
     ver: 'Pedras escurecidas, em círculo, com várias camadas de cinza, umas sobre as outras.',
+    pistas: { camadas: ['Camadas de cinza', 'Há cinza clara, cinza escura e carvão, em várias camadas.'], pedras: ['Pedras escurecidas', 'As pedras estão pretas só do lado de dentro.'], osso: ['Osso no meio da cinza', 'É o osso de um animal pequeno. Está queimado nas pontas.'] },
+    lembranca: ['Uma noite, um fogo. Outra noite, outro fogo. A cinza de um ficou por cima da cinza do outro.', 'Mudavam as pessoas, mas o lugar era o mesmo. Cada camada é um pedaço do tempo.'],
     como: {
       pergunta: 'Como essa marca foi feita?',
       opcoes: ['Com muitos fogos acesos no mesmo lugar', 'Com um raio que caiu uma única vez', 'Com pedras que a cheia do rio trouxe'], certa: 0,
@@ -102,6 +106,8 @@ export const marcas = {
   trilha: {
     alvo: 'o caminho batido', nome: 'Caminho batido',
     ver: 'Uma faixa de chão duro, sem capim, que liga a fogueira antiga ao rio.',
+    pistas: { pes: ['Marcas de pés', 'Há pegadas de gente grande e de gente pequena.'], chao: ['Chão duro', 'A terra está lisa e firme, como se tivesse sido apertada.'], capim: ['Capim só dos lados', 'O capim cresce dos dois lados, mas não no meio.'] },
+    lembranca: ['Um dia, alguém passou por aqui. No outro dia, passaram mais dois. Depois, todos.', 'Ninguém planejou este caminho. Ele surgiu porque as pessoas precisavam dele.'],
     como: {
       pergunta: 'Como essa marca foi feita?',
       opcoes: ['Com o vento, que soprou em linha reta', 'Com uma máquina que abriu o chão', 'Com muitos pés passando pelo mesmo caminho'], certa: 2,
@@ -118,6 +124,8 @@ export const marcas = {
   conchas: {
     alvo: 'o monte de conchas', nome: 'Monte de conchas',
     ver: 'Um monte de conchas quebradas, com espinhas de peixe no meio, perto da água.',
+    pistas: { conchas: ['Conchas abertas', 'São centenas, quase todas abertas ou quebradas.'], espinhas: ['Espinhas de peixe', 'Há espinhas inteiras entre as conchas, sem a carne.'], rio: ['Água logo ali', 'O rio fica a poucos passos do monte.'] },
+    lembranca: ['Hoje, cinco conchas. Amanhã, mais dez. O grupo comia aqui e deixava as sobras no mesmo canto.', 'Ninguém quis construir um monte. Mas o costume de muita gente mudou a paisagem.'],
     como: {
       pergunta: 'Como essa marca foi feita?',
       opcoes: ['Com uma chuva que trouxe conchas', 'Com restos de muitas refeições, deixados no mesmo lugar', 'Com conchas vivas que subiram o barranco'], certa: 1,
@@ -139,19 +147,24 @@ export const leituras = ['Uma época da história', 'Transformações na economi
 export const paisagens = [
   { id: 'casarao', nome: 'Uma construção antiga', certa: 0, ver: 'Casarões de paredes grossas, com janelas e portas iguais. Ao fundo, a torre de uma igreja.',
     dica: 'Hoje se constrói assim? De que tempo seriam essas paredes?',
-    explicacao: 'A construção revela como se vivia em outra época. O olhar geográfico pergunta mais: quem mandou construir, quem trabalhou na obra e quem já vivia ali antes?' },
+    explicacao: 'A construção revela como se vivia em outra época. O olhar geográfico pergunta mais: quem mandou construir, quem trabalhou na obra e quem já vivia ali antes?',
+    antes: 'No sonho, antes havia uma aldeia indígena. Os casarões vieram com a colonização, e muita gente escravizada trabalhou nas obras.' },
   { id: 'estrada', nome: 'Uma estrada', certa: 1, ver: 'Uma estrada larga corta o morro. Caminhões carregados passam, e há um posto na beira.',
     dica: 'O que vai dentro dos caminhões? Para onde estão levando?',
-    explicacao: 'A estrada mostra mudanças na produção e no comércio. O olhar geográfico pergunta mais: o que ela leva e traz, quem ganhou com ela e o que existia ali antes?' },
+    explicacao: 'A estrada mostra mudanças na produção e no comércio. O olhar geográfico pergunta mais: o que ela leva e traz, quem ganhou com ela e o que existia ali antes?',
+    antes: 'Antes, havia mata e uma trilha de terra. A estrada encurtou viagens e levou mercadorias para longe, mas também derrubou parte da mata.' },
   { id: 'bairro', nome: 'Um bairro', certa: 2, ver: 'De um lado do canal, rua com calçada, árvores e postes de luz. Do outro, casas apertadas, sem calçada e sem rede de esgoto.',
     dica: 'Compare os dois lados. O que existe em um e falta no outro?',
-    explicacao: 'Os serviços não chegaram a todos do mesmo jeito. Essa diferença não é natural: foi construída ao longo do tempo e pode mudar.' }
+    explicacao: 'Os serviços não chegaram a todos do mesmo jeito. Essa diferença não é natural: foi construída ao longo do tempo e pode mudar.',
+    antes: 'Antes, o canal era um rio limpo, com roças em volta. A cidade cresceu depressa, e a rua, a luz e o esgoto chegaram primeiro a um lado só.' }
 ];
+export const voltarNoTempo = { pedir: 'Agora, arrastem o tempo até o Antes.', hoje: 'Hoje', antes: 'Antes', titulo: 'O que havia antes' };
 
 export const cartas2 = {
   olhar: { nome: 'O olhar geográfico', texto: 'Milton Santos (1926–2001), geógrafo nascido na Bahia, ensinou que a paisagem reúne marcas de vários tempos. Ver as formas é o começo. Compreender é perguntar como e por que elas foram construídas.' },
   plantas: { nome: 'Plantas que protegem', texto: 'Na caverna de Sibudu, na África do Sul, as pessoas forravam o chão com folhas que espantam insetos. Os restos têm cerca de 77 mil anos.' },
   arpao: { nome: 'Arpão de osso', texto: 'Em Katanda, na República Democrática do Congo, foram achadas pontas de osso com farpas, usadas na pesca, com cerca de 80 a 90 mil anos. No jogo, adiantamos essa história.' },
+  rastro: { nome: 'Ler rastros', texto: 'No sul da África, rastreadores do povo san leem pegadas com tanta precisão que já ajudaram cientistas a interpretar marcas de pés deixadas há milhares de anos em cavernas da França.' },
   fogo: { nome: 'Domínio do fogo', texto: 'Na caverna de Wonderwerk, na África do Sul, há sinais de uso do fogo com cerca de 1 milhão de anos. O fogo cozinha, aquece, protege e reúne as pessoas.' },
   mao: { nome: 'Mãos na pedra', texto: 'Soprar tinta em volta da mão deixa o contorno dela na rocha. Há mãos assim em vários continentes. No Brasil, a Serra da Capivara, no Piauí, guarda um dos maiores conjuntos de pinturas rupestres das Américas.' }
 };
@@ -167,7 +180,16 @@ export const rastro = {
   pergunta: 'Qual destes rastros é o da gazela?',
   dica: 'A gazela tem o casco dividido em dois.',
   opcoes: { gazela: 'É o casco dividido em dois da gazela. Os rastros vão para o norte, onde ainda há capim.', leao: 'Essa pata larga, com quatro dedos e almofada, é de leão. Melhor não ir por aí!', avestruz: 'Dois dedos, um grande e um pequeno: é a pegada de um avestruz.' },
-  depois: ['Isso mesmo. Os rastros são de hoje cedo e vão para o norte.', 'No nosso grupo, caçamos só o que vamos comer e aproveitamos tudo: carne, pele, ossos e tendões.']
+  seguir: ['Isso mesmo. Os rastros são de hoje cedo e vão para o norte.', 'Vá na frente, sem fazer barulho. Leia cada sinal e pergunte o que ele conta. Eu alcanço você.'],
+  // três sinais no caminho até as gazelas
+  sinais: [
+    { nome: 'pegadas fundas', pergunta: 'As pegadas estão fundas e bem próximas umas das outras. O que isso conta?', opcoes: ['Que a gazela estava correndo de medo', 'Que a gazela andava devagar, sem pressa', 'Que duas gazelas brigaram aqui'], certa: 1, dica: 'Quando você corre, seus pés caem perto ou longe um do outro?', explicacao: 'Quem anda devagar dá passos curtos. Se ela corresse, as marcas ficariam bem separadas.' },
+    { nome: 'capim cortado', pergunta: 'O capim novo está cortado, e a ponta ainda está úmida. O que isso conta?', opcoes: ['Que ela comeu aqui há pouco tempo', 'Que choveu só neste ponto', 'Que ela passou por aqui no ano passado'], certa: 0, dica: 'Uma folha arrancada fica úmida por quanto tempo debaixo do sol?', explicacao: 'O corte ainda não secou: ela está perto. Um sinal pequeno conta o que aconteceu e quando.' },
+    { nome: 'fim do rastro' }
+  ],
+  chegada: ['Silêncio... Olhe ali. Você encontrou a manada!', 'Rastro é como marca na paisagem: quem só olha vê buracos no chão. Quem pergunta descobre uma história.'],
+  volta: ['O grupo caçou só o necessário para se alimentar.', 'No fim da tarde, vocês voltam ao acampamento.'],
+  depois: ['No nosso grupo, caçamos só o que vamos comer e aproveitamos tudo: carne, pele, ossos e tendões.']
 };
 export const perguntasHistoria = [
   {
@@ -278,6 +300,7 @@ export const nossasMarcas = {
     ['O caminho até o rio', 'Quem seguir o caminho vai entender o que buscávamos todos os dias.'],
     ['As lascas da oficina', 'Quem juntar os pedaços vai descobrir como trabalhávamos.']
   ],
+  tempo: ['Passam secas e chuvas. Passam muitos e muitos anos.', 'Um dia, alguém do futuro chega a este lugar e encontra a marca de vocês.'],
   escrever: 'O que essa marca conta sobre o povo de vocês?', nota: 'Se quiserem, escrevam com as palavras da dupla. Não usem nomes de vocês.'
 };
 export const perguntaFinal = {

@@ -1,9 +1,9 @@
 // Painéis da Jornada 2: ler paisagens, reconhecer rastros, quadro das estações, foto com legendas e diário
 import { som } from './som.js';
 import { ui } from './interface.js';
-import { PAISAGENS, RASTROS } from './paisagens.js';
+import { PAISAGENS, ANTES, RASTROS } from './paisagens.js';
 import { cartas } from './conteudo.js';
-import { cartas2, marcas, estacoes, perguntaPaisagem, leituras, rastro, objetos, nossasMarcas } from './conteudo2.js';
+import { cartas2, marcas, estacoes, perguntaPaisagem, leituras, voltarNoTempo, passosDoOlhar, rastro, objetos, nossasMarcas } from './conteudo2.js';
 const { el } = ui, misturar = l => l.map(x => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
 export const CARTAS = { ...cartas, ...cartas2 };
 
@@ -11,13 +11,24 @@ export const CARTAS = { ...cartas, ...cartas2 };
 export const lerPaisagem = (p, n, total) => new Promise(fim => {
   let erros = 0; ui.livre(c => {
     const d = el('div', null, 'paisagem'), t = el('div', null, 'mapa-t'), g = el('div', null, 'opcoes'), r = el('div', null, 'resposta'); r.setAttribute('role', 'status');
-    d.innerHTML = PAISAGENS[p.id]; const ver = el('p', null, 'contexto'); ver.append(el('b', 'O que se vê: '), p.ver); d.append(ver); t.append(el('p', `Sonho ${n} de ${total}: ${p.nome}`, 'nota'), el('h2', perguntaPaisagem), g, r); c.append(d, t);
+    d.innerHTML = `<div class="tempo"><div>${ANTES[p.id]}</div><div class="hoje">${PAISAGENS[p.id]}</div></div>`; const quando = d.firstChild, ver = el('p', null, 'contexto'); ver.append(el('b', 'O que se vê: '), p.ver); d.append(ver); t.append(el('p', `Sonho ${n} de ${total}: ${p.nome}`, 'nota'), el('h2', perguntaPaisagem), g, r); c.append(d, t);
     leituras.forEach((o, i) => { const b = el('button', o); b.onclick = () => {
       if (i !== p.certa) { erros++; b.disabled = true; b.classList.add('nao'); som.erro(); r.replaceChildren(el('h3', 'Olhe de novo.', 'tente'), el('p', p.dica)); r.scrollIntoView({ block: 'nearest' }); return; }
       som.acerto(); b.disabled = true; b.classList.add('sim'); [...g.children].forEach(x => { if (x !== b) x.remove(); }); const ok = el('button', n < total ? 'Próximo sonho' : 'Continuar', 'cheio'); ok.onclick = () => { som.toque(); ui.fecharPainel(); fim(erros); };
-      r.replaceChildren(el('h3', 'O que está por trás', 'certo'), el('p', p.explicacao)); t.append(ok); ok.focus({ preventScroll: true }); r.scrollIntoView({ block: 'nearest' });
+      r.replaceChildren(el('h3', 'O que está por trás', 'certo'), el('p', p.explicacao)); 
+      // a linha do tempo mostra o que havia no mesmo lugar
+      const v = voltarNoTempo, li = el('label', null, 'linha-t'), fx = el('input'); fx.type = 'range'; fx.min = 0; fx.max = 100; fx.value = 100; fx.setAttribute('aria-label', 'Linha do tempo: antes e hoje'); li.append(el('span', v.antes), fx, el('span', v.hoje)); ver.replaceWith(li); const pe = el('p', v.pedir, 'pista'); t.append(pe); pe.scrollIntoView({ block: 'nearest' }); let foi = false;
+      fx.oninput = () => { quando.style.setProperty('--t', fx.value + '%'); li.classList.add('usada'); if (fx.value < 35 && !foi) { foi = true; som.estrela(); r.replaceChildren(el('h3', v.titulo, 'certo'), el('p', p.antes)); pe.replaceWith(ok); r.scrollIntoView({ block: 'nearest' }); } }; fx.focus({ preventScroll: true });
     }; g.append(b); });
   }, true);
+});
+
+// Ver: três pistas para tocar na própria cena; "onde" diz em que ponto da tela cada uma está
+export const procurarPistas = (d, onde) => new Promise(fim => {
+  const raiz = el('div', null, 'pistas'), cx = el('div', null, 'pistas-cx'), tx = el('p', `Procurem 3 pistas: toquem nos círculos.`), ok = el('button', 'Como foi feita?', 'cheio'), n = el('b', '0 de 3'); tx.setAttribute('role', 'status'); const cab = el('div', null, 'topo-r'); cab.append(el('p', d.nome, 'nota'), n); cx.append(cab, ui.passosDoOlhar(passosDoOlhar, 0), tx, ok); ok.hidden = true; raiz.append(cx); document.body.append(raiz);
+  const botoes = Object.keys(d.pistas).map((id, i) => { const b = el('button', '?', 'pista-b'); b.setAttribute('aria-label', `Pista ${i + 1}`); b.onclick = () => { if (!b.classList.contains('achada')) som.colher(); else som.toque(); b.classList.add('achada'); b.textContent = '✓'; b.setAttribute('aria-label', d.pistas[id][0]); botoes.forEach(([, x]) => x.classList.toggle('atual', x === b)); tx.replaceChildren(el('b', d.pistas[id][0] + '. '), d.pistas[id][1]); const k = botoes.filter(([, x]) => x.classList.contains('achada')).length; n.textContent = `${k} de 3`; if (k === botoes.length && ok.hidden) { ok.hidden = false; ok.focus({ preventScroll: true }); } }; raiz.append(b); return [id, b]; });
+  let vivo = true; const f = () => { if (!vivo) return; const t = cx.getBoundingClientRect(), baixo = innerWidth >= innerHeight ? innerHeight : t.top, lado = innerWidth >= innerHeight ? t.left : innerWidth; botoes.forEach(([id, b]) => { const [x, y] = onde(id); b.style.transform = `translate(${Math.max(8, Math.min(lado - 56, x - 24))}px,${Math.max(8, Math.min(baixo - 56, y - 24))}px)`; }); requestAnimationFrame(f); }; f();
+  ok.onclick = () => { vivo = false; som.toque(); raiz.remove(); fim(); };
 });
 
 // três rastros; a dupla toca no da gazela

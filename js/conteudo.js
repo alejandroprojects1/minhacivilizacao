@@ -179,7 +179,9 @@ export const selos = {
   alimentacao: { numero: 7, nome: 'Alimentação', texto: 'O povo sabe coletar, pescar e conservar o alimento.' },
   tecnologia: { numero: 9, nome: 'Tecnologia', texto: 'O povo domina o fogo e faz as próprias ferramentas.' },
   cultura: { numero: 10, nome: 'Cultura', texto: 'O povo tem uma expressão artística.' },
-  saude: { numero: 15, nome: 'Saúde', texto: 'O povo usa plantas e conhece os riscos de cada estação.' }
+  saude: { numero: 15, nome: 'Saúde', texto: 'O povo usa plantas e conhece os riscos de cada estação.' },
+  populacao: { numero: 3, nome: 'População', texto: 'O povo sabe quantas pessoas partem e por quê.' },
+  relacoes: { numero: 18, nome: 'Relações externas', texto: 'O povo sabe conviver e trocar com outros grupos.' }
 };
 
 export const jornadas = [

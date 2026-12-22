@@ -1,6 +1,6 @@
 // Motor comum das jornadas: gráficos, movimento, câmera, conversas, perguntas e laço principal
 import * as T from '../vendor/three.min.js';
-import { criarMundo, altura, distRio, NIVEL_AGUA } from './mundo.js';
+import { criarMundo, altura, distRio, NIVEL_AGUA, MAR } from './mundo.js';
 import { maoComPedra } from './figuras.js';
 import { criarControles } from './controles.js';
 import { iniciarSom, pausarSom, ligarSom, som, ambiente } from './som.js';
@@ -9,7 +9,8 @@ import { falas } from './conteudo.js';
 
 const { $, el } = ui; export const espera = ms => new Promise(r => setTimeout(r, ms));
 // o que cada jornada informa ao motor: as pessoas do lugar e o que acontece a cada quadro
-export const M = { camp: null, aoQuadro: () => {}, aoTocarObjetivo: () => {}, aoAbrirDiario: () => {}, aposDesenhar: () => {} };
+// "mover" e "camera" trocam, por um tempo, o jeito de andar e de olhar
+export const M = { mover: null, camera: null, camp: null, aoQuadro: () => {}, aoTocarObjetivo: () => {}, aoAbrirDiario: () => {}, aposDesenhar: () => {} };
 
 // ---------- motor gráfico
 export const toque = matchMedia('(pointer: coarse)').matches; document.body.classList.toggle('toque', toque);
@@ -59,7 +60,7 @@ function mover(dt) {
   let nx = jog.x + jog.vx * dt, nz = jog.z + jog.vz * dt;
   for (const o of mundo.obstaculos) { const dx = nx - o.x, dz = nz - o.z, m = o.r + .32, d = Math.hypot(dx, dz); if (d < m && d > .001) { nx = o.x + dx / d * m; nz = o.z + dz / d * m; } }
   const raso = (x, z) => altura(x, z) > NIVEL_AGUA - .28 || distRio(x, z) > distRio(jog.x, jog.z);
-  if (!raso(nx, nz)) { if (raso(nx, jog.z)) nz = jog.z; else if (raso(jog.x, nz)) nx = jog.x; else { nx = jog.x; nz = jog.z; } if (performance.now() - (J.avisoRio || 0) > 6000) { J.avisoRio = performance.now(); ui.aviso('O rio é fundo demais para atravessar.'); } }
+  if (!raso(nx, nz)) { if (raso(nx, jog.z)) nz = jog.z; else if (raso(jog.x, nz)) nx = jog.x; else { nx = jog.x; nz = jog.z; } if (performance.now() - (J.avisoRio || 0) > 6000) { J.avisoRio = performance.now(); ui.aviso(MAR ? 'O mar é fundo demais para ir a pé.' : 'O rio é fundo demais para atravessar.'); } }
   const r = Math.hypot(nx, nz); if (r > 58) { nx *= 58 / r; nz *= 58 / r; if (performance.now() - (J.avisoLonge || 0) > 6000) { J.avisoLonge = performance.now(); ui.aviso('Seu grupo ficou para trás. É melhor voltar.'); } }
   const and = Math.hypot(nx - jog.x, nz - jog.z); jog.x = nx; jog.z = nz;
   const antes = Math.floor(jog.passo); jog.passo += and / .85; if (Math.floor(jog.passo) !== antes) som.passo();
@@ -159,11 +160,12 @@ document.addEventListener('visibilitychange', () => pausarSom(document.hidden));
 let antes = performance.now(), tempo = 0; const alvoQ = new T.Quaternion();
 function quadro(agora) {
   requestAnimationFrame(quadro); if (document.hidden) { antes = agora; return; }
-  const bruto = (agora - antes) / 1000, dt = Math.min(.05, bruto); antes = agora; tempo += dt;
+  const bruto = Math.max(0, agora - antes) / 1000, dt = Math.min(.05, bruto); antes = agora; tempo += dt;
   if (Math.abs(J.horaAlvo - J.hora) > .0005) { const passo = dt * .022; J.hora += Math.sign(J.horaAlvo - J.hora) * Math.min(passo, Math.abs(J.horaAlvo - J.hora)); mundo.definirHora(J.hora); }
-  mover(dt); focar(dt);
+  M.mover ? (ctl.ler(dt), M.mover(dt)) : mover(dt); focar(dt);
   if (J.camera === 'titulo') { cam.position.set(3.2 + Math.sin(tempo * .09) * .5, altura(3, 7) + 1.75, 7.2); cam.rotation.set(-.035, .3 + Math.sin(tempo * .07) * .05, 0); }
   else if (J.camera === 'jogador') { const b = J.suave ? 0 : Math.min(1, Math.hypot(jog.vx, jog.vz) / 3); cam.position.set(jog.x, jog.y + Math.sin(jog.passo * 6.283) * .022 * b, jog.z); cam.rotation.set(jog.pit, jog.yaw, 0); mao.position.y = -.27 + Math.sin(jog.passo * 6.283) * .008 * b; if (golpe > 0) { golpe = Math.max(0, golpe - dt * 3); mao.rotation.x = -Math.sin(golpe * 3.14) * .7; } }
+  else if (J.camera === 'livre') M.camera?.(dt, tempo);
   else { voo.t = Math.min(1, voo.t + dt / voo.dur); const k = voo.t < .5 ? 4 * voo.t ** 3 : 1 - (-2 * voo.t + 2) ** 3 / 2; cam.position.lerpVectors(voo.de.p, voo.ate.p, k); cam.quaternion.copy(voo.de.q).slerp(voo.ate.q, k); }
   M.aoQuadro(dt, tempo); mundo.atualizar(dt, tempo, cam, render); M.camp.atualizar(dt, tempo, J.camera === 'jogador' ? jog : cam.position, J.conversa, cam); mao.visible = J.mao && J.camera === 'jogador'; ambiente(dt, tempo, Math.hypot(jog.x, jog.z), distRio(jog.x, jog.z), J.hora);
   acharAcao(); render.render(cena, cam); marcador(); M.aposDesenhar();

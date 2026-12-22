@@ -313,5 +313,5 @@ export const perguntaFinal = {
 export const agora2 = [
   'Mostrem o acampamento e o quadro aos professores: eles são o produto da semana 2.',
   'No caminho de casa, escolham uma paisagem. Perguntem como e por que ela ficou assim.',
-  'O progresso está salvo. Na Jornada 3, Migrações, o povo vai escolher para onde ir. Ela chega em breve.'
+  'O progresso está salvo. Na Jornada 3, Migrações, o povo vai escolher para onde ir. Ela já está pronta: toquem em Encerrar por hoje e depois em Jornadas.'
 ];

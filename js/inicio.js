@@ -9,7 +9,7 @@ export function telaInicial({ n, salvo, inicio, retomar, comecar }) {
   $('#titulo .cap').textContent = `Jornada ${n}: ${jornadas[n - 1][0]}`;
   cb.disabled = false; cb.textContent = !salvo ? inicio : salvo.etapa === 'fim' ? 'Ver o fim da jornada' : 'Continuar a jornada'; cb.onclick = so(() => salvo ? retomar(salvo) : comecar());
   nova.hidden = !salvo; nova.onclick = () => ui.livre(c => {
-    const a = el('button', 'Começar de novo', 'cheio'), b = el('button', 'Voltar', 'vazio'); c.append(el('h2', `Começar a Jornada ${n} de novo?`), el('p', n === 1 ? `O progresso de ${salvo.povo} será apagado deste aparelho quando vocês derem nome ao novo povo.` : `O que ${salvo.povo} fez nesta jornada será apagado deste aparelho. A Jornada 1 continua guardada.`), a, b);
+    const a = el('button', 'Começar de novo', 'cheio'), b = el('button', 'Voltar', 'vazio'); c.append(el('h2', `Começar a Jornada ${n} de novo?`), el('p', n === 1 ? `O progresso de ${salvo.povo} será apagado deste aparelho quando vocês derem nome ao novo povo.` : `O que ${salvo.povo} fez nesta jornada será apagado deste aparelho. As outras jornadas continuam guardadas.`), a, b);
     a.onclick = () => { ui.fecharPainel(); so(comecar)(); }; b.onclick = ui.fecharPainel;
   });
   lista.onclick = () => ui.livre(c => {

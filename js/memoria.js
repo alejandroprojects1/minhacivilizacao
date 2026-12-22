@@ -41,6 +41,11 @@ export function criarMemoria(cena, camp) {
       const C = Array.from({ length: 10 }, (_, i) => { const s = new T.Sprite(new T.SpriteMaterial({ map: chama, color: '#fff0cf', transparent: true, opacity: 0, depthWrite: false, blending: T.AdditiveBlending })); s.scale.setScalar(.26); s.renderOrder = 6; G.add(s); return { s, i }; });
       return (t, k) => { [...Q, pe].forEach(v => v.uA.value = k); C.forEach(({ s, i }) => { const u = (t * .55 + i * .37) % 1, n = Math.floor(t * .55 + i * .37), p = Q[(i + n) % 4].g.position, a = i * 2.4 + n, X = x + Math.cos(a) * .7, Z = z + Math.sin(a) * .5, y = p.y + .55; s.position.set(p.x + (X - p.x) * u, y + (altura(x, z) + .5 - y) * u + 1.1 * u * (1 - u) * 4 * .5, p.z + (Z - p.z) * u); s.material.opacity = k * suave(0, .12, u) * (1 - suave(.9, 1, u)); }); };
     },
+    // gerações que caminham pela mesma praia: os de antes, em dourado, e os que virão, em azul
+    geracoes({ caminho }, G) {
+      const tam = compr(caminho), n = 13, L = Array.from({ length: n }, (_, i) => { const azul = i > 7, k = i % 4 === 2 ? .66 : i % 4 === 3 ? .84 : 1, v = vulto(modelo(i % 2 ? 'Mãe' : 'Jovem'), azul ? AZUL : OURO, true); v.k = k; v.g.scale.multiplyScalar(k); v.s = tam * (1 - i / n); v.l = i % 3 * .45 - .45; G.add(v.g); return v; }); let ant = 0;
+      return (t, k) => { const dt = t - ant; ant = t; for (const v of L) { v.s = (v.s + dt * 1.15) % tam; v.uF.value += dt * 4.4 / v.k; const [x, z, g] = noCaminho(caminho, v.s); por(v, x + Math.cos(g) * v.l, z - Math.sin(g) * v.l, null); v.g.rotation.y = g; v.uA.value = k * suave(0, 2, v.s) * suave(tam, tam - 2, v.s); } };
+    },
     // alguém do futuro encontra a marca do povo
     futuro({ x, z, de }, G) {
       if (!estudante) estudante = pessoa({ pose: 'em pe', tom: 1, roupa: '#fff', cabelo: 'curto', crianca: true, escala: .86 });

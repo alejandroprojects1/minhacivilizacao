@@ -1,0 +1,115 @@
+// Painéis da Jornada 3: a corda com nós, a troca, a ordem dos passos, o mapa digital, as partidas e o diário
+import { som } from './som.js';
+import { ui } from './interface.js';
+import { cartas } from './conteudo.js';
+import { cartas2 } from './conteudo2.js';
+import { cartas3, sinais3, rota3, encontro, obraJangada, perguntaObra, paradas, linhasParada, mapaDigital, partidas, motivos, perguntaPartida, populacao } from './conteudo3.js';
+import { mundoMapa, saida } from './mapa-mundo.js';
+import { CENAS, PARTIDAS, OBJETOS } from './desenhos3.js';
+const { el } = ui, misturar = l => l.map(x => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+export const CARTAS = { ...cartas, ...cartas2, ...cartas3 };
+const f1 = v => v.toFixed(1), linha = l => 'M' + l.map(q => q.map(f1).join(' ')).join('L');
+
+// ---------- duas rotas para o mesmo lugar, medidas com a corda de nós
+const PARTIDA = [41.2, 11.2], CHEGADA = [52.6, 17];
+const ROTAS = { sul: [PARTIDA, [43.1, 12.4], [43.9, 12.8], [45.2, 13.3], [48, 14.3], [50.6, 15.6], CHEGADA], norte: [PARTIDA, [38.8, 14.6], [36.4, 18.4], [33.6, 20.6], [32.6, 24.4], [31.3, 28], [31.8, 30.3], [34.2, 30.4], [35.4, 28.4], [37.6, 25.4], [41, 22.4], [45.4, 19.6], CHEGADA] };
+const km = ([a, b], [c, d]) => { const r = Math.PI / 180, h = Math.sin((d - b) * r / 2) ** 2 + Math.cos(b * r) * Math.cos(d * r) * Math.sin((c - a) * r / 2) ** 2; return 12742 * Math.asin(Math.sqrt(h)); };
+// um nó a cada 500 km
+export function nos(l) { const o = []; let falta = 500; for (let i = 1; i < l.length; i++) { const d = km(l[i - 1], l[i]); let a = 0; while (d - a >= falta) { a += falta; const k = a / d; o.push([l[i - 1][0] + (l[i][0] - l[i - 1][0]) * k, l[i - 1][1] + (l[i][1] - l[i - 1][1]) * k]); falta = 500; } falta -= d - a; } if (falta < 120) o.push(l.at(-1)); return o; }
+export function mapaSaida(medidos = 3) {
+  const S = saida, Q = Object.fromEntries(Object.entries(ROTAS).map(([k, l]) => [k, l.map(q => S.ponto(...q))])), N = Object.fromEntries(Object.entries(ROTAS).map(([k, l]) => [k, nos(l).map(q => S.ponto(...q))])), [ax, ay] = Q.sul[0], [bx, by] = Q.sul.at(-1), t = (x, y, s, c = '#3b2016', a = 'middle') => `<text x="${x}" y="${y}" text-anchor="${a}" fill="${c}">${s}</text>`;
+  return `<svg viewBox="0 0 ${S.largura} ${S.altura}" class="corda" role="group" aria-label="Mapa com duas rotas entre a África e a Arábia"><rect width="${S.largura}" height="${S.altura}" fill="#7fb4bf"/><path d="${S.terra}" fill="#e6cf95"/><g font-size="19" font-weight="600">${t(150, 150, 'Deserto')}${t(330, 150, 'Deserto')}${t(120, 440, 'África')}${t(395, 92, 'Ásia')}${t(470, 330, 'Mar aberto', '#174a5a')}</g><text transform="translate(188 205) rotate(58)" text-anchor="middle" font-size="16" fill="#174a5a" font-weight="600">Mar Vermelho</text>
+    <path d="${linha(Q.norte)}" fill="none" stroke="#5a3a2a" stroke-width="4" stroke-dasharray="9 7"/><path d="${linha(Q.sul)}" fill="none" stroke="#a5341a" stroke-width="6"/>${N.norte.map(([x, y]) => `<circle cx="${f1(x)}" cy="${f1(y)}" r="7" fill="#5a3a2a" stroke="#fdf1da" stroke-width="2"/>`).join('')}
+    <g transform="translate(${f1(ax)} ${f1(ay)})"><path d="M-13 9L0-13 13 9z" fill="#fdf1da" stroke="#2a0e10" stroke-width="3"/></g><g transform="translate(${f1(bx)} ${f1(by)})"><circle r="10" fill="#4f8a4c" stroke="#fdf1da" stroke-width="3"/></g><g font-size="17" font-weight="700" fill="#2a0e10"><text x="${f1(ax - 18)}" y="${f1(ay + 4)}" text-anchor="end">Acampamento</text><text x="${f1(bx + 22)}" y="${f1(by - 4)}">Terra das<tspan x="${f1(bx + 22)}" dy="18">chuvas</tspan></text></g>
+    ${N.sul.map(([x, y], i) => `<g class="no${i < medidos ? ' feito' : ''}" data-i="${i}" role="button" tabindex="0" aria-label="Nó ${i + 1} da rota do sul" transform="translate(${f1(x)} ${f1(y)})"><circle r="40" fill="transparent"/><circle class="b" r="14"/><text y="6" text-anchor="middle" font-size="17" font-weight="800">${i + 1}</text></g>`).join('')}
+    <g transform="translate(518 66)"><path d="M0-30l11 30H-11z" fill="#a5341a"/><path d="M0 30l11-30H-11z" fill="#fdf1da"/><text y="-35" text-anchor="middle" font-size="19" font-weight="800" fill="#2a0e10">N</text></g></svg>`;
+}
+export const medirRota = () => new Promise(fim => ui.livre(c => {
+  const d = el('div', null, 'mapa'), t = el('div', null, 'mapa-t'), r = el('p', rota3.medir), conta = el('p', '0 nós', 'conta-nos'), ok = el('button', 'Fazer a conta', 'cheio'); let n = 0; r.setAttribute('role', 'status'); ok.disabled = true; d.innerHTML = mapaSaida(0); t.append(el('p', rota3.legenda, 'nota'), el('h2', rota3.titulo), r, conta, ok); c.append(d, t); const L = [...d.querySelectorAll('.no')], marcar = () => L.forEach((g, i) => { g.classList.toggle('feito', i < n); g.classList.toggle('chama', i === n); }); marcar();
+  L.forEach((g, i) => { const ir = () => { if (i < n) return; if (i > n) { som.erro(); r.textContent = 'Sem pular nós: sigam a corda a partir do acampamento.'; return; } n++; som.conta(); marcar(); conta.textContent = `${n} ${n > 1 ? 'nós' : 'nó'}`; r.textContent = n === L.length ? 'A corda chegou à terra das chuvas!' : 'Isso. Agora, o próximo nó.'; if (n === L.length) { ok.disabled = false; ok.focus({ preventScroll: true }); } }; g.onclick = ir; g.onkeydown = e => { if (/^(Enter|Space)$/.test(e.code)) { e.preventDefault(); ir(); } }; });
+  ok.onclick = () => { som.toque(); ui.fecharPainel(); fim(); };
+}, true));
+// pergunta com o mapa da corda ao lado; devolve quantos erros houve
+export const perguntarNoMapa = q => new Promise(fim => ui.livre(c => {
+  const d = el('div', null, 'mapa'), t = el('div', null, 'mapa-t'), g = el('div', null, 'opcoes'), r = el('div', null, 'resposta'); let erros = 0; r.setAttribute('role', 'status'); d.innerHTML = mapaSaida(); t.append(el('p', q.sobre, 'nota'), el('h2', q.pergunta), g, r); c.append(d, t);
+  misturar(q.opcoes.map((o, i) => [o, i])).forEach(([o, i]) => { const b = el('button', o); b.onclick = () => { b.disabled = true; if (i !== q.certa) { erros++; b.classList.add('nao'); som.erro(); r.replaceChildren(el('h3', 'Olhem de novo.', 'tente'), el('p', q.dica)); r.scrollIntoView({ block: 'nearest' }); return; } som.acerto(); b.classList.add('sim'); [...g.children].forEach(x => { if (x !== b) x.remove(); }); const ok = el('button', 'Continuar', 'cheio'); ok.onclick = () => { som.toque(); ui.fecharPainel(); fim(erros); }; r.replaceChildren(el('h3', 'Isso mesmo!', 'certo'), el('p', q.explicacao)); t.append(ok); ok.focus({ preventScroll: true }); }; g.append(b); });
+}, true));
+
+// ---------- a troca: a bolsa de um lado, o que o outro povo mostra do outro
+export const trocar = () => new Promise(async fim => {
+  const usados = new Set(), ganhos = []; let erros = 0;
+  for (const [n, q] of encontro.rodadas.entries()) await new Promise(ok => ui.livre(c => {
+    document.querySelector('#painel').classList.add('ronda'); const g = el('div', null, 'bolsa'), r = el('p', null, 'pista'); r.hidden = true; r.setAttribute('role', 'status'); const topo = el('div', null, 'topo-r'); topo.append(el('p', `${encontro.titulo}: ${n + 1} de ${encontro.rodadas.length}`, 'nota')); c.append(topo, el('h2', q.mostra), el('p', 'O que vocês oferecem?', 'nota'), g, r);
+    Object.entries(encontro.bolsa).forEach(([id, nome]) => { if (usados.has(id)) return; const b = el('button'); b.innerHTML = OBJETOS[id]; b.dataset.id = id; b.append(el('span', nome)); b.onclick = () => {
+      if (id !== q.quer) { erros++; som.erro(); b.classList.add('nao'); b.disabled = true; r.textContent = encontro.errou; r.hidden = false; r.scrollIntoView({ block: 'nearest' }); return; }
+      usados.add(id); ganhos.push(q.ganho); som.acerto(); g.remove(); r.remove(); const d = el('div', null, 'resposta'), bt = el('button', n + 1 < encontro.rodadas.length ? 'Próxima troca' : 'Continuar', 'cheio'); d.append(el('h3', `${nome}, por ${q.ganho.toLowerCase()}`, 'certo'), el('p', q.texto)); bt.onclick = () => { som.toque(); ui.fecharPainel(); ok(); }; c.append(d, bt); bt.focus({ preventScroll: true });
+    }; g.append(b); });
+  })); fim(erros);
+});
+// o próximo passo da jangada, entre os que ainda faltam
+export const proximoPasso = n => new Promise(fim => ui.livre(c => {
+  document.querySelector('#painel').classList.add('ronda'); const g = el('div', null, 'opcoes'), r = el('p', null, 'pista'); r.hidden = true; r.setAttribute('role', 'status'); c.append(el('p', `${perguntaObra.sobre}: ${n + 1} de ${obraJangada.length}`, 'nota'), el('h2', perguntaObra.titulo), g, r);
+  misturar(obraJangada.map((o, i) => [o, i])).forEach(([o, i]) => { const b = el('button', o[0]); if (i < n) { b.disabled = true; b.textContent = '✓ ' + o[0]; b.classList.add('sim'); } b.onclick = () => { if (i !== n) { som.erro(); b.classList.add('nao'); b.disabled = true; r.textContent = perguntaObra.errou; r.hidden = false; return; } som.toque(); ui.fecharPainel(); fim(); }; g.append(b); });
+}));
+
+// ---------- o mapa digital
+const ponto = id => id === 'africa' ? mundoMapa.ponto(41.2, 11) : mundoMapa.ponto(paradas[id].lon, paradas[id].lat), LADOS = ['leste', 'sudeste', 'sul', 'sudoeste', 'oeste', 'noroeste', 'norte', 'nordeste'];
+const rumo = (a, b) => { const [x, y] = ponto(a), [X, Y] = ponto(b); return ((Math.round(Math.atan2(Y - y, X - x) / (Math.PI / 4)) % 8) + 8) % 8; };
+const curva = ids => ids.slice(1).map((b, i) => { const [x, y] = ponto(ids[i]), [X, Y] = ponto(b), m = [(x + X) / 2 + (Y - y) * .14, (y + Y) / 2 - (X - x) * .14]; return `M${f1(x)} ${f1(y)}Q${f1(m[0])} ${f1(m[1])} ${f1(X)} ${f1(Y)}`; }).join('');
+function svgMundo(feitas, proximas = [], ativa = null) {
+  const M = mundoMapa, [ax, ay] = ponto('africa'), t = (x, y, s, c) => `<text x="${x}" y="${y}" text-anchor="middle" font-size="17" font-weight="600" fill="${c}">${s}</text>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${M.largura} ${M.altura}" role="group" aria-label="Mapa do mundo com a rota do povo" font-family="Texto,Arial,Helvetica,sans-serif"><rect width="1000" height="394" fill="#86b8c2"/><path d="${M.terra}" fill="#d9c07c" stroke="#b79a58" stroke-width=".8"/>${t(560, 214, 'Oceano Pacífico', '#1d5262')}${t(262, 300, 'Oceano Índico', '#1d5262')}<path d="${curva(['africa', ...feitas.map(f => f.id ?? f)])}" fill="none" stroke="#fdf1da" stroke-width="8" stroke-linecap="round"/><path d="${curva(['africa', ...feitas.map(f => f.id ?? f)])}" fill="none" stroke="#a5341a" stroke-width="4.500" stroke-dasharray="1 8" stroke-linecap="round"/><g transform="translate(${f1(ax)} ${f1(ay)})"><path d="M-12 8L0-14 12 8z" fill="#fdf1da" stroke="#2a0e10" stroke-width="2.500"/></g>${feitas.map((f, i) => { const [x, y] = ponto(f.id ?? f); return `<g transform="translate(${f1(x)} ${f1(y)})"><circle r="14" fill="#7e2712" stroke="#fff" stroke-width="3"/><text y="6" text-anchor="middle" font-size="17" font-weight="800" fill="#fff">${i + 1}</text></g>`; }).join('')}${proximas.map(id => { const [x, y] = ponto(id); return `<g class="lugar" data-id="${id}" role="button" tabindex="0" aria-label="${paradas[id].nome}" transform="translate(${f1(x)} ${f1(y)})"><circle r="70" fill="transparent"/><circle class="onda" r="15"/><circle class="b" r="${id === ativa ? 17 : 13}"/></g>`; }).join('')}<g transform="translate(964 40)"><path d="M0-24l9 24H-9z" fill="#a5341a"/><path d="M0 24l9-24H-9z" fill="#fdf1da"/><text y="-27" text-anchor="middle" font-size="15" font-weight="800" fill="#2a0e10">N</text></g></svg>`;
+}
+// monta a rota parada por parada; "guardar" é chamado a cada parada pronta, para salvar o progresso
+export async function montarMapa(J, guardar) {
+  const tocar = b => { som.toque(); return b; };
+  while (true) {
+    const feitas = J.rota, de = feitas.at(-1) ?? 'africa', prox = de === 'africa' ? ['arabia'] : paradas[de].segue, pode = feitas.length >= mapaDigital.minimo; if (!prox.length) return;
+    const id = await new Promise(fim => ui.livre(c => {
+      c.classList.add('atlas'); const d = el('div', null, 'mapa'), t = el('div', null, 'atlas-t'), h = el('h2', feitas.length ? mapaDigital.escolher : mapaDigital.titulo), tx = el('p', feitas.length ? mapaDigital.geracoes : mapaDigital.aviso + ' Toquem no lugar que pisca.'), b = el('button', 'Ir para lá', 'cheio'); let sel = null; b.disabled = true; d.innerHTML = svgMundo(feitas, prox); const cx = el('div'); cx.append(el('p', pode ? `${feitas.length} paradas prontas. O mapa já pode terminar.` : `Paradas prontas: ${feitas.length} de ${mapaDigital.minimo}`, 'nota'), h, tx); t.append(cx, b); if (pode) { const x = el('button', mapaDigital.encerrar, 'vazio'); x.onclick = () => { tocar(); ui.fecharPainel(); fim(null); }; t.append(x); } c.append(d, t);
+      d.querySelectorAll('.lugar').forEach(g => { const ir = () => { sel = g.dataset.id; tocar(); d.querySelectorAll('.lugar').forEach(x => x.classList.toggle('sel', x === g)); h.textContent = paradas[sel].nome; tx.textContent = `Um grupo humano chegou aqui: ${paradas[sel].tempo}.`; b.disabled = false; }; g.onclick = ir; g.onkeydown = e => { if (/^(Enter|Space)$/.test(e.code)) { e.preventDefault(); ir(); } }; }); b.onclick = () => { tocar(); ui.fecharPainel(); fim(sel); };
+    }, true)); if (!id) return;
+    const k = rumo(de, id), ops = misturar([k, (k + 4) % 8, (k + 2) % 8, (k + 6) % 8]);
+    await new Promise(fim => ui.livre(c => { c.classList.add('atlas'); const d = el('div', null, 'mapa'), t = el('div', null, 'atlas-t'), g = el('div', null, 'opcoes quatro'), r = el('p', 'Usem a seta do norte, no canto do mapa.'); r.setAttribute('role', 'status'); d.innerHTML = svgMundo(feitas, [id], id); const cx = el('div'); cx.append(el('h2', mapaDigital.pergunta.replace('{lugar}', paradas[id].nome)), r); t.append(cx, g); c.append(d, t); ops.forEach(o => { const b = el('button', LADOS[o][0].toUpperCase() + LADOS[o].slice(1)); b.onclick = () => { b.disabled = true; if (o !== k) { som.erro(); b.classList.add('nao'); r.textContent = mapaDigital.erroLado; return; } som.acerto(); ui.fecharPainel(); fim(); }; g.append(b); }); }, true));
+    await preencher(id, feitas.length + 1); J.rota.push(id); guardar();
+  }
+}
+// a ficha da parada: ler o texto e escolher por que chegou, o que encontrou e por que partiu (ou ficou)
+const rotulo = (id, k, nome) => k === 'partiu' && paradas[id].fica ? 'Ficou porque' : nome;
+const preencher = (id, n) => new Promise(fim => ui.livre(c => {
+  const q = paradas[id], d = el('div', null, 'parada'), t = el('div', null, 'mapa-t linhas'), r = el('p', null, 'pista'), ok = el('button', 'Conferir a parada', 'cheio'), esc = {}; r.hidden = true; r.setAttribute('role', 'status'); d.innerHTML = CENAS[id]; const tx = el('p', null, 'contexto'); tx.append(el('b', `${q.tempo[0].toUpperCase()}${q.tempo.slice(1)}. `), q.texto); d.append(tx); t.append(el('p', `Parada ${n}: ${q.nome}`, 'nota')); ok.disabled = true;
+  linhasParada.forEach(([k, nome]) => { const f = el('fieldset'); f.dataset.k = k; f.append(el('legend', rotulo(id, k, nome))); misturar([0, 1]).forEach(i => { const b = el('button', q[k][i]); b.dataset.i = i; b.setAttribute('aria-pressed', 'false'); b.onclick = () => { som.toque(); esc[k] = i; f.classList.remove('ruim'); [...f.querySelectorAll('button')].forEach(x => x.setAttribute('aria-pressed', x === b)); ok.disabled = Object.keys(esc).length < 3; }; f.append(b); }); t.append(f); });
+  ok.onclick = () => { const ruins = linhasParada.filter(([k]) => esc[k] !== 0).map(l => l[0]); t.querySelectorAll('fieldset').forEach(f => f.classList.toggle('ruim', ruins.includes(f.dataset.k))); if (ruins.length) { som.erro(); r.textContent = mapaDigital.erro; r.hidden = false; r.scrollIntoView({ block: 'nearest' }); ruins.forEach(k => delete esc[k]); ok.disabled = true; t.querySelectorAll('.ruim button').forEach(b => b.setAttribute('aria-pressed', 'false')); return; } som.acerto(); t.querySelectorAll('fieldset button').forEach(b => { if (b.dataset.i !== '0') b.remove(); else b.disabled = true; }); r.textContent = mapaDigital.ok; r.hidden = false; ok.textContent = 'Colocar no mapa'; ok.onclick = () => { som.colher(); ui.fecharPainel(); fim(); }; ok.scrollIntoView({ block: 'nearest' }); };
+  t.append(r, ok); c.append(d, t);
+}, true));
+
+// ---------- a imagem final do mapa, para salvar e mostrar
+const quebrar = (g, txt, larg) => { const l = []; let a = ''; for (const w of txt.split(' ')) { const b = a ? a + ' ' + w : w; if (g.measureText(b).width > larg && a) { l.push(a); a = w; } else a = b; } l.push(a); return l; };
+const imagem = svg => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(Error('imagem do mapa')); i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); });
+export const maiuscula = s => s[0].toUpperCase() + s.slice(1);
+export async function comporMapa(J) {
+  await Promise.all([document.fonts.load('800 30px Titulo'), document.fonts.load('400 24px Texto'), document.fonts.load('700 24px Texto')]).catch(() => {});
+  const W = 1200, M = 40, col = (W - M * 3) / 2, H = 473, c = document.createElement('canvas'), g = c.getContext('2d'), rota = J.rota, imgs = await Promise.all(rota.map(id => imagem(CENAS[id]))), mapa = await imagem(svgMundo(rota).replace('<svg ', `<svg width="${W}" height="${H}" `)); g.font = '400 21px Texto,sans-serif';
+  const larg = col - 212, blocos = rota.map(id => linhasParada.flatMap(([k, nome]) => quebrar(g, `${rotulo(id, k, nome)} ${paradas[id][k][0]}.`, larg))), alt = i => Math.max(150, 62 + (blocos[i]?.length || 0) * 27), linhas = Math.ceil(rota.length / 2), y0 = 96 + H + 30; g.font = 'italic 400 23px Texto,sans-serif'; const texto = J.aprendeu ? quebrar(g, `“${J.aprendeu}”`, W - M * 2) : []; let total = y0; for (let i = 0; i < linhas; i++) total += Math.max(alt(i * 2), alt(i * 2 + 1)) + 22; c.width = W; c.height = total + texto.length * 32 + 62;
+  g.fillStyle = '#fdf1da'; g.fillRect(0, 0, W, c.height); g.fillStyle = '#7e2712'; g.font = '800 40px Titulo,sans-serif'; g.fillText(`Mapa digital: ${J.povo}`, M, 62); g.drawImage(mapa, 0, 96, W, H); let y = y0;
+  for (let i = 0; i < rota.length; i++) { const x = M + (i % 2) * (col + M); g.drawImage(imgs[i], x, y, 192, 120); g.fillStyle = '#7e2712'; g.beginPath(); g.arc(x + 20, y + 20, 17, 0, 7); g.fill(); g.fillStyle = '#fff'; g.font = '800 20px Titulo,sans-serif'; g.textAlign = 'center'; g.fillText(i + 1, x + 20, y + 27); g.textAlign = 'left'; g.fillStyle = '#2a0e10'; g.font = '700 24px Texto,sans-serif'; g.fillText(paradas[rota[i]].nome, x + 208, y + 20); g.fillStyle = '#7a4a3a'; g.font = '400 19px Texto,sans-serif'; g.fillText(maiuscula(paradas[rota[i]].tempo), x + 208, y + 44); g.fillStyle = '#2a0e10'; g.font = '400 21px Texto,sans-serif'; blocos[i].forEach((l, j) => g.fillText(l, x + 208, y + 72 + j * 27)); if (i % 2 || i === rota.length - 1) y += Math.max(alt(i - i % 2), alt(i - i % 2 + 1)) + 22; }
+  g.font = 'italic 400 23px Texto,sans-serif'; g.fillStyle = '#7e2712'; texto.forEach((l, i) => g.fillText(l, M, y + 14 + i * 32)); g.font = '400 18px Texto,sans-serif'; g.fillStyle = '#7a4a3a'; g.fillText('Rota simplificada, com datas aproximadas. Contornos: Natural Earth. Feito no jogo Minha Civilização, Jornada 3.', M, c.height - 22); return c.toDataURL('image/jpeg', .84);
+}
+export function mapaNaTela(J) { const f = el('figure', null, 'foto'); if (J.mapa) { const i = el('img'); i.src = J.mapa; i.alt = `Mapa digital com a rota: ${J.rota.map(id => paradas[id].nome).join(', ')}.`; f.append(i); } else { f.innerHTML = svgMundo(J.rota); f.append(el('p', J.rota.map((id, i) => `${i + 1}. ${paradas[id].nome}`).join(' · '), 'nota')); } return f; }
+export function salvarMapa(J) { const a = el('a', 'Salvar o mapa', 'botao vazio'); a.href = J.mapa; a.download = 'mapa-digital.jpg'; return a; }
+export const mostrarMapa = J => new Promise(fim => ui.livre(c => { const b = el('button', 'Continuar', 'cheio'); b.onclick = () => { som.toque(); ui.fecharPainel(); fim(); }; c.append(el('h2', 'O mapa digital está pronto!', 'certo'), mapaNaTela(J), el('p', 'Os números mostram a ordem das paradas. As legendas explicam os porquês.', 'nota')); if (J.mapa) c.append(salvarMapa(J)); c.append(b); som.acerto(); }));
+
+// ---------- as migrações de ontem e de hoje; devolve os erros
+export const lerPartida = (q, n) => new Promise(fim => ui.livre(c => {
+  let erros = 0; const d = el('div', null, 'parada'), t = el('div', null, 'mapa-t'), g = el('div', null, 'opcoes'), r = el('div', null, 'resposta'); r.setAttribute('role', 'status'); d.innerHTML = PARTIDAS[q.id]; const v = el('p', null, 'contexto'); v.append(el('b', 'O que se vê: '), q.ver); d.append(v); t.append(el('p', `Sonho ${n} de ${partidas.length}: ${q.nome}. ${q.quando}`, 'nota'), el('h2', perguntaPartida), g, r); c.append(d, t);
+  motivos.forEach((o, i) => { const b = el('button', o); b.onclick = () => { b.disabled = true; if (i !== q.certa) { erros++; b.classList.add('nao'); som.erro(); r.replaceChildren(el('h3', 'Olhem de novo.', 'tente'), el('p', q.dica)); r.scrollIntoView({ block: 'nearest' }); return; } som.acerto(); b.classList.add('sim'); [...g.children].forEach(x => { if (x !== b) x.remove(); }); const ok = el('button', n < partidas.length ? 'Próximo sonho' : 'Continuar', 'cheio'); ok.onclick = () => { som.toque(); ui.fecharPainel(); fim(erros); }; r.replaceChildren(el('h3', 'O que está por trás', 'certo'), el('p', q.explicacao)); t.append(ok); ok.focus({ preventScroll: true }); }; g.append(b); });
+}, true));
+
+// ---------- fichas e diário
+export const nossoPovo = J => { const d = el('div', null, 'nossa'); if (J.quantos !== null) d.append(el('b', `População: ${populacao.opcoes[J.quantos][0].toLowerCase()}`)); if (J.relacao !== null) d.append(el('p', `Com o Povo da Costa: ${encontro.relacao.opcoes[J.relacao][0].toLowerCase()}.`)); return d; };
+export const diario3 = J => new Promise(fim => ui.livre(c => {
+  const p = (t, cl) => c.append(el('p', t, cl)); c.append(el('h2', 'Diário do povo')); if (J.povo) c.append(ui.ficha({ povo: J.povo, simbolo: J.simbolo, regiao: J.regiao, regiaoPorque: J.regiaoPorque })); if (J.quantos !== null || J.relacao !== null) c.append(nossoPovo(J));
+  c.append(el('h3', `Por que partir: ${J.lidos.length} de 3 sinais`)); if (J.lidos.length) { const l = el('ul', null, 'vistos'); J.lidos.forEach(i => { const li = el('li'); li.append(el('b', `${sinais3[i].causa}: ${sinais3[i].nome.toLowerCase()}`), el('span', sinais3[i].explicacao)); l.append(li); }); c.append(l); } else p('Siga a luz até o primeiro sinal.', 'nota');
+  if (J.rota.length) c.append(el('h3', 'Mapa digital'), mapaNaTela(J)); c.append(el('h3', 'Colar do conhecimento'), ui.colar(J.contas)); p('Cada conta é um saber que vocês mostraram ao ancião.', 'nota'); c.append(el('h3', `Selos: ${J.selos.length} de 20`)); if (J.selos.length) c.append(ui.selos(J.selos)); else p('O primeiro selo desta jornada chega no fim da etapa 1.', 'nota');
+  c.append(el('h3', 'Descobertas')); if (!J.album.length) p('Ainda não há nenhuma.', 'nota'); [...J.album].reverse().forEach(id => c.append(ui.carta(id, CARTAS[id]))); const b = el('button', 'Voltar ao jogo', 'cheio'); b.onclick = () => { ui.fecharPainel(); fim(); }; c.append(b);
+}));

@@ -6,7 +6,7 @@ import { camada, detalhar, texturaFolhas, mancha } from './texturas.js';
 export const SOL_AZ = Math.PI - .33;   // o sol nasce atrás do rio, um pouco à direita
 
 // ---------- números aleatórios repetíveis, para o mundo ser sempre o mesmo
-let semente = jornada === 2 ? 4421 : 7;
+let semente = [, 7, 4421, 913][jornada];
 export const sorte = () => { semente = (semente * 16807) % 2147483647; return semente / 2147483647; };
 export const entre = (a, b) => a + (b - a) * sorte();
 export const suave = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -17,6 +17,11 @@ const LUGAR = {
     limpo: [14, -18], arvore: [25, -1], batido: [],
     fixas: [[-14.5, 9, 1.05, 1], [17, -6, 1.2, 0], [-19, -9, 1, 1], [10, 15, 1.1, 0], [24, 8, 1.3, 1], [-27, 1, 1.25, 0], [30, -14, 1.1, 1], [-8, 24, 1.2, 1]],
     manada: [[[-22, 33], [27, 26], [33, 31], [36, -2], [-38, -12]], [[-25, 36], [30, 28], [38, 1], [-41, -9]]] },
+  // a costa do mar Vermelho, em tempo de seca
+  3: { rio: x => -24 + 2 * Math.sin(x * .07 + .6) + .8 * Math.sin(x * .19), mar: true, areia: true, colina: [21, 17, 3, 90], trilhas: [[[-1.4, -3], [-3, -5.4], [-1, -9], [2.6, -13.4]], [[-3, 2.4], [-8.6, 6.2]], [[2.6, -2.6], [8, -6.4], [12.4, -9.4]], [[3, 2.6], [8.4, 6.6]]],
+    limpo: [14.5, -10], arvore: [12, 8], batido: [[14.5, -10, 4], [-13, 9, 5.4], [3, -13, 3], [-3.4, -7, 2.6], [-40, -9, 5], [9.6, .4, 3]],
+    fixas: [[-15, -4, 1.05, 0], [17, 2, 1.15, 1], [-21, 5, 1, 1], [6, 18, 1.1, 0], [-9, 21, 1.2, 1], [28, 6, 1.2, 0], [-30, 12, 1.1, 1]],
+    manada: [[[32, 38], [-34, 36]], [[36, 34]]] },
   2: { rio: x => -30 + 6 * Math.sin(x * .045 + 2.2) + 2 * Math.sin(x * .15), colina: [17, 11, 3.1, 80], trilhas: [[[9, -6], [10.4, -9.5], [10.6, -12.5], [13, -16.3], [13.4, -18.5]], [[2, -3], [5.5, -5], [8.2, -6]], [[-2.4, -3], [-6, -4.6]]],
     limpo: [3, -17], arvore: [9, -6], batido: [[9, -6, 3.4], [13, -16.3, 2.2], [-5.2, -14.6, 2.6]],
     fixas: [[-14, 11, 1.15, 0], [21, -8, 1.25, 1], [-21, -13, 1.1, 0], [8, 17, 1, 1], [-6, 21, 1.25, 0], [29, 3, 1.3, 0], [-29, 2, 1.2, 1], [33, -15, 1.1, 1]],
@@ -26,7 +31,8 @@ const LUGAR = {
 // ---------- relevo
 export const NIVEL_AGUA = -1;
 export const rioZ = LUGAR.rio;
-export const distRio = (x, z) => Math.abs(z - rioZ(x));
+export const MAR = !!LUGAR.mar;   // no mar, a água segue até o horizonte
+export const distRio = (x, z) => MAR ? Math.max(0, z - rioZ(x)) : Math.abs(z - rioZ(x));
 function relevo(x, z) {
   const r = Math.hypot(x, z);
   let h = (.9 * Math.sin(x * .05 + 1) * Math.cos(z * .06) + .45 * Math.sin(x * .13) * Math.sin(z * .11 + 2)) * suave(5, 22, r);
@@ -157,14 +163,16 @@ export function criarMundo(cena, { leve }) {
     c.lerp(c2.set('#97994a'), suave(24, 13, d) * .8);
     c.lerp(c2.set('#d3a76c'), suave(12.5, 9.5, d)); c.lerp(c2.set('#80573a'), suave(8.5, 6, d));
     c.lerp(c2.set('#c08a57'), Math.max(tr * .85, camp)); c.lerp(c2.set('#6e4a33'), (1 - suave(.6, 2, r)) * .6);
-    cc.set([c.r, c.g, c.b], i * 3); rel[i] = suave(9.5, 14, d) * (1 - Math.max(tr, camp)) * (.75 + .25 * Math.sin(x * .3) * Math.sin(z * .27));
+    if (LUGAR.areia) c.lerp(c2.set('#e2bc86'), .22 + .5 * suave(21, 11, d));
+    cc.set([c.r, c.g, c.b], i * 3); rel[i] = (MAR ? suave(13, 21, d) * .75 : suave(9.5, 14, d)) * (1 - Math.max(tr, camp)) * (.75 + .25 * Math.sin(x * .3) * Math.sin(z * .27));
   }
   gt.setAttribute('color', new T.BufferAttribute(cc, 3)); gt.setAttribute('aTex', new T.BufferAttribute(rel, 1)); gt.computeVertexNormals(); const chaoG = gt, matChao = detalhar(new T.MeshLambertMaterial({ vertexColors: true }), { chao: true });
   const chao = new T.Mesh(chaoG, matChao); chao.receiveShadow = true; cena.add(chao);
 
   // rio: reflete o próprio céu
   // na beira, a água é rasa: fica clara, deixa ver o fundo e faz uma linha de espuma
-  const gRio = new T.PlaneGeometry(LADO, 44, 160, 44).rotateX(-Math.PI / 2), fundo = new Float32Array(gRio.attributes.position.count); for (let i = 0; i < fundo.length; i++) fundo[i] = altura(gRio.attributes.position.getX(i), gRio.attributes.position.getZ(i) - 32); gRio.setAttribute('aF', new T.BufferAttribute(fundo, 1));
+  const gRio = new T.PlaneGeometry(LADO, 44, 160, 44).rotateX(-Math.PI / 2); if (MAR) { const p = gRio.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i); if (z < -14) p.setZ(i, -14 - (-14 - z) * 48); if (Math.abs(x) > 90) p.setX(i, Math.sign(x) * (90 + (Math.abs(x) - 90) * 9)); } }
+  const fundo = new Float32Array(gRio.attributes.position.count); for (let i = 0; i < fundo.length; i++) fundo[i] = altura(gRio.attributes.position.getX(i), gRio.attributes.position.getZ(i) - 32); gRio.setAttribute('aF', new T.BufferAttribute(fundo, 1));
   const rio = new T.Mesh(gRio, new T.ShaderMaterial({
     uniforms: U, transparent: true,
     vertexShader: 'attribute float aF;varying float vF;varying vec3 vP;void main(){vF=aF;vec4 w=modelMatrix*vec4(position,1.);vP=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
@@ -215,7 +223,7 @@ export function criarMundo(cena, { leve }) {
   const arv = [[], []];
   const fixas = LUGAR.fixas;
   fixas.forEach(([x, z, s, v]) => { arv[v].push({ x, z, s }); obstaculos.push({ x, z, r: .55 * s, arvore: true }); });
-  for (let i = 0; i < 90; i++) { const a = entre(0, 6.28), r = entre(38, 112), x = Math.cos(a) * r, z = Math.sin(a) * r; if (!livre(x, z, 15)) continue; if (z < -40 && Math.abs(x - z * -.33) < 9) continue; if (Math.hypot(x - LUGAR.arvore[0], z - LUGAR.arvore[1]) < 7) continue; const s = entre(.85, 1.6); arv[i % 2].push({ x, z, s }); obstaculos.push({ x, z, r: .55 * s, arvore: true }); }
+  for (let i = 0; i < (MAR ? 56 : 90); i++) { const a = entre(0, 6.28), r = entre(38, 112), x = Math.cos(a) * r, z = Math.sin(a) * r; if (!livre(x, z, 15)) continue; if (z < -40 && Math.abs(x - z * -.33) < 9) continue; if (Math.hypot(x - LUGAR.arvore[0], z - LUGAR.arvore[1]) < 7) continue; const s = entre(.85, 1.6); arv[i % 2].push({ x, z, s }); obstaculos.push({ x, z, r: .55 * s, arvore: true }); }
   arv.forEach((p, v) => { const [tr, fo] = acacia(v); p.forEach(q => q.g = entre(0, 6.28)); semear(tr, matPadrao, p, true); semear(fo, matFolha, p, true); });
   estadoCopa = { copa, matFolha };
 
@@ -247,7 +255,7 @@ export function criarMundo(cena, { leve }) {
   for (let i = 0; i < alvo * 3 && tufos.length < alvo; i++) { const a = entre(0, 6.28), r = 6.2 + Math.pow(sorte(), .75) * 56, x = Math.cos(a) * r, z = Math.sin(a) * r, d = distRio(x, z); if (d < 12 || Math.hypot(x - LX, z - LZ) < 3.2 || LUGAR.batido.some(([a, b, q]) => Math.hypot(x - a, z - b) < q * .8) || distTrilha(x, z) < 1.15) continue; if (Math.sin(x * .21 + 1.7) + Math.sin(z * .19 + x * .07) < -.9 && sorte() < .85) continue; tufos.push({ x, z, s: entre(.7, 1.35) }); }
   const capim = semear(gc, mc, tufos, false); capim.frustumCulled = false;
   // juncos verdes na beira da água
-  const juncos = []; for (let i = 0; i < 900 && juncos.length < (leve ? 170 : 320); i++) { const x = entre(-62, 62), l = sorte() < .5 ? 1 : -1, d = entre(5.2, 7.6), z = rioZ(x) + d * l; if (Math.sin(x * .5) + Math.sin(x * .17 + 1) < -.1 || Math.hypot(x - LX, z - LZ) < 5) continue; juncos.push({ x, z, s: entre(.8, 1.5) }); }
+  const juncos = []; for (let i = 0; i < 900 && juncos.length < (MAR ? 0 : leve ? 170 : 320); i++) { const x = entre(-62, 62), l = sorte() < .5 ? 1 : -1, d = entre(5.2, 7.6), z = rioZ(x) + d * l; if (Math.sin(x * .5) + Math.sin(x * .17 + 1) < -.1 || Math.hypot(x - LX, z - LZ) < 5) continue; juncos.push({ x, z, s: entre(.8, 1.5) }); }
   semear(lamina(8, 1.25, .02, '#5d6b2f', '#7f8d3f', '#b9b562', .2), mc, juncos, false);
 
   // ---------- animais
@@ -260,7 +268,7 @@ export function criarMundo(cena, { leve }) {
     g.userData.pernas = [[.25, .7, 0], [-.25, .7, Math.PI], [.25, -.7, Math.PI * 1.1], [-.25, -.7, .1]].map(([x, z, f]) => { const m = new T.Mesh(pg, matPadrao); m.position.set(x, 2.4, z); m.userData.f = f; g.add(m); return m; });
     return g;
   };
-  [[-34, -58, 1.1, 1], [-41, -62, 1.22, 1], [-47, -56, .8, 1]].forEach(([x, z, s, v], i) => { const g = girafa(); g.scale.setScalar(s); g.userData.andar = { x, z, v: .55, i }; cena.add(g); animais.push(g); });
+  (MAR ? [] : [[-34, -58, 1.1, 1], [-41, -62, 1.22, 1], [-47, -56, .8, 1]]).forEach(([x, z, s, v], i) => { const g = girafa(); g.scale.setScalar(s); g.userData.andar = { x, z, v: .55, i }; cena.add(g); animais.push(g); });
   const gazela = pasta => {
     const p = ['#b9773b', '#a9682f', '#c68a4e'], co = { tex: 'couro' }, L = [bola([0, .85, 0], .3, p[0], [.75, .85, 1.5], 2, co), bola([0, .74, 0], .27, '#ecd9b4', [.74, .72, 1.38], 1, co)];
     [[.13, .3], [-.13, .3], [.13, -.32], [-.13, -.32]].forEach(([x, z]) => L.push(haste([x, .75, z], [x, 0, z + .04], .05, .025, '#b9773b', 7, co)));
@@ -299,7 +307,7 @@ export function criarMundo(cena, { leve }) {
     // estação do ano: 0 é a seca, 1 é a das chuvas; "forca" é quanto chove agora
     estacao(k, forca = 0) {
       const m = (a, b) => A.set(a).lerp(B.set(b), k); mc.color.copy(m('#fff0d8', '#6fc25a')); matChao.color.copy(m('#ffeccf', '#86b96a')); matFolha.color.copy(m('#ecc487', '#a6e07c'));
-      rio.position.y = NIVEL_AGUA - .62 + .78 * k; caindo = forca; U.uNub.value = Math.max(k * .35, forca); chuva.visible = forca > .02; chuva.material.uniforms.uA.value = forca; if (hora >= 0) estado.definirHora(hora);
+      if (!MAR) rio.position.y = NIVEL_AGUA - .62 + .78 * k; caindo = forca; U.uNub.value = Math.max(k * .35, forca); chuva.visible = forca > .02; chuva.material.uniforms.uA.value = forca; if (hora >= 0) estado.definirHora(hora);
     },
     definirHora(t) {
       const i = t < .5 ? 0 : t <= 1 ? 1 : 2, a = HORAS[i], b = HORAS[i + 1], k = Math.min(1, Math.max(0, (t - a.t) / (b.t - a.t))), mix = (n, d) => d.copy(A.set(a[n])).lerp(B.set(b[n]), k), num = n => a[n] + (b[n] - a[n]) * k;

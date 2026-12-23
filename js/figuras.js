@@ -104,6 +104,10 @@ function criarCabeca(k) {
     add(malha(40, 3, (u, v) => { const a = u * 6.2832, y = .083 + .013 * Math.cos(a) * -1 + (v - .5) * .021; const s = Math.sqrt(Math.max(.05, 1 - (y / EY) ** 2)) * 1.105; return [Math.sin(a) * EX * s * 1.02, y, Math.cos(a) * EZ * s * 1.05]; }), '#8a4b26', { tex: 'couro' });
     for (let i = -4; i <= 4; i++) { const a = i * .21, y = .083 - .013 * Math.cos(a), s = Math.sqrt(1 - (y / EY) ** 2) * 1.13; add(new T.SphereGeometry(.009, 10, 8), '#f3ead8', { p: [Math.sin(a) * EX * s * 1.02, y, Math.cos(a) * EZ * s * 1.05], s: [.75, 1.15, .6], r: [0, a, 0] }); }
   }
+  if (k.agasalho) { // capuz de pele, com a borda de pelo em volta do rosto
+    add(new T.SphereGeometry(1, 30, 18, Math.PI / 2 + .86, Math.PI * 2 - 1.72, 0, 2.5), k.agasalho, { p: [0, .004, -.012], s: [.158, .2, .172], tex: 'couro' });
+    for (let i = 0; i < 30; i++) { const a = i / 30 * 6.2832, x = Math.sin(a) * .122, y = .006 + Math.cos(a) * .17; add(new T.SphereGeometry(.027, 7, 5), ['#d9c7a8', '#c9b38f', '#e8dcc4'][i % 3], { p: [x, y, .098 - .5 * Math.abs(y) * .3], s: [1, 1.1, 1.25], tex: 'fios' }); }
+  }
   const mm = new T.Mesh(juntar(L), matGente); mm.castShadow = true; alma.add(mm); if (k.crianca) g.scale.setScalar(1.16);
   let pisca = entre(1, 4), boca = 0, riso = 0;
   g.userData.expressao = (dt, t, { fala = false, humor = null, olhar = 0 }) => {
@@ -123,7 +127,8 @@ function mao(p, dir, cor, fechada) {
   for (let i = 0; i < 4; i++) { const x = (i - 1.5) * .0165, c = [.052, .06, .057, .045][i]; add(tubo(fechada ? [[x, .07, 0], [x, .092, .022], [x, .066, .045]] : [[x, .07, 0], [x * 1.12, .07 + c * .55, .006], [x * 1.18, .07 + c, .016]], [.0095, .009, .0072], 7, 6)); }
   add(tubo(fechada ? [[-.028, .03, .004], [-.032, .055, .03], [-.004, .068, .048]] : [[-.028, .026, .002], [-.05, .05, .012], [-.053, .074, .02]], [.012, .0105, .008], 7, 6)); return L;
 }
-const braco = (a, b, c, cor, fechada) => { const d = V(...c).sub(V(...b)).normalize(); return [peca(tubo([a, [mix(a[0], b[0], .45), mix(a[1], b[1], .45), mix(a[2], b[2], .45) + .005], b, [mix(b[0], c[0], .4), mix(b[1], c[1], .4), mix(b[2], c[2], .4)], c], [.058, .051, .041, .043, .027], 11, 20), cor, { ...T0, tex: 'pele', var: .02 }), ...mao(V(...c).addScaledVector(d, -.012).toArray(), d.toArray(), cor, fechada)]; };
+const braco = (a, b, c, cor, fechada, manga = null) => { const d = V(...c).sub(V(...b)).normalize(); return [peca(tubo([a, [mix(a[0], b[0], .45), mix(a[1], b[1], .45), mix(a[2], b[2], .45) + .005], b, [mix(b[0], c[0], .4), mix(b[1], c[1], .4), mix(b[2], c[2], .4)], c], manga ? [.082, .076, .067, .068, .066] : [.058, .051, .041, .043, .027], 11, 20), manga || cor, { ...T0, tex: manga ? 'couro' : 'pele', var: .02 }), ...mao(V(...c).addScaledVector(d, -.012).toArray(), d.toArray(), cor, fechada)]; };
+const bota = c => [peca(tubo([[c[0], .3, c[2] - .005], [c[0], .16, c[2]], [c[0], .06, c[2] + .01]], [.062, .06, .064], 11, 10), '#4f3423', { ...T0, tex: 'couro', var: .02 }), peca(new T.SphereGeometry(1, 16, 12), '#4f3423', { ...T0, p: [c[0], .05, c[2] + .06], s: [.062, .052, .135], tex: 'couro' }), peca(new T.TorusGeometry(.064, .017, 7, 16).rotateX(Math.PI / 2), '#d9c7a8', { ...T0, p: [c[0], .3, c[2] - .005], tex: 'fios' })];
 const perna = (a, b, c, cor, pe) => [peca(tubo([a, [mix(a[0], b[0], .5), mix(a[1], b[1], .5), mix(a[2], b[2], .5) + .01], b, [mix(b[0], c[0], .35), mix(b[1], c[1], .35), mix(b[2], c[2], .35) - .012], c], [.09, .078, .054, .056, .034], 12, 22), cor, { ...T0, tex: 'pele', var: .02 }), peca(new T.SphereGeometry(1, 16, 12), cor, { ...T0, p: [c[0], .036, c[2] + .055], s: [.045, .036, .115], r: [0, pe * .12, 0], tex: 'pele' }), ...[-2, -1, 0, 1, 2].map(i => peca(new T.SphereGeometry(i === -2 * pe ? .017 : .0125, 8, 6), cor, { ...T0, p: [c[0] + i * .0165 + pe * .012, .021, c[2] + .163 - Math.abs(i + 2 * pe) * .0075], var: .02 }))];
 // couro ajustado ao corpo; "topo" e "barra" são alturas em função do ângulo
 const veste = (cor, topo, barra, { folga = .014, abre = .3, frente = 0 } = {}) => peca(malha(44, 14, (u, v) => { const a = u * 6.2832, y = mix(barra(a), topo(a), v), [rx, rz] = raioTorso(Math.max(-.02, y)), s = Math.max(0, .02 - y), d = 1 + s * abre * (1 + .16 * Math.sin(a * 7) + .1 * Math.sin(a * 11 + 1)), k = folga + .005 * Math.sin(a * 9 + y * 14); return [Math.sin(a) * (rx * d + k), y, Math.cos(a) * (rz * d + k) + frente * s * (Math.cos(a) > 0 ? 1 : .2)]; }), cor, { ...T0, tex: 'couro', var: 0 });
@@ -131,32 +136,34 @@ const contas = (n, f, cores, r = .009) => Array.from({ length: n }, (_, i) => pe
 export const DISC = ['#c2512a', '#2f8f7f', '#4c6cb8'];
 
 // pose: 'banco', 'sentado' ou 'em pe'. A figura olha para +z. Com "anda", pernas e braços ficam soltos, para caminhar.
-export function pessoa({ pose = 'sentado', tom = 0, roupa = '#b0713a', cabelo = 'curto', velho = false, crianca = false, escala = 1, objeto = null, bebe = false, pintura = null, brinco = null, anda = false, cabeloCor = null }) {
-  const cor = PELE[tom], g = new T.Group(), L = [], pe = pose === 'em pe', banco = pose === 'banco', q = pe ? .9 : banco ? .47 : .19, y = h => q + h, sobe = l => l.forEach(x => L.push(x)), P = (x, h, z) => [x, y(h), z];
+export function pessoa({ pose = 'sentado', tom = 0, roupa = '#b0713a', cabelo = 'curto', velho = false, crianca = false, escala = 1, objeto = null, bebe = false, pintura = null, brinco = null, anda = false, cabeloCor = null, agasalho = null }) {
+  const cor = PELE[tom], corP = agasalho ? '#6b4a32' : cor, g = new T.Group(), L = [], pe = pose === 'em pe', banco = pose === 'banco', q = pe ? .9 : banco ? .47 : .19, y = h => q + h, sobe = l => l.forEach(x => L.push(x)), P = (x, h, z) => [x, y(h), z];
   const tr = new T.Group(); g.add(tr);
   L.push(peca(malha(26, 26, (u, v) => { const a = u * 6.2832, h = mix(-.08, .68, v), [rx, rz] = raioTorso(h), c = Math.cos(a), f = c > 0 ? 1 + .05 * sino(h - .37, .05) - .03 * sino(Math.sin(a), .15) * suave(.25, .45, h) : 1; return P(Math.sin(a) * rx, h, c * rz * f); }), cor, { ...T0, tex: 'pele', var: 0 }));
   const sobeY = m => { m.translate(0, q, 0); return m; }, diag = a => .3 + .16 * Math.sin(a + .5), jag = (c, n) => a => -c - .02 * Math.abs(Math.sin(a * n)) - .012 * Math.sin(a * 5 + 1);
   if (velho) L.push(sobeY(veste(roupa, a => .33 + .1 * Math.sin(a - .4), jag(.12, 9), { folga: .016, abre: 1.6, frente: .9 })));
   else L.push(sobeY(veste(roupa, cabelo === 'curto' && !crianca ? diag : a => .4 + .04 * Math.sin(a + .5), jag(pe ? .34 : .1, 8), { abre: pe ? 1.15 : 1.8, frente: pe ? 0 : 1 })));
   L.push(peca(tubo([P(.12, .4, .1), P(.15, .5, .035), P(.12, .5, -.05), P(.08, .38, -.105)], [.03, .034, .034, .028], 7, 12), roupa, { ...T0, tex: 'couro' }), sobeY(peca(malha(36, 2, (u, v) => { const a = u * 6.2832, [rx, rz] = raioTorso(.05); return [Math.sin(a) * (rx + .026), .045 + v * .028, Math.cos(a) * (rz + .026)]; }), '#5b3018', { ...T0, tex: 'couro' })));
+  if (agasalho) L.push(sobeY(veste(agasalho, () => .53, jag(pe ? .5 : .14, 7), { folga: .034, abre: pe ? .8 : 1.7, frente: pe ? 0 : 1 })));   // casaco costurado, do pescoço ao joelho
   // pernas
   const membros = [], soltar = (l, [x, h, z], fase) => { const g = juntar(l); g.translate(-x, -h, -z); const m = new T.Mesh(g, matGente); m.castShadow = true; m.position.set(x, h, z); m.userData.f = fase; tr.add(m); membros.push(m); };
-  for (const l of [-1, 1]) if (anda && pe) soltar(perna(P(l * .085, .01, 0), [l * .1, .48, .035], [l * .1, .07, -.02], cor, l), P(l * .085, .01, 0), l); else sobe(pe ? perna(P(l * .085, .01, 0), [l * .1, .48, .035], [l * .1, .07, -.02], cor, l) : banco ? perna(P(l * .09, -.02, .02), [l * .15, q + .03, .4], [l * .13, .07, .43], cor, l) : perna(P(l * .09, -.02, .02), [l * .19, q + .27, .36], [l * .15, .07, .5], cor, l));
+  for (const l of [-1, 1]) if (anda && pe) soltar(perna(P(l * .085, .01, 0), [l * .1, .48, .035], [l * .1, .07, -.02], corP, l), P(l * .085, .01, 0), l); else sobe(pe ? perna(P(l * .085, .01, 0), [l * .1, .48, .035], [l * .1, .07, -.02], corP, l) : banco ? perna(P(l * .09, -.02, .02), [l * .15, q + .03, .4], [l * .13, .07, .43], corP, l) : perna(P(l * .09, -.02, .02), [l * .19, q + .27, .36], [l * .15, .07, .5], corP, l));
+  if (agasalho) for (const l of [-1, 1]) sobe(bota(pe ? [l * .1, .07, -.02] : banco ? [l * .13, .07, .43] : [l * .15, .07, .5]));
   // braços: o esquerdo do ancião fica solto, para os gestos
   const om = l => P(l * .172, .455, -.005); let solto = null;
   for (const l of [-1, 1]) {
-    if (velho && l === -1) { solto = new T.Group(); const a = om(-1); const m = new T.Mesh(juntar(braco([0, 0, 0], [-.075, -.25, .1], [.015, -.27, .33], cor, false)), matGente); m.castShadow = true; solto.position.set(...a); solto.add(m); tr.add(solto); continue; }
-    if ((objeto === 'cajado' || objeto === 'lanca') && l === 1) sobe(braco(om(1), P(.29, .21, .1), P(.3, .33, .33), cor, true));
-    else if (bebe) sobe(braco(om(l), P(l * .255, .2, .07), P(-l * .04, .2 + (l > 0 ? .05 : 0), .225), cor, true));
-    else if (pe && anda) soltar(braco(om(l), P(l * .235, .19, -.02), P(l * .235, -.07, .07), cor, false), om(l), -l * .6);
-    else if (pe) sobe(braco(om(l), P(l * .235, .19, -.02), P(l * .235, -.07, .07), cor, false));
-    else sobe(braco(om(l), P(l * .25, .22, .12), P(l * .16, .3, .35), cor, false));
+    if (velho && l === -1) { solto = new T.Group(); const a = om(-1); const m = new T.Mesh(juntar(braco([0, 0, 0], [-.075, -.25, .1], [.015, -.27, .33], cor, false, agasalho)), matGente); m.castShadow = true; solto.position.set(...a); solto.add(m); tr.add(solto); continue; }
+    if ((objeto === 'cajado' || objeto === 'lanca') && l === 1) sobe(braco(om(1), P(.29, .21, .1), P(.3, .33, .33), cor, true, agasalho));
+    else if (bebe) sobe(braco(om(l), P(l * .255, .2, .07), P(-l * .04, .2 + (l > 0 ? .05 : 0), .225), cor, true, agasalho));
+    else if (pe && anda) soltar(braco(om(l), P(l * .235, .19, -.02), P(l * .235, -.07, .07), cor, false, agasalho), om(l), -l * .6);
+    else if (pe) sobe(braco(om(l), P(l * .235, .19, -.02), P(l * .235, -.07, .07), cor, false, agasalho));
+    else sobe(braco(om(l), P(l * .25, .22, .12), P(l * .16, .3, .35), cor, false, agasalho));
   }
   // adornos
   const colar = (r, queda, cores, n, tam) => sobe(contas(n, a => { const f = Math.cos(a), h = .52 - queda * (.5 + .5 * f), [rx, rz] = raioTorso(Math.min(.5, h)); return P(Math.sin(a) * Math.min(r, rx + .012), h, f * (Math.min(r, rz + .016))); }, cores, tam));
   if (velho) { colar(.1, .06, ['#f3ead8', '#c8792e'], 26, .0095); colar(.2, .16, DISC, 36, .0115); colar(.22, .25, ['#e9dcc0', '#7a4526', '#e9dcc0'], 44, .009); }
-  else if (cabelo !== 'curto') colar(.1, .07, ['#f3ead8', '#a5341a', '#d98a34'], 24, .009);
-  if (!crianca && !velho && !anda) sobe(contas(16, a => { const p = pe ? P(.235, -.045, .062) : P(.17, .3, .33); return [p[0] + Math.cos(a) * .034, p[1] + Math.sin(a) * .034 * (pe ? .3 : 1), p[2] + (pe ? Math.sin(a) * .034 : 0)]; }, ['#d98a34', '#f3ead8'], .0065));
+  else if (cabelo !== 'curto' && !agasalho) colar(.1, .07, ['#f3ead8', '#a5341a', '#d98a34'], 24, .009);
+  if (!crianca && !velho && !anda && !agasalho) sobe(contas(16, a => { const p = pe ? P(.235, -.045, .062) : P(.17, .3, .33); return [p[0] + Math.cos(a) * .034, p[1] + Math.sin(a) * .034 * (pe ? .3 : 1), p[2] + (pe ? Math.sin(a) * .034 : 0)]; }, ['#d98a34', '#f3ead8'], .0065));
   if (velho) { // manto de couro nas costas
     L.push(peca(malha(34, 16, (u, v) => { const a = mix(1.25, 5.03, u), h = mix(.485, -.4, v), [rx, rz] = raioTorso(Math.max(.05, h)), k = 1.16 + v * .85 + .05 * Math.sin(a * 8) * v, bx = Math.sin(a) * (rx + .02) * k, bz = Math.cos(a) * (rz + .03) * k; return P(bx, h - .05 * Math.abs(Math.sin(a * 6)) * (v > .95 ? 1 : 0), bz - .02 * v); }, false), '#7c4a28', { ...T0, tex: 'couro', var: 0 }));
     sobe(contas(15, a => { const t = mix(1.4, 4.9, a / 6.2832); return P(Math.sin(t) * .19, .47, Math.cos(t) * .135); }, ['#f3ead8', '#7a4526'], .009));
@@ -168,7 +175,7 @@ export function pessoa({ pose = 'sentado', tom = 0, roupa = '#b0713a', cabelo = 
   if (objeto === 'lanca') L.push(peca(tubo([[.3, 0, .35], [.31, 1, .34], [.3, 2, .33]], [.014, .016, .012], 7, 16), '#7b5534', { ...T0, tex: 'casca' }), peca(new T.ConeGeometry(.036, .18, 5), '#8c8078', { p: [.3, 2.08, .33], s: [1, 1, .4], tex: 'rocha' }), peca(new T.CylinderGeometry(.018, .018, .07, 8), '#5b3018', { ...T0, p: [.3, 1.98, .33], tex: 'couro' }));
   if (bebe) L.push(bola(P(0, .27, .2), .11, '#c08a55', [1.55, .95, .9], 2, { tex: 'couro' }), bola(P(.13, .35, .2), .068, PELE[2], [1, 1, 1], 2, { tex: 'pele' }), bola(P(.135, .375, .19), .066, '#1b110d', [1, .8, 1], 2, { tex: 'cabelo' }));
   const corpo = new T.Mesh(juntar(L), matGente); corpo.castShadow = corpo.receiveShadow = true; tr.add(corpo);
-  const cab = criarCabeca({ tom, cabelo: velho ? 'ralo' : cabelo, cabeloCor: velho ? '#d8d0c4' : cabeloCor, velho, crianca, pintura, brinco }); cab.position.set(0, y(.6), .012); tr.add(cab);
+  const cab = criarCabeca({ tom, cabelo: velho ? 'ralo' : cabelo, cabeloCor: velho ? '#d8d0c4' : cabeloCor, velho, crianca, pintura, brinco, agasalho }); cab.position.set(0, y(.6), .012); tr.add(cab);
   g.scale.setScalar(escala); g.userData = { cabeca: cab, corpo: tr, solto, velho, membros, fase: entre(0, 6), alturaOlhos: (y(.6) + .139 * (crianca ? 1.16 : 1)) * escala, expressao: cab.userData.expressao }; return g;
 }
 

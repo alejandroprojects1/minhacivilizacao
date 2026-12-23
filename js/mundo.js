@@ -30,7 +30,7 @@ const LUGAR = {
     fixas: [[-14.5, 9, 1.05, 1], [17, -6, 1.2, 0], [-19, -9, 1, 1], [10, 15, 1.1, 0], [24, 8, 1.3, 1], [-27, 1, 1.25, 0], [30, -14, 1.1, 1], [-8, 24, 1.2, 1]],
     manada: [[[-22, 33], [27, 26], [33, 31], [36, -2], [-38, -12]], [[-25, 36], [30, 28], [38, 1], [-41, -9]]] },
   // a costa do mar Vermelho, em tempo de seca
-  3: { rio: x => -24 + 2 * Math.sin(x * .07 + .6) + .8 * Math.sin(x * .19), mar: true, areia: true, colina: [21, 17, 3, 90], trilhas: [[[-1.4, -3], [-3, -5.4], [-1, -9], [2.6, -13.4]], [[-3, 2.4], [-8.6, 6.2]], [[2.6, -2.6], [8, -6.4], [12.4, -9.4]], [[3, 2.6], [8.4, 6.6]]],
+  3: { nivel: [[-4, 34, 5, 10, .35, .4]], rio: x => -24 + 2 * Math.sin(x * .07 + .6) + .8 * Math.sin(x * .19), mar: true, areia: true, colina: [21, 17, 3, 90], trilhas: [[[-1.4, -3], [-3, -5.4], [-1, -9], [2.6, -13.4]], [[-3, 2.4], [-8.6, 6.2]], [[2.6, -2.6], [8, -6.4], [12.4, -9.4]], [[3, 2.6], [8.4, 6.6]]],
     limpo: [14.5, -10], arvore: [12, 8], batido: [[14.5, -10, 4], [-13, 9, 5.4], [3, -13, 3], [-3.4, -7, 2.6], [-40, -9, 5], [9.6, .4, 3]],
     fixas: [[-15, -4, 1.05, 0], [17, 2, 1.15, 1], [-21, 5, 1, 1], [6, 18, 1.1, 0], [-9, 21, 1.2, 1], [28, 6, 1.2, 0], [-30, 12, 1.1, 1]],
     manada: [[[32, 38], [-34, 36]], [[36, 34]]] },
@@ -128,7 +128,7 @@ vec3 ceu(vec3 d){float y=max(d.y,0.);
 let estadoCopa;
 export function criarMundo(cena, { leve }) {
   const U = { uTopo: { value: new T.Color() }, uMeio: { value: new T.Color() }, uHoriz: { value: new T.Color() }, uSol: { value: new T.Vector3() }, uCorSol: { value: new T.Color() }, uDisco: { value: new T.Color() }, uT: { value: 0 }, uNub: { value: 0 } };
-  const obstaculos = [];                       // {x,z,r}
+  const obstaculos = [], semeados = [], manchas = []; let climaAgora = null;   // {x,z,r}
   cena.fog = new T.Fog('#ef7f3d', 30, 175);
 
   // céu
@@ -207,10 +207,10 @@ export function criarMundo(cena, { leve }) {
   rio.position.set(0, NIVEL_AGUA, -32); cena.add(rio);
 
   // ---------- plantas e pedras
-  const semear = (geo, mat, pontos, sombra) => {
+  const semear = (geo, mat, pontos, sombra, onde = null) => {
     const m = new T.InstancedMesh(geo, mat, pontos.length), o = new T.Object3D(), k = new T.Color();
     pontos.forEach((p, i) => { o.position.set(p.x, p.y ?? altura(p.x, p.z) - .05, p.z); o.rotation.set(0, p.g ?? entre(0, 6.28), 0); o.scale.setScalar(p.s ?? 1); if (p.sy) o.scale.y *= p.sy; o.updateMatrix(); m.setMatrixAt(i, o.matrix); const l = entre(.85, 1.12); m.setColorAt(i, k.setRGB(l, l, l * .98)); });
-    m.castShadow = !!sombra; m.computeBoundingSphere(); cena.add(m); return m;
+    m.castShadow = !!sombra; m.computeBoundingSphere(); (onde || cena).add(m); if (!onde) semeados.push(m); return m;
   };
   const folha = texturaFolhas(), matFolha = new T.MeshLambertMaterial({ map: folha, alphaTest: .42, side: T.DoubleSide, vertexColors: true, emissive: '#3d4418' });
   matFolha.onBeforeCompile = s => { s.uniforms.uT = U.uT; s.vertexShader = 'uniform float uT;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
@@ -247,8 +247,8 @@ export function criarMundo(cena, { leve }) {
   estadoCopa = { copa, matFolha };
 
   const pedras = [];
-  for (let i = 0; i < 70; i++) { const x = entre(-60, 60), z = entre(-46, 55), s = entre(.15, .75); if (!livre(x, z, 7.5)) continue; pedras.push({ x, z, s, sy: entre(.6, 1) }); if (s > .4) obstaculos.push({ x, z, r: s * .9 }); }
-  [0, 1, 2].forEach(k => semear(juntar([peca(pedraGeo(k * 3 + 1, 1), ['#b39579', '#a08369', '#c0a386'][k], { s: [1.15, .8, .95], tex: 'rocha', liso: true })]), matPadrao, pedras.filter((_, i) => i % 3 === k), true));
+  for (let i = 0; i < 70; i++) { const x = entre(-60, 60), z = entre(-46, 55), s = entre(.15, .75); if (!livre(x, z, 7.5)) continue; pedras.push({ x, z, s, sy: entre(.6, 1) }); if (s > .4) obstaculos.push({ x, z, r: s * .9, pedra: true }); }
+  const pedraM = [0, 1, 2].map(k => semear(juntar([peca(pedraGeo(k * 3 + 1, 1), ['#b39579', '#a08369', '#c0a386'][k], { s: [1.15, .8, .95], tex: 'rocha', liso: true })]), matPadrao, pedras.filter((_, i) => i % 3 === k), true));
   // cascalho miúdo no acampamento, nas trilhas e na margem
   const casc = []; for (let i = 0; i < 900 && casc.length < 320; i++) { const x = entre(-20, 24), z = entre(-28, 14), d = distRio(x, z); if (d < 5.5 || Math.hypot(x, z) < 1.4) continue; if (Math.hypot(x, z) < 8 || distTrilha(x, z) < 1.6 || d < 11) casc.push({ x, z, s: entre(.018, .07), sy: entre(.5, .9), y: altura(x, z) }); }
   semear(juntar([peca(pedraGeo(5, 0), '#b79a7e', { tex: 'rocha', liso: true })]), matPadrao, casc, false);
@@ -302,7 +302,7 @@ export function criarMundo(cena, { leve }) {
 
   // sombra suave onde cada coisa toca o chão
   const matSombra = new T.MeshBasicMaterial({ map: mancha('0,0,0'), color: '#1a0a08', transparent: true, opacity: .55, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
-  const sombras = lista => { const pos = [], uv = [], n = 4; for (const { x, z, r } of lista) for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) for (const [a, b] of [[0, 0], [0, 1], [1, 1], [0, 0], [1, 1], [1, 0]]) { const u = (i + a) / n, v = (j + b) / n, X = x + (u - .5) * 2 * r, Z = z + (v - .5) * 2 * r; pos.push(X, altura(X, Z) + .022, Z); uv.push(u, v); } const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(pos), 3)); g.setAttribute('uv', new T.BufferAttribute(new Float32Array(uv), 2)); const m = new T.Mesh(g, matSombra); m.renderOrder = 1; cena.add(m); return m; };
+  const sombras = lista => { const pos = [], uv = [], n = 4; for (const { x, z, r } of lista) for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) for (const [a, b] of [[0, 0], [0, 1], [1, 1], [0, 0], [1, 1], [1, 0]]) { const u = (i + a) / n, v = (j + b) / n, X = x + (u - .5) * 2 * r, Z = z + (v - .5) * 2 * r; pos.push(X, altura(X, Z) + .022, Z); uv.push(u, v); } const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(pos), 3)); g.setAttribute('uv', new T.BufferAttribute(new Float32Array(uv), 2)); const m = new T.Mesh(g, matSombra); m.renderOrder = 1; cena.add(m); manchas.push(m); return m; };
   sombras([...pedras.map(p => ({ x: p.x, z: p.z, r: p.s * 1.75 })), ...fixas.map(([x, z, s]) => ({ x, z, r: 1.15 * s })), ...arbustos.map(p => ({ x: p.x, z: p.z, r: p.s * 1.5 }))]);
 
   // poeira dourada de dia, vaga-lumes à noite
@@ -322,11 +322,21 @@ export function criarMundo(cena, { leve }) {
   // ---------- atualização
   const A = new T.Color(), B = new T.Color(); let caindo = 0, hora = -1, ultimaSombra = -9;
   const estado = {
-    obstaculos, sombras, ...estadoCopa, sol, capim, tufos: tufos.length, U, rio, chao,
+    obstaculos, sombras, semear, ...estadoCopa, sol, capim, tufos: tufos.length, U, rio, chao,
     // estação do ano: 0 é a seca, 1 é a das chuvas; "forca" é quanto chove agora
     estacao(k, forca = 0) {
       const m = (a, b) => A.set(a).lerp(B.set(b), k); mc.color.copy(m('#fff0d8', '#6fc25a')); matChao.color.copy(m('#ffeccf', '#86b96a')); matFolha.color.copy(m('#ecc487', '#a6e07c'));
       if (!MAR) rio.position.y = NIVEL_AGUA - .62 + .78 * k; caindo = forca; U.uNub.value = Math.max(k * .35, forca); chuva.visible = forca > .02; chuva.material.uniforms.uA.value = forca; if (hora >= 0) estado.definirHora(hora);
+    },
+    // clima de outro lugar: cores do céu, luz e névoa; k mistura dois climas
+    clima(a, b = a, k = 0) { climaAgora = a && { a, b, k }; if (hora >= 0) estado.definirHora(hora); },
+    // veste o mesmo terreno com a paisagem de outro lugar; sem nada, volta ao lugar de sempre
+    paisagem(p) {
+      [...semeados, ...manchas].forEach(m => { m.visible = !p; }); animais.forEach(g => { g.visible = !p; }); if (p) pedraM.forEach(m => { m.visible = true; }); if (p?.capim) { capim.visible = true; mc.color.set(p.capim); } if (p?.folha) matFolha.color.set(p.folha);
+      const n = pa.count, cor = p ? new Float32Array(n * 3) : cc, re = p ? new Float32Array(n) : rel; if (p) for (let i = 0; i < n; i++) { re[i] = p.pintar(c, c2, pa.getX(i), pa.getZ(i)); cor.set([c.r, c.g, c.b], i * 3); }
+      gt.setAttribute('color', new T.BufferAttribute(cor, 3)); gt.setAttribute('aTex', new T.BufferAttribute(re, 1)); if (p) matChao.color.set('#fff'); matChao.userData.neve.value = p?.neve || 0; matPadrao.userData.neve.value = p?.neve > .5 ? 1 : 0; rio.visible = p ? !!p.mar : true;
+      const fora = q => !!p?.limpo.some(([a, b, r]) => Math.hypot(q.x - a, q.z - b) < r + q.s), zero = new T.Matrix4().makeScale(0, 0, 0); pedras.forEach((q, i) => { const m = pedraM[i % 3], j = Math.floor(i / 3); if (!q.m) m.getMatrixAt(j, q.m = new T.Matrix4()); m.setMatrixAt(j, fora(q) ? zero : q.m); m.instanceMatrix.needsUpdate = true; });
+      estado.obstaculos = p ? obstaculos.filter(o => o.pedra && !fora({ ...o, s: o.r })) : obstaculos;
     },
     definirHora(t) {
       const i = t < .5 ? 0 : t <= 1 ? 1 : 2, a = HORAS[i], b = HORAS[i + 1], k = Math.min(1, Math.max(0, (t - a.t) / (b.t - a.t))), mix = (n, d) => d.copy(A.set(a[n])).lerp(B.set(b[n]), k), num = n => a[n] + (b[n] - a[n]) * k;
@@ -335,9 +345,13 @@ export function criarMundo(cena, { leve }) {
       sol.color.set(a.luz || a.sol).lerp(B.set(b.luz || b.sol), k); sol.intensity = num('fs'); sol.position.copy(U.uSol.value).multiplyScalar(110).add(sol.target.position);
       mix('ceuL', hemi.color); mix('chao', hemi.groundColor); hemi.intensity = num('fh');
       if (caindo) { const cz = A.set('#8f9ba3'); for (const [u, f] of [['uHoriz', .75], ['uMeio', .7], ['uTopo', .55], ['uCorSol', .6]]) U[u].value.lerp(cz, f * caindo); sol.intensity *= 1 - .6 * caindo; }
-      cena.fog.color.copy(U.uHoriz.value); cena.fog.far = 175 - 80 * caindo;
+      if (climaAgora) {
+        const { a, b, k } = climaAgora, cor = (n, d) => d.copy(A.set(a[n]).lerp(B.set(b[n]), k)), val = n => a[n] + (b[n] - a[n]) * k, e = val('el') * Math.PI / 180, az = SOL_AZ + val('az'); [['topo', U.uTopo.value], ['meio', U.uMeio.value], ['horiz', U.uHoriz.value], ['sol', U.uCorSol.value], ['sol', U.uDisco.value], ['luz', sol.color], ['ceuL', hemi.color], ['chao', hemi.groundColor]].forEach(([n, d]) => cor(n, d)); U.uCorSol.value.multiplyScalar(val('brilho'));
+        U.uSol.value.set(Math.sin(az) * Math.cos(e), Math.sin(e), Math.cos(az) * Math.cos(e)); sol.intensity = val('fs'); hemi.intensity = val('fh'); sol.position.copy(U.uSol.value).multiplyScalar(110).add(sol.target.position); U.uNub.value = val('nuvens');
+      }
+      cena.fog.color.copy(U.uHoriz.value); cena.fog.near = climaAgora ? climaAgora.a.perto + (climaAgora.b.perto - climaAgora.a.perto) * climaAgora.k : 30; cena.fog.far = climaAgora ? climaAgora.a.longe + (climaAgora.b.longe - climaAgora.a.longe) * climaAgora.k : 175 - 80 * caindo;
       montes.forEach(m => m.material.color.set(t < .5 ? '#5a2440' : t > 1.5 ? '#12132e' : '#6f6a86').lerp(U.uHoriz.value, .42 + m.userData.mist + Math.min(t, 1) * .08));
-      estrelas.material.opacity = Math.max(0, .75 - t * 3.2, (t - 1.5) * 1.8); estrelas.visible = estrelas.material.opacity > .01;
+      estrelas.material.opacity = Math.max(0, .75 - t * 3.2, (t - 1.5) * 1.8); if (climaAgora) { montes.forEach(m => m.material.color.set(climaAgora.a.montes).lerp(B.set(climaAgora.b.montes), climaAgora.k).lerp(U.uHoriz.value, .25 + m.userData.mist + .75 * suave(130, 40, cena.fog.far))); estrelas.material.opacity = climaAgora.a.estrelas + (climaAgora.b.estrelas - climaAgora.a.estrelas) * climaAgora.k; } estrelas.visible = estrelas.material.opacity > .01;
       matFolha.emissiveIntensity = t > 1.5 ? .12 : .75; hora = t;
     },
     // desenha uma figura nas estrelas, do lado do rio
@@ -355,7 +369,7 @@ export function criarMundo(cena, { leve }) {
     atualizar(dt, tempo, cam, render) {
       U.uT.value = tempo; if (chuva.visible) chuva.position.copy(cam.position); ceu.position.copy(cam.position); estrelas.position.copy(cam.position);
       if (figura.visible) { figT += dt; const e = .56; figura.position.set(0, Math.sin(e) * 380, -Math.cos(e) * 380).add(cam.position); figura.lookAt(cam.position); const g = figura.children[0].geometry; g.setDrawRange(0, Math.min(g.index.count, Math.floor(figT * 4.5) * 2)); }
-      if (render.shadowMap.enabled && Math.abs(hora - ultimaSombra) > .012) { render.shadowMap.needsUpdate = true; ultimaSombra = hora; }
+      if (render.shadowMap.enabled && Math.abs(hora - ultimaSombra) > .012 && !climaAgora) { render.shadowMap.needsUpdate = true; ultimaSombra = hora; }
       const noite = hora > 1.5; poeira.material.size = noite ? .11 : .04; poeira.material.color.set(noite ? '#d9f27a' : '#ffe2ae'); poeira.material.opacity = noite ? .55 + .35 * Math.sin(tempo * 2.2) : .45;
       pb.forEach((q, i) => { const w = (v, c) => c + ((((v - c + 9) % 18) + 18) % 18) - 9, X = w(q[0] + Math.sin(tempo * .3 + q[3]) * .8 + tempo * .12, cam.position.x), Z = w(q[2] + Math.cos(tempo * .25 + q[3]) * .8, cam.position.z); pp.set([X, altura(X, Z) + q[1] + Math.sin(tempo * .5 + q[3]) * .25, Z], i * 3); }); poeira.geometry.attributes.position.needsUpdate = true;
       for (const g of animais) { const a = g.userData.andar; a.x += a.v * dt; if (a.x > 78) a.x = -78; const z = a.z + Math.sin(a.x * .05 + a.i) * 4; g.position.set(a.x, altura(a.x, z), z); g.rotation.y = Math.PI / 2; g.userData.pernas.forEach(p => p.rotation.x = Math.sin(tempo * 1.5 + a.i + p.userData.f) * .26); }

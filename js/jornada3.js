@@ -5,15 +5,17 @@ import { criarCosta, LUGARES, RECIFES, beira } from './costa.js';
 import { som, definirFogo } from './som.js';
 import { ui } from './interface.js';
 import { M, espera, toque, render, cena, cam, mundo, lente, jog, J, ctl, acoes, olharPara, enquadrar, aproximar, afastar, dizer, olharPessoa, controle, premiar, guardarCarta, escuro, abrirSom, desafio, reagir, voar, fixarCamera, iniciarLaco, fixarNivel } from './motor.js';
-import { etapas3, missoes3, abertura3, falas3, sinais3, perguntasCausas, populacao, orientacao, errouLado, cartaRosa, rota3, encontro, obraJangada, travessia, mapaDigital, perguntasMapa, partidas, perguntaFinal3, cartas3, agora3 } from './conteudo3.js';
+import { etapas3, missoes3, abertura3, falas3, sinais3, perguntasCausas, populacao, orientacao, errouLado, cartaRosa, rota3, encontro, obraJangada, travessia, mapaDigital, perguntasMapa, partidas, perguntaFinal3, cartas3, agora3, climas3, paradas } from './conteudo3.js';
 import { criarMemoria } from './memoria.js';
+import { criarClimas } from './climas.js';
+import { criarVisitas } from './visitas3.js';
 import { medirRota, perguntarNoMapa, trocar, proximoPasso, montarMapa, comporMapa, mostrarMapa, mapaNaTela, salvarMapa, lerPartida, nossoPovo, diario3 } from './paineis3.js';
 import { lerSave } from './qual.js';
 import { telaInicial } from './inicio.js';
 
 const { $, el } = ui; ui.etapas = etapas3;
-Object.assign(J, { lidos: [], quantos: null, relacao: null, rota: [], aprendeu: '', mapa: null });
-const camp = M.camp = criarCosta(cena, mundo), memoria = criarMemoria(cena, camp), L = LUGARES;
+Object.assign(J, { lidos: [], quantos: null, relacao: null, rota: [], aprendeu: '', mapa: null, visitas: {}, fotos: {} });
+const camp = M.camp = criarCosta(cena, mundo), memoria = criarMemoria(cena, camp), climas = criarClimas(cena, mundo, camp), L = LUGARES;
 const nomear = l => l.map(t => t.replaceAll('{povo}', J.povo)), quem = n => camp.todos.find(g => g.userData.nome === n), PESCADORA = quem('Pescadora'), ponto = (x, y, z) => new T.Vector3(x, y, z);
 const largo = () => innerWidth >= innerHeight, lado = v => { lente.alvo = 0; lente.ax = v && largo() ? .23 : 0; lente.ay = v && !largo() ? .25 : 0; };   // abre espaço na tela para o painel
 const ancora = () => { const p = camp.anciao.position; return { x: p.x, z: p.z, h: 1.35 }; };
@@ -21,9 +23,9 @@ const ancora = () => { const p = camp.anciao.position; return { x: p.x, z: p.z, 
 // ---------- conversas e ações no cenário
 const acao = (o, x, z) => { const a = { ...o }; Object.defineProperties(a, { x: { get: x }, z: { get: z } }); acoes.push(a); return a; };
 camp.todos.forEach(g => {
-  if (g === camp.anciao) return acao({ r: 2.9, texto: 'Falar com o ancião', ativa: () => J.etapa !== 'titulo' && g.visible, fazer: falarAnciao }, () => g.position.x, () => g.position.z);
+  if (g === camp.anciao) return acao({ r: 2.9, texto: 'Falar com o ancião', ativa: () => !/titulo|visita/.test(J.etapa) && g.visible, fazer: falarAnciao }, () => g.position.x, () => g.position.z);
   const daCosta = camp.costa.includes(g), n = g.userData.nome;
-  acao({ r: daCosta ? 3 : 2.5, prior: () => g === PESCADORA && J.etapa === 'encontro', texto: () => g === PESCADORA && J.etapa === 'encontro' ? 'Aproximar-se' : 'Conversar', ativa: () => g.visible && !M.mover && !/titulo|abrindo|chegada/.test(J.etapa) && (!daCosta || depois('troncos') || (g === PESCADORA && J.etapa === 'encontro')), fazer: async () => { if (g === PESCADORA && J.etapa === 'encontro') return encontrar(); controle(false); await olharPessoa(g); await ui.falar(n, [(camp.doOutroLado ? falas3.outrosDepois : falas3.outros)[n]]); controle(true); } }, () => g.position.x, () => g.position.z);
+  acao({ r: daCosta ? 3 : 2.5, prior: () => g === PESCADORA && J.etapa === 'encontro', texto: () => g === PESCADORA && J.etapa === 'encontro' ? 'Aproximar-se' : 'Conversar', ativa: () => g.visible && !M.mover && !/titulo|abrindo|chegada|visita/.test(J.etapa) && (!daCosta || depois('troncos') || (g === PESCADORA && J.etapa === 'encontro')), fazer: async () => { if (g === PESCADORA && J.etapa === 'encontro') return encontrar(); controle(false); await olharPessoa(g); await ui.falar(n, [(camp.doOutroLado ? falas3.outrosDepois : falas3.outros)[n]]); controle(true); } }, () => g.position.x, () => g.position.z);
 });
 const SINAIS = ['lagoa', 'arbustos', 'abrigos'], proximoSinal = () => SINAIS.find(s => !J.lidos.includes(s));
 SINAIS.forEach(s => acoes.push({ ...L[s], r: s === 'lagoa' ? 6 : 4, prior: true, texto: 'Ler o sinal', ativa: () => J.etapa === 'sinais' && proximoSinal() === s, fazer: () => lerSinal(s) }));
@@ -32,13 +34,13 @@ camp.troncos.forEach(t => acoes.push({ x: t.x, z: t.z, r: 3, prior: true, texto:
 acoes.push({ x: L.porto.x, z: L.porto.z, r: 3.2, prior: true, texto: () => J.etapa === 'jangada' ? 'Montar a jangada' : 'Subir na jangada', ativa: () => J.etapa === 'jangada' || J.etapa === 'travessia', fazer: () => J.etapa === 'jangada' ? montarJangada() : atravessarMar() });
 
 // ---------- progresso salvo no aparelho (sem nome de estudante e sem internet)
-const CHAVE = 'minha-civilizacao-jornada-3', DE_ANTES = ['povo', 'memoria', 'territorio', 'codigo', 'album', 'selos', 'simbolo', 'regiao', 'regiaoPorque'], GUARDAR = [...DE_ANTES, 'contas', 'lidos', 'quantos', 'relacao', 'rota', 'aprendeu', 'mapa'];
+const CHAVE = 'minha-civilizacao-jornada-3', DE_ANTES = ['povo', 'memoria', 'territorio', 'codigo', 'album', 'selos', 'simbolo', 'regiao', 'regiaoPorque'], GUARDAR = [...DE_ANTES, 'contas', 'lidos', 'quantos', 'relacao', 'rota', 'aprendeu', 'mapa', 'visitas', 'fotos'];
 const ORDEM = ['sinais', 'conta1', 'rosa', 'corda', 'encontro', 'troncos', 'jangada', 'travessia', 'margem', 'mapa', 'conta4', 'hoje', 'fim'];   // pontos em que o progresso é salvo
 function depois(e) { return ORDEM.indexOf(J.etapa) >= ORDEM.indexOf(e); }
 const lerSalvo = () => { const s = lerSave(3); return s && ORDEM.includes(s.etapa) ? s : null; };
-function salvar() { const d = { v: 1, etapa: J.salva, ...Object.fromEntries(GUARDAR.map(k => [k, J[k]])) }; for (const x of [d, { ...d, mapa: null }]) try { localStorage.setItem(CHAVE, JSON.stringify(x)); return true; } catch {} return false; }
+function salvar() { const d = { v: 1, etapa: J.salva, ...Object.fromEntries(GUARDAR.map(k => [k, J[k]])) }; for (const x of [d, { ...d, mapa: null }, { ...d, mapa: null, fotos: {} }]) try { localStorage.setItem(CHAVE, JSON.stringify(x)); return true; } catch {} return false; }
 const m = [, 'Etapa 1 de 5: História', 'Etapa 2 de 5: Geografia', 'Etapa 3 de 5: História', 'Etapa 4 de 5: Inclusão Digital', 'Etapa 5 de 5: Encerramento'];
-const PASSO = { sinais: 1, conta1: 1, rosa: 2, corda: 2, encontro: 3, troncos: 3, jangada: 3, travessia: 3, margem: 3, mapa: 4, conta4: 4, hoje: 5, fim: 6 }, passo = () => PASSO[J.etapa] || 1;
+const PASSO = { sinais: 1, conta1: 1, rosa: 2, corda: 2, encontro: 3, troncos: 3, jangada: 3, travessia: 3, margem: 3, mapa: 4, conta4: 4, hoje: 5, fim: 6, visita: 4 }, passo = () => PASSO[J.etapa] || 1;
 const HORA = { sinais: .72, conta1: .85, rosa: .2, corda: .34, encontro: .5, troncos: .62, jangada: .74, travessia: .85, margem: .3, mapa: 1.5, conta4: 1.55, hoje: 1.6, fim: .24 };   // 0 amanhecer, 1 dia claro, 2 noite
 const etapas = {
   sinais() { guiarSinais(); ui.missao(1, missoes3[1]); },
@@ -61,9 +63,9 @@ const aHora = v => mundo.definirHora(J.hora = J.horaAlvo = v), porJog = (x, z, a
 const voltarAoJogo = async (dur = .7) => { const p = ponto(jog.x, altura(jog.x, jog.z) + jog.olhos, jog.z); await voar(p, p.clone().add(ponto(-Math.sin(jog.yaw) * Math.cos(jog.pit), Math.sin(jog.pit), -Math.cos(jog.yaw) * Math.cos(jog.pit))), dur); J.camera = 'jogador'; };
 const sortear = q => q.opcoes.map((_, i) => i).sort(() => Math.random() - .5);
 // repete a pergunta até a dupla acertar; devolve quantos erros houve
-async function insistir(q, { sobre, conta = null, certo = null, errado = 'Pense mais um pouco.', botao = 'Continuar' }) {
+async function insistir(q, { sobre, conta = null, certo = null, errado = 'Pense mais um pouco.', botao = 'Continuar', aoErrar = null }) {
   const fora = [], ordem = sortear(q); let ok = false;
-  while (!ok) await ui.perguntar({ sobre, pergunta: q.pergunta, opcoes: ordem.map(i => q.opcoes[i]), fora, dica: q.dica, contas: conta === null ? null : () => J.contas }, i => { ok = ordem[i] === q.certa; if (!ok) fora.push(i); else if (conta !== null) { J.contas.push(conta); premiar(['memoria', 'territorio', 'codigo'][conta] || 'territorio', fora.length ? 1 : 2); } return { certo: ok, titulo: ok ? certo || reagir(true) : errado, texto: ok ? q.explicacao : q.dica, botao: ok ? botao : 'Tentar de novo' }; });
+  while (!ok) await ui.perguntar({ sobre, pergunta: q.pergunta, opcoes: ordem.map(i => q.opcoes[i]), fora, dica: q.dica, contas: conta === null ? null : () => J.contas }, i => { ok = ordem[i] === q.certa; if (!ok) { fora.push(i); aoErrar?.(); } else if (conta !== null) { J.contas.push(conta); premiar(['memoria', 'territorio', 'codigo'][conta] || 'territorio', fora.length ? 1 : 2); } return { certo: ok, titulo: ok ? certo || reagir(true) : errado, texto: ok ? q.explicacao : q.dica, botao: ok ? botao : 'Tentar de novo' }; });
   return fora.length;
 }
 const linhaDoOlhar = (v = 1100) => olharPara(J.alvo.x, altura(J.alvo.x, J.alvo.z) + 1.3, J.alvo.z, v);
@@ -159,8 +161,13 @@ async function atravessarMar() {
 }
 
 // ---------- etapa 4: o mapa digital
+const visitas = criarVisitas({ climas, camp, insistir, lado, soltarLente, porJog, missao: m[4], voltar() { const M0 = L.margem; mundo.estacao(.55, 0); aHora(HORA[J.etapa]); porJog(M0.x + 1.4, M0.z + 1.7, M0.x, M0.z); J.camera = 'jogador'; } });
+// depois do fim, a dupla pode conhecer os climas que a rota não mostrou
+function escolherClima() {
+  const R = climas3.rever; ui.livre(c => { c.append(el('h2', R.titulo), el('p', R.texto)); const g = el('div', null, 'opcoes'); [['arabia', 'seco'], ['sudeste', 'umido'], ['europa', 'frio'], ['siberia', 'neve']].forEach(([id, t]) => { const b = el('button', `${climas3[t].nome}: ${climas3[t].lugar}${J.visitas[t] ? ' ✓' : ''}`); b.onclick = async () => { som.toque(); ui.fecharPainel(); await visitas.visitar(J.visitas[t] || id, true); J.visitas[t] ||= id; salvar(); etapas.fim(); painelFinal(); }; g.append(b); }); const v = el('button', R.voltar, 'vazio'); v.onclick = () => { som.toque(); ui.fecharPainel(); painelFinal(); }; c.append(g, v); });
+}
 async function fazerMapa() {
-  if (!J.rota.length) { await aproximar(); enquadrar('fala'); await dizer(falas3.mapa); } await montarMapa(J, salvar); const q = mapaDigital; J.aprendeu = await ui.escrever(q.escrever, q.nota, 150, { botao: 'Terminar o mapa', min: 10, modelo: q.modelo }); J.mapa = await comporMapa(J).catch(e => { console.error(e); return null; }); premiar('codigo', 2); await mostrarMapa(J); entrar('conta4'); return conversarSobreMapas();
+  if (!J.rota.length) { await aproximar(); enquadrar('fala'); await dizer(falas3.mapa); } await montarMapa(J, salvar, visitas.visitar); const q = mapaDigital; J.aprendeu = await ui.escrever(q.escrever, q.nota, 150, { botao: 'Terminar o mapa', min: 10, modelo: q.modelo }); J.mapa = await comporMapa(J).catch(e => { console.error(e); return null; }); premiar('codigo', 2); await mostrarMapa(J); entrar('conta4'); return conversarSobreMapas();
 }
 async function conversarSobreMapas() {
   await aproximar(); enquadrar('fala'); await dizer(falas3.conta4); const antes = J.codigo; await desafio(perguntasMapa, 2, 2, 2); await concluir(4, 'hoje', [['Paradas', J.rota.length], ['Código', J.codigo - antes + 2]]); entrar('hoje'); return verHoje();
@@ -178,14 +185,14 @@ function painelFinal() {
   ui.livre(c => {
     c.append(el('p', 'Etapa 5 de 5 concluída', 'nota'), el('h2', 'Jornada 3 concluída!', 'certo'), el('p', `${J.povo} sabe por que as pessoas partem e como traçar uma rota.`), ui.trilha(6)); if (J.rota.length) { c.append(el('h3', 'O mapa digital'), mapaNaTela(J)); if (J.mapa) c.append(salvarMapa(J)); }
     c.append(el('h3', 'O nosso povo'), nossoPovo(J), ui.colar(J.contas), ui.selos(J.selos, true), el('p', `${J.selos.length} de 20 selos do projeto.`, 'nota')); const l = el('ul', null, 'resumo'); [['Memória', J.memoria], ['Território', J.territorio], ['Código', J.codigo]].forEach(([n, v]) => { const i = el('li'); i.append(el('b', v), el('span', n)); l.append(i); }); const q = el('ol', null, 'agora-que'); agora3.forEach(t => q.append(el('li', t))); c.append(l, el('h3', 'E agora?'), q);
-    const b = el('button', 'Encerrar por hoje', 'cheio'), a = el('button', 'Passear pela praia', 'vazio'); a.onclick = () => { ui.fecharPainel(); controle(true); ui.aviso('A jornada já terminou. Este é um passeio livre.', 4000); }; b.onclick = () => location.reload(); c.append(b, a);
+    const b = el('button', 'Encerrar por hoje', 'cheio'), a = el('button', 'Passear pela praia', 'vazio'), r = el('button', climas3.rever.botao, 'vazio'); r.onclick = () => { som.toque(); ui.fecharPainel(); escolherClima(); }; a.onclick = () => { ui.fecharPainel(); controle(true); ui.aviso('A jornada já terminou. Este é um passeio livre.', 4000); }; b.onclick = () => location.reload(); c.append(b, r, a);
   });
 }
 
 // ---------- a cada quadro
-M.aoQuadro = (dt, t) => { memoria.atualizar(dt, t); if (J.etapa === 'troncos' && ctl.ativo && Math.floor(t * 2) !== Math.floor((t - dt) * 2)) contarTroncos(); };
+M.aoQuadro = (dt, t) => { memoria.atualizar(dt, t); climas.atualizar(dt, t, cam); visitas.quadro(dt); if (J.etapa === 'troncos' && ctl.ativo && Math.floor(t * 2) !== Math.floor((t - dt) * 2)) contarTroncos(); };
 M.aoAbrirDiario = async () => { controle(false); await diario3(J); controle(true); };
 M.aoTocarObjetivo = async () => { controle(false); if (J.etapa === 'fim') return painelFinal(); await ui.caminho(passo(), 'O caminho da Jornada 3', `Agora: ${$('#obj-t').textContent}.`, 'Voltar ao jogo'); controle(true); };
 
 mundo.estacao(0, 0); definirFogo(true); telaInicial({ n: 3, salvo: lerSalvo(), inicio: 'Seguir viagem', retomar, comecar }); iniciarLaco();
-window.jogo = { J, jog, ctl, camp, render, mundo, LUGARES, cam, lente, altura, fixarCamera, memoria, chegarAoOutroLado, aHora, beira, comporMapa, nivel: fixarNivel };   // para testes
+window.jogo = { climas, porJog, J, jog, ctl, camp, render, mundo, LUGARES, cam, lente, altura, fixarCamera, memoria, chegarAoOutroLado, aHora, beira, comporMapa, nivel: fixarNivel };   // para testes

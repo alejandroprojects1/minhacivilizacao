@@ -10,7 +10,7 @@ import { falas } from './conteudo.js';
 const { $, el } = ui; export const espera = ms => new Promise(r => setTimeout(r, ms));
 // o que cada jornada informa ao motor: as pessoas do lugar e o que acontece a cada quadro
 // "mover" e "camera" trocam, por um tempo, o jeito de andar e de olhar
-export const M = { fogo: { x: 0, z: 0 }, mover: null, camera: null, camp: null, aoQuadro: () => {}, aoTocarObjetivo: () => {}, aoAbrirDiario: () => {}, aposDesenhar: () => {} };
+export const M = { fogo: { x: 0, z: 0 }, mover: null, camera: null, camp: null, som: null, aoQuadro: () => {}, aoTocarObjetivo: () => {}, aoAbrirDiario: () => {}, aposDesenhar: () => {} };
 
 // ---------- motor gráfico
 export const toque = matchMedia('(pointer: coarse)').matches; document.body.classList.toggle('toque', toque);
@@ -167,7 +167,7 @@ function quadro(agora) {
   else if (J.camera === 'jogador') { const b = J.suave ? 0 : Math.min(1, Math.hypot(jog.vx, jog.vz) / 3); cam.position.set(jog.x, jog.y + Math.sin(jog.passo * 6.283) * .022 * b, jog.z); cam.rotation.set(jog.pit, jog.yaw, 0); mao.position.y = -.27 + Math.sin(jog.passo * 6.283) * .008 * b; if (golpe > 0) { golpe = Math.max(0, golpe - dt * 3); mao.rotation.x = -Math.sin(golpe * 3.14) * .7; } }
   else if (J.camera === 'livre') M.camera?.(dt, tempo);
   else { voo.t = Math.min(1, voo.t + dt / voo.dur); const k = voo.t < .5 ? 4 * voo.t ** 3 : 1 - (-2 * voo.t + 2) ** 3 / 2; cam.position.lerpVectors(voo.de.p, voo.ate.p, k); cam.quaternion.copy(voo.de.q).slerp(voo.ate.q, k); }
-  M.aoQuadro(dt, tempo); mundo.atualizar(dt, tempo, cam, render); M.camp.atualizar(dt, tempo, J.camera === 'jogador' ? jog : cam.position, J.conversa, cam); mao.visible = J.mao && J.camera === 'jogador'; ambiente(dt, tempo, Math.hypot(jog.x - M.fogo.x, jog.z - M.fogo.z), distRio(jog.x, jog.z), J.hora);
+  M.aoQuadro(dt, tempo); mundo.atualizar(dt, tempo, cam, render); M.camp.atualizar(dt, tempo, J.camera === 'jogador' ? jog : cam.position, J.conversa, cam); mao.visible = J.mao && J.camera === 'jogador'; ambiente(dt, tempo, Math.hypot(jog.x - M.fogo.x, jog.z - M.fogo.z), M.som?.semAgua ? 999 : distRio(jog.x, jog.z), M.som?.hora ?? J.hora);
   acharAcao(); render.render(cena, cam); marcador(); M.aposDesenhar();
   if (auto && J.etapa !== 'titulo') { soma += bruto; if (++quadros >= 70) { const m = soma / quadros; if (m > .031 && nivel < niveis.length - 1) { nivel++; aplicarNivel(); } soma = quadros = 0; } }
 }

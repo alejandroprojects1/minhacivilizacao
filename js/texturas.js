@@ -49,21 +49,22 @@ Object.assign(pilha, { wrapS: T.RepeatWrapping, wrapT: T.RepeatWrapping, minFilt
 
 // acrescenta textura e relevo a um material; a camada vem do atributo aTex de cada peça
 export function detalhar(mat, { chao = false } = {}) {
+  mat.userData.neve = { value: 0 };   // 1 cobre de neve o que está virado para cima
   mat.customProgramCacheKey = () => chao ? 'chao' : 'peca';   // o chão tem um shader próprio
   mat.onBeforeCompile = s => {
-    s.uniforms.uPilha = { value: pilha }; s.uniforms.uEsc = { value: NOMES.map(n => TIPOS[n][0]) }; s.uniforms.uRel = { value: NOMES.map(n => TIPOS[n][2] * TIPOS[n][0] * TAM / 2) };
+    s.uniforms.uNeve = mat.userData.neve; s.uniforms.uPilha = { value: pilha }; s.uniforms.uEsc = { value: NOMES.map(n => TIPOS[n][0]) }; s.uniforms.uRel = { value: NOMES.map(n => TIPOS[n][2] * TIPOS[n][0] * TAM / 2) };
     s.vertexShader = 'attribute float aTex;varying float vTx;varying vec3 vPd;varying vec3 vNd;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
       vTx=aTex;vPd=position;vNd=normal;
       #ifdef USE_INSTANCING
         vPd+=instanceMatrix[3].xyz*.37;
       #endif`);
-    s.fragmentShader = `uniform mediump sampler2DArray uPilha;uniform float uEsc[${NOMES.length}];uniform float uRel[${NOMES.length}];uniform mat3 normalMatrix;varying float vTx;varying vec3 vPd;varying vec3 vNd;\n` + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n' + (chao ? `
+    s.fragmentShader = `uniform float uNeve;uniform mediump sampler2DArray uPilha;uniform float uEsc[${NOMES.length}];uniform float uRel[${NOMES.length}];uniform mat3 normalMatrix;varying float vTx;varying vec3 vPd;varying vec3 vNd;\n` + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n' + (chao ? `
       vec2 q=vPd.xz;vec4 t1=texture(uPilha,vec3(q*uEsc[${indice.terra}],${indice.terra}.)),t2=texture(uPilha,vec3(q*uEsc[${indice.relva}],${indice.relva}.));
       vec4 g1=texture(uPilha,vec3(q.yx*.071,${indice.terra}.)),g2=texture(uPilha,vec3(q*.023,${indice.terra}.));
-      float m=smoothstep(.3,.7,vTx+(t2.g-t1.g)*.6+(g1.r-.5)*.5);float cr=mix(t1.r,t2.r,m);diffuseColor.rgb*=cr*2.*mix(1.,g1.r*2.,.5)*mix(1.,g2.r*2.,.5);
-      vec2 dd=mix((t1.ba-.498)*uRel[${indice.terra}],(t2.ba-.498)*uRel[${indice.relva}],m);vec3 incl=vec3(dd.x,0.,dd.y);` : `
+      float m=smoothstep(.3,.7,vTx+(t2.g-t1.g)*.6+(g1.r-.5)*.5);float cr=mix(t1.r,t2.r,m);float na=min(1.,uNeve*4.)*smoothstep(.95-uNeve*.95,1.25-uNeve*.95,g1.r*.6+g2.r*.6);diffuseColor.rgb*=cr*2.*mix(1.,g1.r*2.,.5)*mix(1.,g2.r*2.,.5);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.9,.94,1.)*(.9+.12*g1.r+.1*t2.r),na);
+      vec2 dd=mix((t1.ba-.498)*uRel[${indice.terra}],(t2.ba-.498)*uRel[${indice.relva}],m);vec3 incl=vec3(dd.x,0.,dd.y)*(1.-.75*na);` : `
       int tl=int(vTx+.5);vec3 pw=abs(vNd)+.001;pw=pw*pw*pw*pw;pw/=pw.x+pw.y+pw.z;vec3 qd=vPd*uEsc[tl];float cm=float(tl);
-      vec4 tx=texture(uPilha,vec3(qd.zy,cm)),ty=texture(uPilha,vec3(qd.xz,cm)),tz=texture(uPilha,vec3(qd.xy,cm));diffuseColor.rgb*=(tx.r*pw.x+ty.r*pw.y+tz.r*pw.z)*2.;
+      vec4 tx=texture(uPilha,vec3(qd.zy,cm)),ty=texture(uPilha,vec3(qd.xz,cm)),tz=texture(uPilha,vec3(qd.xy,cm));diffuseColor.rgb*=(tx.r*pw.x+ty.r*pw.y+tz.r*pw.z)*2.;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.92,.95,1.),uNeve*smoothstep(.3,.72,normalize(vNd).y+(ty.r-.5)*.5));
       vec2 ex=tx.ba-.498,ey=ty.ba-.498,ez=tz.ba-.498;vec3 incl=(vec3(0.,ex.y,ex.x)*pw.x+vec3(ey.x,0.,ey.y)*pw.y+vec3(ez.x,ez.y,0.)*pw.z)*uRel[tl];`)).replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
       {vec3 no=normalize(vNd);incl-=no*dot(incl,no);normal=normalize(normal-normalMatrix*incl*faceDirection);}`);
   };

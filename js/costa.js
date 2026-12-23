@@ -21,7 +21,7 @@ const COSTA = {
 };
 
 // lama rachada: a borda fica entre os dois centros mais próximos
-function lamaRachada() {
+export function lamaRachada() {
   const N = 448, C = 17, cv = document.createElement('canvas'); cv.width = cv.height = N; const g = cv.getContext('2d'), im = g.createImageData(N, N), d = im.data, h = (i, j, k) => { const v = Math.sin(i * 127.1 + j * 311.7 + k * 74.7) * 43758.5453; return v - Math.floor(v); };
   for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
     const u = x / N * C, v = y / N * C, i = Math.floor(u), j = Math.floor(v); let a = 9, b = 9, ci = 0, cj = 0;
@@ -43,14 +43,14 @@ export function criarJangada() {
 function letra(t) { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); g.fillStyle = '#2a0e10'; g.beginPath(); g.arc(64, 64, 58, 0, 7); g.fill(); g.lineWidth = 6; g.strokeStyle = '#f3b65c'; g.stroke(); g.fillStyle = '#ffe9bd'; g.font = '800 76px Titulo,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, 64, 69); const x = new T.CanvasTexture(c); x.colorSpace = T.SRGBColorSpace; const s = new T.Sprite(new T.SpriteMaterial({ map: x, transparent: true, depthWrite: false })); s.scale.setScalar(.62); s.renderOrder = 6; return s; }
 
 export function criarCosta(cena, mundo) {
-  const aqui = new T.Group(), praia = new T.Group(), la = new T.Group(); cena.add(aqui, praia, la); la.visible = false;
+  const aqui = new T.Group(), praia = new T.Group(), la = new T.Group(), lar = new T.Group(); cena.add(aqui, praia, la, lar); la.visible = false;
   const todos = [], solidos = { aqui: [], praia: [], la: [] }, solido = (onde, x, z, r) => { const o = { x, z, r, rr: r }; if (onde === 'la') o.r = 0; solidos[onde].push(o); mundo.obstaculos.push(o); return o; };
   const add = (nome, x, z, olhar, cfg = ELENCO[nome] || COSTA[nome]) => { const m = pessoa(cfg); cena.add(m); Object.assign(m.userData, { nome, ob: { x, z, r: .5 } }); mundo.obstaculos.push(m.userData.ob); todos.push(m); mudar(m, x, z, olhar); return m; };
   function mudar(m, x, z, olhar) { m.position.set(...P(x, z)); m.rotation.y = Math.atan2(olhar[0] - x, olhar[1] - z); m.userData.olharBase = m.rotation.y; Object.assign(m.userData.ob, { x, z, r: .5 }); }
   const L = LUGARES, anciao = add('Ancião', -.75, -2.35, [0, 0]);
   const povo = [anciao, add('Mulher do grupo', 1.75, -1.75, [0, 0]), add('Menina', -2.35, -.5, [0, 0]), add('Menino', -2.3, .75, [0, 0]), add('Caçador', -4.4, -3.6, [-6, -14]), add('Mãe', 6.9, 1.5, [0, 0]), add('Jovem', 5.4, 5.3, [0, 0])];
   const costa = [add('Pescadora', L.costa.x - .7, L.costa.z - .5, [6, -4]), add('Pescador', L.costa.x + 1.9, L.costa.z - .7, [L.costa.x, L.costa.z + 2]), add('Criança da costa', L.costa.x + 1.2, L.costa.z + 1.6, [8, -4])];
-  const fogueira = criarFogueira(aqui, mundo, true); solidos.aqui.push(Object.assign(mundo.obstaculos.at(-1), { rr: .95 }));
+  const fogueira = criarFogueira(lar, mundo, true); solidos.aqui.push(Object.assign(mundo.obstaculos.at(-1), { rr: .95 }));
 
   // ---------- o acampamento e os três sinais
   const O = []; O.push(rocha(P(-.8, -2.48, .16), [.44, .3, .36], '#a08a78', 12), couroNoChao(P(-.79, -2.44, .47), .24, '#8a5630', 3)); [[1.75, -1.8, '#b98452'], [-2.4, -.5, '#9c6a3e'], [-2.35, .75, '#b07a48']].forEach(([x, z, c], i) => O.push(couroNoChao(P(x, z, .05), .68, c, i * 2 + 1)));
@@ -109,11 +109,14 @@ export function criarCosta(cena, mundo) {
     mostrarTroncos(v) { troncos.forEach(t => { t.vivo = v; t.m.visible = v; }); },
     // o grupo que partiu, já do outro lado do mar; os vizinhos ficam na costa de antes
     atravessar() {
-      if (camp.doOutroLado) return; camp.doOutroLado = true; aqui.visible = praia.visible = jangada.visible = false; la.visible = true; fogueira.mostrar(false); quantoFumo = 0; [...solidos.aqui, ...solidos.praia].forEach(o => o.r = 0); solidos.la.forEach(o => o.r = o.rr);
+      if (camp.doOutroLado) return; camp.doOutroLado = true; lar.visible = aqui.visible = praia.visible = jangada.visible = false; la.visible = true; fogueira.mostrar(false); quantoFumo = 0; [...solidos.aqui, ...solidos.praia].forEach(o => o.r = 0); solidos.la.forEach(o => o.r = o.rr);
       const { x, z } = M; [[anciao, 0, 0, [x + 2, z + 2]], [povo[1], 3.6, 1.45, [x + 1, z + 2]], [povo[2], 1.1, 3.35, [x + 2, z + 1]], [povo[3], 2.4, 4.3, [x + 1, z]], [povo[4], 6.4, .4, [x + 5, z - 8]], [povo[5], -2.2, 2.4, [x, z]], [povo[6], -3, -1.2, [x + 2, z - 9]]].forEach(([g, a, b, o]) => mudar(g, x + a, z + b, o)); costa.forEach(g => { g.visible = false; g.userData.ob.r = 0; }); camp.gente = povo;
     },
     // sobe na jangada quem ajuda na travessia
-    embarcar() { [povo[0], ...povo.slice(1), ...costa].forEach(g => g.visible = false); aqui.visible = false; },
+    embarcar() { [povo[0], ...povo.slice(1), ...costa].forEach(g => g.visible = false); lar.visible = aqui.visible = false; },
+    // enquanto a dupla visita um lugar da rota, a margem fica guardada
+    guardar(v) { la.visible = !v; povo.forEach(g => { g.visible = !v; }); lar.visible = false; fogueira.mostrar(false); camp.gente = povo; camp.anciao = anciao; },
+    lar, mudar,
     desembarcar() { povo.forEach(g => g.visible = true); },
     nadar(t, x, z, v = 1) {
       for (const g of golfinhos) {

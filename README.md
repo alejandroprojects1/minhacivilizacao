@@ -1,6 +1,6 @@
 # Minha Civilização
 
-Jogo educativo em 3D, em primeira pessoa, para o 6º ano. Integra História, Geografia e Inclusão Digital. Cada jornada corresponde a uma semana do projeto e tem cinco etapas. Esta versão traz as quatro primeiras.
+Jogo educativo em 3D, em primeira pessoa, para o 6º ano. Integra História, Geografia e Inclusão Digital. Cada jornada corresponde a uma semana do projeto e tem cinco etapas. Esta versão traz as cinco primeiras.
 
 **Jornada 1, Origem.** São três missões, uma por disciplina; o Olhar atento, em que uma luz guia a dupla por sete detalhes do lugar; e a noite do mito, que encerra a jornada. O ancião é o guardião do conhecimento: é ele quem faz as perguntas, dá pistas e entrega uma conta do colar a cada acerto. O produto final é a ficha de identidade do povo.
 
@@ -34,13 +34,23 @@ O produto final é o mapa digital, uma imagem com a rota, as figuras e as legend
 
 O produto final é a planta da comunidade, uma imagem com legenda, escala, orientação e a justificativa da dupla, que pode ser salva. As duas escolhas de território funcionam até o fim. As datas são aproximadas.
 
-O jogo abre a primeira jornada que ainda não terminou. Para abrir uma delas direto, use `#1`, `#2`, `#3` ou `#4` no fim do endereço ou o botão Jornadas. O nome, o símbolo, os pontos e os selos passam de uma jornada para a seguinte; sem eles, cada jornada também funciona sozinha.
+**Jornada 5, Organização social.** Quem decide, quem produz, quem ensina?
+
+1. Quem decide: em um círculo de pedras, a dupla observa quatro reuniões do passado (Egito, Roma, Atenas e povo Tupinambá), descobre pela forma de cada uma quem tinha o poder e escolhe como o seu povo decide, com um limite para esse poder.
+2. Quem produz: ouve quatro ofícios, põe a olaria, o tear, o celeiro e o lugar das trocas na planta feita na Jornada 4 e modela um pote que sirva para buscar água.
+3. Quem reparte: divide a colheita de um ano bom, enfrenta um ano de seca com o que guardou, escolhe a regra da partilha e faz uma corrente de trocas até conseguir obsidiana.
+4. Quem ensina: repete a história do povo em batidas de tambor, escolhe como as crianças aprendem, lê três marcas de conflito na aldeia e combina as normas. Cada combinado muda o lugar.
+5. O dossiê: a dupla escreve em um documento de duas pessoas, revisa o texto da outra, acha uma frase que não combina com o resto, usa o histórico de versões e monta o infográfico "Como nossa sociedade funciona".
+
+Os produtos finais são o dossiê da civilização e o infográfico, duas imagens que podem ser salvas. As decisões da dupla aparecem no texto, no infográfico e na aldeia. As datas são aproximadas, e cada povo é mostrado de forma simplificada.
+
+O jogo abre a primeira jornada que ainda não terminou. Para abrir uma delas direto, use `#1`, `#2`, `#3`, `#4` ou `#5` no fim do endereço ou o botão Jornadas. O nome, o símbolo, os pontos e os selos passam de uma jornada para a seguinte; sem eles, cada jornada também funciona sozinha.
 
 O progresso fica salvo só no navegador do aparelho. O jogo não pede nome de estudante e não envia dados.
 
 ## Editar textos e perguntas
 
-Todos os textos, perguntas e cartas ficam em `js/conteudo.js` (Jornada 1 e lista das jornadas), `js/conteudo2.js` (Jornada 2), `js/conteudo3.js` (Jornada 3) e `js/conteudo4.js` (Jornada 4). Não é preciso mexer nos outros arquivos. Cada pergunta tem uma `dica`, que é a pista do ancião, e uma `explicacao`, que aparece depois da resposta.
+Todos os textos, perguntas e cartas ficam em `js/conteudo.js` (Jornada 1 e lista das jornadas), `js/conteudo2.js` (Jornada 2), `js/conteudo3.js` (Jornada 3), `js/conteudo4.js` (Jornada 4) e `js/conteudo5.js` (Jornada 5). Não é preciso mexer nos outros arquivos. Cada pergunta tem uma `dica`, que é a pista do ancião, e uma `explicacao`, que aparece depois da resposta.
 
 ## Abrir no computador
 
@@ -58,9 +68,10 @@ python3 -m http.server 8000
 | `js/conteudo2.js` | Jornada 2: falas, marcas, paisagens, perguntas, quadro, legendas e cartas |
 | `js/conteudo3.js` | Jornada 3: falas, sinais, perguntas, trocas, paradas do mapa e cartas |
 | `js/conteudo4.js` | Jornada 4: falas, colheitas, ganhos e custos, lugares, planta, marcas, perguntas e cartas |
+| `js/conteudo5.js` | Jornada 5: reuniões, formas de decidir, ofícios, partilha, trocas, batidas, conflitos, dossiê e cartas |
 | `js/principal.js`, `js/qual.js`, `js/inicio.js` | Escolha da jornada e tela inicial |
 | `js/motor.js` | Base comum: câmera, movimento, conversas e perguntas do ancião |
-| `js/jornada1.js` a `js/jornada4.js` | Roteiro de cada jornada |
+| `js/jornada1.js` a `js/jornada5.js` | Roteiro de cada jornada |
 | `js/mundo.js` | Terreno, céu, rio, plantas e animais |
 | `js/figuras.js` | Corpo, rosto, roupas e expressões das pessoas |
 | `js/texturas.js` | Texturas de terra, palha, couro, pedra e folhas, geradas por código |
@@ -70,13 +81,16 @@ python3 -m http.server 8000
 | `js/memoria.js` | Cenas de luz: a memória dos lugares e as gerações |
 | `js/costa.js` | Lugar da Jornada 3: costa seca, Povo da Costa, jangada, mar e outra margem |
 | `js/vale.js` | Lugar da Jornada 4: vale, trigo, cabras, cão e a comunidade que nasce da planta |
-| `js/planta.js` | Jornada 4: quadrados dos dois territórios, regras da planta, símbolos e desenho |
+| `js/visoes.js` | Jornada 5: círculo de pedras e reuniões feitas de luz |
+| `js/aldeia.js` | Jornada 5: oficinas, pote, visitantes e marcas dos conflitos na aldeia da Jornada 4 |
+| `js/planta.js` | Jornadas 4 e 5: quadrados dos dois territórios, regras da planta, símbolos e desenho |
 | `js/escavacao.js` | Minijogo do fóssil |
 | `js/oficios.js` | Minijogos da pesca, do fogo e da mão na pedra |
 | `js/paisagens.js` | Desenhos das paisagens e dos rastros |
 | `js/paineis2.js` | Quadro das estações, foto com legendas e diário da Jornada 2 |
 | `js/paineis3.js` | Corda de nós, trocas, mapa digital e diário da Jornada 3 |
 | `js/paineis4.js` | Colheita, ganhos e custos, comparação, legenda, planta digital e diário da Jornada 4 |
+| `js/paineis5.js` | Formas de decidir, pote, partilha, batidas, dossiê, infográfico e diário da Jornada 5 |
 | `js/desenhos3.js` | Figuras das paradas, das migrações e dos objetos de troca |
 | `js/simbolo.js` | Mensagem em pixels e criação do símbolo |
 | `js/mapa-africa.js`, `js/mapa-mundo.js` | Contornos dos mapas (Natural Earth, domínio público) |

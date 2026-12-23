@@ -171,7 +171,7 @@ export const missoes = {
   5: { disciplina: 'Encerramento', nome: 'A noite do mito' }
 };
 
-// Os selos são as 20 dimensões do projeto. A Jornada 1 entrega três, a Jornada 2, quatro, a Jornada 3, dois, e a Jornada 4, três.
+// Os selos são as 20 dimensões do projeto. A Jornada 1 entrega três, a Jornada 2, quatro, a Jornada 3, dois, a Jornada 4, três, e a Jornada 5, cinco.
 export const selos = {
   comunicacao: { numero: 12, nome: 'Comunicação', texto: 'O povo sabe ler e deixar mensagens.' },
   identidade: { numero: 1, nome: 'Identidade', texto: 'O povo tem nome, símbolo e região de partida.' },
@@ -184,7 +184,12 @@ export const selos = {
   relacoes: { numero: 18, nome: 'Relações externas', texto: 'O povo sabe conviver e trocar com outros grupos.' },
   territorio: { numero: 2, nome: 'Território', texto: 'O povo escolheu onde ficar e sabe explicar por quê.' },
   moradia: { numero: 8, nome: 'Moradia', texto: 'O povo constrói com o que o lugar oferece e organiza o espaço.' },
-  ambiente: { numero: 16, nome: 'Meio ambiente', texto: 'O povo combinou como cuidar da água, do solo e da mata.' }
+  ambiente: { numero: 16, nome: 'Meio ambiente', texto: 'O povo combinou como cuidar da água, do solo e da mata.' },
+  politica: { numero: 4, nome: 'Organização política', texto: 'O povo sabe quem decide e qual é o limite desse poder.' },
+  social: { numero: 5, nome: 'Organização social', texto: 'O povo dividiu os trabalhos e deu um lugar a cada um.' },
+  economia: { numero: 6, nome: 'Economia', texto: 'O povo reparte a colheita, guarda uma reserva e troca o que falta.' },
+  educacao: { numero: 13, nome: 'Educação', texto: 'O povo sabe como passar adiante o que aprendeu.' },
+  normas: { numero: 14, nome: 'Normas de convivência', texto: 'O povo criou combinados para resolver conflitos.' }
 };
 
 export const jornadas = [

@@ -203,5 +203,5 @@ export const cartas4 = {
 export const agora4 = [
   'Salvem a planta da comunidade e mostrem aos professores: ela é o produto da semana 4.',
   'Olhem a rua da escola: o que as pessoas mudaram na paisagem? Por que mudaram? Quem cuida dela?',
-  'O progresso está salvo. Na Jornada 5, Organização social, o povo vai combinar quem decide, quem produz e quem ensina. Ela chega em breve.'
+  'O progresso está salvo. Na Jornada 5, Organização social, o povo vai combinar quem decide, quem produz e quem ensina. Ela já está pronta: toquem em Encerrar por hoje e depois em Jornadas.'
 ];

@@ -1,12 +1,13 @@
 // Cenário: terreno, céu, rio, plantas e animais
 import * as T from '../vendor/three.min.js';
 import { jornada } from './qual.js';
+const lugar = jornada === 5 ? 4 : jornada;   // a Jornada 5 acontece no mesmo vale da Jornada 4
 import { camada, detalhar, texturaFolhas, mancha } from './texturas.js';
 
 export const SOL_AZ = Math.PI - .33;   // o sol nasce atrás do rio, um pouco à direita
 
 // ---------- números aleatórios repetíveis, para o mundo ser sempre o mesmo
-let semente = [, 7, 4421, 913, 2609][jornada];
+let semente = [, 7, 4421, 913, 2609][lugar];
 export const sorte = () => { semente = (semente * 16807) % 2147483647; return semente / 2147483647; };
 export const entre = (a, b) => a + (b - a) * sorte();
 export const suave = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -37,7 +38,7 @@ const LUGAR = {
     limpo: [3, -17], arvore: [9, -6], batido: [[9, -6, 3.4], [13, -16.3, 2.2], [-5.2, -14.6, 2.6]],
     fixas: [[-14, 11, 1.15, 0], [21, -8, 1.25, 1], [-21, -13, 1.1, 0], [8, 17, 1, 1], [-6, 21, 1.25, 0], [29, 3, 1.3, 0], [-29, 2, 1.2, 1], [33, -15, 1.1, 1]],
     manada: [[[-26, 30], [24, 33], [31, 35], [40, 6], [-35, -9], [-33.5, -12]], [[-29, 33], [27, 36], [-38, -6], [-36.5, -11.5], [-33, -4.5]]] }
-}[jornada];
+}[lugar];
 
 // ---------- relevo
 export const NIVEL_AGUA = -1;

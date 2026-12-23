@@ -228,7 +228,7 @@ export const perguntaFinal8 = {
 export const hoje8 = ['O tempo não parou. A aldeia virou vila.', 'A vila virou cidade. As pessoas continuaram chegando.', 'Vocês viram este lugar nascer. Agora, leiam as marcas que ficaram nele.'];
 // ---------- as quatro marcas da cidade de hoje: primeiro a dupla dá um palpite; depois, olha para o outro tempo
 export const leitura8 = {
-  titulo: 'Leiam as marcas da cidade', nota: '{n} de 4 marcas lidas', guia: 'Toquem em uma marca para descobrir o que existe por trás dela.', passo: 'Marca {n} de 4', hoje: 'Hoje', certo: 'Isso mesmo!', outro: 'Olhem de novo.', voltar: 'Voltar para hoje', lida: 'lida',
+  titulo: 'Leiam as marcas da cidade', nota: '{n} de 4 marcas lidas', guia: 'Toquem em uma marca para descobrir o que existe por trás dela.', passo: 'Marca {n} de 4', certo: 'Isso mesmo!', outro: 'Olhem de novo.', voltar: 'Voltar para hoje', lida: 'lida',
   fim: ['Hoje, quem lê as marcas do lugar são vocês.', 'Na rua, na praça ou na escola, perguntem: quem fez, quando e por quê?']
 };
 export const marcas8 = {

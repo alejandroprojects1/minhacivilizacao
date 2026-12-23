@@ -58,8 +58,8 @@ O produto final é a civilização virtual: um modo visita, em que outra pessoa 
 
 1. A carta: a dupla vira uma das seis cartas (seca, cheia, recém-chegados, doença, excedente, solo cansado) ou toca na carta que já foi sorteada na sala. A aldeia muda diante dela. Três sinais mostram o que é causa e o que é consequência, e a dupla junta as causas e diz quem foi mais afetado.
 2. O debate: cada pessoa defende uma saída, e a dupla pensa no risco de cada uma. Depois compara o que ajuda e o que custa, decide, combina um cuidado e escreve a justificativa. Nenhuma saída é a certa: vale a decisão bem justificada.
-3. A planta muda: a dupla marca o que o desafio atingiu, explica por que aqueles lugares sofreram mais, põe duas construções novas na planta e ajuda a erguê-las em mutirão.
-4. Vinte anos depois: três marcas mostram uma mudança esperada, uma que ninguém esperava e algo que permaneceu. A dupla liga as causas, o desafio, a decisão, a mudança e a nova mudança.
+3. A planta muda: a dupla marca o que o desafio atingiu, explica por que aqueles lugares sofreram mais, põe duas construções novas na planta e ajuda a erguê-las em mutirão: o trabalho avança quando a dupla bate no tambor junto com o povo.
+4. Vinte anos depois: os anos passam diante da câmera, e a dupla arrasta uma linha para comparar a mesma paisagem antes, durante e depois do desafio. Três marcas mostram uma mudança esperada, uma que ninguém esperava e algo que permaneceu. A dupla liga as causas, o desafio, a decisão, a mudança e a nova mudança.
 5. O Diário e a visita: escreve o que mudou, separa o que pode e o que não pode ser compartilhado, gera o código da civilização e visita a de outra dupla.
 
 O produto final é o Diário da Civilização, uma imagem que pode ser salva. As datas dos casos reais são aproximadas, e cada caso é contado de forma simplificada.
@@ -68,9 +68,9 @@ O produto final é o Diário da Civilização, uma imagem que pode ser salva. As
 
 1. A corda do tempo: uma corda de trinta nós vai da primeira fogueira até a aldeia, e cada nó vale dez mil anos. A dupla anda por ela, finca as estacas da origem, da partida e do começo da agricultura e vê do alto que quase toda a história humana foi nômade. Depois, monta a linha do tempo do seu povo e escolhe a virada.
 2. O ensaio: escolhe a marca principal de cada uma das cinco partes da fala, divide as vozes para que as duas pessoas falem e ensaia com um relógio. A meta é de até cinco minutos.
-3. A Mostra: os convidados chegam ao fim da tarde e seguem cinco painéis pela aldeia. Em cada um, a dupla conta uma parte, mostra uma imagem do seu próprio trabalho e responde a uma pergunta. Quatro lanternas se acendem por parte: são as vinte dimensões do projeto.
+3. A Mostra: os convidados chegam ao fim da tarde e seguem cinco painéis pela aldeia. Em cada um, a dupla conta uma parte, mostra uma imagem do seu próprio trabalho e responde a uma pergunta. Quatro lanternas se acendem por parte: são as vinte dimensões do projeto. No fim, vaga-lumes desenham no céu o símbolo do povo.
 4. A roda dos povos: vê no mapa os caminhos de vários povos, compara lugares, formas de decidir, desafios e decisões e procura semelhanças e diferenças.
-5. A versão definitiva: escreve a lição do povo, revisa os textos, escolhe a licença, publica o código final, salva o cartaz e responde à autoavaliação. Cada pessoa responde sozinha, na tela ou no caderno, e só depois a dupla conversa. No fim, o ancião entrega o bastão de quem conta a história.
+5. A versão definitiva: escreve a lição do povo, revisa os textos, escolhe a licença, publica o código final, salva o cartaz e responde à autoavaliação. Cada pessoa responde sozinha, na tela ou no caderno, e só depois a dupla conversa. Depois, o ancião entrega o bastão de quem conta a história, e a aldeia vira cidade. A dupla lê quatro marcas dela (a rua, a praça, o chafariz e dois bairros separados por um muro): dá um palpite, vê o mesmo lugar em outro tempo e entende como e por que a marca surgiu.
 
 Os produtos finais são o cartaz da Mostra, a versão definitiva em código, a autoavaliação (uma imagem que pode ser salva) e a apresentação em tela cheia, com oito telas, o mapa das rotas como fio condutor e um relógio de cinco minutos. Ela pode ser usada em uma TV ou em um projetor.
 
@@ -125,7 +125,9 @@ python3 -m http.server 8000
 | `js/aldeia.js` | Jornada 5: oficinas, pote, visitantes e marcas dos conflitos na aldeia da Jornada 4 |
 | `js/visita.js` | Jornada 6: caminho, água, obra, posto de vigia, portal, paradas e visitantes na aldeia |
 | `js/mudancas.js` | Jornada 7: o que cada desafio muda na aldeia, as construções novas e as marcas do tempo |
-| `js/mostra.js` | Jornada 8: corda, estacas, painéis e lanternas da Mostra, bastão e a cidade de hoje |
+| `js/ritmo.js` | Jornada 7: o tambor do mutirão |
+| `js/mostra.js` | Jornada 8: corda, estacas, painéis e lanternas da Mostra, vaga-lumes e bastão |
+| `js/cidade.js`, `js/claro.js` | Jornada 8: a cidade de hoje, erguida sobre a aldeia, e a troca entre os dois tempos |
 | `js/caminho.js` | Jornada 6: regras do caminho e do posto de vigia, mapa do relevo e perfil |
 | `js/planta.js` | Jornadas 4 a 8: quadrados dos dois territórios, regras da planta, símbolos e desenho |
 | `js/planta7.js` | Jornada 7: o que o desafio atinge e as regras das construções novas |

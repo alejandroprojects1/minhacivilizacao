@@ -79,7 +79,7 @@ async function comecar() {
   ui.aviso(toque ? 'Polegar esquerdo: andar. Polegar direito: olhar.' : 'W, A, S, D para andar. Arraste o mouse para olhar. E para agir.', 6000); if (toque && !largo()) setTimeout(() => ui.aviso('Vire o celular de lado para enxergar melhor.', 4000), 6600);
 }
 async function retomar(s) {
-  abrirSom(); $('#titulo').classList.add('sai'); GUARDAR.forEach(k => { if (s[k] !== undefined) J[k] = s[k]; }); let etapa = s.etapa; const ja = e => ORDEM.indexOf(etapa) >= ORDEM.indexOf(e); if (ja('planta') && !AREAS[J.terra]) { J.terra = null; etapa = ja('escolha') ? 'escolha' : etapa; } J.salva = etapa; J.etapa = 'abrindo';
+  abrirSom(); $('#titulo').classList.add('sai'); GUARDAR.forEach(k => { if (s[k] !== undefined) J[k] = s[k]; }); let etapa = s.etapa; const ja = e => ORDEM.indexOf(etapa) >= ORDEM.indexOf(e); if (ja('planta') && !AREAS[J.terra]) { J.terra = null; etapa = ja('escolha') ? 'escolha' : etapa; } if (etapa === 'prova' && !prova.coisas[J.prova]) { if (J.prova) etapa = 'conta4'; else J.prova = 0; } J.salva = etapa; J.etapa = 'abrindo';
   await escuro([`${J.povo}: a jornada continua.`], () => {
     $('#titulo').hidden = true; J.camera = 'jogador'; porJog(1.2, 4.6, -.4, -1.6); if (ja('cabras')) madura(); if (ja('conta1')) camp.recolher(); if (ja('prova')) erguerTudo(); if (ja('impactos')) { camp.passarOsAnos(); Object.entries(J.combinados).forEach(([k, i]) => camp.cuidar(k, i)); } if (ja('hoje')) chegarViajantes();
     aHora(HORA[etapa]); ui.pontos({ memoria: J.memoria, territorio: J.territorio, codigo: J.codigo }); $('#povo').textContent = J.povo;

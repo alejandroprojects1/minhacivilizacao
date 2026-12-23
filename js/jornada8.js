@@ -162,7 +162,7 @@ const TRES = ['origem', 'partida', 'ficar'], COR8 = { origem: '#8a2a16', partida
 const contador = el('div', null, ''); contador.id = 'anos'; contador.hidden = true; contador.setAttribute('role', 'status'); $('#hud .lado').append(contador);
 let onde = { s: 0, anos: 0, longe: 9 }, errosE = 0, desdeE = 0; const proximaEstaca = () => TRES.find(k => !J.estacas.includes(k)), porExtenso = a => a < 1 ? corda.agora : corda.anos.replace('{n}', Math.round(a / (a < 30 ? 1 : 5)) * (a < 30 ? 1 : 5));
 const porEstaca = k => camp.fincar(k, corda.estacas[k][0], corda.estacas[k][1], COR8[k]);
-function mostrarLugar(k) { const q = camp.noTrajeto(camp.sDe(corda.estacas[k][0]) + (k === 'origem' ? .3 : 0)); camp.apontar({ x: q.x, z: q.z }, .7); J.alvo = { x: q.x, z: q.z, h: 1.5, nome: corda.estacas[k][1] }; }
+function mostrarLugar(k) { const q = camp.noTrajeto(camp.sDe(corda.estacas[k][0]) + (k === 'origem' ? .3 : 0)); camp.apontar({ x: q.x, z: q.z }, .7, true); J.alvo = { x: q.x, z: q.z, h: 1.5, nome: corda.estacas[k][1] }; }
 function guiarCorda() { const k = proximaEstaca(); if (!k) return; errosE = 0; desdeE = performance.now(); ui.objetivo(corda.objetivo[k], corda.conta[k] || '', m[1]); camp.apontar(null); J.alvo = null; if (k === 'origem') mostrarLugar(k); contador.hidden = false; }
 async function fincar() {
   const k = proximaEstaca(), [a, b] = FOLGA[k], [, nome, texto] = corda.estacas[k], aqui = onde.anos; if (aqui < a || aqui > b) { errosE++; som.erro(); ui.aviso((aqui > b ? corda.cedo : corda.tarde).replace('{anos}', porExtenso(aqui).toLowerCase()), 4200); if (errosE > 1) mostrarLugar(k); return; }

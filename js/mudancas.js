@@ -9,6 +9,7 @@ import { trigal, canteiro, faixa, cone, criarCasa, criarCabra } from './vale.js'
 import { perfilDoPote } from './aldeia.js';
 import { criarVisita } from './visita.js';
 import { AREAS, COLS, LADO, noMundo } from './planta.js';
+import { rotaLivre } from './caminho.js';
 
 const O2 = tex => ({ tex, liso: true }), LISO = { liso: true, var: 0 }, GALHO = '#7d5f48', TAU = Math.PI * 2, P = (x, z, y = 0) => [x, altura(x, z) + y, z], PALHA = ['#c39a4e', '#d3ad62', '#b58d45'], PEDRA = ['#b5a794', '#9b8d7e', '#cabba6', '#8d8072'], GRAO = ['#d9b24f', '#e2c163', '#c99f3f', '#d9b24f'], BARRO = ['#b5623a', '#c47a48', '#a5542f', '#c98a55', '#8f4a2c'], OUTRO = ['#2f7f7a', '#3d6f86', '#6a5a8c'];
 const tela = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; }, texDe = c => { const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t; };
@@ -141,8 +142,18 @@ export function criarMudancas(cena, mundo) {
     porMarcas(prop) { limpar(G.marcas); soltar('marcas'); const g = new T.Group(); G.marcas.add(g); const n = camp.novas[0], p = camp.praca; camp.marcas7 = [{ x: n.x, z: n.z, h: Math.min(2.4, n.h), raio: n.raio }, MARCA[prop](g), { x: p.x - 1.7, z: p.z - 1.3, h: 1.9 }]; return camp.marcas7; },
     limpar7() { Object.values(G).forEach(limpar); Object.keys(solidos).forEach(soltar); tirados.splice(0).forEach(([o, r]) => { o.r = r; }); camp.partes.forEach(p => { if (p.caiu) p.erguer(1); p.caiu = p.levou = false; }); if (agua) { agua.visible = false; cena.remove(agua); agua = null; } camp.novas = camp.sinais = camp.ruinas = null; camp.sairRecem(); moscas.length = bichos.length = 0; }
   });
+  // ---------- a trilha de luz: pontos no chão que levam até o objetivo, sem passar por casas nem pedras
+  const PONTOS = 70, luzinhas = new T.InstancedMesh(new T.SphereGeometry(.085, 10, 8).scale(1, .45, 1), new T.MeshBasicMaterial({ color: '#ffe3a3', transparent: true, opacity: .92 }), PONTOS), rota = { ate: null, pts: [], quando: 0 }, apontarAntes = camp.apontar, mm = new T.Matrix4(); luzinhas.frustumCulled = false; luzinhas.visible = false; cena.add(luzinhas);
+  camp.apontar = function (o, k, semTrilha) { apontarAntes.call(this, o, k); if (!o || semTrilha) { rota.ate = null; rota.pts = []; luzinhas.visible = false; } else if (!rota.ate || Math.hypot(o.x - rota.ate.x, o.z - rota.ate.z) > .4) { rota.ate = { x: o.x, z: o.z }; rota.pts = []; rota.quando = 0; } };
+  const tracar = (jog, t) => { rota.quando = t; const r = rotaLivre(jog, rota.ate, mundo.obstaculos, .3) || [jog, rota.ate], v = []; let sobra = 1.3; for (let i = 1; i < r.length; i++) { const a = r[i - 1], b = r[i], d = Math.hypot(b.x - a.x, b.z - a.z); for (; sobra < d; sobra += .62) { const x = a.x + (b.x - a.x) * sobra / d, z = a.z + (b.z - a.z) * sobra / d; v.push({ x, z, y: altura(x, z) + .07 }); } sobra -= d; } rota.pts = v.slice(0, PONTOS); };
+  // refaz o caminho só quando a dupla se afasta dele; os pontos que já ficaram para trás se apagam
+  const mostrarTrilha = (t, jog) => {
+    if (!rota.ate || jog !== camp.pes) { luzinhas.visible = false; return; } const falta = Math.hypot(jog.x - rota.ate.x, jog.z - rota.ate.z); if (!rota.quando || rota.longe > 3.2 && t - rota.quando > 4) tracar(jog, t || .01);
+    let perto = 0, dp = 99; rota.pts.forEach((p, i) => { const d = Math.hypot(p.x - jog.x, p.z - jog.z); if (d < dp) { dp = d; perto = i; } }); rota.longe = rota.pts.length ? dp : 0; luzinhas.visible = falta > 2.2 && rota.pts.length > 1; if (!luzinhas.visible) return;
+    for (let i = 0; i < PONTOS; i++) { const p = rota.pts[i], onda = (t * 1.1 - i * .09) % 1, u = onda < 0 ? onda + 1 : onda, k = !p || i < perto || Math.hypot(p.x - jog.x, p.z - jog.z) < .9 ? 0 : .62 + .75 * Math.max(0, 1 - Math.abs(u - .5) * 5); mm.makeScale(k, k, k); if (p) mm.setPosition(p.x, p.y, p.z); luzinhas.setMatrixAt(i, mm); } luzinhas.instanceMatrix.needsUpdate = true;
+  };
   camp.atualizar = function (dt, t, jog, atento, cam) {
-    antes.call(this, dt, t, jog, atento, cam); for (const m of moscas) { for (let i = 0; i < m.n; i++) { const a = t * (1.5 + i % 4 * .5) + i * 2.4, d = .35 + .3 * Math.sin(t * 1.3 + i); m.v.set([m.x + Math.cos(a) * d, m.y + .28 * Math.sin(t * 2.6 + i * 1.7), m.z + Math.sin(a * 1.2) * d], i * 3); } m.gm.attributes.position.needsUpdate = true; } bichos.forEach((b, i) => { b.userData.cab.rotation.x = 1.68 + .05 * Math.sin(t * 5 + i * 2); });
+    antes.call(this, dt, t, jog, atento, cam); mostrarTrilha(t, jog); for (const m of moscas) { for (let i = 0; i < m.n; i++) { const a = t * (1.5 + i % 4 * .5) + i * 2.4, d = .35 + .3 * Math.sin(t * 1.3 + i); m.v.set([m.x + Math.cos(a) * d, m.y + .28 * Math.sin(t * 2.6 + i * 1.7), m.z + Math.sin(a * 1.2) * d], i * 3); } m.gm.attributes.position.needsUpdate = true; } bichos.forEach((b, i) => { b.userData.cab.rotation.x = 1.68 + .05 * Math.sin(t * 5 + i * 2); });
   };
   return camp;
 }

@@ -11,13 +11,14 @@ import { AREAS, doModelo, noMundo, conferir, conferir5, crescer, resolver5 } fro
 import { preparar, conferir7 } from './planta7.js';
 import { acharEntrada, avaliar, caminhoBom, melhorVigia, podeVigia } from './caminho.js';
 import { bomPortal } from './paineis6.js';
-import { doPovo, estado7, sortearCarta, marcarCausas, quemFoiAfetado, escolherSaida, decidirSaida, escolherCuidado, verEstrago, construirNaPlanta, ligarCorrente, mostrarDiario, diarioNaTela, esquecerDiario, separarInformacoes, mostrarCodigo, escolherVisita, lerRecebido, listaComentarios, diario7 } from './paineis7.js';
+import { doPovo, estado7, sortearCarta, marcarCausas, quemFoiAfetado, escolherSaida, decidirSaida, escolherCuidado, verEstrago, construirNaPlanta, ligarCorrente, compararPaisagem, mostrarDiario, diarioNaTela, esquecerDiario, separarInformacoes, mostrarCodigo, escolherVisita, lerRecebido, listaComentarios, diario7 } from './paineis7.js';
 import { guardarCivilizacao, lerComentario, acharCodigo, lerCivilizacao, marcaDe, linkDe, codigoDoVizinho, LIMITE, limparTexto } from './codigo.js';
 import { paradas } from './conteudo3.js';
 import { governos } from './conteudo5.js';
 import { pintura, SIMBOLO } from './simbolo.js';
 import { lerSave, recebido, abrirJornada } from './qual.js';
 import { telaInicial } from './inicio.js';
+import { noRitmo } from './ritmo.js';
 
 const { $, el } = ui; ui.etapas = etapas7;
 Object.assign(J, { terra: null, ficar: null, simbolos: {}, pecas: [], material: null, justifica: '', combinados: {}, governo: null, limite: null, oficinas: [], pote: null, cestos: null, regra: null, ensino: null, normas: {}, textos: {}, desenhos: {}, forma: 'roda', rota: [], tracado: [], vigia: null, portal: null, feitoDe: 'madeira', boasVindas: '', consertos: [], carta: null, sinais: [], afetados: null, ouvidas: [], saida: null, cuidado: null, decisao: '', novas: [], passos: 0, marcas: [], mudou: '', fotos: {}, visitou: null, recebidos: [] });
@@ -39,7 +40,7 @@ camp.todos.forEach(falarCom); function falarCom(g) {
   acao({ r: 2.7, prior: true, texto: tempo7.acao, ativa: () => J.etapa === 'marcas' && i === proximaMarca() && !!m7(), fazer: () => verMarca(i) }, () => luzDaMarca(m7()).x, () => luzDaMarca(m7()).z);
 });
 const obraAtual = () => J.etapa === 'mutirao' && J.passos < 6 ? camp.novas?.[Math.floor(J.passos / 3)] : null;
-acao({ r: 2.6, prior: true, texto: () => mutirao.acao.replace('{passo}', textoDaPeca(J.carta, obraAtual().t).passos[J.passos % 3]), ativa: () => !!obraAtual(), fazer: ajudar }, () => J.alvo?.x ?? 999, () => J.alvo?.z ?? 999);   // a ação fica na luz, à beira da obra
+acao({ r: 2.6, prior: true, texto: mutirao.acao, ativa: () => !!obraAtual(), fazer: ajudar }, () => J.alvo?.x ?? 999, () => J.alvo?.z ?? 999);   // a ação fica na luz, à beira da obra
 
 // ---------- progresso salvo no aparelho (sem nome de estudante e sem internet)
 const CHAVE = 'minha-civilizacao-jornada-7', VISITA = 'minha-civilizacao-visita', DE_ANTES = ['povo', 'memoria', 'territorio', 'codigo', 'album', 'selos', 'simbolo', 'regiao', 'regiaoPorque', 'quantos', 'relacao', 'terra', 'ficar', 'simbolos', 'pecas', 'material', 'justifica', 'combinados', 'governo', 'limite', 'oficinas', 'pote', 'cestos', 'regra', 'ensino', 'normas', 'textos', 'desenhos', 'forma', 'tracado', 'vigia', 'portal', 'feitoDe', 'boasVindas', 'consertos'];
@@ -120,7 +121,11 @@ const contexto = () => { const { zona, dePe } = estado7(J); return preparar({ ca
 // as construções guardadas ainda servem? Se a planta mudou, vale uma solução possível
 function acertarNovas() { const x = contexto(), ok = Array.isArray(J.novas) && J.novas.length === 2 && J.novas.every((p, i) => p?.t === S().constroi[i]) && conferir7(x, J.novas).every(r => r.ok); if (!ok) J.novas = (x.solucao || J.novas).map((p, k) => ({ ...p, k })); }
 function porObras(passos) { camp.desocupar(J.novas); const N = camp.construir(J.novas, opcoesDaObra()); N.forEach((n, i) => { for (let p = 1; p < 4; p++) n.passo(p, i * 3 + p <= passos ? 1 : 0); if (passos > i * 3) n.firmar(); }); sombra(); return N; }
-function vinteAnos() { camp.recuperar(); camp.novas.forEach(n => { n.pronta(); n.maduro(); }); clima(.85); camp.sairRecem(J.carta === 'recem' ? 3 : 0); if (J.carta === 'recem') camp.acomodarRecem(camp.novas.find(n => n.t !== 'horta') || camp.novas[0]); camp.porMarcas(S().inesperada.prop); camp.todos.forEach(falarCom); sombra(); }
+// vinte anos em três partes: a terra se recupera, as obras amadurecem e aparecem as marcas. Sem número, tudo de uma vez
+function vinteAnos(parte = 0) {
+  if (parte < 2) camp.recuperar(); if (parte === 0 || parte === 2) camp.novas.forEach(n => { n.pronta(); n.maduro(); });
+  if (parte === 0 || parte === 3) { clima(.85); camp.sairRecem(J.carta === 'recem' ? 3 : 0); if (J.carta === 'recem') camp.acomodarRecem(camp.novas.find(n => n.t !== 'horta') || camp.novas[0]); camp.porMarcas(S().inesperada.prop); camp.todos.forEach(falarCom); } sombra();
+}
 // a mesma vista, do alto, em três momentos: antes, no desafio e vinte anos depois
 const doAlto = () => { const p = camp.praca, v = J.terra === 'varzea', k = largo() ? 1 : 1.25; return v ? [ponto(p.x - 11 * k, altura(p.x, p.z) + 8.5 * k, p.z + 7 * k), noChao(p.x + 3, p.z - 1.5, .2)] : [ponto(p.x - 11 * k, altura(p.x, p.z) + 7 * k, p.z + 6 * k), noChao(p.x + 2, p.z - 1, .4)]; };
 function tirarFoto(nome) { const h = J.hora, alvo = J.horaAlvo; aHora(.8); const p = camp.praca, v = J.terra === 'varzea'; cam.position.set(p.x - 11, altura(p.x, p.z) + (v ? 8.5 : 7), p.z + (v ? 7 : 6)); cam.rotation.set(0, 0, 0); cam.lookAt(p.x + (v ? 3 : 2), altura(p.x, p.z) + .3, p.z - (v ? 1.5 : 1)); J.fotos = { ...J.fotos, [nome]: fotografar(640, 360, 52, []).imagem.toDataURL('image/jpeg', .78) }; aHora(h); J.horaAlvo = alvo; esquecerDiario(); }
@@ -135,7 +140,7 @@ async function comecar() {
 async function retomar(s) {
   abrirSom(); $('#titulo').classList.add('sai'); GUARDAR.forEach(k => { if (s[k] !== undefined) J[k] = s[k]; }); J.rota = lerSave(3)?.rota || []; let etapa = s.etapa; if (etapa !== 'carta' && !D()) etapa = 'carta'; const foi = e => ORDEM.indexOf(etapa) >= ORDEM.indexOf(e); if (foi('planta') && !S()) etapa = 'debate'; J.salva = etapa; J.etapa = 'abrindo'; if (etapa === 'mutirao') J.passos = Math.min(J.passos, 5);   // quem saiu logo depois do último passo refaz só esse passo
   await escuro([`${J.povo}: a jornada continua.`], () => {
-    $('#titulo').hidden = true; J.camera = 'jogador'; prepararVila(); if (etapa === 'carta') J.carta = null; if (J.carta) { if (!foi('marcas')) porDesafio(); else camp.estragar(J.carta, estado7(J).onde); } if (foi('mutirao')) { acertarNovas(); if (foi('tempo')) J.passos = 6; porObras(J.passos); } if (foi('marcas')) vinteAnos();
+    $('#titulo').hidden = true; J.camera = 'jogador'; prepararVila(); if (etapa === 'carta') J.carta = null; if (J.carta) { if (!foi('marcas')) porDesafio(); else camp.estragar(J.carta, estado7(J).onde); } if (foi('mutirao')) { acertarNovas(); if (foi('tempo')) J.passos = 6; porObras(J.passos); if (etapa === 'mutirao') ajudantes(); } if (foi('marcas')) vinteAnos();
     aAldeia(); aHora(HORA[etapa]); ui.pontos({ memoria: J.memoria, territorio: J.territorio, codigo: J.codigo }); $('#povo').textContent = J.povo; sombra();
   });
   $('#hud').hidden = false; entrar(etapa); controle(true); await receber(); if (etapa === 'fim') { await espera(600); controle(false); painelFinal(); }
@@ -204,26 +209,48 @@ async function reverPlanta() {
   enquadrar('fala'); await dizer(falas7.mutirao); soltarLente(); await escuro([], () => { porObras(0); camp.aoTrabalho(); ajudantes(); aAldeia(); aHora(HORA.mutirao); J.camera = 'jogador'; }); entrar('mutirao'); await linhaDoOlhar(); controle(true);
 }
 // duas pessoas esperam em cada obra
-function ajudantes() { const l = ['Caçador', 'Mulher do grupo', 'Jovem', 'Mãe']; camp.novas.forEach((n, i) => l.slice(i * 2, i * 2 + 2).forEach((q, j) => { const p = camp.lugarPerto(n, [n.raio + .8, n.raio + 1.3, n.raio + 1.9], { min: .45, longe: .8, nota: j ? () => 0 : (x, z) => .3 * Math.sin(x + z) }); camp.mudar(quem(q), p.x, p.z, [n.x, n.z]); })); }
+const AJUDAM = ['Caçador', 'Mulher do grupo', 'Jovem', 'Mãe'], GENTE_DA_OBRA = i => AJUDAM.slice(i * 2, i * 2 + 2).map(quem).filter(Boolean);
+// uma de cada lado, à vista de quem bate o tambor
+function ajudantes() {
+  camp.novas.forEach((n, i) => {
+    const l = GENTE_DA_OBRA(i); l.forEach(g => { g.userData.ob.r = 0; g.visible = false; }); n.vista = mirante({ x: n.x, z: n.z, raio: n.raio + .3 }, { D: n.raio + (largo() ? 3.6 : 4.6), h: 2.3, alto: Math.min(1.2, n.h * .4), de: beira(n) }); const c = n.vista[0], u = Math.atan2(c.x - n.x, c.z - n.z);
+    l.forEach((g, j) => { const p = camp.lugarPerto(n, [n.raio + .55, n.raio + .9, n.raio + 1.4], { min: .4, longe: .6, nota: (x, z) => { const a = Math.atan2(x - n.x, z - n.z) - u - (j ? 1.35 : -1.35); return 1.6 * Math.cos(a); } }); g.visible = true; g.userData.ob.r = .3; camp.mudar(g, p.x, p.z, [n.x, n.z]); });
+  });
+}
 // o ponto livre mais perto da obra, do lado de quem vem da área coletiva
 function beira(n) { const u = Math.atan2(camp.praca.x - n.x, camp.praca.z - n.z); let q = null, nota = -99; for (let i = 0; i < 25; i++) for (const d of [n.raio + .75, n.raio + 1.2]) { const g = (i % 2 ? 1 : -1) * Math.ceil(i / 2) * .26, w = { x: n.x + Math.sin(u + g) * d, z: n.z + Math.cos(u + g) * d }, f = Math.min(.3, folga(w.x, w.z)) * 2 - Math.abs(g) * .1 - (d - n.raio) * .1; if (f > nota) { nota = f; q = w; } } return q; }
 const luzDaMarca = q => q ? q.luz ||= q.raio ? beira(q) : q : { x: 999, z: 999 };
-function guiarMutirao() { const n = obraAtual(); if (!n) return; const b = beira(n), k = Math.floor(J.passos / 3); camp.apontar(b, .8); J.alvo = { ...b, h: 1.7, nome: textoDaPeca(J.carta, n.t).nome }; ui.objetivo(mutirao.objetivo, J.passos % 3 ? `${textoDaPeca(J.carta, n.t).nome}: passo ${J.passos % 3 + 1} de 3` : mutirao.nota.replace('{n}', k).replace('{t}', 2), m[3]); }
+function guiarMutirao() { const n = obraAtual(); if (!n) return; const b = beira(n), k = Math.floor(J.passos / 3); camp.apontar(b, .8); J.alvo = { ...b, h: 1.7, nome: textoDaPeca(J.carta, n.t).nome }; ui.objetivo(mutirao.objetivo, mutirao.nota.replace('{n}', k).replace('{t}', 2), m[3]); }
 // quem está dentro do canteiro da obra vai para a beira antes de ela subir
 async function sairDoCanteiro(n) { const d = Math.hypot(jog.x - n.x, jog.z - n.z); if (d > n.raio + .45) return; const b = beira(n), x = jog.x, z = jog.z; await animar(J.suave ? .1 : .7, k => { jog.x = x + (b.x - x) * k; jog.z = z + (b.z - z) * k; }); }
+// cada obra sobe em três passos, e cada passo é um trecho no ritmo do tambor
 async function ajudar() {
-  const n = obraAtual(), p = J.passos % 3 + 1; if (!n) return; controle(false); camp.apontar(null); J.alvo = null; if (p === 1) { await sairDoCanteiro(n); n.firmar(); } await olharPara(n.x, altura(n.x, n.z) + Math.min(1.1, n.h * .4), n.z, 500); const bate = setInterval(() => (p === 3 ? som.escovar : som.bater)(), 240); await animar(J.suave ? .25 : 1.5, k => n.passo(p, k)); clearInterval(bate); n.passo(p, 1); sombra(); J.passos++; som.colher(); salvar();
-  if (J.passos % 3) { guiarMutirao(); return controle(true); } som.tambores(); ui.aviso(mutirao.pronta, 2200); premiar('territorio', 1); if (J.passos < 6) { await espera(900); guiarMutirao(); await linhaDoOlhar(); return controle(true); } await espera(1200); return cuidarDoLugar();
+  const n = obraAtual(); if (!n) return; const T7 = textoDaPeca(J.carta, n.t), R = mutirao, gente = GENTE_DA_OBRA(Math.floor(J.passos / 3)); let juntas = 0, meta = 0; controle(false); camp.apontar(null); J.alvo = null; if (J.passos % 3 === 0) { await sairDoCanteiro(n); n.firmar(); }
+  await voar(...n.vista, .9); lente.ay = largo() ? .04 : .1; if (largo()) lente.ax = .06;
+  do {
+    const p = J.passos % 3 + 1; let k = 0; meta += R.batidas; juntas += await noRitmo({ nome: T7.passos[p - 1], textos: R, meta: R.batidas, tempo: R.tempos[p - 1], suave: J.suave, aoQuadro: f => gente.forEach(g => { g.userData.corpo.rotation.x = J.suave ? 0 : .24 * Math.max(0, 1 - f * 5); }), aoAvancar: q => { if (q >= 1) return; const de = k, ate = .17 * q; k = ate; animar(.2, u => { if (k === ate) n.passo(p, de + (ate - de) * u); }); } });
+    gente.forEach(g => { g.userData.corpo.rotation.x = 0; }); const de = k; k = 1; await animar(J.suave ? .2 : .9, u => n.passo(p, de + (1 - de) * u)); n.passo(p, 1); sombra(); J.passos++; som.colher(); salvar();
+  } while (J.passos % 3);
+  soltarLente(); som.tambores(); ui.aviso(`${R.pronta} ${R.ritmo.replace('{n}', juntas).replace('{t}', meta)}`, 3200); premiar('territorio', juntas >= meta * .6 ? 2 : 1); await espera(J.suave ? 300 : 1500);
+  if (J.passos < 6) { guiarMutirao(); await voltarAoJogo(); await linhaDoOlhar(); return controle(true); } return cuidarDoLugar();
 }
 async function cuidarDoLugar() {
-  const q = camp.novas.find(n => manejo.tipos[n.t]), [certa, dica, explicacao] = manejo.tipos[q.t], e = manejo.erradas; await voar(...mirante({ x: q.x, z: q.z, raio: q.raio + .3 }, { D: q.raio + 3.4, h: 2.6, alto: Math.min(1, q.h * .35), de: jog }), 1.1); lado(true); await insistir({ pergunta: `${textoDaPeca(J.carta, q.t).nome}. ${manejo.pergunta}`, opcoes: [certa, e[0][0], e[1][0]], certa: 0, dica, explicacao }, { sobre: manejo.sobre, conta: 1, erradas: [null, e[0][1], e[1][1]], errado: 'Olhe de novo.' }); lado(false);
+  const q = camp.novas.find(n => manejo.tipos[n.t]), [certa, dica, explicacao] = manejo.tipos[q.t], e = manejo.erradas; await voar(...mirante({ x: q.x, z: q.z, raio: q.raio + .3 }, { D: q.raio + 3.4, h: 2.6, alto: Math.min(1, q.h * .35), de: jog }), 1.1); lado(true); await insistir({ pergunta: `${textoDaPeca(J.carta, q.t).nome}. ${manejo.pergunta}`, opcoes: [certa, e[0][0], e[1][0]], certa: 0, dica, explicacao }, { sobre: manejo.sobre, conta: 1, erradas: [null, e[0][1], e[1][1]], errado: 'Olhe de novo.' }); lado(false); await descobrir('canto', 'Força no mesmo ritmo');
   await concluir(3, 'tempo', [['Obras', 2], ['Território', 6]]); soltarLente(); await escuro([], () => { camp.aoTrabalho(); aAldeia(); aHora(HORA.tempo); J.camera = 'jogador'; }); entrar('tempo'); await aproximar(); return passarOTempo();
 }
 
 // ---------- etapa 4: vinte anos depois
 async function passarOTempo() {
-  enquadrar('fala'); await dizer(falas7.pronto); soltarLente(); J.alvo = null; ui.objetivo(''); await escuro([], () => { fixarCamera(...doAlto()); aHora(.8); }); som.estrela(); await animar(J.suave ? .4 : 4.5, q => { mundo.definirHora(1.05 - .8 * Math.abs(Math.cos(q * Math.PI * 4))); mundo.estacao(TEMPO[J.carta] + (.85 - TEMPO[J.carta]) * q, 0); });
-  await escuro([tempo7.passa, 'Vinte anos depois.'], () => { vinteAnos(); aHora(.8); tirarFoto('depois'); fixarCamera(...doAlto()); }); som.tambores(); await espera(J.suave ? 500 : 2600); await escuro([], () => { aAldeia(); aHora(HORA.marcas); J.camera = 'jogador'; }); await aproximar(); enquadrar('fala'); J.marcas = []; await dizer(falas7.tempo); await afastar(); entrar('marcas'); await linhaDoOlhar(); controle(true);
+  enquadrar('fala'); await dizer(falas7.pronto); soltarLente(); J.alvo = null; ui.objetivo(''); await escuro([], () => { fixarCamera(...doAlto()); aHora(.8); }); som.estrela(); await verOsAnos();
+  await escuro([], () => { tirarFoto('depois'); aAldeia(); aHora(HORA.marcas); J.camera = 'jogador'; }); await aproximar(); enquadrar('fala'); J.marcas = []; await dizer(falas7.tempo.slice(0, 2)); await compararPaisagem(J); await dizer(falas7.tempo.slice(2)); await afastar(); entrar('marcas'); await linhaDoOlhar(); controle(true);
+}
+// a câmera não sai do lugar: só o tempo passa. As mudanças grandes acontecem durante as noites
+async function verOsAnos() {
+  const c = el('div'), n = el('b'), t = el('p'), T0 = TEMPO[J.carta], N = [.322, .572, .822]; let ano = 0, parte = 0, frase = -1; c.id = 'passa'; t.setAttribute('role', 'status'); c.append(n, t); document.body.append(c);
+  await animar(J.suave ? 7 : 13, q => {
+    const a = Math.max(1, Math.round(q * 20)), i = tempo7.anos.reduce((m, [x], j) => a >= x ? j : m, 0); if (a !== ano) { ano = a; n.textContent = `${tempo7.ano} ${a}`; } if (i !== frase) { frase = i; t.textContent = tempo7.anos[i][1]; som.estrela(); }
+    if (!J.suave) mundo.definirHora(J.hora = J.horaAlvo = 1 - .85 * Math.cos(q * Math.PI * 8 + 1.333)); mundo.estacao(T0 + (.85 - T0) * Math.min(1, q * 1.2), 0); if (parte < 3 && q >= N[parte]) vinteAnos(++parte);
+  }); som.tambores(); await espera(J.suave ? 700 : 1800); c.remove();
 }
 const proximaMarca = () => [0, 1, 2].find(i => !J.marcas.includes(i)), NOME_MARCA = ['A obra do mutirão', 'Algo novo', 'A área coletiva'];
 function guiarMarca() { const i = proximaMarca(); if (i === undefined) return; const q = camp.marcas7[i], b = luzDaMarca(q); camp.apontar(b, .8); J.alvo = { ...b, h: q.h, nome: NOME_MARCA[i] }; ui.objetivo(tempo7.objetivo, `${J.marcas.length} de 3 marcas vistas`, m[4]); }

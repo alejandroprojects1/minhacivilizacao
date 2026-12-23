@@ -5,7 +5,7 @@ import { CARTAS as ANTES, doPovo } from './paineis6.js';
 import { nossoGoverno, normasDoPovo } from './paineis5.js';
 import { nossoLugar } from './paineis4.js';
 import { naoDa, terrenos } from './conteudo4.js';
-import { cartas7, sorteio, causas, afetados, debate, decidiu, planta7, corrente, diario, privacidade, codigo, irVisitar, visita7, recebido, permanece, nomes7 } from './conteudo7.js';
+import { cartas7, sorteio, causas, afetados, debate, decidiu, planta7, corrente, comparar7, diario, privacidade, codigo, irVisitar, visita7, recebido, permanece, nomes7 } from './conteudo7.js';
 import { desafios, ordemDesafios, textoDaPeca, nomesDasPecas, vizinhos } from './desafios7.js';
 import { tipoDe, desenharPlanta, simbolo } from './planta.js';
 import { atingidos, mancharZona, naZona, conferir7 } from './planta7.js';
@@ -83,6 +83,17 @@ export const construirNaPlanta = (J, ctx, guardar) => new Promise(fim => ui.livr
 
 // ---------- etapa 4: do começo à nova mudança
 export const elosDe = J => { const D = desafios[J.carta], S = D.saidas[J.saida]; return [D.curta, D.nome, S.nome, ...S.fio]; };
+// o antes e o depois na mesma imagem: a linha corta uma sobre a outra
+export const compararPaisagem = J => new Promise(fim => {
+  const Q = comparar7, F = J.fotos || {}; if (!F.depois || !F.antes && !F.desafio) return fim(false);
+  ui.livre(c => {
+    const d = el('div', null, 'dois-tempos'), A = el('img'), B = el('img'), corte = el('div', null, 'cortada'), linha = el('i'), r = el('input'), ea = el('b', '', 'ea'), eb = el('b', Q.depois, 'eb'), av = status(el('p', Q.guia, 'guia')), b = el('button', Q.botao, 'cheio'), opc = el('div', null, 'qual-foto'); let min = 50, max = 50;
+    A.alt = B.alt = ''; B.src = F.depois; r.type = 'range'; r.min = 0; r.max = 100; r.value = 50; r.setAttribute('aria-label', Q.rotulo); corte.append(A); d.append(B, corte, linha, ea, eb, r); b.disabled = true;
+    const mover = () => { const v = +r.value; min = Math.min(min, v); max = Math.max(max, v); d.style.setProperty('--x', v + '%'); ea.style.opacity = v < 14 ? 0 : 1; eb.style.opacity = v > 86 ? 0 : 1; if (b.disabled && min <= 15 && max >= 85) { b.disabled = false; som.acerto(); guiar(av, Q.conversa, 'certo'); } };
+    const usar = k => { A.src = F[k]; ea.textContent = Q[k === 'antes' ? 'antes' : 'durante']; [...opc.children].forEach(x => x.setAttribute('aria-pressed', x.dataset.k === k)); }; opc.setAttribute('role', 'group'); opc.setAttribute('aria-label', Q.escolha); ['antes', 'desafio'].filter(k => F[k]).forEach(k => { const x = el('button', Q[k === 'antes' ? 'antes' : 'durante']); x.dataset.k = k; x.onclick = () => { som.toque(); usar(k); }; opc.append(x); });
+    r.oninput = mover; fechar(b, () => fim(true)); c.classList.add('com-tempos'); const t = el('div', null, 'mapa-t'); t.append(el('h2', Q.titulo), av); if (opc.children.length > 1) t.append(opc); t.append(b); c.append(d, t); usar(F.antes ? 'antes' : 'desafio'); mover();
+  }, true);
+});
 export const ligarCorrente = J => new Promise(fim => ui.livre(c => {
   const Q = corrente, E = elosDe(J), l = el('ol', null, 'elos'), g = el('div', null, 'opcoes duas'), av = status(el('p', Q.guia, 'guia')), casas = E.map((_, i) => { const li = el('li'), t = el('span', '…'); li.append(el('b', Q.nomes[i]), t); l.append(li); return li; }); let n = 0, erros = 0; casas[0].classList.add('agora');
   misturar(E.map((_, i) => i)).forEach(i => { const b = el('button', E[i]); b.dataset.i = i; b.onclick = () => { if (i !== n) { erros++; som.erro(); return guiar(av, Q.errou, 'tente'); } som.conta(); casas[n].classList.remove('agora'); casas[n].classList.add('feita'); casas[n].lastChild.textContent = E[i]; b.remove(); n++; if (n < E.length) { casas[n].classList.add('agora'); return guiar(av, Q.guia); } som.acerto(); g.remove(); guiar(av, Q.certo, 'certo'); const ok = el('button', Q.botao, 'cheio'); fechar(ok, fim, erros); c.append(ok); foco(ok); }; g.append(b); });

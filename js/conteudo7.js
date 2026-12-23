@@ -35,9 +35,9 @@ export const falas7 = {
   decidir: ['Você ouviu todos os lados. Chegou a hora.', 'Não procure a saída perfeita: ela não existe. Procure uma que você saiba explicar.'],
   planta: ['Decidir é o começo. A decisão precisa aparecer no chão.', 'Primeiro, veja na planta o que mudou.'],
   construir: ['Agora, o que falta. Escolha bem o lugar de cada construção.'],
-  mutirao: ['Isso ninguém faz sozinho. Quando todos trabalham juntos, chamamos de mutirão.', 'Siga a luz e ajude em cada obra.'],
-  pronto: ['A aldeia já não é a mesma. Mas será que deu certo?', 'Só o tempo responde. Feche os olhos comigo.'],
-  tempo: ['Abra os olhos. Passaram-se vinte anos.', 'As crianças que você conhecia cresceram. Estas que correm por aqui são filhas delas.', 'Há três marcas da sua decisão na aldeia. Vá ver o que ela virou.'],
+  mutirao: ['Isso ninguém faz sozinho. Quando todos trabalham juntos, chamamos de mutirão.', 'Siga a trilha de luz até a obra. O tambor marca o tempo: bata junto com ele.'],
+  pronto: ['A aldeia já não é a mesma. Mas será que deu certo?', 'Só o tempo responde. Venha comigo ver os anos passarem.'],
+  tempo: ['Passaram-se vinte anos. As crianças que você conhecia cresceram. Estas que correm por aqui são filhas delas.', 'Olhe para o mesmo lugar em dois tempos.', 'Agora, veja de perto. Há três marcas da sua decisão na aldeia.'],
   corrente: ['Você viu o que mudou e o que ficou. Agora, ligue tudo.'],
   diario: ['Uma história que ninguém registra se perde.', 'Vamos escrever o Diário da Civilização: o desafio, a decisão, o motivo e o que mudou.'],
   privacidade: ['O Diário está pronto. Outros povos vão querer ler.', 'Mas nem tudo se conta a todo mundo. O que pode sair daqui?'],
@@ -49,7 +49,7 @@ export const falas7 = {
   fim: ['O nosso povo mudou e continua sendo o nosso povo.', 'Agora, muita gente vai querer nos conhecer.', 'Prepare a sua voz: em breve, será a hora de contar a nossa história para todos.'],
   dicas: {
     sinais: 'Siga a luz. Olhe cada sinal e pense: ele veio antes ou depois do problema?',
-    mutirao: 'Siga a luz até a obra e ajude três vezes. O trabalho avança a cada vez.',
+    mutirao: 'Siga a trilha de luz até a obra. Bata junto com o tambor: no mesmo ritmo, a força soma.',
     marcas: 'Siga a luz. Algumas coisas mudaram como se esperava. Outras, ninguém previu.',
     visitar: 'Outra civilização espera a sua visita. Fale comigo quando quiser ir.',
     fim: 'Esta jornada terminou. Mostre o Diário e o código da nossa civilização a outra dupla.'
@@ -103,7 +103,11 @@ export const planta7 = {
   titulo: 'O que mudou no território', falta: 'Marcados: {n} de {t}.', marcou: 'Foi atingido.', errou: 'Este lugar não foi atingido. Procurem outro.', pronto: 'Vocês marcaram tudo o que mudou.', botao: 'Continuar',
   construir: 'O que precisa ser construído', cheio: 'Tudo está na planta. Toquem em uma peça para tirar, ou confiram.', conferir: 'Conferir', ok: 'A nova planta funciona!', quase: 'Quase lá!', usar: 'Começar o mutirão', ajustar: 'Ajustar a planta', ocupado: 'Aqui já existe uma construção. Escolham outro quadrado.', caminho: 'O caminho da aldeia passa por aqui. Escolham outro quadrado.', obra: 'Aqui já existe uma obra do povo. Escolham outro quadrado.', ideia: 'Ver uma ideia', verIdeia: 'O brilho mostra um lugar possível para a peça escolhida. Há outros!'
 };
-export const mutirao = { objetivo: 'Ajude no mutirão', nota: '{n} de {t} obras prontas', acao: 'Ajudar: {passo}', pronta: 'Obra pronta!' };
+// "batidas" é quantas batidas certas cada passo pede; "tempos", os milésimos de segundo entre as batidas dos três passos
+export const mutirao = {
+  objetivo: 'Ajude no mutirão', nota: '{n} de {t} obras prontas', acao: 'Ajudar no mutirão', pronta: 'Obra pronta!', ritmo: '{n} de {t} batidas no ritmo.', batidas: 4, tempos: [1150, 1050, 950],
+  dica: 'Toquem no tambor quando o círculo fechar.', botao: 'Juntos!', rotulo: 'Bater no tambor com o povo', juntos: ['Juntos!', 'Força!', 'Isso!', 'Mais uma!'], fora: 'Escutem o tambor e batam com ele.'
+};
 // o que vigiar depois de construir; as duas respostas erradas são iguais para todas
 export const manejo = {
   sobre: 'O ancião pergunta: Geografia', pergunta: 'Esta construção também muda a paisagem. O que é preciso vigiar?',
@@ -125,10 +129,16 @@ export const manejo = {
 
 // ---------- etapa 4: vinte anos depois
 export const tempo7 = {
-  passa: 'Um ano, dois anos, dez anos…', objetivo: 'Procure as marcas da decisão', acao: 'Observar', pergunta: 'O que é isto, vinte anos depois?',
+  ano: 'Ano', anos: [[1, 'A obra é nova. Todos ainda falam do desafio.'], [6, 'O novo combinado já virou costume.'], [11, 'Há crianças que não viram o desafio.'], [16, 'Algo novo aparece na aldeia. Ninguém tinha previsto.'], [20, 'Vinte anos depois.']],
+  objetivo: 'Procure as marcas da decisão', acao: 'Observar', pergunta: 'O que é isto, vinte anos depois?',
   respostas: ['Uma mudança que o povo esperava', 'Uma mudança que ninguém esperava', 'Algo que permaneceu'], certo: ['Era o que se esperava!', 'Ninguém previu isto!', 'Isto permaneceu!'], errado: 'Pensem de novo.',
   dicas: ['Foi para isto que o povo tomou a decisão?', 'Alguém falou disto no dia do debate?', 'Isto já existia antes do desafio?'],
   explica: ['Uma boa decisão pensa no que vem depois. Aqui, o plano funcionou.', 'Toda mudança traz surpresas. Uma consequência pode dar início a outra história.', 'Mesmo quando muita coisa muda, um povo guarda o que considera importante. Isso se chama permanência.']
+};
+// a mesma paisagem em dois tempos: a dupla arrasta a linha para comparar
+export const comparar7 = {
+  titulo: 'O mesmo lugar, em dois tempos', guia: 'Arrastem a linha até um lado e depois até o outro.', antes: 'Antes do desafio', durante: 'Durante o desafio', depois: 'Vinte anos depois', rotulo: 'Quanto da imagem antiga aparece', escolha: 'Imagem antiga', botao: 'Comparamos',
+  conversa: 'Conversem: o que mudou? O que continua no lugar? Por que a mudança foi justamente ali?'
 };
 export const permanece = {
   conselho: 'O conselho ainda se reúne nesta mesma roda. O símbolo do povo continua no couro.',
@@ -187,6 +197,7 @@ export const cartas7 = {
   multidao: { nome: 'Quando a aldeia lotou', texto: 'Em Çatalhöyük, na Turquia, as casas eram coladas umas nas outras. Os ossos de muitos moradores mostram sinais de infecção: viver com tanta gente junta trouxe doenças novas.' },
   qullqa: { nome: 'As qullqas dos Andes', texto: 'Os incas construíram milhares de depósitos em lugares altos e ventilados: as qullqas. O que sobrava em um ano era guardado e repartido depois, conforme as decisões do governo.' },
   esterco: { nome: 'Adubo de 8 mil anos', texto: 'Os primeiros agricultores da Europa já levavam esterco para a roça. Grãos queimados de quase 8 mil anos ainda guardam o sinal químico desse adubo.' },
+  canto: { nome: 'Trabalhar cantando', texto: 'Nos anos 1970, o cineasta Leon Hirszman filmou pessoas que cantavam para trabalhar no mesmo ritmo: no mutirão, em Alagoas, e nas roças de cacau e de cana, na Bahia.' },
   itaunas: { nome: 'A vila debaixo da areia', texto: 'No norte do Espírito Santo, a mata que segurava a areia foi cortada, e as dunas cobriram a antiga vila de Itaúnas, no século 20. O povo refez a vila do outro lado do rio.' },
   qrcode: { nome: 'Quadradinhos que falam', texto: 'O código QR foi criado no Japão, em 1994, para contar peças de carro. A ideia veio de um jogo de tabuleiro com pedras pretas e brancas. Cada quadradinho vale 1 ou 0, como na sua pintura da Jornada 1.' }
 };

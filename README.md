@@ -52,11 +52,11 @@ Os produtos finais são o dossiê da civilização e o infográfico, duas imagen
 
 **Jornada 6, Construção digital.** Como tudo isso vira um lugar?
 
-1. O que é deste tempo: a dupla acha objetos fora de época na aldeia (anacronismos), põe cada um na linha do tempo e liga três escolhas do seu povo aos seus porquês.
+1. O que é deste tempo: a dupla acha objetos fora de época na aldeia (anacronismos), põe cada um na linha do tempo e liga duas escolhas do seu povo aos seus porquês.
 2. Caminho, água e canoa: desenha no mapa o caminho do acampamento à aldeia, desviando do brejo, da ladeira e das pedras, e anda por ele. Traz água limpa: um poço na várzea ou um canal na encosta. Na beira do rio, faz uma canoa de um tronco só: escolhe o tronco, escava com fogo e raspador, equilibra a carga e pinta o símbolo do povo na proa.
 3. Guardar e proteger: levanta um celeiro contra a umidade e os ratos, ergue a obra que o terreno pede (um dique ou muretas), escolhe um posto de vigia e decide como receber quem chega à noite.
-4. Um só lugar: modela um portal em 3D com largura, altura e profundidade, reúne o acampamento, a rota, a planta e o dossiê em quatro paradas e dá crédito a autores e fontes.
-5. A visita: observa uma visitante andar sem ajuda, descobre por que ela para e conserta a sinalização, o texto e o acesso. Na segunda visita, ela traz o filho, que não enxerga, e a dupla monta a descrição da planta para ele (texto alternativo). Por fim, escolhe a capa do guia.
+4. Um só lugar: modela um portal em 3D, com largura, altura e profundidade, e reúne o acampamento, a rota, a planta e o dossiê em quatro paradas. O guia dá crédito a autores e fontes.
+5. A visita: observa uma visitante andar sem ajuda, descobre por que ela para e conserta o texto e o acesso. Na segunda visita, ela traz o filho, que não enxerga, e a dupla monta a descrição da planta para ele (texto alternativo). No fim, quem quiser troca a capa do guia.
 
 O produto final é a civilização virtual: um modo visita, em que outra pessoa anda sozinha do acampamento à aldeia, e o guia do visitante, uma imagem que pode ser salva. Nas paradas, o botão Ouvir lê o texto e a descrição da imagem; ele só aparece quando o aparelho tem uma voz em português, e nenhum texto sai do aparelho. A jornada usa o que a dupla fez nas anteriores; o que faltar é completado com um modelo. As datas são aproximadas.
 

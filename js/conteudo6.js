@@ -7,14 +7,14 @@
 
 export const etapas6 = [
   ['O que é deste tempo', 'História: achar anacronismos e justificar as escolhas'],
-  ['Caminho e água', 'Geografia: ler o relevo para chegar e se abastecer'],
+  ['Caminho, água e canoa', 'Geografia: ler o relevo e o rio para chegar mais longe'],
   ['Guardar e proteger', 'Geografia e História: comida, terreno e vizinhos'],
   ['Um só lugar', 'Inclusão Digital: modelar em 3D, reunir e dar crédito'],
   ['A visita', 'Inclusão Digital: testar com quem não conhece o lugar']
 ];
 export const missoes6 = {
   1: { disciplina: 'História', nome: 'O que é deste tempo', resumo: 'Vocês tiraram o que não era deste tempo e explicaram suas escolhas.' },
-  2: { disciplina: 'Geografia', nome: 'Caminho e água', resumo: 'Vocês leram o relevo, abriram um caminho e trouxeram água limpa para perto.' },
+  2: { disciplina: 'Geografia', nome: 'Caminho, água e canoa', resumo: 'Vocês leram o relevo, abriram um caminho, trouxeram água limpa e fizeram uma canoa.' },
   3: { disciplina: 'Geografia e História', nome: 'Guardar e proteger', resumo: 'Vocês protegeram a comida, as casas e quem chega à noite.' },
   4: { disciplina: 'Inclusão Digital', nome: 'Um só lugar', resumo: 'Vocês modelaram um portal, reuniram os trabalhos e deram os créditos.' },
   5: { disciplina: 'Inclusão Digital', nome: 'A visita' }
@@ -35,10 +35,14 @@ export const falas6 = {
   chegou: ['Cheguei antes de você! E nem cansei.'],
   agua: { varzea: ['Agora, a água. O rio está perto, mas, na cheia, ela vem turva.', 'Debaixo do chão há água limpa. É só saber onde cavar.'], encosta: ['Agora, a água. A nascente é limpa, mas carregar potes toma a manhã inteira.', 'E se a água viesse sozinha até nós? É só achar a descida.'] },
   aguaPronta: { varzea: ['Água fresca, a poucos passos de casa!'], encosta: ['A água vem sozinha, dia e noite!'] },
-  guardar: ['Caminho e água. E a comida?', 'O guarda do celeiro quer mostrar uma coisa para você.'],
+  canoa: ['O nosso caminho de terra acaba aqui. Mas olhe o rio: ele continua.', 'Muito antes de nós, o povo cruzou o mar em uma jangada, com troncos amarrados.', 'Desta vez, um tronco só basta. Vamos fazer uma canoa!'],
+  troncos: ['A chuva derrubou estas três árvores. Não é preciso cortar nenhuma.', 'Só uma delas serve. Olhe bem antes de escolher.'],
+  fogo: ['O topo já está reto. Aqui ninguém tem metal: quem ajuda a escavar é o fogo.', 'Ele queima só a parte de cima. Depois, a gente raspa o carvão e acende de novo.', 'Fique de olho na barra. No verde, é hora de raspar!'],
+  navega: ['Ela flutua! E quem olhar de longe vai saber: aí vem o nosso povo.'],
+  guardar: ['Caminho, água e canoa. E a comida?', 'O guarda do celeiro quer mostrar uma coisa para você.'],
   obra: ['Ouviu o trovão? As grandes chuvas estão chegando.', 'Água demais também é problema. Onde vamos segurá-la?'],
   vigia: ['A água não entrou. Falta pensar em quem chega.', 'À noite, alguém precisa ficar de olho no caminho. De onde se vê melhor?'],
-  portal: ['Temos caminho, água, celeiro e proteção. Falta a porta.', 'Quem chega precisa saber: aqui começa a nossa aldeia. Vamos levantar um portal.'],
+  portal: ['Nenhum muro faria isso por nós. Comida guardada, gente atenta e acordos também protegem.', 'Falta a porta da aldeia.', 'Quem chega precisa saber: aqui começa a nossa aldeia. Vamos levantar um portal.'],
   paradas: ['Que portal! Agora, as histórias.', 'O que você e sua dupla criaram vai ficar à vista de quem passa: são quatro paradas no caminho.'],
   teste: ['Está tudo no lugar. Mas nós conhecemos o caminho de cor. E quem nunca veio aqui?', 'Chamei uma senhora do litoral. Ela vai andar do acampamento até a aldeia.', 'A regra é uma só: observe e não ajude. Se ela parar, o problema não é dela: é do lugar.'],
   capa: ['Você viu? Os dois chegaram sem ajuda. O lugar já conta a nossa história sem nós.', 'Falta a capa do guia. É ela que faz alguém querer entrar.'],
@@ -115,7 +119,17 @@ export const poco = { titulo: 'Onde cavar o poço?', guia: 'Este é o terreno co
 export const canal = { titulo: 'O caminho da água', guia: 'Os números mostram a altura do terreno. Levem a água da nascente até o tanque: ela só desce.', sobe: 'De {a} para {b}? A água não sobe sozinha.', longe: 'Toquem em um quadrado vizinho da água.', sujo: 'Aqui ficam as cabras: a água chegaria suja às casas.', preso: 'A água parou: em volta, tudo é mais alto. Voltem um passo.', certo: 'A água chegou limpa ao tanque, sem ninguém carregar um pote.', voltar: 'Voltar um passo', botao: 'Construir o canal',
   // alturas de cada quadrado, em palmos; N é a nascente, C o curral e T o tanque
   alturas: [['N12', 11, 9, 7, 6], [10, 9, 8, 10, 8], [8, 11, 6, 5, 4], [7, 6, 5, 'C4', 'T2']] };
-export const perguntaAgua = { pergunta: 'As cabras também precisam beber. Onde?', opcoes: ['No mesmo ponto em que as pessoas enchem os potes', 'Em lugar nenhum, para a água não acabar', 'Mais abaixo, depois do ponto em que as pessoas pegam água'], certa: 2, dica: 'Para que lado a água corre? Quem fica com a água suja?', explicacao: 'A água corre de cima para baixo. O que se faz no alto muda a água de quem está embaixo. Por isso, usar a água pede acordo.' };
+
+// a canoa de um tronco só. Em cada carga, o número diz quanto ela pesa; a soma dos dois lados precisa ser igual
+export const canoa6 = {
+  lugar: 'Na beira do rio.',
+  tronco: { sobre: 'A canoa: escolher o tronco', pergunta: 'Qual tronco vira uma boa canoa?', opcoes: ['O tronco 1', 'O tronco 2', 'O tronco 3'], certa: 1, dica: 'A canoa precisa levar gente, andar em linha reta e não deixar a água entrar.', erradas: ['Ele é fino e curvo. Ninguém caberia dentro, e a canoa andaria em círculos.', null, 'Ele tem rachaduras e buracos. A canoa se encheria de água.'], errado: 'Este não serve.', certo: 'Esse mesmo!', explicacao: 'Ele é reto, grosso e sem rachaduras. Cabe gente dentro, e a água fica do lado de fora.' },
+  escavar: { nome: 'Fogo e raspador: {n} de 3', botao: 'Raspar', espere: 'O fogo está queimando a madeira. Esperem o verde.', cedo: 'Ainda está dura. Esperem mais um pouco.', tarde: 'Queimou demais! Molhem a borda e esperem de novo.', raspe: 'Agora! Raspem o carvão.', outra: ['Já tem um palmo de fundo. Mais fogo!', 'Cuidado: o casco não pode ficar fino demais.'], pronto: 'O tronco virou canoa!' },
+  peso: { titulo: 'A canoa está torta!', firme: 'A canoa está firme!', guia: 'Toquem em uma carga para mudar de lado. Os dois lados precisam do mesmo peso.', cargas: { pote: ['Pote de água', 3], graos: ['Cesto de grãos', 2], lenha: ['Feixe de lenha', 2], peixe: ['Cesto de peixe', 1] }, comeco: { pote: -1, graos: -1, lenha: 1, peixe: -1 }, lados: ['esquerda', 'direita'], pende: 'Ela pende para a {lado}.', certo: 'Equilíbrio! São {n} pesos de cada lado. Com a carga no fundo, a canoa fica firme.', botao: 'Pintar a canoa' },
+  pintura: { titulo: 'A marca do nosso povo', guia: 'O símbolo do povo vai na proa, a parte da frente. Escolham a tinta e a faixa.', tinta: 'Tinta', tintas: ['Ocre vermelho', 'Ocre amarelo', 'Carvão'], faixa: 'Faixa', faixas: ['Ondas', 'Pontas', 'Escamas'], botao: 'Levar para o rio' },
+  descoberta: 'Da mesma idade da nossa aldeia', depois: 'Fazer a canoa do povo', diario: 'A nossa canoa', conta: 'De um tronco só, escavado com fogo e raspador. Na proa, o símbolo do povo.'
+};
+export const perguntaCanoa = { pergunta: 'O rio separava os povos. Agora, ele liga. O que mudou?', opcoes: ['O rio mudou de lugar', 'Nós aprendemos a fazer canoas', 'A água ficou mais rasa'], certa: 1, dica: 'O rio é o mesmo. E nós, o que sabemos fazer agora?', explicacao: 'A paisagem é a mesma, mas a técnica mudou o uso dela: o rio era barreira e virou caminho. Ler um lugar é perguntar também o que as pessoas sabem fazer ali.' };
 
 // ---------- etapa 3: guardar e proteger
 export const guardar = {
@@ -142,7 +156,6 @@ export const noite = {
   pergunta: 'Chega gente à noite. O que fazemos?', opcoes: ['Atacar antes que cheguem', 'Apagar o fogo e nos esconder', 'Levantar uma tocha e perguntar quem são'], certa: 2, dica: 'O que sabemos sobre essas pessoas? Como podemos descobrir?', erradas: ['E se forem amigos? Quem ataca sem saber pode criar uma briga que dura gerações.', 'O medo continuaria a noite inteira. E ainda não saberíamos quem são.'], explicacao: 'Conversar com cuidado também protege. Era a família da mulher do litoral, perdida depois da chuva.',
   visita: ['Obrigada! Vimos a sua luz de longe.', 'Quando o seu povo passar pelo litoral, também vai achar uma tocha acesa.'], botao: 'Continuar'
 };
-export const perguntaDefesa = { pergunta: 'O que protege mais uma aldeia?', opcoes: ['Só um muro bem alto', 'Comida guardada, gente atenta e acordos com os vizinhos', 'Não deixar ninguém chegar perto'], certa: 1, dica: 'O que salvou o povo na seca? E o que resolveu esta noite?', explicacao: 'Muros já protegeram muitos lugares, mas nenhum povo vive só de muro. Cuidar da água, da comida e dos acordos também é defesa.' };
 
 // ---------- etapa 4: o portal, as paradas e os créditos
 export const portal = { titulo: 'O portal em 3D', guia: 'Todo objeto em 3D tem três medidas. Mudem uma de cada vez e olhem o portal.', eixos: { x: ['Largura', 'x'], y: ['Altura', 'y'], z: ['Profundidade', 'z'] }, menos: 'Diminuir', mais: 'Aumentar', testar: 'Testar o portal', usar: 'Escolher o material',
@@ -198,7 +211,7 @@ export const creditos = [
   'Acampamento, rota, planta, dossiê e portal: criados pela dupla do {povo}.',
   'Contornos do mapa-múndi: Natural Earth, domínio público.',
   'Modelos e texturas em 3D: jogo Minha Civilização, com Three.js (licença MIT).',
-  'Fatos históricos: Universidade de Tel Aviv (poço de Atlit-Yam); revista PNAS, 2009 (celeiros de Dhra’); revista PLOS ONE, 2019 (muro de Tel Hreiz); Archaeology Magazine (espelhos de Çatalhöyük).'
+  'Fatos históricos: Universidade de Tel Aviv (poço de Atlit-Yam); revista PNAS, 2009 (celeiros de Dhra’); revista PLOS ONE, 2019 (muro de Tel Hreiz); Archaeology Magazine (espelhos de Çatalhöyük); Wikipédia (canoa de Dufuna).'
 ];
 
 export const cartas6 = {
@@ -206,6 +219,7 @@ export const cartas6 = {
   peabiru: { nome: 'O Caminho do Peabiru', texto: 'Muito antes das estradas, povos indígenas ligavam o litoral do Brasil aos Andes por uma rede de trilhas com cerca de 3 mil quilômetros.' },
   poco: { nome: 'O poço no fundo do mar', texto: 'Em Atlit-Yam, na costa de Israel, uma aldeia de mais de 8 mil anos tinha um poço de pedra. O mar subiu, e hoje mergulhadores visitam o lugar.' },
   canal: { nome: 'Os primeiros canais', texto: 'Em Choga Mami, no Iraque, as pessoas já abriam canais para levar água às roças há mais de 7 mil anos.' },
+  dufuna: { nome: 'A canoa de Dufuna', texto: 'Em Dufuna, na Nigéria, uma canoa feita de um só tronco ficou enterrada por cerca de 8 mil anos. Ela tem mais de 8 metros e é o barco mais antigo já achado na África.' },
   dhra: { nome: 'A despensa de 11 mil anos', texto: 'Em Dhra’, na Jordânia, os celeiros tinham o piso suspenso. O ar passava por baixo, e os ratos não alcançavam o grão. Isso foi há mais de 11 mil anos.' },
   hreiz: { nome: 'Um muro contra o mar', texto: 'Em Tel Hreiz, na costa de Israel, uma aldeia ergueu há 7 mil anos um muro de mais de 100 metros. O mar continuou subindo, e o povo teve de partir.' },
   museu: { nome: 'O museu guardado em 3D', texto: 'O Museu Nacional, no Rio de Janeiro, pegou fogo em 2018. Antes disso, peças tinham sido digitalizadas em 3D, como o crânio de Luzia. Com os arquivos, foi possível fazer réplicas.' }

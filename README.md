@@ -19,7 +19,13 @@ Os produtos finais são o acampamento virtual com legendas e o quadro das estaç
 1. Por que partir: a dupla lê três sinais (a lagoa seca, os arbustos sem frutos, os abrigos novos) e decide quantas pessoas partem.
 2. Por onde seguir: acha os pontos cardeais pelo sol e pela sombra de uma vara, mede a rota com uma corda de nós (um nó vale 500 km) e compara as barreiras naturais de dois caminhos.
 3. O encontro e a travessia: aproxima-se de outro povo, troca objetos e saberes, define a relação entre os dois, monta uma jangada e cruza o mar.
-4. O mapa digital: escolhe pelo menos quatro paradas, diz para que lado cada uma fica e explica por que o povo chegou, o que encontrou e por que partiu.
+4. O mapa digital: escolhe pelo menos quatro paradas, diz para que lado cada uma fica e explica por que o povo chegou, o que encontrou e por que partiu. Em pelo menos dois climas diferentes, a dupla entra na parada em 3D e resolve o que aquele clima pede:
+   - **calor seco** (Arábia): sai ao amanhecer e anda de sombra em sombra até os lagos antigos;
+   - **calor e chuva** (Índia, sudeste da Ásia): junta material e ergue um abrigo longe do chão molhado;
+   - **frio com vento** (Europa, China, Beríngia): acha de onde vem o vento e escolhe o lugar e a porta do abrigo;
+   - **frio com neve** (Sibéria): costura uma roupa com agulha de osso e segue rastros de animais.
+
+   Em cada lugar, a pergunta é a mesma: por que as pessoas vivem assim aqui? O clima pesa, mas quem escolhe são as pessoas. No fim da jornada, dá para conhecer os climas que a rota não mostrou.
 5. Quem parte, quem chega: interpreta três migrações da história do Brasil, uma delas forçada, e responde à última pergunta do ancião.
 
 O produto final é o mapa digital, uma imagem com a rota, as figuras e as legendas, que pode ser salva. As rotas são simplificadas e as datas são aproximadas; algumas ainda estão em debate entre pesquisadores.
@@ -47,7 +53,7 @@ Os produtos finais são o dossiê da civilização e o infográfico, duas imagen
 **Jornada 6, Construção digital.** Como tudo isso vira um lugar?
 
 1. O que é deste tempo: a dupla acha objetos fora de época na aldeia (anacronismos), põe cada um na linha do tempo e liga três escolhas do seu povo aos seus porquês.
-2. Caminho e água: desenha no mapa o caminho do acampamento à aldeia, desviando do brejo, da ladeira e das pedras, e anda por ele. Depois traz água limpa: um poço na várzea ou um canal na encosta.
+2. Caminho, água e canoa: desenha no mapa o caminho do acampamento à aldeia, desviando do brejo, da ladeira e das pedras, e anda por ele. Traz água limpa: um poço na várzea ou um canal na encosta. Na beira do rio, faz uma canoa de um tronco só: escolhe o tronco, escava com fogo e raspador, equilibra a carga e pinta o símbolo do povo na proa.
 3. Guardar e proteger: levanta um celeiro contra a umidade e os ratos, ergue a obra que o terreno pede (um dique ou muretas), escolhe um posto de vigia e decide como receber quem chega à noite.
 4. Um só lugar: modela um portal em 3D com largura, altura e profundidade, reúne o acampamento, a rota, a planta e o dossiê em quatro paradas e dá crédito a autores e fontes.
 5. A visita: dá um palpite sobre onde uma visitante vai parar, observa o teste sem ajudar, descobre por que ela para e conserta a sinalização, o texto e o acesso. Na segunda visita, ela traz o filho, que não enxerga, e a dupla monta a descrição da planta para ele (texto alternativo). Por fim, escolhe a capa do guia.
@@ -60,7 +66,7 @@ O produto final é a civilização virtual: um modo visita, em que outra pessoa 
 2. O debate: cada pessoa defende uma saída, e a dupla pensa no risco de cada uma. Depois compara o que ajuda e o que custa, decide, combina um cuidado e escreve a justificativa. Nenhuma saída é a certa: vale a decisão bem justificada.
 3. A planta muda: a dupla marca o que o desafio atingiu, explica por que aqueles lugares sofreram mais, põe duas construções novas na planta e ajuda a erguê-las em mutirão: o trabalho avança quando a dupla bate no tambor junto com o povo.
 4. Vinte anos depois: os anos passam diante da câmera, e a dupla arrasta uma linha para comparar a mesma paisagem antes, durante e depois do desafio. Três marcas mostram uma mudança esperada, uma que ninguém esperava e algo que permaneceu. A dupla liga as causas, o desafio, a decisão, a mudança e a nova mudança.
-5. O Diário e a visita: escreve o que mudou, separa o que pode e o que não pode ser compartilhado, gera o código da civilização e visita a de outra dupla.
+5. O Diário e a visita: escreve o que mudou, separa o que pode e o que não pode ser compartilhado, gera o código da civilização e vai de canoa até a de outra dupla. No rio, a dupla lê o desenho da água para achar a passagem entre as pedras escondidas.
 
 O produto final é o Diário da Civilização, uma imagem que pode ser salva. As datas dos casos reais são aproximadas, e cada caso é contado de forma simplificada.
 
@@ -120,6 +126,7 @@ python3 -m http.server 8000
 | `js/marcas.js` | Jornada 2: pistas espalhadas em cada marca |
 | `js/memoria.js` | Cenas de luz: a memória dos lugares e as gerações |
 | `js/costa.js` | Lugar da Jornada 3: costa seca, Povo da Costa, jangada, mar e outra margem |
+| `js/climas.js`, `js/visitas3.js` | Jornada 3: os quatro climas em 3D e o roteiro de cada visita |
 | `js/vale.js` | Lugar da Jornada 4: vale, trigo, cabras, cão e a comunidade que nasce da planta |
 | `js/passaros.js` | Jornada 4: os pássaros na roça |
 | `js/prova.js` | Jornada 4: a prova da planta, com pistas, esconderijos e bússola |
@@ -128,6 +135,8 @@ python3 -m http.server 8000
 | `js/visita.js` | Jornada 6: caminho, água, obra, posto de vigia, portal, paradas e visitantes na aldeia |
 | `js/mudancas.js` | Jornada 7: o que cada desafio muda na aldeia, as construções novas e as marcas do tempo |
 | `js/ritmo.js` | Jornada 7: o tambor do mutirão |
+| `js/canoa.js` | Jornadas 6 e 7: a canoa, o trabalho na beira do rio e a pintura da proa |
+| `js/navegar.js` | Jornada 7: a viagem pelo rio, as passagens e a aldeia vizinha |
 | `js/mostra.js` | Jornada 8: corda, estacas, painéis e lanternas da Mostra, vaga-lumes e bastão |
 | `js/cidade.js`, `js/claro.js` | Jornada 8: a cidade de hoje, erguida sobre a aldeia, e a troca entre os dois tempos |
 | `js/caminho.js` | Jornada 6: regras do caminho e do posto de vigia, mapa do relevo e perfil |

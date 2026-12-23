@@ -299,3 +299,16 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:1;opa
 .furo{cursor:pointer}.furo .b{fill:#3b2016;stroke:#fdf1da;stroke-width:4}.furo.feito .b{fill:#fdf1da}.furo.chama .b{stroke:var(--ocre);stroke-width:7}.agulha{transition:transform .28s;pointer-events:none}.parada img{display:block;width:100%;height:auto;max-height:min(46vh,calc(100vh - 220px));object-fit:cover;border-radius:12px}.linhas fieldset button.visto{opacity:1;background:#2c5a41;color:#fdf1da}.linhas fieldset .nota{font-size:13.5px;margin:0}
 @media(max-height:430px){.parada img{max-height:calc(100vh - 170px)}#medidor{margin-top:2px;font-size:13px}#medidor i{height:9px}}
 @media(prefers-reduced-motion:reduce){.agulha{transition:none}}
+
+/* a canoa: o ponto do fogo, a carga dos dois lados e a pintura */
+.ponto-f{position:relative;height:20px;border-radius:10px;background:linear-gradient(90deg,#6b4a2c,#e2781f 60%,#b3201a)}.ponto-f b{position:absolute;top:0;bottom:0;background:#8fbf5c;border-inline:3px solid #fdf1da}.ponto-f i{position:absolute;top:-6px;bottom:-6px;width:8px;margin-left:-4px;border-radius:4px;background:#fdf1da;box-shadow:0 0 0 3px #2a0e10}.ponto-f.parada{opacity:.35}
+.escava .tambor{font-size:19px}.escava .tambor.agora{border-color:#8fbf5c;box-shadow:0 0 0 5px #fdf1da,0 8px 24px #0009}
+.pesos{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:center;font-size:19px}.pesos b{background:#fdf1da1f;border-radius:10px;padding:5px}
+.cargas{display:grid;gap:7px}.carga{width:calc(50% - 4px);min-height:50px;padding:6px 10px!important;display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;font-size:17px;line-height:1.15;background:#fdf1da;color:#2a0e10;border-radius:12px;transition:margin .3s}.carga[data-l="1"]{margin-left:calc(50% + 4px)}.carga i{display:flex;gap:3px;flex:none}.carga u{width:11px;height:15px;border-radius:3px;background:#7e2712}.carga:disabled{opacity:1}
+.tintas-c button{display:grid;justify-items:center;gap:4px}.tintas-c svg{display:block}
+@media(max-height:430px){.cargas{gap:5px}.carga{min-height:44px;font-size:15.5px;padding:3px 9px!important}.pesos{font-size:16px}.pesos b{padding:3px}.com-peso .guia{min-height:3.9em!important}#painel .com-peso.feito .guia{min-height:0!important}.feito .carga{min-height:35px}#painel.ronda .tintas-c button{gap:2px;padding:4px!important}}
+@media(prefers-reduced-motion:reduce){.carga{transition:none}}
+#painel .corpo.com-v{width:min(900px,100%);grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}.com-v svg{display:block;width:100%;border-radius:12px;max-height:calc(100vh - 60px)}
+@media(max-width:640px) and (min-height:431px){#painel .corpo.com-v{grid-template-columns:1fr}.com-v svg{max-height:38vh}}
+@media(max-height:430px){#painel .corpo.com-v{padding:12px 14px;gap:14px;align-items:center}.com-v h2{font-size:19px}.com-v .guia{font-size:16px;line-height:1.28}.com-v .nota{font-size:14px;line-height:1.25}}
+@media(max-height:345px){.com-peso .guia{min-height:2.6em!important;font-size:14.5px!important}.com-peso h2{font-size:17px!important}.carga{min-height:40px;font-size:14.5px}#painel .corpo.com-peso{gap:5px}}

@@ -5,7 +5,7 @@ import { CARTAS as ANTES, doPovo } from './paineis6.js';
 import { nossoGoverno, normasDoPovo } from './paineis5.js';
 import { nossoLugar } from './paineis4.js';
 import { naoDa, terrenos } from './conteudo4.js';
-import { cartas7, sorteio, causas, afetados, debate, decidiu, planta7, corrente, comparar7, diario, privacidade, codigo, irVisitar, visita7, recebido, permanece, nomes7 } from './conteudo7.js';
+import { cartas7, sorteio, causas, afetados, debate, decidiu, planta7, corrente, comparar7, diario, privacidade, codigo, irVisitar, visita7, recebido, permanece, nomes7, navegar7 } from './conteudo7.js';
 import { desafios, ordemDesafios, textoDaPeca, nomesDasPecas, vizinhos } from './desafios7.js';
 import { tipoDe, desenharPlanta, simbolo } from './planta.js';
 import { atingidos, mancharZona, naZona, conferir7 } from './planta7.js';
@@ -137,6 +137,15 @@ export const separarInformacoes = () => new Promise(fim => ui.livre(c => {
 export const mostrarCodigo = (link, { titulo = codigo.titulo, guia = codigo.guia, notas = [codigo.dentro, codigo.leia], botao = codigo.botao } = {}) => new Promise(fim => ui.livre(c => {
   const d = el('div', null, 'mapa qr'), t = el('div', null, 'mapa-t planta-t'), b = el('button', codigo.copiar, 'vazio'), ok = el('button', botao, 'cheio'), l = el('input'); try { const q = desenharCodigo(link); q.setAttribute('role', 'img'); q.setAttribute('aria-label', titulo); d.append(q); } catch (e) { console.error(e); d.append(el('p', codigo.naoCopiou)); } l.readOnly = true; l.value = link; l.setAttribute('aria-label', 'Link'); l.onfocus = () => l.select();
   b.onclick = async () => { try { await navigator.clipboard.writeText(link); som.acerto(); b.textContent = codigo.copiado; } catch { l.focus(); l.select(); let foi = false; try { foi = document.execCommand('copy'); } catch {} b.textContent = foi ? codigo.copiado : codigo.naoCopiou; } }; fechar(ok, fim); t.append(el('h2', titulo), el('p', guia), ...notas.map(x => el('p', x, 'nota')), l, b, ok); c.classList.add('com-qr'); c.append(d, t);
+}, true));
+// ler a água: dois desenhos do rio visto de cima; só um deles é passagem. Devolve quantos erros houve
+export const lerAgua = () => new Promise(fim => ui.livre(c => {
+  const Q = navegar7.ler, boa = Math.random() < .5 ? 0 : 1, cx = i => i === boa ? 0 : 1, av = status(el('p', Q.guia, 'guia')), d = el('div', null, 'mapa'), t = el('div', null, 'mapa-t planta-t'), g = el('div', null, 'opcoes duas'); let erros = 0;
+  const pedra = (x, y, r = 13) => `<path d="M${x - r} ${y + 7}q-3-${r + 6} ${r * .8}-${r + 5}q${r * .9}-4 ${r * 1.2} ${r * .9}v${r * .5}z" fill="#8f8274" stroke="#4a4038" stroke-width="3"/>`, espuma = p => `<path d="${p}" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-dasharray="15 9"/>`;
+  const V = [x => `<path d="M${x - 40} 128L${x} 44l40 84z" fill="#14566c"/>${espuma(`M${x - 42} 128L${x} 42l42 86`)}${pedra(x - 58, 128)}${pedra(x + 58, 128)}`, x => `<ellipse cx="${x}" cy="112" rx="25" ry="17" fill="#2c4a50"/>${espuma(`M${x - 44} 42L${x} 134l44-92`)}`], seta = '<path d="M210 196v-42m-15 15l15-17 15 17" fill="none" stroke="#fdf1da" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>', canoa = '<path d="M210 176q17 26 0 58q-17-32 0-58z" fill="#a97c4e" stroke="#3a261b" stroke-width="4"/>';
+  d.innerHTML = `<svg viewBox="26 14 368 226" role="img" aria-label="${Q.guia} ${Q.opcoes[boa]}: ${Q.rotulos[1]}. ${Q.opcoes[1 - boa]}: ${Q.rotulos[2]}."><rect width="420" height="240" fill="#3f8ba3"/><path d="M0 0h26q14 60 0 120t2 120H0zM420 0h-26q-14 60 0 120t-2 120h28z" fill="#8a9a4e"/>${V[cx(0)](118)}${V[cx(1)](302)}<path d="M210 24v110" stroke="#ffffff55" stroke-width="3" stroke-dasharray="4 10"/>${canoa}</svg>`;
+  Q.opcoes.forEach((n, i) => { const b = el('button', n); b.dataset.i = i; b.dataset.ok = +(i === boa); b.onclick = () => { if (i !== boa) { erros++; som.erro(); b.disabled = true; return guiar(av, Q.nao, 'tente'); } som.acerto(); guiar(av, Q.sim, 'certo'); g.remove(); const ok = el('button', Q.botao, 'cheio'); fechar(ok, fim, erros); t.append(el('p', Q.saber, 'nota'), ok); foco(ok); }; g.append(b); });
+  c.classList.add('com-v'); t.append(el('h2', Q.titulo), av, g); c.append(d, t);
 }, true));
 // como fazer a visita: devolve { camera }, { link } ou { vizinho }, ou null para voltar
 export const escolherVisita = achar => new Promise(fim => ui.livre(c => {

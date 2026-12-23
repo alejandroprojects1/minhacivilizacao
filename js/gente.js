@@ -19,6 +19,8 @@ void main(){vec2 p=vec2(vU.x*2.-1.,vU.y);float y=p.y;
  float a=smoothstep(.06,.36,q);gl_FragColor=vec4(k*1.15,a);
  #include <colorspace_fragment>
 }`;
+// uma chama sozinha, virada para quem olha
+export const labareda = (l, h, f) => { const m = new T.Mesh(new T.PlaneGeometry(l, h).translate(0, h / 2, 0), new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uT: { value: 0 }, uF: { value: f } }, vertexShader: 'varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: fogoFrag })); m.renderOrder = 6; m.userData.virar = (t, cam) => { m.material.uniforms.uT.value = t; m.rotation.y = Math.atan2(cam.x - m.position.x, cam.z - m.position.z); }; return m; };
 function criarFogo(cena, y0) {
   const chamas = [[1.05, 1.35, 0, 0], [.7, .95, 3.1, .12]].map(([l, h, f, dz], i) => {
     const m = new T.Mesh(new T.PlaneGeometry(l, h).translate(0, h / 2, dz), new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uT: { value: 0 }, uF: { value: f } }, vertexShader: 'varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: fogoFrag }));

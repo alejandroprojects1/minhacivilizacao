@@ -10,7 +10,7 @@ export const etapas7 = [
   ['O debate', 'História: ouvir as saídas, decidir e justificar'],
   ['A planta muda', 'Geografia: ver o que se perde e construir o que falta'],
   ['Vinte anos depois', 'História: o que mudou e o que permaneceu'],
-  ['Diário e visita', 'Inclusão Digital: registrar, compartilhar e comentar']
+  ['Diário e visita', 'Inclusão Digital: registrar, compartilhar, navegar e comentar']
 ];
 export const missoes7 = {
   1: { disciplina: 'História', nome: 'A carta de desafio', resumo: 'Vocês leram os sinais e separaram causas de consequências.' },
@@ -43,7 +43,7 @@ export const falas7 = {
   privacidade: ['O Diário está pronto. Outros povos vão querer ler.', 'Mas nem tudo se conta a todo mundo. O que pode sair daqui?'],
   codigo: ['Agora, a nossa civilização cabe em um desenho de quadradinhos. Pode levar.'],
   comentar: ['Antes de visitar outro povo, aprenda a comentar.'],
-  visitar: ['Vá visitar outra civilização. Entre com respeito, olhe com calma e deixe um comentário que ajude.'],
+  navegar: ['Outra civilização mora longe, na beira do rio. Vá de canoa, entre com respeito e deixe um comentário que ajude.', 'Cuidado: há pedras escondidas. Quem não lê a água só vê espuma.'],
   voltou: ['Você voltou! O que o outro povo faz diferente de nós?'],
   hoje: ['Um desafio, uma decisão, vinte anos. Vejo que você cresceu também.'],
   fim: ['O nosso povo mudou e continua sendo o nosso povo.', 'Agora, muita gente vai querer nos conhecer.', 'Prepare a sua voz: em breve, será a hora de contar a nossa história para todos.'],
@@ -51,6 +51,7 @@ export const falas7 = {
     sinais: 'Siga a luz. Olhe cada sinal e pense: ele veio antes ou depois do problema?',
     mutirao: 'Siga a trilha de luz até a obra. Bata junto com o tambor: no mesmo ritmo, a força soma.',
     marcas: 'Siga a luz. Algumas coisas mudaram como se esperava. Outras, ninguém previu.',
+    navegar: 'A canoa está na beira do rio. Fale comigo quando quiser partir.',
     visitar: 'Outra civilização espera a sua visita. Fale comigo quando quiser ir.',
     fim: 'Esta jornada terminou. Mostre o Diário e o código da nossa civilização a outra dupla.'
   },
@@ -190,7 +191,15 @@ export const visita7 = {
 };
 export const recebido = { titulo: 'Chegou um comentário!', de: 'De: dupla do {povo}', gostei: 'O que chamou a atenção', pergunta: 'A pergunta', sugestao: 'A sugestão', conversa: 'Conversem: o que vocês responderiam? O comentário muda alguma coisa na sua civilização?', guardar: 'Guardar no Diário', outro: 'Este comentário é para outra civilização. Abram o link no aparelho em que ela foi criada.', vazio: 'Nenhum comentário ainda. Mostrem o código da civilização a outra dupla.' };
 
+// a viagem de canoa: ler o desenho da água para achar a passagem
+export const navegar7 = {
+  ler: { titulo: 'O que a água mostra?', guia: 'Visto de cima, o rio desce para o alto do desenho. Por onde a canoa passa?', rotulos: ['A canoa vem daqui', 'O V aponta para longe', 'O V aponta para a canoa'], opcoes: ['Pela esquerda', 'Pela direita'], nao: 'Aqui há uma pedra escondida. Ela divide a água, e a ponta do V vira para quem chega.', sim: 'Isso! Duas pedras apertam a água, e a ponta do V vai para longe. Ali o rio é fundo.', saber: 'Ler a água é ler a paisagem: a forma que se vê mostra o que está escondido.', botao: 'Entrar na canoa' },
+  toque: 'Deslize para os lados para guiar a canoa.', teclas: 'Use A e D para guiar a canoa. S vai mais devagar.', objetivo: 'Reme até a fumaça', passos: 'Passagens lidas: {n} de 3',
+  avisos: ['Ponta do V para longe: é a passagem!', 'Leiam a água: onde está a passagem?', 'Três desenhos na água. Só um é passagem!'], boa: ['Passagem!', 'Boa leitura!', 'Vocês leram o rio!'], ruim: 'Raspou! A ponta do V estava virada para nós.',
+  fim: ['Fumaça, casas, gente acenando.', 'O rio trouxe vocês até outra civilização.'], pular: { titulo: 'No rio', texto: 'A canoa espera por vocês.', seguir: 'Continuar remando', chegar: 'Chegar logo' }, descoberta: 'Canoas guardadas pela água', deNovo: 'Remar outra vez'
+};
 export const cartas7 = {
+  extremoz: { nome: 'As canoas de Extremoz', texto: 'Na Lagoa de Extremoz, no Rio Grande do Norte, a água guardou canoas feitas de um só tronco. A mais antiga já datada tem cerca de 700 anos: é de antes da chegada dos portugueses.' },
   gordura: { nome: 'Potes que contam do clima', texto: 'Há cerca de 8.200 anos, o clima ficou mais frio e seco. Em Çatalhöyük, na Turquia, a gordura presa nos potes mostra que o povo passou a criar mais cabras, que aguentam melhor a seca.' },
   marajo: { nome: 'Os tesos do Marajó', texto: 'Na Ilha de Marajó, no Pará, povos indígenas viviam em tesos: elevações que eles aproveitaram e aumentaram com terra, acima da água das cheias, há mais de mil anos.' },
   danubio: { nome: 'O encontro no Danúbio', texto: 'Na Europa, há cerca de 8.200 anos, gente que pescava e caçava à beira do rio Danúbio recebeu pessoas de povos que plantavam. A química dos ossos mostra quem cresceu longe dali.' },

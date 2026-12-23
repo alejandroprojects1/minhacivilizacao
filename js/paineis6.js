@@ -4,7 +4,8 @@ import { ui } from './interface.js';
 import { CARTAS as ANTES, comporInfografico, nossoGoverno, normasDoPovo } from './paineis5.js';
 import { comporPlanta, nossoLugar } from './paineis4.js';
 import { comporMapa } from './paineis3.js';
-import { cartas6, intrusos, linhaDoTempo, TEMPO_DA_ALDEIA, traco, poco, canal, guardar, obra, vigia, portal, paradas6, ordemParadas, creditos, guia, porques, palpites, descrever, capas } from './conteudo6.js';
+import { cartas6, intrusos, linhaDoTempo, TEMPO_DA_ALDEIA, traco, poco, canal, guardar, obra, vigia, portal, paradas6, ordemParadas, creditos, guia, porques, palpites, descrever, capas, canoa6 } from './conteudo6.js';
+import { TINTAS } from './canoa.js';
 import { paradas } from './conteudo3.js';
 import { botaoOuvir, calar } from './voz.js';
 import { desenharPlanta, celulas, tipoDe } from './planta.js';
@@ -64,6 +65,19 @@ export const levarAgua = () => new Promise(fim => ui.livre(c => {
   const ir = (i, j) => { if (!livre) return; const de = rota.at(-1), a = num(H[de[1]][de[0]]), v = H[j][i], b = num(v); if (i === de[0] && j === de[1]) return; if (!viz(de).some(([x, y]) => x === i && y === j)) return ruim(Q.longe); if (tipo(v) === 'C') return ruim(Q.sujo); if (b >= a) return ruim(Q.sobe.replace('{a}', a).replace('{b}', b)); rota.push([i, j]); som.pincel(); som.toque(); if (tipo(v) === 'T') { livre = false; desenhar(); som.acerto(); guiar(av, Q.certo, 'certo'); const ok = el('button', Q.botao, 'cheio'); fechar(ok, fim); volta.replaceWith(ok); foco(ok); return; } desenhar(); viz([i, j]).some(([x, y]) => num(H[y][x]) < b && tipo(H[y][x]) !== 'C') ? guiar(av, `De ${a} para ${b}: a água desceu.`) : ruim(Q.preso); };
   volta.onclick = () => { if (rota.length < 2) return; rota.pop(); som.toque(); guiar(av, Q.guia); desenhar(); }; c.classList.add('com-planta', 'com-canal'); t.append(el('h2', Q.titulo), av, volta); c.append(d, t); desenhar();
 }, true));
+
+// a canoa: a carga dos dois lados e a pintura. "ver" mostra cada mudança no cenário
+export const equilibrar = ver => new Promise(fim => aoLado(c => {
+  const Q = canoa6.peso, tit = el('h2', Q.titulo), onde = { ...Q.comeco }, g = el('div', null, 'cargas'), av = status(el('p', Q.guia, 'guia')), B = {}, soma = l => Object.keys(onde).reduce((t, k) => t + (onde[k] === l ? Q.cargas[k][1] : 0), 0), b = el('button', Q.botao, 'cheio'); b.hidden = true;
+  const mostrar = primeira => { for (const k in B) { B[k].dataset.l = onde[k]; B[k].setAttribute('aria-label', `${Q.cargas[k][0]}, ${Q.cargas[k][1]} ${Q.cargas[k][1] > 1 ? 'pesos' : 'peso'}, na ${Q.lados[onde[k] > 0 ? 1 : 0]}`); } const e = soma(-1), d = soma(1); [ce, cd].forEach((x, i) => { x.textContent = `${Q.lados[i][0].toUpperCase() + Q.lados[i].slice(1)}: ${[e, d][i]}`; }); ver({ ...onde }, d - e); if (primeira) return; if (e !== d) return guiar(av, Q.pende.replace('{lado}', Q.lados[d > e ? 1 : 0])); som.acerto(); guiar(av, Q.certo.replace('{n}', e), 'certo'); Object.values(B).forEach(x => { x.disabled = true; }); b.hidden = false; tit.textContent = Q.firme; c.classList.add('feito'); foco(b); };
+  const topo = el('div', null, 'pesos'), ce = el('b'), cd = el('b'); topo.append(ce, cd); for (const [k, [nome, peso]] of Object.entries(Q.cargas)) { const x = el('button', null, 'carga'), n = el('span', nome), p = el('i'); p.setAttribute('aria-hidden', 'true'); for (let i = 0; i < peso; i++) p.append(el('u')); x.dataset.k = k; x.append(n, p); x.onclick = () => { onde[k] *= -1; som.bater(); mostrar(); }; B[k] = x; g.append(x); }
+  c.classList.add('com-peso'); fechar(b, fim); c.append(tit, av, topo, g, b); mostrar(true);
+}));
+export const pintarCanoa = (inicio, ver) => new Promise(fim => aoLado(c => {
+  const Q = canoa6.pintura, f = { ...inicio }, b = el('button', Q.botao, 'cheio'), linha = (nome, campo, opcoes, desenho) => { const l = el('div', null, 'opcoes tres tintas-c'); l.setAttribute('role', 'group'); l.setAttribute('aria-label', nome); opcoes.forEach((n, i) => { const x = el('button'); x.innerHTML = desenho(i); x.append(el('span', n)); x.dataset[campo] = i; x.setAttribute('aria-pressed', f[campo] === i); x.onclick = () => { f[campo] = i; som.pincel(); [...l.children].forEach((y, k) => y.setAttribute('aria-pressed', k === i)); ver({ ...f }); }; l.append(x); }); return l; };
+  const F = ['<path d="M2 9q6-9 12 0t12 0 12 0 12 0"/>', '<path d="M2 15L10 3l8 12 8-12 8 12 8-12 8 12"/>', '<path d="M2 4a6 6 0 0 0 12 0 6 6 0 0 0 12 0 6 6 0 0 0 12 0 6 6 0 0 0 12 0M8 10a6 6 0 0 0 12 0 6 6 0 0 0 12 0 6 6 0 0 0 12 0"/>'];
+  b.onclick = () => { som.acerto(); ui.fecharPainel(); fim(f); }; c.classList.add('com-tinta'); c.append(el('h2', Q.titulo), el('p', Q.guia, 'guia'), linha(Q.tinta, 'tinta', Q.tintas, i => `<svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="11" fill="${TINTAS[i]}" stroke="#fdf1da" stroke-width="2"/></svg>`), linha(Q.faixa, 'faixa', Q.faixas, i => `<svg width="52" height="18" viewBox="0 0 52 18" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round">${F[i]}</g></svg>`), b); ver({ ...f });
+}));
 
 // ---------- etapa 3: o celeiro por dentro das suas razões
 export const lerCeleiro = () => new Promise(fim => ui.livre(c => {
@@ -173,6 +187,6 @@ export function guiaNaTela(J, faz) { const f = el('figure', null, 'foto guia-f')
 export const diario6 = J => new Promise(fim => ui.livre(c => {
   const p = (t, cl) => c.append(el('p', t, cl)); c.append(el('h2', 'Diário do povo')); if (J.povo) c.append(ui.ficha({ povo: J.povo, simbolo: J.simbolo, regiao: J.regiao, regiaoPorque: J.regiaoPorque }));
   c.append(el('h3', `Coisas examinadas: ${J.examinados.length} de 5`)); if (J.examinados.length) { const l = el('ul', null, 'vistos'); J.examinados.forEach(k => { const q = intrusos[k], li = el('li'); li.append(el('b', q.nome), el('span', q.explicacao)); l.append(li); }); c.append(l); } else p('Sigam a luz e examinem o que parece estranho.', 'nota');
-  if (J.porques) { c.append(el('h3', 'Por que somos assim')); const l = el('ul', null, 'vistos'); nossosPorques(J).forEach(t => l.append(el('li', t))); c.append(l); } if (J.terra) c.append(el('h3', 'Onde moramos'), nossoLugar(J)); if (J.governo) c.append(el('h3', 'Como decidimos'), nossoGoverno(J)); if (Object.keys(J.normas).length) c.append(el('h3', 'Normas do povo'), normasDoPovo(J));
+  if (J.canoa) { c.append(el('h3', canoa6.diario)); p(canoa6.conta); } if (J.porques) { c.append(el('h3', 'Por que somos assim')); const l = el('ul', null, 'vistos'); nossosPorques(J).forEach(t => l.append(el('li', t))); c.append(l); } if (J.terra) c.append(el('h3', 'Onde moramos'), nossoLugar(J)); if (J.governo) c.append(el('h3', 'Como decidimos'), nossoGoverno(J)); if (Object.keys(J.normas).length) c.append(el('h3', 'Normas do povo'), normasDoPovo(J));
   c.append(el('h3', 'Colar do conhecimento'), ui.colar(J.contas)); p('Cada conta é um saber que vocês mostraram ao ancião.', 'nota'); c.append(el('h3', `Selos: ${J.selos.length} de 20`)); if (J.selos.length) c.append(ui.selos(J.selos)); c.append(el('h3', 'Descobertas')); if (!J.album.length) p('Ainda não há nenhuma.', 'nota'); [...J.album].reverse().forEach(id => CARTAS[id] && c.append(ui.carta(id, CARTAS[id]))); const b = el('button', 'Voltar ao jogo', 'cheio'); fechar(b, fim); c.append(b);
 }));

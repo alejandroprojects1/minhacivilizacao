@@ -2,6 +2,8 @@
 
 Jogo educativo em 3D, em primeira pessoa, para o 6º ano. Integra História, Geografia e Inclusão Digital. Cada jornada corresponde a uma semana do projeto e tem cinco etapas. São oito, da primeira fogueira até a Mostra das Civilizações. O progresso fica salvo no fim de cada etapa: dá para dividir uma jornada entre os três encontros da semana.
 
+**Ouvir as falas.** Ao lado do nome de quem fala e das perguntas do ancião há um botão que lê o texto em voz alta. Depois do primeiro toque, o jogo lê as próximas falas sozinho, em todas as jornadas, até tocarem em Parar; dá para mudar isso também na pausa, em Voz nas falas. A leitura usa a voz do próprio aparelho, e nenhum texto sai dele. O botão só aparece quando o aparelho tem uma voz em português.
+
 **Jornada 1, Origem.** São três missões, uma por disciplina; o Olhar atento, em que uma luz guia a dupla por sete detalhes do lugar; e a noite do mito, que encerra a jornada. O ancião é o guardião do conhecimento: é ele quem faz as perguntas, dá pistas e entrega uma conta do colar a cada acerto. O produto final é a ficha de identidade do povo.
 
 **Jornada 2, Nomadismo.** A ideia central é a de paisagem em Milton Santos: olhar as formas é só o começo; o olhar geográfico procura compreender como e por que elas foram construídas.
@@ -151,7 +153,7 @@ python3 -m http.server 8000
 | `js/paineis4.js` | Colheita, ganhos e custos, balança, comparação, legenda, planta digital, o que mudou em dez anos e diário da Jornada 4 |
 | `js/paineis5.js` | Formas de decidir, pote, partilha, regras testadas em três casas, batidas, os dois lados de cada briga, dossiê, infográfico e diário da Jornada 5 |
 | `js/paineis6.js` | Linha do tempo, porquês, caminho, canal, celeiro, obra, vigia, portal, ordem das paradas, descrição da planta, capa, guia e diário da Jornada 6 |
-| `js/voz.js` | Leitura em voz alta, com a voz do próprio aparelho |
+| `js/voz.js` | Leitura em voz alta, com a voz do próprio aparelho: falas, perguntas e paradas |
 | `js/paineis7.js` | Cartas, causas, saídas, planta depois do desafio, corrente do tempo, Diário, código e comentários da Jornada 7 |
 | `js/paineis8.js` | Linha do tempo, roteiro, ensaio, revisão, licença, autoavaliação, cartaz e diário da Jornada 8 |
 | `js/apresentacao.js` | A apresentação da Mostra em tela cheia |

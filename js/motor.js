@@ -4,6 +4,7 @@ import { criarMundo, altura, distRio, NIVEL_AGUA, MAR } from './mundo.js';
 import { maoComPedra } from './figuras.js';
 import { criarControles } from './controles.js';
 import { iniciarSom, pausarSom, ligarSom, som, ambiente } from './som.js';
+import { temVoz, vozLigada, ligarVoz } from './voz.js';
 import { ui } from './interface.js';
 import { falas } from './conteudo.js';
 
@@ -148,6 +149,7 @@ $('#abre-menu').onclick = () => {
     c.append(el('h2', 'Pausa')); const g = el('div', null, 'ajustes');
     const linha = (rot, ops, val, faz) => { const f = el('fieldset'); f.append(el('legend', rot)); ops.forEach(([v, t]) => { const b = el('button', t); b.setAttribute('aria-pressed', v === val()); b.onclick = () => { faz(v); [...f.querySelectorAll('button')].forEach((x, i) => x.setAttribute('aria-pressed', ops[i][0] === val())); }; f.append(b); }); g.append(f); };
     linha('Som', [[true, 'Ligado'], [false, 'Desligado']], () => J.som !== false, v => { J.som = v; ligarSom(v); });
+    if (temVoz()) linha('Voz nas falas', [[true, 'Ligada'], [false, 'Desligada']], vozLigada, ligarVoz);
     linha('Velocidade do olhar', [[.65, 'Lenta'], [1, 'Normal'], [1.5, 'Rápida']], () => ctl.sens, v => ctl.sens = v);
     linha('Gráficos', [['auto', 'Automático'], ['leve', 'Leves'], ['alto', 'Bonitos']], () => J.graf || 'auto', v => { J.graf = v; auto = v === 'auto'; if (v === 'leve') nivel = 4; if (v === 'alto') nivel = 0; aplicarNivel(); });
     linha('Movimento da câmera', [[false, 'Completo'], [true, 'Reduzido']], () => J.suave, v => J.suave = v);

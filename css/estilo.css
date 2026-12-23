@@ -320,3 +320,11 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:1;opa
 /* a ficha da parada cabe inteira no celular em pé */
 @media(max-width:640px) and (min-height:431px){.corpo:has(.linhas) .parada svg,.corpo:has(.linhas) .parada img{width:min(100%,32vh);max-height:20vh;margin:0 auto}
 .corpo:has(.linhas .ruim) .parada svg,.corpo:has(.linhas .ruim) .parada img{display:none}}
+
+/* ouvir as falas: o botão fica ao lado do nome de quem fala e ao lado das perguntas */
+.ajustes fieldset{align-self:start}.nome-f{grid-column:1/-1;display:flex;align-items:center;gap:14px;min-height:34px}.nome-f #quem{grid-column:auto}
+#ouvir,.fala-q .ouvir{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;flex:none}#ouvir{min-height:34px;padding:2px 13px;border-radius:17px;font-size:15px}#ouvir::after{content:"";position:absolute;inset:-6px}
+.fala-q{display:flex;align-items:flex-start;gap:12px}.fala-q h2{flex:1;min-width:0}.fala-q .ouvir{width:44px;height:44px;min-height:44px;padding:0;margin:-5px 0;border-radius:50%}
+#ouvir::before,.fala-q .ouvir::before{width:19px;height:19px;margin:0;border:0;background:currentColor;--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 9v6h4l6 5V4L7 9z'/%3E%3Cpath d='M16 8.5a5 5 0 010 7M18.5 5.5a9 9 0 010 13' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E");-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
+#ouvir[aria-pressed=true],.fala-q .ouvir[aria-pressed=true]{background:var(--ocre);color:#2a0e10;box-shadow:none}#ouvir[aria-pressed=true]::before,.fala-q .ouvir[aria-pressed=true]::before{width:13px;height:13px;border-radius:2px;-webkit-mask:none;mask:none}
+@media(max-height:430px){.fala-q .ouvir{width:40px;height:40px;min-height:40px;margin:-8px 0}}

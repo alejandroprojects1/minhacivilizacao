@@ -1,5 +1,5 @@
 // Som ambiente feito por código: vento, fogo, rio, aves, passos e tambores
-let ctx, geral, fogo, rio, vento, chuva, quantoChove = 0, quantoVenta = 0, fogoAceso = 1, ligado = true, proxAve = 3, proxGrilo = 1;
+let ctx, geral, fogo, rio, vento, chuva, quantoChove = 0, quantoVenta = 0, fogoAceso = 1, ligado = true, abafado = false, proxAve = 3, proxGrilo = 1;
 const ruido = () => { const b = ctx.createBuffer(1, ctx.sampleRate * 3, ctx.sampleRate), d = b.getChannelData(0); let u = 0; for (let i = 0; i < d.length; i++) { const w = Math.random() * 2 - 1; u = .97 * u + .03 * w; d[i] = w * .35 + u * 2.2; } return b; };
 let R;
 const canal = (tipo, f, q, v) => { const s = ctx.createBufferSource(); s.buffer = R; s.loop = true; const fi = ctx.createBiquadFilter(); fi.type = tipo; fi.frequency.value = f; fi.Q.value = q; const g = ctx.createGain(); g.gain.value = v; s.connect(fi).connect(g).connect(geral); s.start(0, Math.random() * 2); return { g: g.gain, f: fi.frequency }; };
@@ -10,7 +10,10 @@ export function iniciarSom() {
     vento = canal('lowpass', 380, .4, .1); fogo = canal('bandpass', 620, .6, 0); rio = canal('bandpass', 950, .45, 0); chuva = canal('highpass', 1500, .3, 0); ctx.resume?.();
   } catch { ctx = null; }
 }
-export function ligarSom(v) { ligado = v; if (ctx) geral.gain.setTargetAtTime(v ? .8 : 0, ctx.currentTime, .08); }
+// o ambiente fica mais baixo enquanto alguém lê em voz alta
+const volume = () => { if (ctx) geral.gain.setTargetAtTime(!ligado ? 0 : abafado ? .22 : .8, ctx.currentTime, .08); };
+export function ligarSom(v) { ligado = v; volume(); }
+export function abafar(v) { abafado = v; volume(); }
 export const definirChuva = v => { quantoChove = v; }, definirVento = v => { quantoVenta = v; }, definirFogo = v => { fogoAceso = v ? 1 : 0; };
 export const pausarSom = p => { if (ctx) p ? ctx.suspend() : ctx.resume(); };
 const nota = (f, dur, vol, { tipo = 'sine', ate = f, em = 0, ataque = .01 } = {}) => { if (!ctx || !ligado) return; const t = ctx.currentTime + em, o = ctx.createOscillator(), g = ctx.createGain(); o.type = tipo; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, ate), t + dur); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + ataque); g.gain.exponentialRampToValueAtTime(.0001, t + dur); o.connect(g).connect(geral); o.start(t); o.stop(t + dur + .05); };

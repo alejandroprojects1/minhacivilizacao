@@ -171,7 +171,7 @@ export const missoes = {
   5: { disciplina: 'Encerramento', nome: 'A noite do mito' }
 };
 
-// Os selos são as 20 dimensões do projeto. A Jornada 1 entrega três, a Jornada 2, quatro, a Jornada 3, dois, a Jornada 4, três, e a Jornada 5, cinco.
+// Os selos são as 20 dimensões do projeto. A Jornada 1 entrega três, a Jornada 2, quatro, a Jornada 3, dois, a Jornada 4, três, a Jornada 5, cinco, e a Jornada 6, dois.
 export const selos = {
   comunicacao: { numero: 12, nome: 'Comunicação', texto: 'O povo sabe ler e deixar mensagens.' },
   identidade: { numero: 1, nome: 'Identidade', texto: 'O povo tem nome, símbolo e região de partida.' },
@@ -189,7 +189,9 @@ export const selos = {
   social: { numero: 5, nome: 'Organização social', texto: 'O povo dividiu os trabalhos e deu um lugar a cada um.' },
   economia: { numero: 6, nome: 'Economia', texto: 'O povo reparte a colheita, guarda uma reserva e troca o que falta.' },
   educacao: { numero: 13, nome: 'Educação', texto: 'O povo sabe como passar adiante o que aprendeu.' },
-  normas: { numero: 14, nome: 'Normas de convivência', texto: 'O povo criou combinados para resolver conflitos.' }
+  normas: { numero: 14, nome: 'Normas de convivência', texto: 'O povo criou combinados para resolver conflitos.' },
+  infraestrutura: { numero: 17, nome: 'Infraestrutura', texto: 'O povo abriu um caminho, trouxe água limpa e construiu um celeiro seguro.' },
+  defesa: { numero: 19, nome: 'Defesa e segurança', texto: 'O povo protege as casas e os alimentos e recebe quem chega com cuidado.' }
 };
 
 export const jornadas = [
@@ -198,7 +200,7 @@ export const jornadas = [
   ['Migrações', 'Por que partir e por onde seguir?'],
   ['Sedentarismo', 'Vale a pena ficar?'],
   ['Organização social', 'Quem decide, quem produz, quem ensina?'],
-  ['Construção', 'Como tudo isso vira um lugar?'],
+  ['Construção digital', 'Como tudo isso vira um lugar?'],
   ['Desafios', 'O que acontece quando tudo muda?'],
   ['Culminância', 'O que a nossa civilização ensina?']
 ];

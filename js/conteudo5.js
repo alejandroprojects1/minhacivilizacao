@@ -224,5 +224,5 @@ export const cartas5 = {
 export const agora5 = [
   'Salvem o dossiê e o infográfico e mostrem aos professores: são os produtos da semana 5.',
   'Olhem o bairro da escola: quem decidiu onde fica cada coisa? O que as casas, os muros e as ruas mostram?',
-  'O progresso está salvo. Na Jornada 6, Construção digital, tudo o que o povo criou vai virar um lugar para visitar. Ela chega em breve.'
+  'O progresso está salvo. A Jornada 6, Construção digital, já está pronta: tudo o que o povo criou vai virar um lugar para visitar.'
 ];

@@ -115,7 +115,7 @@ const celeiro = () => malha([...[0, 1.57, 3.14, 4.71].map((a, i) => rocha([Math.
 
 export function criarVale(cena, mundo) {
   const U = mundo.U, aqui = new T.Group(), vila = new T.Group(), depois = new T.Group(); cena.add(aqui, vila, depois); vila.visible = depois.visible = false; const L = LUGARES;
-  const todos = [], solidos = { aqui: [], vila: [] }, solido = (onde, x, z, r) => { const o = { x, z, r }; solidos[onde].push(o); mundo.obstaculos.push(o); return o; };
+  const todos = [], solidos = { aqui: [], vila: [] }, solido = (onde, x, z, r) => { const o = { x, z, r, raio: r }; solidos[onde].push(o); mundo.obstaculos.push(o); return o; };
   function mudar(m, x, z, olhar) { m.position.set(...P(x, z)); m.rotation.y = Math.atan2(olhar[0] - x, olhar[1] - z); m.userData.olharBase = m.rotation.y; Object.assign(m.userData.ob, { x, z, r: .42 }); }
   const add = (nome, x, z, olhar, cfg = ELENCO[nome] || JOVEM) => { const m = pessoa(cfg); cena.add(m); Object.assign(m.userData, { nome, ob: {} }); mundo.obstaculos.push(m.userData.ob); todos.push(m); mudar(m, x, z, olhar); return m; };
   const anciao = add('Ancião', -.75, -2.35, [0, 0]); add('Mulher do grupo', 1.75, -1.75, [0, 0]); add('Menina', -2.35, -.5, [0, 0]); add('Menino', -2.3, .75, [0, 0]); add('Caçador', 5.8, -3.6, [9, -9]); add('Mãe', 6.6, 1.7, [0, 0]); add('Jovem', -5, -3.4, [0, 0]);
@@ -188,6 +188,8 @@ export function criarVale(cena, mundo) {
     pastorear(v, avisar) { pastando = v; aoEntrar = avisar || null; },
     recolher() { pastando = false; cabras.forEach(q => { if (!q.dentro) { q.dentro = true; const a = q.i * 2; q.g.position.set(...P(C.x + Math.sin(a) * .9, C.z + Math.cos(a) * .9)); } }); camp.fechar(); },
     fechar() { port.visible = true; obPorta.r = .9; },
+    // mostra ou esconde o acampamento de um ano, com tudo o que nele fecha a passagem
+    acampamento(v) { aqui.visible = v; port.visible = false; solidos.aqui.forEach(o => o.r = v ? o.raio : 0); },
     fogoEm(x, z) { fx = x; fz = z; fy = altura(x, z) - altura(0, 0); fogo.position.set(x, fy, z); Object.assign(obFogo, { x, z }); },
     // cria as peças da planta no cenário; cada uma aparece com partes[i].erguer(k), de 0 a 1
     erguer(terra, pecas, material, pintar) {

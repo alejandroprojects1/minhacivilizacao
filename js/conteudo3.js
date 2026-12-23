@@ -26,10 +26,9 @@ export const falas3 = {
   semNome: ['Que bom ver você de pé tão cedo. Me lembre: qual é mesmo o nome do nosso povo?'],
   chegada: [
     '{povo}, esta terra já nos deu muito. Agora, ela está mudando. Alguns querem partir. Outros querem ficar.',
-    'Antes de decidir, é preciso entender. A luz mostra três sinais: pergunte o que cada um conta.',
-    'Quem pergunta recebe ajuda: o próprio lugar mostra o que ele lembra.'
+    'Antes de decidir, é preciso entender. A luz mostra três sinais: pergunte o que cada um conta.'
   ],
-  conta1: ['Você leu os três sinais. Vamos ver se eles contam a mesma história para nós dois.'],
+  conta1: ['Você leu os três sinais. E o que eles contam juntos?'],
   populacao: ['Então está decidido: uma parte do povo vai partir. Mas quantas pessoas devem ir?'],
   rosa: ['Para não andar em círculos, é preciso saber para que lado seguimos. Vá até a vara fincada na areia: ela e o sol vão ajudar você.'],
   aposRosa: ['Agora você sabe se orientar. Falta a distância. Os antigos deixaram este desenho da terra e uma corda com nós.'],
@@ -37,11 +36,10 @@ export const falas3 = {
   outraMargem: ['Chegamos. Aqui choveu: há capim, água doce e pegadas de animais. A terra de onde viemos ficou do outro lado do mar.'],
   mapa: [
     'Nenhum de nós verá o fim deste caminho. Os filhos dos nossos filhos vão continuar.',
-    'Nos meus sonhos, eu vejo a terra inteira, vista do alto. Vamos marcar nela a rota do nosso povo?',
-    'Cada parada pede três respostas: por que chegamos, o que encontramos e por que partimos.'
+    'Eu sonhei com a terra inteira, vista do alto. Vamos marcar nela a rota do nosso povo?'
   ],
-  conta4: ['Qualquer pessoa consegue ler o seu mapa e entender os motivos. E o que ele contou para você?'],
-  hoje: ['Sonhei de novo com o futuro. As pessoas continuam partindo e chegando. Mas nem toda partida é igual. Olhe com cuidado e me diga: por que cada uma partiu?'],
+  conta4: ['Qualquer pessoa consegue ler o seu mapa e entender os motivos.', 'Sonhei com mapas que cabem na palma da mão. Eles sabem onde cada pessoa está.'],
+  hoje: ['Sonhei de novo com o futuro. As pessoas continuam partindo e chegando. Mas nem toda partida é igual.'],
   geracoes: ['Olhe para a praia. São os que vieram antes e os que ainda vão vir.', 'Uma caminhada que nenhuma pessoa fez sozinha, e que muita gente fez junta.'],
   fim: ['Guarde isso, {povo}: quem chega traz saberes, e quem recebe também aprende.', 'Este lugar tem água, terra boa e sementes que nascem onde caem. Será que vale a pena ficar?'],
   dicas: {
@@ -118,7 +116,6 @@ export const encontro = {
   bolsa: { couro: 'Couro macio', brasa: 'Brasa acesa', contas: 'Contas de ovo de avestruz', lasca: 'Pedra lascada' },
   rodadas: [
     { quer: 'brasa', mostra: 'A fogueira deles se apagou com o vento. As crianças estão com frio.', ganho: 'Corda trançada', texto: 'Em troca da brasa, ela ensina a trançar corda com fibras de planta.' },
-    { quer: 'couro', mostra: 'Um pescador cortou os pés nas pedras da praia.', ganho: 'Leitura das marés', texto: 'Em troca do couro para os pés, ele conta em que hora a água fica calma.' },
     { quer: 'contas', mostra: 'A menina olha o colar de vocês e aponta para o próprio pescoço.', ganho: 'Amizade', texto: 'O colar passa de um pescoço a outro. É um sinal de que os dois povos se conhecem.' }
   ],
   errou: 'Isso não resolve o que eles mostraram. Olhem de novo.',
@@ -164,7 +161,8 @@ export const mapaDigital = {
 };
 // ---------- os lugares que a dupla visita em 3D, um para cada clima
 // "de" diz qual clima cada parada tem; cada clima é visitado uma vez, na primeira parada em que ele aparece.
-// "linha" é a linha da ficha que a visita já respondeu.
+// a primeira parada, na Arábia, é visitada sempre; nas outras, a dupla escolhe se entra agora, depois ou nunca.
+// "linha" é a linha da ficha que já vem respondida: sem visita, é sempre o que o povo encontrou.
 export const climas3 = {
   de: { arabia: 'seco', india: 'umido', sudeste: 'umido', europa: 'frio', china: 'frio', siberia: 'neve', beringia: 'frio' },
   // o palpite antes da visita: a distância até o Equador ajuda a prever o clima
@@ -174,7 +172,7 @@ export const climas3 = {
     certo: 'Você esperava {palpite}. Acertou!', errado: 'Você esperava {palpite}, mas encontrou {clima}.',
     porque: { seco: 'Perto dos trópicos, há uma faixa de ar seco. É nela que ficam muitos desertos.', umido: 'Perto do Equador, o Sol aquece muito. E o vento que vem do mar traz chuva.', frio: 'Longe do Equador, o Sol chega inclinado e aquece menos. E ainda era a época do gelo.', neve: 'Perto do Círculo Polar, o Sol passa baixo no céu e quase não aquece. E ainda era a época do gelo.' }
   },
-  linha: { arabia: 'partiu' }, viu: 'Vocês viram isto na visita.', gostaria: { sobre: 'Escolha da dupla', pergunta: '{lugar} tem outro clima. Querem conhecer este lugar por dentro?', opcoes: ['Visitar o lugar', 'Fazer só a ficha'] },
+  linha: { arabia: 'partiu' }, viu: 'Vocês viram isto na visita.', gostaria: { sobre: 'A visita também fica aberta no fim da jornada', pergunta: '{lugar} tem outro clima. Querem conhecer este lugar por dentro?', opcoes: ['Visitar agora (uns 5 minutos)', 'Seguir a rota'] },
   rever: { titulo: 'Os climas do caminho', texto: 'Cada visita leva poucos minutos. Escolham um lugar:', botao: 'Visitar os climas', voltar: 'Voltar' },
   seco: {
     nome: 'Calor seco', lugar: 'Sul da Arábia', medida: 'Calor do corpo', abertura: 'As chuvas diminuíram.', carta: 'lagosVelhos',
@@ -217,11 +215,7 @@ export const climas3 = {
     dica: 'Siga as marcas de casco na neve. Se o frio apertar, volte para perto do fogo.', outros: { 'Caçador': 'Casco redondo e aberto: é rena. Ela anda sobre a neve quase sem afundar.', 'Mulher do grupo': 'O fio de tendão incha quando molha e tapa o furo da agulha. Aprendi com a minha avó.' }
   }
 };
-// uma pergunta de Geografia sobre o mapa e uma de Inclusão Digital; as outras só entram se houver erro
-export const perguntasClima = [
-  { pergunta: 'O sul da Arábia e o Sudeste Asiático ficam quase à mesma distância do Equador. Um é seco, e o outro, chuvoso. O que isso mostra?', opcoes: ['Que o mapa está errado', 'Que o mar, os ventos e o relevo também mudam o clima', 'Que o Equador não tem nada a ver com o clima'], certa: 1, dica: 'De onde vem a água que chove no Sudeste Asiático?', explicacao: 'Quanto mais longe do Equador, menos calor do Sol. Mas o mar, os ventos e as montanhas também decidem onde chove.' },
-  { pergunta: 'Por que faz tanto frio perto do Círculo Polar?', opcoes: ['Porque ninguém mora lá', 'Porque os raios do Sol chegam inclinados e aquecem menos', 'Porque o norte fica em cima no mapa'], certa: 1, dica: 'Ao meio-dia, onde o Sol fica mais alto no céu: no Equador ou perto do polo?', explicacao: 'Com o Sol baixo no céu, o mesmo calor se espalha por uma área maior e aquece menos.' }
-];
+// uma pergunta de Inclusão Digital sobre o mapa; as outras só entram se houver erro
 export const perguntasMapa = [
   { pergunta: 'Um jogo no celular pede para mostrar, a todos os jogadores, onde você está agora. O que fazer?', opcoes: ['Não permitir e conversar com um adulto de confiança', 'Permitir, porque todo mundo permite', 'Mandar também o endereço da escola'], certa: 0, dica: 'Você contaria a um desconhecido na rua onde você mora?', explicacao: 'A localização é um dado pessoal. Só deve ser compartilhada com quem você conhece, com motivo e com a ajuda de um adulto.' },
   { pergunta: 'Dois mapas na internet mostram rotas diferentes para a saída da África. O que isso quer dizer?', opcoes: ['Que os dois são falsos', 'Que os pesquisadores ainda investigam, e é bom conferir a fonte e a data', 'Que vale o mapa mais bonito'], certa: 1, dica: 'Uma descoberta nova pode mudar o que se sabia?', explicacao: 'A ciência revisa suas ideias quando surgem novas provas. Por isso, olhamos quem fez o mapa e quando.' },
@@ -237,14 +231,14 @@ export const partidas = [
 ];
 export const perguntaPartida = 'Por que estas pessoas partiram?';
 export const perguntaFinal3 = {
-  antes: ['Quando chegamos a uma terra desconhecida, alguém nos recebeu na praia. Por isso, quero lhe fazer uma última pergunta.'],
+  antes: ['Quando chegamos ao mar, alguém nos recebeu na praia. Por isso, tenho uma última pergunta.'],
   pergunta: 'Chegou à escola uma estudante de outro país, que fala pouco português. O que fazer?', opcoes: ['Deixá-la sozinha até aprender', 'Acolher, ouvir e ajudar: todos aprendem', 'Pedir que ela esqueça os costumes dela'], certa: 1,
   dica: 'Lembre-se do que aconteceu quando encontramos o Povo da Costa.', explicacao: 'Os povos se formaram em encontros. Quem chega tem direito a respeito, e a convivência faz todos aprenderem.'
 };
 export const cartas3 = {
   lagos: { nome: 'Quando a chuva muda', texto: 'O clima da África alternou épocas de muita e de pouca chuva. Quando lagos e campos encolhiam, animais e pessoas precisavam se mudar.' },
   sombra: { nome: 'A sombra que orienta', texto: 'Uma vara fincada no chão ajuda a achar os pontos cardeais. Ao longo do dia, a sombra dela vai do lado oeste para o lado leste.' },
-  portas: { nome: 'Duas portas de saída', texto: 'Os grupos podem ter saído da África pelo Sinai, ao norte, ou pelo estreito de Bab-el-Mandeb, ao sul. Os pesquisadores ainda comparam as provas.' },
+  portas: { nome: 'Duas portas de saída', texto: 'Foram muitas saídas da África, em tempos diferentes. Os grupos podem ter passado pelo Sinai, ao norte, ou pelo estreito de Bab-el-Mandeb, ao sul. Os pesquisadores ainda comparam as provas.' },
   avestruz: { nome: 'Contas que viajam', texto: 'Há contas de casca de ovo de avestruz com cerca de 50 mil anos, muito parecidas, no leste e no sul da África. Elas indicam contato entre grupos distantes.' },
   lagosVelhos: { nome: 'A Arábia já foi verde', texto: 'Marcas de lagos antigos mostram que a Arábia teve várias épocas de chuva, com capim e animais. Nessas épocas, grupos humanos passaram por lá. Depois, o deserto voltava.' },
   estacas: { nome: 'Casas no alto', texto: 'Folhas, bambu e cipó apodrecem: quase nada restou dos abrigos de floresta tão antigos. O que vocês ergueram é um abrigo possível. Hoje, povos da Ásia e da Amazônia ainda fazem casas sobre estacas, longe da água.' },

@@ -62,9 +62,10 @@ export function criarVisitas({ achar, climas, camp, insistir, lado, soltarLente,
   const fixar = (p, a) => voar(p, a, .01);
 
   // ---------- entrar, viver o lugar e voltar para o mapa
+  const recusou = new Set();   // o convite aparece uma vez para cada clima
   async function visitar(id, livre = false) {
     const tipo = climas3.de[id]; if (!tipo) return false; const q = climas3[tipo], Q = PONTOS[tipo];
-    if (!livre) { if (J.visitas[tipo]) return J.visitas[tipo] === id; if (Object.keys(J.visitas).length > 1) { const g = climas3.gostaria, i = await ui.escolher(g.pergunta.replace('{lugar}', maiuscula(comArtigo(id))), g.opcoes, { sobre: g.sobre }); ui.fecharPainel(); if (i) return false; } }
+    if (!livre) { if (J.visitas[tipo]) return J.visitas[tipo] === id; if (recusou.has(tipo)) return false; if (Object.keys(J.visitas).length) { const g = climas3.gostaria, i = await ui.escolher(g.pergunta.replace('{lugar}', maiuscula(comArtigo(id))), g.opcoes, { sobre: g.sobre }); ui.fecharPainel(); if (i) { recusou.add(tipo); return false; } } }
     // o palpite da dupla volta na primeira fala do ancião, com o porquê do clima
     const P = climas3.prever, palpite = livre ? null : await preverClima(J, id), abre = palpite ? [`${(palpite === tipo ? P.certo : P.errado).replace('{palpite}', P.dito[palpite]).replace('{clima}', P.dito[tipo])} ${P.porque[tipo]}`] : [];
     const antes = { etapa: J.etapa, fogo: M.fogo }; let c; semGuia(); soltarLente(); ui.objetivo(''); J.perto = false;

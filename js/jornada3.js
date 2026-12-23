@@ -4,8 +4,8 @@ import { altura, NIVEL_AGUA } from './mundo.js';
 import { criarCosta, LUGARES, RECIFES, beira } from './costa.js';
 import { som, definirFogo } from './som.js';
 import { ui } from './interface.js';
-import { M, espera, toque, render, cena, cam, mundo, lente, jog, J, ctl, acoes, olharPara, enquadrar, aproximar, afastar, dizer, olharPessoa, controle, premiar, achados, criarAchar, escuro, abrirSom, desafio, reagir, voar, fixarCamera, iniciarLaco, fixarNivel } from './motor.js';
-import { etapas3, missoes3, abertura3, falas3, sinais3, perguntasCausas, populacao, orientacao, errouLado, cartaRosa, rota3, encontro, travessia, mapaDigital, perguntasMapa, perguntasClima, partidas, perguntaFinal3, cartas3, agora3, climas3, paradas } from './conteudo3.js';
+import { M, espera, toque, render, cena, cam, mundo, lente, jog, J, ctl, acoes, olharPara, enquadrar, aproximar, afastar, dizer, olharPessoa, controle, premiar, achados, criarAchar, conta, escuro, abrirSom, desafio, reagir, voar, fixarCamera, iniciarLaco, fixarNivel } from './motor.js';
+import { etapas3, missoes3, abertura3, falas3, sinais3, perguntasCausas, populacao, orientacao, errouLado, cartaRosa, rota3, encontro, travessia, mapaDigital, perguntasMapa, partidas, perguntaFinal3, cartas3, agora3, climas3, paradas } from './conteudo3.js';
 import { criarMemoria } from './memoria.js';
 import { criarClimas } from './climas.js';
 import { criarVisitas } from './visitas3.js';
@@ -90,12 +90,12 @@ async function falarAnciao() {
     if (!J.povo) { await dizer(falas3.semNome); J.povo = await ui.pedirNome(); $('#povo').textContent = J.povo; await espera(300); }
     await dizer(nomear(falas3.chegada)); await ui.caminho(1, 'O caminho da Jornada 3', 'São cinco etapas. Quando a última terminar, a jornada estará concluída.', 'Começar a etapa 1'); await afastar(); entrar('sinais'); await linhaDoOlhar();
   } else if (J.etapa === 'conta1') {
-    await dizer(falas3.conta1); const antes = J.memoria; await desafio(perguntasCausas, 2, 2, 0); enquadrar('fala'); await dizer(falas3.populacao); J.quantos = await ui.escolher(populacao.pergunta, populacao.opcoes.map(o => o[0]), { sobre: populacao.sobre }); ui.fecharPainel(); await dizer([populacao.opcoes[J.quantos][1]]);
+    if (!J.contas.length) conta(0); await dizer(falas3.conta1); const antes = J.memoria; await desafio(perguntasCausas, 1, 1, 0); enquadrar('fala'); await dizer(falas3.populacao); J.quantos = await ui.escolher(populacao.pergunta, populacao.opcoes.map(o => o[0]), { sobre: populacao.sobre }); ui.fecharPainel(); await dizer([populacao.opcoes[J.quantos][1]]);
     achar('lagos'); await concluir(1, 'rosa', [['Sinais lidos', 3], ['Memória', J.memoria - antes]], ['populacao']);
     soltarLente(); await escuro(['Uma noite se passou.'], () => { aHora(.1); }); await aproximar(); await dizer(falas3.rosa); await afastar(); entrar('rosa'); await linhaDoOlhar();
   } else if (J.etapa === 'corda') return medir();
   else if (J.etapa === 'margem') {
-    await dizer(falas3.outraMargem); await concluir(3, 'mapa', [['Trocas', 3], ['Travessia', 1]], ['relacoes']); entrar('mapa'); return fazerMapa();
+    await dizer(falas3.outraMargem); await concluir(3, 'mapa', [['Trocas', encontro.rodadas.length], ['Travessia', 1]], ['relacoes']); entrar('mapa'); return fazerMapa();
   } else if (J.etapa === 'mapa') return fazerMapa();
   else if (J.etapa === 'conta4') return conversarSobreMapas();
   else if (J.etapa === 'hoje') return verHoje();
@@ -111,7 +111,7 @@ async function lerSinal(s) {
   // o lugar mostra o que lembra: a mesma paisagem, antes de mudar
   let lembrou = false; const lembrar = () => { if (lembrou) return; lembrou = true; som.estrela(); document.body.classList.add('memoria'); memoria.mostrar(s, o); };
   await insistir(q, { sobre: `Sinal ${J.lidos.length + 1} de 3: ${q.nome}`, certo: `Um motivo para partir: ${q.causa.toLowerCase()}.`, errado: 'O sinal conta outra coisa.', aoErrar: lembrar, aoAcertar: lembrar }); memoria.tirar(); document.body.classList.remove('memoria'); lado(false); await voltarAoJogo(); J.lidos.push(s); som.colher(); premiar('memoria', 1);
-  if (proximoSinal()) { salvar(); guiarSinais(); await linhaDoOlhar(); ui.aviso(`${J.lidos.length} de 3. Agora, siga a luz até ${sinais3[proximoSinal()].alvo}.`, 4200); } else { entrar('conta1'); ui.aviso('Água, alimento, população: três motivos. Volte ao ancião.', 4600); } controle(true);
+  if (proximoSinal()) { salvar(); guiarSinais(); await linhaDoOlhar(); ui.aviso(`${J.lidos.length} de 3. Agora, siga a luz até ${sinais3[proximoSinal()].alvo}.`, 4200); } else { conta(0); entrar('conta1'); ui.aviso('Água, alimento, população: três motivos. Volte ao ancião.', 4600); } controle(true);
 }
 
 // ---------- etapa 2: pontos cardeais, escala e barreiras
@@ -172,9 +172,8 @@ function escolherClima() {
 async function fazerMapa() {
   if (!J.rota.length) { await aproximar(); enquadrar('fala'); await dizer(falas3.mapa); } await montarMapa(J, salvar, visitas.visitar); const q = mapaDigital; J.aprendeu = await ui.escrever(q.escrever, q.nota, 150, { botao: 'Terminar o mapa', min: 10, modelo: q.modelo }); J.mapa = await comporMapa(J).catch(e => { console.error(e); return null; }); premiar('codigo', 2); await mostrarMapa(J); entrar('conta4'); return conversarSobreMapas();
 }
-// quem foi pelo calor fala do vento e do mar; quem foi pelo norte fala do frio
 async function conversarSobreMapas() {
-  await aproximar(); enquadrar('fala'); await dizer(falas3.conta4); const antes = J.codigo; await desafio(J.visitas.umido ? perguntasClima : [...perguntasClima].reverse(), 1, 1, 1); await desafio(perguntasMapa, 1, 1, 2); await concluir(4, 'hoje', [['Paradas', J.rota.length], ['Código', J.codigo - antes + 2]]); entrar('hoje'); return verHoje();
+  await aproximar(); enquadrar('fala'); if (J.contas.length < 7) conta(1); await dizer(falas3.conta4); const antes = J.codigo; await desafio(perguntasMapa, 1, 1, 2); await concluir(4, 'hoje', [['Paradas', J.rota.length], ['Código', J.codigo - antes + 2]]); entrar('hoje'); return verHoje();
 }
 
 // ---------- etapa 5: ontem e hoje

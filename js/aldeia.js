@@ -44,7 +44,7 @@ export function itemNaMao(id, forma, simbolo, pintura, pintar) {
 const VISITANTES = { 'Homem da montanha': { pose: 'em pe', tom: 1, roupa: '#6d5a4a', cabelo: 'curto', pintura: 'faixas', brinco: '#1d1a24' }, 'Mulher do litoral': { tom: 3, roupa: '#5f8a8c', cabelo: 'coque', brinco: '#f3ead8', pintura: 'pontos' } };
 
 export function criarAldeia(cena, mundo) {
-  const camp = criarVale(cena, mundo), oficinas = new T.Group(), marcasG = new T.Group(), trilhas = new T.Group(); cena.add(oficinas, marcasG, trilhas); const V = criarVisoes(cena, mundo), antes = camp.atualizar, lugares = {}, solidos = []; camp.visoes = V; camp.lugares = lugares;
+  const camp = criarVale(cena, mundo), oficinas = new T.Group(), marcasG = new T.Group(), trilhas = new T.Group(); cena.add(oficinas, marcasG, trilhas); const V = criarVisoes(cena, mundo), antes = camp.atualizar, lugares = {}, solidos = []; camp.visoes = V; camp.lugares = lugares; camp.forno = v => [...brasas, ...fumaca].forEach(b => { b.visible = v; });
   camp.roca.crescer(0); camp.bravo.crescer(0); camp.covas.forEach(c => c.limpar());
   const solido = (x, z, r) => { const o = { x, z, r }; solidos.push(o); mundo.obstaculos.push(o); return o; }, brasas = [], fumaca = [];
   const visitas = Object.entries(VISITANTES).map(([nome, cfg]) => { const m = pessoa(cfg); Object.assign(m.userData, { nome, ob: { x: 999, z: 999, r: .42 } }); m.visible = false; cena.add(m); mundo.obstaculos.push(m.userData.ob); camp.todos.push(m); return m; });

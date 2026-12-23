@@ -191,7 +191,8 @@ export const selos = {
   educacao: { numero: 13, nome: 'Educação', texto: 'O povo sabe como passar adiante o que aprendeu.' },
   normas: { numero: 14, nome: 'Normas de convivência', texto: 'O povo criou combinados para resolver conflitos.' },
   infraestrutura: { numero: 17, nome: 'Infraestrutura', texto: 'O povo abriu um caminho, trouxe água limpa e construiu um celeiro seguro.' },
-  defesa: { numero: 19, nome: 'Defesa e segurança', texto: 'O povo protege as casas e os alimentos e recebe quem chega com cuidado.' }
+  defesa: { numero: 19, nome: 'Defesa e segurança', texto: 'O povo protege as casas e os alimentos e recebe quem chega com cuidado.' },
+  transformacoes: { numero: 20, nome: 'Transformações históricas', texto: 'O povo enfrentou um desafio, decidiu e viu o que mudou e o que permaneceu ao longo do tempo.' }
 };
 
 export const jornadas = [

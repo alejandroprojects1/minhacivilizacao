@@ -1,7 +1,7 @@
 // Cenário: terreno, céu, rio, plantas e animais
 import * as T from '../vendor/three.min.js';
 import { jornada } from './qual.js';
-const lugar = jornada === 5 || jornada === 6 ? 4 : jornada;   // as Jornadas 5 e 6 acontecem no mesmo vale da Jornada 4
+const lugar = jornada >= 5 && jornada <= 7 ? 4 : jornada;   // as Jornadas 5, 6 e 7 acontecem no mesmo vale da Jornada 4
 import { camada, detalhar, texturaFolhas, mancha } from './texturas.js';
 
 export const SOL_AZ = Math.PI - .33;   // o sol nasce atrás do rio, um pouco à direita
@@ -253,9 +253,9 @@ export function criarMundo(cena, { leve }) {
   const casc = []; for (let i = 0; i < 900 && casc.length < 320; i++) { const x = entre(-20, 24), z = entre(-28, 14), d = distRio(x, z); if (d < 5.5 || Math.hypot(x, z) < 1.4) continue; if (Math.hypot(x, z) < 8 || distTrilha(x, z) < 1.6 || d < 11) casc.push({ x, z, s: entre(.018, .07), sy: entre(.5, .9), y: altura(x, z) }); }
   semear(juntar([peca(pedraGeo(5, 0), '#b79a7e', { tex: 'rocha', liso: true })]), matPadrao, casc, false);
 
-  const arbustos = [];
+  const arbustos = [], moitas = [];
   for (let i = 0; i < 80; i++) { const x = entre(-62, 62), z = entre(-55, 58); if (livre(x, z, 12) && Math.hypot(x - LX, z - LZ) > 5 && !LUGAR.batido.some(([a, b, q]) => Math.hypot(x - a, z - b) < q + 1.4)) arbustos.push({ x, z, s: entre(.5, 1.1) }); }
-  { const g = juntar([haste([0, -.1, 0], [.1, .5, 0], .035, .015, '#8a6a4e', 5), haste([0, 0, 0], [-.3, .5, .2], .03, .012, '#8a6a4e', 5), haste([0, 0, 0], [.2, .45, -.3], .03, .012, '#8a6a4e', 5)]); arbustos.forEach(p => p.g = entre(0, 6.28)); semear(g, matPadrao, arbustos, false); semear(copa([[0, .5, 0, .75, .4], [.45, .35, .2, .5, .3], [-.35, .33, -.3, .5, .3]], 13, .33), matFolha, arbustos, true); }
+  { const g = juntar([haste([0, -.1, 0], [.1, .5, 0], .035, .015, '#8a6a4e', 5), haste([0, 0, 0], [-.3, .5, .2], .03, .012, '#8a6a4e', 5), haste([0, 0, 0], [.2, .45, -.3], .03, .012, '#8a6a4e', 5)]); arbustos.forEach(p => p.g = entre(0, 6.28)); moitas.push(semear(g, matPadrao, arbustos, false)); moitas.push(semear(copa([[0, .5, 0, .75, .4], [.45, .35, .2, .5, .3], [-.35, .33, -.3, .5, .3]], 13, .33), matFolha, arbustos, true)); }
 
   // capim com vento
   const lamina = (n, alt, larg, base, meio, ponta, abre) => {
@@ -348,6 +348,7 @@ export function criarMundo(cena, { leve }) {
       figura.children[0].geometry.setDrawRange(0, 0);
     },
     // tira o capim de um círculo, para o abrigo ficar limpo por dentro
+    arbustos, podar(x, z, r) { const m = new T.Matrix4().makeScale(0, 0, 0); arbustos.forEach((p, i) => { if (Math.hypot(p.x - x, p.z - z) < r) { p.fora = true; moitas.forEach(o => { o.setMatrixAt(i, m); o.instanceMatrix.needsUpdate = true; }); } }); },
     capinar(x, z, r) { const m = new T.Matrix4().makeScale(0, 0, 0); tufos.forEach((t, i) => { if (Math.hypot(t.x - x, t.z - z) < r) capim.setMatrixAt(i, m); }); capim.instanceMatrix.needsUpdate = true; },
     // corta uma das árvores fixas do lugar; o número é a posição dela na lista
     cortar(i) { const f = LUGAR.fixas[i], v = f[3], k = LUGAR.fixas.slice(0, i).filter(q => q[3] === v).length, m = new T.Matrix4().makeScale(0, 0, 0); arvMalhas[v].forEach(o => { o.setMatrixAt(k, m); o.instanceMatrix.needsUpdate = true; }); const o = obstaculos.find(o => o.arvore && o.x === f[0] && o.z === f[1]); if (o) o.r = 0; return { x: f[0], z: f[1], s: f[2] }; },

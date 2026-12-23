@@ -181,7 +181,7 @@ export function criarVale(cena, mundo) {
   // ---------- a comunidade, no lugar escolhido e como a dupla desenhou
   const partes = []; let campos = [], tocos = null, beira = null, casasM = [];
   const camp = {
-    todos, gente: todos, anciao, fogueira, farol, covas, roca, bravo, cabras, cao, partes, quem, mudar, brilho: 1, vento: 1, humor: null, fala: false, naVila: false, terra: null,
+    todos, gente: todos, anciao, fogueira, farol, covas, roca, bravo, cabras, cao, partes, quem, mudar, nascente: { x: N.x, z: N.z, y: yN, olho, ondas }, brilho: 1, vento: 1, humor: null, fala: false, naVila: false, terra: null,
     apontar(o, k = 1) { farol.userData.apontar(o, k); },
     carinho() { reboca = 4; },
     campos: () => campos,

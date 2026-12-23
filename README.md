@@ -1,6 +1,6 @@
 # Minha Civilização
 
-Jogo educativo em 3D, em primeira pessoa, para o 6º ano. Integra História, Geografia e Inclusão Digital. Cada jornada corresponde a uma semana do projeto e tem cinco etapas. Esta versão traz as seis primeiras.
+Jogo educativo em 3D, em primeira pessoa, para o 6º ano. Integra História, Geografia e Inclusão Digital. Cada jornada corresponde a uma semana do projeto e tem cinco etapas. Esta versão traz as sete primeiras.
 
 **Jornada 1, Origem.** São três missões, uma por disciplina; o Olhar atento, em que uma luz guia a dupla por sete detalhes do lugar; e a noite do mito, que encerra a jornada. O ancião é o guardião do conhecimento: é ele quem faz as perguntas, dá pistas e entrega uma conta do colar a cada acerto. O produto final é a ficha de identidade do povo.
 
@@ -54,13 +54,25 @@ Os produtos finais são o dossiê da civilização e o infográfico, duas imagen
 
 O produto final é a civilização virtual: um modo visita, em que outra pessoa anda sozinha do acampamento à aldeia, e o guia do visitante, uma imagem que pode ser salva. A jornada usa o que a dupla fez nas anteriores; o que faltar é completado com um modelo. As datas são aproximadas.
 
-O jogo abre a primeira jornada que ainda não terminou. Para abrir uma delas direto, use `#1`, `#2`, `#3`, `#4`, `#5` ou `#6` no fim do endereço ou o botão Jornadas. O nome, o símbolo, os pontos e os selos passam de uma jornada para a seguinte; sem eles, cada jornada também funciona sozinha.
+**Jornada 7, Desafios.** O que acontece quando tudo muda?
 
-O progresso fica salvo só no navegador do aparelho. O jogo não pede nome de estudante e não envia dados.
+1. A carta: a dupla vira uma das seis cartas (seca, cheia, recém-chegados, doença, excedente, solo cansado) ou toca na carta que já foi sorteada na sala. A aldeia muda diante dela. Três sinais mostram o que é causa e o que é consequência, e a dupla junta as causas e diz quem foi mais afetado.
+2. O debate: cada pessoa defende uma saída, e a dupla pensa no risco de cada uma. Depois compara o que ajuda e o que custa, decide, combina um cuidado e escreve a justificativa. Nenhuma saída é a certa: vale a decisão bem justificada.
+3. A planta muda: a dupla marca o que o desafio atingiu, explica por que aqueles lugares sofreram mais, põe duas construções novas na planta e ajuda a erguê-las em mutirão.
+4. Vinte anos depois: três marcas mostram uma mudança esperada, uma que ninguém esperava e algo que permaneceu. A dupla liga as causas, o desafio, a decisão, a mudança e a nova mudança.
+5. O Diário e a visita: escreve o que mudou, separa o que pode e o que não pode ser compartilhado, gera o código da civilização e visita a de outra dupla.
+
+O produto final é o Diário da Civilização, uma imagem que pode ser salva. As datas dos casos reais são aproximadas, e cada caso é contado de forma simplificada.
+
+**Como uma dupla visita a outra.** O código QR (ou o link) leva a civilização inteira dentro dele: não há servidor nem cadastro. Quem abre o código anda pela aldeia da outra dupla, lê quatro pedras de luz, responde qual foi a decisão e escreve um comentário, que volta em outro código. Os códigos abrem o endereço em que o jogo está publicado. Quem não tem outra dupla por perto visita uma das três civilizações vizinhas que já vêm no jogo.
+
+O jogo abre a primeira jornada que ainda não terminou. Para abrir uma delas direto, use `#1`, `#2`, `#3`, `#4`, `#5`, `#6` ou `#7` no fim do endereço ou o botão Jornadas. O nome, o símbolo, os pontos e os selos passam de uma jornada para a seguinte; sem eles, cada jornada também funciona sozinha.
+
+O progresso fica salvo só no navegador do aparelho. O jogo não pede nome de estudante e não envia dados. O código da Jornada 7 leva só o que a dupla escreveu e escolheu para o seu povo, e só vai para quem o receber.
 
 ## Editar textos e perguntas
 
-Todos os textos, perguntas e cartas ficam em `js/conteudo.js` (Jornada 1 e lista das jornadas), `js/conteudo2.js` (Jornada 2), `js/conteudo3.js` (Jornada 3), `js/conteudo4.js` (Jornada 4), `js/conteudo5.js` (Jornada 5) e `js/conteudo6.js` (Jornada 6). Não é preciso mexer nos outros arquivos. Cada pergunta tem uma `dica`, que é a pista do ancião, e uma `explicacao`, que aparece depois da resposta.
+Todos os textos, perguntas e cartas ficam em `js/conteudo.js` (Jornada 1 e lista das jornadas), `js/conteudo2.js` (Jornada 2), `js/conteudo3.js` (Jornada 3), `js/conteudo4.js` (Jornada 4), `js/conteudo5.js` (Jornada 5), `js/conteudo6.js` (Jornada 6), `js/conteudo7.js` e `js/desafios7.js` (Jornada 7). Não é preciso mexer nos outros arquivos. Cada pergunta tem uma `dica`, que é a pista do ancião, e uma `explicacao`, que aparece depois da resposta.
 
 ## Abrir no computador
 
@@ -80,9 +92,12 @@ python3 -m http.server 8000
 | `js/conteudo4.js` | Jornada 4: falas, colheitas, ganhos e custos, lugares, planta, marcas, perguntas e cartas |
 | `js/conteudo5.js` | Jornada 5: reuniões, formas de decidir, ofícios, partilha, trocas, batidas, conflitos, dossiê e cartas |
 | `js/conteudo6.js` | Jornada 6: objetos fora de época, caminho, água, celeiro, obra, vigia, portal, paradas, visita, guia e cartas |
+| `js/conteudo7.js` | Jornada 7: falas, sorteio, debate, planta, mutirão, tempo, Diário, privacidade, visita e cartas |
+| `js/desafios7.js` | Jornada 7: os seis desafios, com sinais, causas, saídas, construções e o que muda depois |
 | `js/principal.js`, `js/qual.js`, `js/inicio.js` | Escolha da jornada e tela inicial |
 | `js/motor.js` | Base comum: câmera, movimento, conversas e perguntas do ancião |
-| `js/jornada1.js` a `js/jornada6.js` | Roteiro de cada jornada |
+| `js/jornada1.js` a `js/jornada7.js` | Roteiro de cada jornada |
+| `js/visitante.js` | Jornada 7: a visita à civilização de outra dupla |
 | `js/mundo.js` | Terreno, céu, rio, plantas e animais |
 | `js/figuras.js` | Corpo, rosto, roupas e expressões das pessoas |
 | `js/texturas.js` | Texturas de terra, palha, couro, pedra e folhas, geradas por código |
@@ -95,8 +110,11 @@ python3 -m http.server 8000
 | `js/visoes.js` | Jornada 5: círculo de pedras e reuniões feitas de luz |
 | `js/aldeia.js` | Jornada 5: oficinas, pote, visitantes e marcas dos conflitos na aldeia da Jornada 4 |
 | `js/visita.js` | Jornada 6: caminho, água, obra, posto de vigia, portal, paradas e visitantes na aldeia |
+| `js/mudancas.js` | Jornada 7: o que cada desafio muda na aldeia, as construções novas e as marcas do tempo |
 | `js/caminho.js` | Jornada 6: regras do caminho e do posto de vigia, mapa do relevo e perfil |
-| `js/planta.js` | Jornadas 4 a 6: quadrados dos dois territórios, regras da planta, símbolos e desenho |
+| `js/planta.js` | Jornadas 4 a 7: quadrados dos dois territórios, regras da planta, símbolos e desenho |
+| `js/planta7.js` | Jornada 7: o que o desafio atinge e as regras das construções novas |
+| `js/codigo.js` | Jornada 7: guarda a civilização e o comentário em um texto curto e desenha o código QR |
 | `js/escavacao.js` | Minijogo do fóssil |
 | `js/oficios.js` | Minijogos da pesca, do fogo e da mão na pedra |
 | `js/paisagens.js` | Desenhos das paisagens e dos rastros |
@@ -105,6 +123,7 @@ python3 -m http.server 8000
 | `js/paineis4.js` | Colheita, ganhos e custos, comparação, legenda, planta digital e diário da Jornada 4 |
 | `js/paineis5.js` | Formas de decidir, pote, partilha, batidas, dossiê, infográfico e diário da Jornada 5 |
 | `js/paineis6.js` | Linha do tempo, caminho, canal, celeiro, obra, vigia, portal, ordem das paradas, guia e diário da Jornada 6 |
+| `js/paineis7.js` | Cartas, causas, saídas, planta depois do desafio, corrente do tempo, Diário, código e comentários da Jornada 7 |
 | `js/desenhos3.js` | Figuras das paradas, das migrações e dos objetos de troca |
 | `js/simbolo.js` | Mensagem em pixels e criação do símbolo |
 | `js/mapa-africa.js`, `js/mapa-mundo.js` | Contornos dos mapas (Natural Earth, domínio público) |

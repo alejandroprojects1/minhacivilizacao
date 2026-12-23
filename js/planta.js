@@ -2,7 +2,8 @@
 // Cada área tem 7 linhas (do norte para o sul) e 9 colunas (do oeste para o leste). Um quadrado vale 5 passos.
 import { terrenos, naoDa, conferencia, pecas4 } from './conteudo4.js';
 import { pecas5, oficinas } from './conteudo5.js';
-const nomeDa = t => (pecas4[t] || pecas5[t]).nome;
+export const OUTRAS = {};   // peças de outras jornadas, com o nome de cada uma
+const nomeDa = t => (pecas4[t] || pecas5[t] || OUTRAS[t]).nome;
 
 export const LADO = 4, COLS = 9, LINS = 7;   // tamanho do quadrado no cenário, em metros
 // r rio, n nascente, b beira, f terra fértil, g fértil que alaga, t terra firme, a mata, p pedras, i muito inclinado, s sulco
@@ -74,7 +75,7 @@ export const CORES = { agua: '#1f5f80', casa: '#7e2712', praca: '#8a4a12', roca:
 export const simbolo = (t, i, tam = 40, x = 0, y = 0) => `<svg x="${x}" y="${y}" width="${tam}" height="${tam}" viewBox="0 0 40 40" color="${CORES[t]}">${SIMBOLOS[t][i]}</svg>`;
 
 // ---------- desenho da planta: 540 por 450, com 60 para cada quadrado
-const Q = 60, mao = (a, b) => { const v = Math.sin(a * 91.7 + b * 47.3) * 9301.7; return v - Math.floor(v); };
+export const Q = 60; const mao = (a, b) => { const v = Math.sin(a * 91.7 + b * 47.3) * 9301.7; return v - Math.floor(v); };
 export const rosaDosVentos = (x, y, g = 0, r = 25) => `<g transform="translate(${x} ${y})"><circle r="${r + 3}" fill="#fdf1da" stroke="#7e2712" stroke-width="2"/><g class="rosa" style="transform:rotate(${g}deg)"><path d="M0 ${-r + 8}L6 3H-6z" fill="#a5341a"/><path d="M0 ${r - 3}L6 3H-6z" fill="#cdb08a"/><text y="${-r + 9}" text-anchor="middle" font-size="14" font-weight="800" fill="#7e2712">N</text></g></g>`;
 export function desenharPlanta(terra, pecas = [], { simbolos = null, norte = 0, sol = false, avisos = [], tocar = false, atual = null, novas = [] } = {}) {
   const A = AREAS[terra], F = [], D = [], X = c => c * Q, Y = l => l * Q; const cor = { t: '#dcbf84', f: '#a06f45', g: '#8f6440', b: '#cdab70', r: '#5aa3ba', n: '#a06f45', a: '#a9b56a', p: '#d2b884', i: '#cda874', s: '#d6b67c' };

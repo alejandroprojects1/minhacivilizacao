@@ -136,7 +136,7 @@ export function criarVisita(cena, mundo) {
   });
   camp.atualizar = function (dt, t, jog, atento, cam) {
     antes.call(this, dt, t, jog, atento, cam); for (const m of camp.vivos()) { if (!m.visible) continue; const u = m.userData, am = u.anda ? .5 : 0; u.amp = (u.amp || 0) + (am - (u.amp || 0)) * Math.min(1, dt * 7); u.membros.forEach(q => { q.rotation.x = Math.sin(u.passo) * u.amp * q.userData.f; }); u.corpo.position.y = Math.abs(Math.sin(u.passo)) * .03 * u.amp * 2; u.anda = false; if (u.tocha?.visible) piscar(u.tocha, t); }
-    luzes.forEach(l => piscar(l, t)); if (X.corre) X.corre.material.opacity = .86 + .08 * Math.sin(t * 3);
+    luzes.forEach(l => piscar(l, t)); if (X.corre) X.corre.material.opacity = (.86 + .08 * Math.sin(t * 3)) * (camp.canalSeco ? .16 : 1);
   };
   const piscar = (g, t) => { const { c, l, h, f } = g.userData, k = 1 + .16 * Math.sin(t * 11 + f) + .1 * Math.sin(t * 23 + f * 2); c.scale.set(.42 * k, .62 * k, 1); c.position.y = h + .24 + .02 * k; l.material.opacity = .42 + .08 * Math.sin(t * 7 + f); };
   return camp;

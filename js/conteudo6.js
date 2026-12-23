@@ -197,5 +197,5 @@ export const agora6 = [
   'Abram o modo visita e passem o aparelho para outra dupla. Não ajudem: observem onde ela para.',
   'Salvem o guia do visitante e mostrem aos professores. A civilização virtual é o produto da semana 6.',
   'Olhem a escola: onde há placa, rampa e boa iluminação? Onde falta? Quem fica de fora?',
-  'O progresso está salvo. Na Jornada 7, Desafios, a civilização vai enfrentar grandes mudanças. Ela chega em breve.'
+  'O progresso está salvo. Na Jornada 7, Desafios, a civilização vai enfrentar grandes mudanças.'
 ];

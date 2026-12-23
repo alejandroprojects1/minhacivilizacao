@@ -4,17 +4,20 @@ import { altura } from './mundo.js';
 import { criarVale, LUGARES, PISTAS } from './vale.js';
 import { som, definirFogo, definirChuva } from './som.js';
 import { ui } from './interface.js';
-import { M, espera, toque, render, cena, cam, mundo, lente, jog, J, ctl, acoes, olharPara, enquadrar, aproximar, afastar, dizer, olharPessoa, controle, premiar, guardarCarta, escuro, abrirSom, desafio, reagir, voar, fixarCamera, iniciarLaco, fixarNivel } from './motor.js';
-import { etapas4, missoes4, abertura4, falas4, cao, plantio, pastoreio, perguntasDomesticar, balanca, perguntasRitmo, lugares4, comparar, riscos, perguntasPlanta, distancia, montagem, impactos, perguntaFinal4, cartas4, agora4 } from './conteudo4.js';
-import { AREAS, doModelo, noMundo, quadrados, conferir } from './planta.js';
-import { colherEspigas, mostrarGanhos, verRitmos, compararLugares, escolherLugar, fazerLegenda, acharNorte, montarPlanta, escolherMaterial, comporPlanta, mostrarPlanta, plantaNaTela, salvarPlanta, mostrarCombinados, combinados, nossoLugar, diario4, passosReais } from './paineis4.js';
+import { M, espera, toque, render, cena, cam, mundo, lente, jog, J, ctl, acoes, olharPara, enquadrar, aproximar, afastar, dizer, olharPessoa, controle, premiar, guardarCarta, escuro, abrirSom, desafio, reagir, voar, fixarCamera, fotografar, iniciarLaco, fixarNivel } from './motor.js';
+import { etapas4, missoes4, abertura4, falas4, cao, plantio, vigiar, pastoreio, perguntasDomesticar, balanca, perguntasRitmo, lugares4, comparar, riscos, perguntasPlanta, prova, montagem, dezAnos, impactos, viajantes, perguntaFinal4, cartas4, agora4 } from './conteudo4.js';
+import { AREAS, doModelo, noMundo, conferir } from './planta.js';
+import { esconderijos, ondeEstao, lerPista, consultar, bussola, girarBussola } from './prova.js';
+import { espantarPassaros } from './passaros.js';
+import { clarao } from './claro.js';
+import { colherEspigas, pesarGanhos, verRitmos, compararLugares, escolherLugar, fazerLegenda, acharNorte, montarPlanta, escolherMaterial, comporPlanta, mostrarPlanta, plantaNaTela, salvarPlanta, acharMudancas, mostrarCombinados, combinados, nossoLugar, diario4 } from './paineis4.js';
 import { procurarPistas } from './paineis2.js';
 import { pintura, SIMBOLO } from './simbolo.js';
 import { lerSave } from './qual.js';
 import { telaInicial } from './inicio.js';
 
 const { $, el } = ui; ui.etapas = etapas4;
-Object.assign(J, { ouvidos: [], visitados: [], terra: null, ficar: null, simbolos: {}, pecas: [], material: null, justifica: '', planta: null, combinados: {} });
+Object.assign(J, { ouvidos: [], visitados: [], terra: null, ficar: null, simbolos: {}, pecas: [], material: null, justifica: '', planta: null, prova: 0, pesa: null, combinados: {} });
 const camp = M.camp = criarVale(cena, mundo), L = LUGARES; camp.pes = jog;
 const nomear = l => l.map(t => t.replaceAll('{povo}', J.povo)), quem = camp.quem, ponto = (x, y, z) => new T.Vector3(x, y, z), noChao = (x, z, h = 0) => ponto(x, altura(x, z) + h, z);
 const largo = () => innerWidth >= innerHeight, lado = v => { lente.alvo = 0; lente.ax = v && largo() ? .23 : 0; lente.ay = v && !largo() ? .25 : 0; };   // abre espaço na tela para o painel
@@ -34,13 +37,13 @@ const MARCAS = Object.keys(impactos), proximaMarca = () => MARCAS.find(k => J.co
 MARCAS.forEach(k => acao({ r: 3.6, prior: true, texto: 'Ler a marca', ativa: () => J.etapa === 'impactos' && !!camp.marcas && proximaMarca() === k, fazer: () => lerMarca(k) }, () => camp.marcas?.[k].x ?? 999, () => camp.marcas?.[k].z ?? 999));
 
 // ---------- progresso salvo no aparelho (sem nome de estudante e sem internet)
-const CHAVE = 'minha-civilizacao-jornada-4', DE_ANTES = ['povo', 'memoria', 'territorio', 'codigo', 'album', 'selos', 'simbolo', 'regiao', 'regiaoPorque', 'quantos', 'relacao'], GUARDAR = [...DE_ANTES, 'contas', 'ouvidos', 'visitados', 'terra', 'ficar', 'simbolos', 'pecas', 'material', 'justifica', 'planta', 'combinados'];
-const ORDEM = ['semear', 'cabras', 'conta1', 'ouvir', 'mundo', 'lugares', 'escolha', 'planta', 'conta4', 'impactos', 'hoje', 'fim'];   // pontos em que o progresso é salvo
+const CHAVE = 'minha-civilizacao-jornada-4', DE_ANTES = ['povo', 'memoria', 'territorio', 'codigo', 'album', 'selos', 'simbolo', 'regiao', 'regiaoPorque', 'quantos', 'relacao'], GUARDAR = [...DE_ANTES, 'contas', 'ouvidos', 'visitados', 'terra', 'ficar', 'simbolos', 'pecas', 'material', 'justifica', 'planta', 'prova', 'pesa', 'combinados'];
+const ORDEM = ['semear', 'cabras', 'conta1', 'ouvir', 'mundo', 'lugares', 'escolha', 'planta', 'prova', 'conta4', 'impactos', 'hoje', 'fim'];   // pontos em que o progresso é salvo
 const lerSalvo = () => { const s = lerSave(4); return s && ORDEM.includes(s.etapa) ? s : null; };
 function salvar() { const d = { v: 1, etapa: J.salva, ...Object.fromEntries(GUARDAR.map(k => [k, J[k]])) }; for (const x of [d, { ...d, planta: null }]) try { localStorage.setItem(CHAVE, JSON.stringify(x)); return true; } catch {} return false; }
 const m = [, 'Etapa 1 de 5: História', 'Etapa 2 de 5: História', 'Etapa 3 de 5: Geografia', 'Etapa 4 de 5: Inclusão Digital', 'Etapa 5 de 5: Encerramento'];
-const PASSO = { semear: 1, cabras: 1, conta1: 1, ouvir: 2, mundo: 2, lugares: 3, escolha: 3, planta: 4, conta4: 4, impactos: 5, hoje: 5, fim: 6 }, passo = () => PASSO[J.etapa] || 1;
-const HORA = { semear: .8, cabras: 1, conta1: 1.1, ouvir: .85, mundo: 1.1, lugares: .8, escolha: 1.05, planta: 1.15, conta4: .9, impactos: .9, hoje: 1.3, fim: .85 };   // 0 amanhecer, 1 dia claro, 2 noite
+const PASSO = { semear: 1, cabras: 1, conta1: 1, ouvir: 2, mundo: 2, lugares: 3, escolha: 3, planta: 4, prova: 4, conta4: 4, impactos: 5, hoje: 5, fim: 6 }, passo = () => PASSO[J.etapa] || 1;
+const HORA = { semear: .8, cabras: 1, conta1: 1.1, ouvir: .85, mundo: 1.1, lugares: .8, escolha: 1.05, planta: 1.15, prova: .9, conta4: .95, impactos: .9, hoje: 1.3, fim: .85 };   // 0 amanhecer, 1 dia claro, 2 noite
 const etapas = {
   semear() { guiarCova(); ui.missao(1, missoes4[1]); },
   cabras() { camp.pastorear(true, entrou); camp.apontar({ x: L.cercado.x, z: L.cercado.z }, 2.4); guiarCabra(); },
@@ -50,9 +53,10 @@ const etapas = {
   lugares() { guiarLugar(); ui.missao(3, missoes4[3]); },
   escolha() { J.alvo = ancora(); ui.objetivo('Volte ao ancião para escolher', 'Os dois lugares foram vistos', m[3]); },
   planta() { J.alvo = ancora(); ui.objetivo('Desenhe a planta com o ancião', J.pecas.length ? 'A planta já começou' : '', m[4]); ui.missao(4, missoes4[4]); },
-  conta4() { J.alvo = ancora(); ui.objetivo('Mostre a planta ao ancião', '', m[4]); },
+  prova() { J.alvo = null; J.achando = null; guiarProva(); bussola(abrirPlanta); },
+  conta4() { J.alvo = ancora(); ui.objetivo('Fale com o ancião', 'As três coisas foram achadas', m[4]); },
   impactos() { guiarMarca(); ui.missao(5, missoes4[5]); },
-  hoje() { J.alvo = ancora(); ui.objetivo('Fale com o ancião', 'É o último passo da jornada', m[5]); },
+  hoje() { chegarViajantes(); guiarHoje(); },
   fim() { J.alvo = null; ui.objetivo('Jornada 4 concluída', 'Toque aqui para ver o fim da jornada', 'Passeio livre'); }
 };
 function entrar(nome) { J.etapa = J.salva = nome; J.horaAlvo = HORA[nome]; camp.apontar(null); const ok = salvar(); etapas[nome](); ui.passo(passo()); return ok; }
@@ -77,7 +81,7 @@ async function comecar() {
 async function retomar(s) {
   abrirSom(); $('#titulo').classList.add('sai'); GUARDAR.forEach(k => { if (s[k] !== undefined) J[k] = s[k]; }); let etapa = s.etapa; const ja = e => ORDEM.indexOf(etapa) >= ORDEM.indexOf(e); if (ja('planta') && !AREAS[J.terra]) { J.terra = null; etapa = ja('escolha') ? 'escolha' : etapa; } J.salva = etapa; J.etapa = 'abrindo';
   await escuro([`${J.povo}: a jornada continua.`], () => {
-    $('#titulo').hidden = true; J.camera = 'jogador'; porJog(1.2, 4.6, -.4, -1.6); if (ja('cabras')) madura(); if (ja('conta1')) camp.recolher(); if (ja('conta4')) erguerTudo(); if (ja('impactos')) { camp.passarOsAnos(); Object.entries(J.combinados).forEach(([k, i]) => camp.cuidar(k, i)); }
+    $('#titulo').hidden = true; J.camera = 'jogador'; porJog(1.2, 4.6, -.4, -1.6); if (ja('cabras')) madura(); if (ja('conta1')) camp.recolher(); if (ja('prova')) erguerTudo(); if (ja('impactos')) { camp.passarOsAnos(); Object.entries(J.combinados).forEach(([k, i]) => camp.cuidar(k, i)); } if (ja('hoje')) chegarViajantes();
     aHora(HORA[etapa]); ui.pontos({ memoria: J.memoria, territorio: J.territorio, codigo: J.codigo }); $('#povo').textContent = J.povo;
   });
   $('#hud').hidden = false; entrar(etapa); controle(true); if (etapa === 'fim') { await espera(600); controle(false); painelFinal(); }
@@ -109,15 +113,19 @@ async function semear(c) {
 const madura = () => { camp.covas.forEach(c => { c.feita = true; c.limpar(); }); camp.roca.crescer(1); };
 // meses em poucos segundos: chuva, dias que passam e o trigo que cresce e doura
 async function crescerTrigo() {
-  const R = L.roca; await voar(noChao(R.x - 4.6, R.z + 4.4, 1.75), noChao(R.x + .1, R.z - .2, .5), 1.4); const dias = J.suave ? 0 : 3; camp.covas.forEach(c => c.limpar()); J.passando = true; let ultimo = 0; const fala = ui.falar('Ancião', falas4.crescer.slice(0, 1), true);
-  await animar(9, k => { camp.roca.crescer(k < .12 ? 0 : (k - .12) / .88); if (performance.now() - ultimo < 70) return; ultimo = performance.now(); const chove = Math.max(0, Math.min(1, k * 9, (.42 - k) * 9)); definirChuva(chove); mundo.estacao(.78 + .2 * chove, chove); mundo.definirHora(J.hora = J.horaAlvo = dias ? 1 - .75 * Math.max(0, Math.cos(k * dias * 6.283)) ** 3 : 1); });
-  J.passando = false; clima(.78); aHora(1); await fala; render.shadowMap.needsUpdate = true; await ui.falar('Ancião', falas4.crescer.slice(1), true); await colherEspigas(); premiar('memoria', 2); guardarCarta('espiga'); await ui.descoberta('A planta mudou, e nós também', [['espiga', cartas4.espiga]]); porJog(1.4, 2.2, -.75, -2.35); await aproximar(); await dizer(falas4.cabras); await afastar(); entrar('cabras'); await linhaDoOlhar(); controle(true);
+  const R = L.roca; await voar(noChao(R.x - 4.6, R.z + 4.4, 1.75), noChao(R.x + .1, R.z - .2, .5), 1.4); const dias = J.suave ? 0 : 2; camp.covas.forEach(c => c.limpar()); J.passando = true; let ultimo = 0; const fala = ui.falar('Ancião', falas4.crescer.slice(0, 1), true);
+  await animar(6.5, k => { camp.roca.crescer(k < .12 ? 0 : (k - .12) / .88); if (performance.now() - ultimo < 70) return; ultimo = performance.now(); const chove = Math.max(0, Math.min(1, k * 9, (.42 - k) * 9)); definirChuva(chove); mundo.estacao(.78 + .2 * chove, chove); mundo.definirHora(J.hora = J.horaAlvo = dias ? 1 - .75 * Math.max(0, Math.cos(k * dias * 6.283)) ** 3 : 1); });
+  J.passando = false; clima(.78); aHora(1); await fala; render.shadowMap.needsUpdate = true; await ui.falar('Ancião', falas4.crescer.slice(1), true); await vigiarRoca(); await ui.falar('Ancião', falas4.colher, true); await colherEspigas(); premiar('memoria', 2); guardarCarta('espiga'); await ui.descoberta('A planta mudou, e nós também', [['espiga', cartas4.espiga]]); porJog(1.4, 2.2, -.75, -2.35); await aproximar(); await dizer(falas4.cabras); await afastar(); entrar('cabras'); await linhaDoOlhar(); controle(true);
+}
+// os pássaros descem para comer: a dupla espanta, e entende por que quem planta fica por perto
+async function vigiarRoca() {
+  const R = L.roca, k = largo() ? 1 : 1.35; await voar(noChao(R.x - 2.9 * k, R.z + 2.9 * k, 2.15), noChao(R.x + .1, R.z - .1, .6), .9); const r = await espantarPassaros({ cena, cam, centro: { x: R.x, z: R.z }, textos: vigiar, suave: J.suave, toque }); J.espantados = r; premiar('memoria', 1); await ui.falar('Ancião', [r.comeram ? vigiar.alguns : vigiar.todos, vigiar.porque], true);
 }
 const soltas = () => camp.cabras.filter(q => !q.dentro);
 function guiarCabra() { const l = soltas().filter(q => !q.indo).sort((a, b) => (b.mansa - a.mansa) || Math.hypot(a.g.position.x - jog.x, a.g.position.z - jog.z) - Math.hypot(b.g.position.x - jog.x, b.g.position.z - jog.z)), q = l[0], n = 3 - soltas().length; if (!soltas().length) return; const seguindo = q?.mansa && Math.hypot(q.g.position.x - jog.x, q.g.position.z - jog.z) < 3.4; J.alvo = !q || seguindo ? { ...L.cercado, h: 2, nome: 'Cercado' } : { x: q.g.position.x, z: q.g.position.z, h: 1.2, nome: 'Cabra' }; ui.objetivo(pastoreio.objetivo, seguindo ? pastoreio.mansa : q && !q.mansa ? `${n} de 3: fique atrás dela, com calma` : `${n} de 3 no cercado`, m[1]); }
 async function entrou() {
   som.conta(); premiar('memoria', 1); const n = 3 - soltas().length; if (n < 3) { ui.aviso(`${pastoreio.entrou} ${n} de 3.`, 2600); return guiarCabra(); }
-  while (!ctl.ativo) await espera(200); camp.pastorear(false); controle(false); camp.apontar(null); J.alvo = null; ui.objetivo(''); camp.fechar(); som.bater(); render.shadowMap.needsUpdate = true; const C = L.cercado; await voar(noChao(C.x + 4.4, C.z + 3.4, 2.1), noChao(C.x, C.z, .5), 1.3); ui.aviso(pastoreio.pronto); await ui.falar('Ancião', pastoreio.depois, true); guardarCarta('cao'); await ui.descoberta('Quem veio primeiro?', [['cao', cartas4.cao]]); await voltarAoJogo(); entrar('conta1'); await linhaDoOlhar(); controle(true);
+  while (!ctl.ativo) await espera(200); camp.pastorear(false); controle(false); camp.apontar(null); J.alvo = null; ui.objetivo(''); camp.fechar(); som.bater(); render.shadowMap.needsUpdate = true; const C = L.cercado; await voar(noChao(C.x + 4.4, C.z + 3.4, 2.1), noChao(C.x, C.z, .5), 1.3); ui.aviso(pastoreio.pronto, 3600, true); await espera(J.suave ? 900 : 1500); await ui.falar('Ancião', pastoreio.depois, true); guardarCarta('cao'); await ui.descoberta('Quem veio primeiro?', [['cao', cartas4.cao]]); await voltarAoJogo(); entrar('conta1'); await linhaDoOlhar(); controle(true);
 }
 
 // ---------- etapa 2: ganhos, custos e ritmos
@@ -128,7 +136,7 @@ async function ouvir(n) {
   if (J.ouvidos.length < PESSOAS.length) { salvar(); guiarConversa(); await linhaDoOlhar(900); } else { entrar('mundo'); ui.aviso('Vocês ouviram todos. Voltem ao ancião.', 4000); await linhaDoOlhar(900); } controle(true);
 }
 async function verMundo() {
-  await mostrarGanhos(J.ouvidos); await dizer(falas4.mundo); await verRitmos(); await dizer(falas4.mundoDepois); const antes = J.memoria; await desafio(perguntasRitmo, 2, 2, 0); guardarCarta('sambaqui'); await ui.descoberta('Mais de um jeito de ficar', [['sambaqui', cartas4.sambaqui]]); await concluir(2, 'lugares', [['Pessoas ouvidas', 5], ['Memória', J.memoria - antes]]);
+  await pesarGanhos(J); salvar(); await dizer(falas4.mundo); await verRitmos(); await dizer(falas4.mundoDepois); const antes = J.memoria; await desafio(perguntasRitmo, 2, 2, 0); guardarCarta('sambaqui'); await ui.descoberta('Mais de um jeito de ficar', [['sambaqui', cartas4.sambaqui]]); await concluir(2, 'lugares', [['Pessoas ouvidas', 5], ['Memória', J.memoria - antes]]);
   soltarLente(); await escuro(['Uma noite se passou.'], () => aHora(.62)); await aproximar(); enquadrar('fala'); await dizer(falas4.lugares); await afastar(); entrar('lugares'); await linhaDoOlhar(); controle(true);
 }
 
@@ -150,18 +158,51 @@ async function escolher() {
 const pintar = (c, t) => pintura(c, J.simbolo || SIMBOLO, t, { margem: .2 });
 function erguerTudo() { if (!conferir(J.terra, J.pecas = J.pecas.length === 8 ? J.pecas : doModelo(J.terra)).every(x => x.ok)) J.pecas = doModelo(J.terra); J.material ||= J.terra === 'varzea' ? 'barro' : 'pedra'; camp.erguer(J.terra, J.pecas, J.material, pintar); irParaVila(); }
 function irParaVila() { camp.mudarParaVila(); M.fogo = { ...camp.praca }; const p = camp.praca, a = camp.anciao.position; porJog(p.x + 1.1, p.z + 1.5, a.x, a.z); if (!mundo.obstaculos.every(o => o.r === 0 || Math.hypot(o.x - jog.x, o.z - jog.z) > o.r + .3)) porJog(p.x - .5, p.z + 1.75, a.x, a.z); camp.cao.position.set(p.x + .4, altura(p.x + .4, p.z + 2.4), p.z + 2.4); render.shadowMap.needsUpdate = true; }
-const doAlto = t => { const A = AREAS[t], x = A.x0 + 14, z = A.z0 - 18, y = altura(x, z), k = largo() ? 1 : 1.7; return [ponto(x + 13 * k, y + 18 * k, z), ponto(x - 1, y, z)]; };
+const doAlto = (t, k = largo() ? 1 : 1.7) => { const A = AREAS[t], x = A.x0 + 14, z = A.z0 - 18, y = altura(x, z); return [ponto(x + 13 * k, y + 18 * k, z), ponto(x - 1, y, z)]; };
 async function desenhar() {
   enquadrar('fala'); if (!J.pecas.length) { await dizer(falas4.planta); J.simbolos = await fazerLegenda(J.terra, J.simbolos); await acharNorte(J.terra); salvar(); } await montarPlanta(J, salvar); await dizer(falas4.material); J.material = await escolherMaterial(J.terra); salvar();
   // o desenho vira lugar, peça por peça, visto de cima como na planta
   soltarLente(); ui.objetivo(''); J.alvo = null; const [de, foco] = doAlto(J.terra); camp.erguer(J.terra, J.pecas, J.material, pintar); await escuro([], () => { fixarCamera(de, foco); lente.ay = .1; aHora(.95); }); for (const p of camp.partes) { som.bater(); setTimeout(som.bater, 260); await animar(J.suave ? .2 : p.t === 'roca' ? 1.1 : .75, p.erguer); render.shadowMap.needsUpdate = true; await espera(120); }
-  som.tambores(); irParaVila(); await espera(500); await ui.falar('Ancião', falas4.pronta, true); lente.ay = 0; await voltarAoJogo(2.2); J.justifica = await ui.escrever(montagem.justificar, montagem.nota, 150, { botao: 'Pôr na planta', min: 10, modelo: montagem.modelo }); J.planta = await comporPlanta(J).catch(e => { console.error(e); return null; }); premiar('codigo', 2); await mostrarPlanta(J); guardarCarta('visto'); await ui.descoberta('A primeira planta do mundo?', [['visto', cartas4.visto]]); entrar('conta4'); await aproximar(); return conversarSobrePlanta();
+  som.tambores(); irParaVila(); await espera(500); await ui.falar('Ancião', falas4.pronta, true); lente.ay = 0; await voltarAoJogo(2.2); J.justifica = await ui.escrever(montagem.justificar, montagem.nota, 150, { botao: 'Pôr na planta', min: 10, modelo: montagem.modelo }); J.planta = await comporPlanta(J).catch(e => { console.error(e); return null; }); premiar('codigo', 2); await mostrarPlanta(J); guardarCarta('visto'); await ui.descoberta('A primeira planta do mundo?', [['visto', cartas4.visto]]); await aproximar(); enquadrar('fala'); await dizer(falas4.prova); await afastar(); J.prova = 0; entrar('prova'); return abrirPlanta();
 }
-const maisPerto = () => { const a = J.pecas.find(p => p.t === 'agua'); return Math.min(...J.pecas.filter(p => p.t === 'casa').map(p => quadrados(p, a))); };
+// a planta posta à prova: a dupla lê a pista, acha o quadrado na planta e vai até lá, sem luz e sem seta
+const folga = (x, z) => Math.min(...mundo.obstaculos.filter(o => o.r > 0 && !camp.todos.some(g => g.userData.ob === o)).map(o => Math.hypot(o.x - x, o.z - z) - o.r)) - .32;
+const escondidas = () => J.escondidas ||= esconderijos(J.terra, J.pecas, folga), achado = () => prova.coisas[J.prova], origem = q => q.de === 'agua' ? camp.fonte : camp.praca;
+function guiarProva() {
+  const q = J.achando, t = prova.objetivo.replace('{coisa}', achado().nome); if (!q) return ui.objetivo(t, prova.semPista, m[4]);
+  const o = origem(q), onde = ondeEstao(jog, o), d = Math.hypot(q.x - jog.x, q.z - jog.z); ui.objetivo(t, onde ? `${prova.nomes[q.de === 'agua' ? 'agua' : 'praca'][1]}: ${onde}` : `Vocês estão n${prova.nomes[q.de === 'agua' ? 'agua' : 'praca'][2]}`, m[4]);
+  if (d < 4.5 && !J.pertoDela) { J.pertoDela = true; ui.aviso(prova.perto, 3200); } if (performance.now() - J.desde > 75000 && !J.iluminada && d > 4) { J.iluminada = true; camp.apontar(q, .6); ui.aviso(prova.ajuda, 4200); }
+}
+async function abrirPlanta() {
+  if (!/prova/.test(J.etapa) || J.lendo) return; J.lendo = true; controle(false); const i = J.prova, q = escondidas()[i];
+  if (J.achando) await consultar(J, i, q, jog); else { await lerPista(J, i, q, jog); camp.esconder(i, q.x, q.z); render.shadowMap.needsUpdate = true; J.achando = q; J.desde = performance.now(); J.pertoDela = J.iluminada = false; }
+  J.lendo = false; guiarProva(); controle(true);
+}
+acao({ r: 2.3, prior: true, texto: prova.acao, ativa: () => J.etapa === 'prova' && !!J.achando, fazer: pegar }, () => J.achando?.x ?? 999, () => J.achando?.z ?? 999);
+async function pegar() {
+  const q = J.achando, i = J.prova; controle(false); camp.apontar(null); await olharPara(q.x, altura(q.x, q.z) + .1, q.z, 500); som.colher(); await espera(350); camp.esconder(null); render.shadowMap.needsUpdate = true; J.achando = null; J.prova++; premiar('codigo', 1);
+  if (J.prova < 3) { salvar(); ui.objetivo(''); ui.aviso(`${J.prova} de 3. ${prova.achou[i]}`, 3400, true); await espera(J.suave ? 1500 : 2300); return abrirPlanta(); }
+  bussola(null); J.contas.push(2); som.conta(); entrar('conta4'); ui.aviso(`${prova.achou[i]} ${prova.fim}`, 5200); await linhaDoOlhar(); controle(true);
+}
 async function conversarSobrePlanta() {
-  enquadrar('fala'); await dizer(falas4.conta4); const antes = J.codigo, n = maisPerto(), r = passosReais(n), s = t => t.replaceAll('{n}', n).replaceAll('{r}', r).replaceAll('{q}', n === 1 ? '1 quadrado' : `${n} quadrados`); await aproximar('pergunta');
-  await insistir({ pergunta: s(distancia.pergunta), opcoes: [`${n} ${n === 1 ? 'passo' : 'passos'}`, s(distancia.certo), `${n + 5} passos`], certa: 1, dica: distancia.dica, explicacao: s(distancia.explicacao) }, { sobre: 'O ancião pergunta: Inclusão Digital', conta: 2 }); await desafio(perguntasPlanta, 1, 1, 2); await concluir(4, 'impactos', [['Peças na planta', 8], ['Código', J.codigo - antes + 2]], ['moradia']);
-  soltarLente(); await escuro(['Dez anos se passaram.'], () => { camp.passarOsAnos(); aHora(.7); render.shadowMap.needsUpdate = true; }); await aproximar(); enquadrar('fala'); await dizer(falas4.impactos); await afastar(); entrar('impactos'); await linhaDoOlhar(); controle(true);
+  enquadrar('fala'); await dizer(falas4.conta4); const antes = J.codigo, falta = Math.max(1, 2 - J.contas.filter(c => c === 2).length); await desafio(perguntasPlanta, falta, falta, 2); await concluir(4, 'impactos', [['Peças na planta', 8], ['Coisas achadas', 3], ['Código', J.codigo - antes + 5]], ['moradia']);
+  soltarLente(); await verDezAnos(); await escuro([], () => { aHora(.7); J.camera = 'jogador'; }); await aproximar(); enquadrar('fala'); await dizer(falas4.impactos); await afastar(); entrar('impactos'); await linhaDoOlhar(); controle(true);
+}
+// dez anos vistos do alto: a câmera não sai do lugar, e a paisagem muda aos poucos
+const TRES = ['mata', 'solo', 'agua'], marcas4 = () => TRES.map(k => camp.marcas[k]), prova4 = new T.PerspectiveCamera();
+// afasta a câmera só o bastante para as três mudanças e a aldeia caberem na imagem
+function verTudo(aspecto, abertura, teto = .84) {
+  const L = [...marcas4(), ...camp.partes].map(o => noChao(o.x, o.z)), meio = f => (Math.min(...L.map(f)) + Math.max(...L.map(f))) / 2, x = meio(p => p.x), z = meio(p => p.z), y = altura(x, z), foco = ponto(x - 1, y, z); prova4.fov = abertura; prova4.aspect = aspecto; prova4.updateProjectionMatrix(); let de;
+  for (let k = .8; k < 4; k += .06) { de = ponto(x + 13 * k, y + 18 * k, z); prova4.position.copy(de); prova4.lookAt(foco); prova4.updateMatrixWorld(); if (L.every(p => { const v = p.clone().project(prova4); return Math.abs(v.x) < .88 && v.y > -.86 && v.y < teto; })) break; } return [de, foco];
+}
+const fotoDoAlto = () => { const [de, foco] = verTudo(1.6, 50); cam.position.copy(de); cam.rotation.set(0, 0, 0); cam.lookAt(foco); return fotografar(960, 600, 50, [...marcas4(), ...camp.caminhos].map(o => noChao(o.x, o.z, .3))); };
+async function verDezAnos() {
+  let passos = [], antes = null, depois = null; J.alvo = null; ui.objetivo(''); await escuro([], () => { passos = camp.passarOsAnos(true); aHora(.95); antes = fotoDoAlto(); fixarCamera(...verTudo(innerWidth / innerHeight, lente.base, largo() ? .5 : .68)); }); som.estrela();
+  const c = el('div'), n = el('b'), t = el('p'), Q = dezAnos; let ano = 0, frase = -1, feitos = 0; c.id = 'passa'; t.setAttribute('role', 'status'); c.append(n, t); document.body.append(c);
+  await animar(J.suave ? 11 : 14, q => {
+    const a = Math.max(1, Math.ceil(q * 10)), i = Q.anos.reduce((p, [x], j) => a >= x ? j : p, 0); if (a !== ano) { ano = a; n.textContent = `${Q.ano} ${a}`; } if (i !== frase) { frase = i; t.textContent = Q.anos[i][1]; som.estrela(); }
+    if (!J.suave) mundo.definirHora(J.hora = J.horaAlvo = 1 - .7 * Math.max(0, Math.sin(q * Math.PI * 10 - 1.57)) ** 4); if (feitos < passos.length && q >= (feitos + 1) * .185) { passos[feitos++](); som.bater(); render.shadowMap.needsUpdate = true; }
+  }); while (feitos < passos.length) passos[feitos++](); aHora(.95); som.tambores(); await espera(J.suave ? 500 : 1300); c.remove(); await clarao(() => { depois = fotoDoAlto(); }); J.erradas = await acharMudancas({ antes: antes.imagem, depois: depois.imagem, onde: Object.fromEntries(TRES.map((k, i) => [k, depois.onde[i]])), caminhos: depois.onde.slice(3) }); premiar('territorio', 1);
 }
 
 // ---------- etapa 5: a paisagem muda
@@ -169,10 +210,17 @@ function guiarMarca() { const k = proximaMarca(); if (!k) return; const o = camp
 async function lerMarca(k) {
   const q = impactos[k], o = camp.marcas[k], p = camp.praca; controle(false); camp.apontar(null); lado(true); const d = Math.hypot(o.x - p.x, o.z - p.z) || 1, ux = (p.x - o.x) / d, uz = (p.z - o.z) / d; await voar(noChao(o.x + ux * 4.4 - uz * 1.6, o.z + uz * 4.4 + ux * 1.6, 2.7), noChao(o.x, o.z, .2), 1.2); lado(false); lente.ay = .06; await ui.falar('O que se vê', [q.ver]); lente.ay = 0; lado(true);
   await insistir(q, { sobre: `Marca ${Object.keys(J.combinados).length + 1} de 3: ${q.nome}`, conta: k === MARCAS.at(-1) ? 1 : null, certo: 'O que está por trás', errado: 'A marca conta outra coisa.' }); const i = await ui.escolher(q.cuidado, q.opcoesCuidado.map(x => x[0]), { sobre: `Como cuidar: ${q.nome.toLowerCase()}` }); ui.fecharPainel(); lado(false); lente.ay = .06; camp.cuidar(k, i); render.shadowMap.needsUpdate = true; som.estrela(); await espera(500); await ui.falar('O que o povo combinou', [q.opcoesCuidado[i][1]]); lente.ay = 0; J.combinados[k] = i; premiar('territorio', 1); await voltarAoJogo();
-  if (proximaMarca()) { salvar(); guiarMarca(); await linhaDoOlhar(); } else { entrar('hoje'); ui.aviso('Três marcas, três combinados. Volte ao ancião.', 4200); await linhaDoOlhar(); } controle(true);
+  if (proximaMarca()) { salvar(); guiarMarca(); await linhaDoOlhar(); } else { entrar('hoje'); ui.aviso(viajantes.chegaram, 4600); await linhaDoOlhar(); } controle(true);
 }
+// um povo que viaja passa pela comunidade: a dupla ouve os dois viajantes antes da última pergunta
+function chegarViajantes() {
+  if (camp.viajantes) return; const p = camp.praca, l = []; for (const d of [3.1, 3.6, 2.7, 4.2]) for (let i = 0; i < 18; i++) { const g = i * .349, x = p.x + Math.sin(g) * d, z = p.z + Math.cos(g) * d, f = Math.min(folga(x, z), ...camp.todos.map(g => Math.hypot(g.position.x - x, g.position.z - z) - .8)); l.push([Math.min(.7, f) - Math.abs(d - 3.1) * .2, x, z]); }
+  l.sort((a, b) => b[0] - a[0]); const [, x, z] = l[0], [, u, v] = l.find(([, a, b]) => { const d = Math.hypot(a - x, b - z); return d > .95 && d < 1.9; }) || l[1];
+  camp.viajantes = camp.chamarViajantes([[x, z], [u, v]]); J.ouviu = []; camp.viajantes.forEach(g => { const n = g.userData.nome; acao({ r: 2.6, prior: () => J.etapa === 'hoje' && !J.ouviu.includes(n), texto: viajantes.acao, ativa: () => /hoje|fim/.test(J.etapa), fazer: async () => { controle(false); await olharPessoa(g); await ui.falar(n, viajantes.falas[n]); if (!J.ouviu.includes(n)) J.ouviu.push(n); if (J.etapa === 'hoje') { guiarHoje(); await linhaDoOlhar(700); } controle(true); } }, () => g.position.x, () => g.position.z); }); render.shadowMap.needsUpdate = true;
+}
+function guiarHoje() { const g = camp.viajantes.find(g => !J.ouviu.includes(g.userData.nome)); if (!g) { J.alvo = ancora(); return ui.objetivo('Fale com o ancião', 'É o último passo da jornada', m[5]); } J.alvo = { x: g.position.x, z: g.position.z, h: 1.9, nome: g.userData.nome }; ui.objetivo(viajantes.objetivo, `${J.ouviu.length} de 2 pessoas`, m[5]); }
 async function verHoje() {
-  enquadrar('fala'); await dizer(falas4.hoje); if (!J.selos.includes('ambiente')) J.selos.push('ambiente'); salvar(); await mostrarCombinados(J); guardarCarta('terrapreta'); await ui.descoberta('Uma marca que faz bem', [['terrapreta', cartas4.terrapreta]]);
+  enquadrar('fala'); await dizer(falas4.hoje); if (J.pesa && balanca.pesar.lembra[J.pesa.c]) await dizer([balanca.pesar.lembra[J.pesa.c]]); if (!J.selos.includes('ambiente')) J.selos.push('ambiente'); salvar(); await mostrarCombinados(J); guardarCarta('terrapreta'); await ui.descoberta('Uma marca que faz bem', [['terrapreta', cartas4.terrapreta]]);
   const d = perguntaFinal4; await dizer(d.antes); await aproximar('pergunta'); await insistir(d, { sobre: 'A última pergunta do ancião', conta: 3 }); enquadrar('fala'); await dizer(nomear(falas4.fim)); await afastar(); som.tambores(); entrar('fim'); await escuro(['Fim da Jornada 4: Sedentarismo.', 'Ficar é uma escolha. Cuidar do lugar também.'], () => aHora(HORA.fim)); painelFinal();
 }
 function painelFinal() {
@@ -184,9 +232,9 @@ function painelFinal() {
 }
 
 // ---------- a cada quadro
-M.aoQuadro = (dt, t) => { if (!ctl.ativo || Math.floor(t * 2) === Math.floor((t - dt) * 2)) return; if (J.etapa === 'cabras') guiarCabra(); if (J.etapa === 'ouvir') guiarConversa(); };
+M.aoQuadro = (dt, t) => { if (J.etapa === 'prova') girarBussola(jog.yaw); if (!ctl.ativo || Math.floor(t * 2) === Math.floor((t - dt) * 2)) return; if (J.etapa === 'cabras') guiarCabra(); if (J.etapa === 'ouvir') guiarConversa(); if (J.etapa === 'prova') guiarProva(); };
 M.aoAbrirDiario = async () => { controle(false); await diario4(J); controle(true); };
 M.aoTocarObjetivo = async () => { controle(false); if (J.etapa === 'fim') return painelFinal(); await ui.caminho(passo(), 'O caminho da Jornada 4', `Agora: ${$('#obj-t').textContent}.`, 'Voltar ao jogo'); controle(true); };
 
 clima(.78); definirFogo(true); telaInicial({ n: 4, salvo: lerSalvo(), inicio: 'Ver o vale', retomar, comecar }); iniciarLaco();
-window.jogo = { J, jog, ctl, camp, render, mundo, LUGARES, PISTAS, VISTA, cam, lente, altura, fixarCamera, aHora, clima, erguerTudo, irParaVila, doAlto, noMundo, comporPlanta, nivel: fixarNivel };   // para testes
+window.jogo = { J, jog, ctl, camp, render, mundo, LUGARES, PISTAS, VISTA, cam, lente, altura, fixarCamera, aHora, clima, erguerTudo, irParaVila, doAlto, noMundo, comporPlanta, folga, esconderijos, espantarPassaros, nivel: fixarNivel };   // para testes

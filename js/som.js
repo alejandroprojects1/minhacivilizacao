@@ -25,6 +25,7 @@ export const som = {
   pincel: () => sopro(1900 + Math.random() * 500, .07, .1), estrela: () => { const f = [784, 880, 988, 1175][Math.floor(Math.random() * 4)]; nota(f, 1.4, .045, { ataque: .05 }); nota(f * 1.5, 1.6, .02, { ataque: .1, em: .1 }); },
   voz: () => { const f = 96 + Math.random() * 38; nota(f, .13, .05, { tipo: 'triangle', ate: f * (.86 + Math.random() * .3), ataque: .02 }); sopro(420 + Math.random() * 380, .1, .035); },
   conta: () => { sopro(3400, .05, .2); [659, 988].forEach((f, i) => nota(f, .3, .09, { tipo: 'triangle', em: i * .1 })); },
+  asas: () => { for (let i = 0; i < 5; i++) sopro(900 + i * 160, .06, .2 - i * .03, 'bandpass', i * .055); nota(2300, .12, .03, { ate: 1500, em: .04 }); }, pio: () => { nota(2500, .07, .03, { ate: 3100 }); nota(2700, .08, .026, { ate: 2100, em: .11 }); },
   bater: () => tambor(170 + Math.random() * 60, .3, 0),
   batida: i => tambor([82, 104, 131, 165, 208][i], .75, 0)   // cinco tambores, do mais grave ao mais agudo
 };

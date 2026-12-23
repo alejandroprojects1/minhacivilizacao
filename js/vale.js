@@ -180,6 +180,7 @@ export function criarVale(cena, mundo) {
 
   // ---------- a comunidade, no lugar escolhido e como a dupla desenhou
   const partes = []; let campos = [], tocos = null, beira = null, casasM = [];
+  let achado = null;
   const camp = {
     todos, gente: todos, anciao, fogueira, grupoFogo: fogo, farol, covas, roca, bravo, cabras, cao, partes, quem, mudar, nascente: { x: N.x, z: N.z, y: yN, olho, ondas }, brilho: 1, vento: 1, humor: null, fala: false, naVila: false, terra: null,
     apontar(o, k = 1) { farol.userData.apontar(o, k); },
@@ -214,13 +215,22 @@ export function criarVale(cena, mundo) {
       mudar(anciao, x + .15, z - 1.85, [x, z]); mudar(quem('Mulher do grupo'), x + 1.95, z - .35, [x, z]); mudar(quem('Mãe'), ...perto(H[0], 2.35), [x, z]); mudar(quem('Caçador'), ...perto(H[1], 2.4), [x, z]); mudar(quem('Menino'), ...perto(c, 2.5), [c.x, c.z]); mudar(quem('Menina'), ...perto(a, 1.7), [x, z]); mudar(quem('Jovem'), ...perto(R0, 2.5), [R0.x, R0.z]);
       const b = rocha(P(x + .1, z - 1.98, .16), [.44, .3, .36], '#a08a78', 12), banco = malha([b, couroNoChao(P(x + .11, z - 1.94, .47), .24, '#8a5630', 3)]); vila.add(banco); zona = c; raioZ = .95; cabras.forEach(q => { q.dentro = true; const k = q.i * 2.1; q.g.position.set(...P(c.x + Math.sin(k) * .8, c.z + Math.cos(k) * .8)); q.tx = q.g.position.x; q.tz = q.g.position.z; q.troca = q.i; }); nevoa.forEach(s => s.visible = false);
     },
+    // as três coisas que o ancião escondeu, para pôr a planta à prova: aparece uma de cada vez
+    esconder(i, x, z) {
+      achado?.removeFromParent(); achado = null; if (i === null) return; const y = altura(x, z), D = [couroNoChao(P(x, z, .035), .46, '#8a5630', i + 2)];
+      if (i === 0) { D.push(haste([x - .27, y + .09, z - .1], [x + .27, y + .1, z + .12], .042, .034, '#efe2c6', 10)); for (let k = 0; k < 5; k++) D.push(bola([x - .15 + k * .085, y + .133 + k * .0015, z - .055 + k * .035], .013, '#3a241a', [1, .5, 1], 0)); D.push(haste([x - .19, y + .09, z - .07], [x - .165, y + .091, z - .06], .049, .049, '#c4581f', 10, { tex: 'fios' })); }
+      if (i === 1) D.push(rocha([x, y + .1, z], [.36, .13, .24], '#a5988a', 8), bola([x + .03, y + .25, z], .085, '#7f7266', [1.9, .55, .8], 1, { tex: 'rocha' }));
+      if (i === 2) D.push(...cesto([x, y + .02, z], .2, ['#d9b24f', '#e2c163', '#c99f3f', '#d9b24f', '#e2c163', '#c99f3f']));
+      achado = malha(D); cena.add(achado); mundo.capinar(x, z, 1.1);
+    },
     // dez anos depois: tocos, roça cansada, beira pisada e caminhos
-    passarOsAnos() {
-      depois.clear(); depois.visible = true; const terra = camp.terra, idx = AREAS[terra].arvores.slice(terra === 'varzea' ? 2 : 0, terra === 'varzea' ? 5 : 3), cort = idx.map(i => mundo.cortar(i)), D = [], cx = cort.reduce((s, c) => s + c.x, 0) / 3, cz = cort.reduce((s, c) => s + c.z, 0) / 3;
-      cort.forEach(({ x, z, s }, i) => { const y = altura(x, z); D.push(peca(new T.CylinderGeometry(.3 * s, .42 * s, .5, 14, 2), '#86664a', { p: [x, y + .2, z], ...O2('casca') }), peca(new T.CircleGeometry(.295 * s, 16).rotateX(-Math.PI / 2 + .08), '#e0b981', { p: [x, y + .455, z], liso: true }), peca(new T.CircleGeometry(.14 * s, 14).rotateX(-Math.PI / 2 + .08), '#c4965c', { p: [x, y + .462, z], liso: true })); for (let k = 0; k < 7; k++) { const a = k * 1.9 + i, d = .6 + (k % 3) * .3; D.push(peca(new T.TetrahedronGeometry(.08, 0), ['#e0b981', '#c9a06a'][k % 2], { p: P(x + Math.cos(a) * d, z + Math.sin(a) * d, .03), s: [1.6, .3, .8], r: [0, a, 0] })); } mundo.capinar(x, z, 1.7); solido('vila', x, z, .4); });
-      for (let i = 0; i < 6; i++) { const n = i < 3 ? 0 : i < 5 ? 1 : 2, k = i - [0, 3, 5][n]; D.push(haste(P(cx + 1.5 + k * .3 + n * .15, cz - .9, .14 + n * .25), P(cx + 1.6 + k * .3 + n * .15, cz + .9, .14 + n * .25), .15, .14, ['#8b7663', '#9b8470', '#7d6a58'][i % 3], 9)); } solido('vila', cx + 1.9, cz, .8); depois.add(malha(D));
-      const Pq = camp.praca, a = camp.fonte, F = campos[0]; partes.filter(p => p.t !== 'praca').forEach(p => { const d = Math.hypot(p.x - Pq.x, p.z - Pq.z), ux = (p.x - Pq.x) / d, uz = (p.z - Pq.z) / d, q = d - 1.7; if (q < 2) return; depois.add(faixa([[Pq.x + ux * 1.6, Pq.z + uz * 1.6], [Pq.x + ux * d * .5 - uz * .5, Pq.z + uz * d * .5 + ux * .5], [Pq.x + ux * q, Pq.z + uz * q]], .95, '#c79a68', .85)); }); depois.add(faixa([[Pq.x + 1, Pq.z], [(Pq.x + cx) / 2, (Pq.z + cz) / 2 + .8], [cx + .6, cz]], .85, '#c79a68', .8));
-      F.t.crescer(.52); F.t.cor(CANSADO); F.t.m.count = 22; F.s.material.color.setRGB(1.75, 1.7, 1.6);
+    // com "devagar", nada muda ainda: devolve cinco passos, para a dupla ver o tempo passar
+    passarOsAnos(devagar = false) {
+      depois.clear(); depois.visible = true; const terra = camp.terra, idx = AREAS[terra].arvores.slice(terra === 'varzea' ? 2 : 0, terra === 'varzea' ? 5 : 3), cort = idx.map(i => mundo.cortar(i, !devagar)), D = [], tocosM = [], cx = cort.reduce((s, c) => s + c.x, 0) / 3, cz = cort.reduce((s, c) => s + c.z, 0) / 3;
+      cort.forEach(({ x, z, s }, i) => { const y = altura(x, z), D = []; D.push(peca(new T.CylinderGeometry(.3 * s, .42 * s, .5, 14, 2), '#86664a', { p: [x, y + .2, z], ...O2('casca') }), peca(new T.CircleGeometry(.295 * s, 16).rotateX(-Math.PI / 2 + .08), '#e0b981', { p: [x, y + .455, z], liso: true }), peca(new T.CircleGeometry(.14 * s, 14).rotateX(-Math.PI / 2 + .08), '#c4965c', { p: [x, y + .462, z], liso: true })); for (let k = 0; k < 7; k++) { const a = k * 1.9 + i, d = .6 + (k % 3) * .3; D.push(peca(new T.TetrahedronGeometry(.08, 0), ['#e0b981', '#c9a06a'][k % 2], { p: P(x + Math.cos(a) * d, z + Math.sin(a) * d, .03), s: [1.6, .3, .8], r: [0, a, 0] })); } mundo.capinar(x, z, 1.7); solido('vila', x, z, .4); const mt = malha(D); tocosM.push(mt); depois.add(mt); });
+      for (let i = 0; i < 6; i++) { const n = i < 3 ? 0 : i < 5 ? 1 : 2, k = i - [0, 3, 5][n]; D.push(haste(P(cx + 1.5 + k * .3 + n * .15, cz - .9, .14 + n * .25), P(cx + 1.6 + k * .3 + n * .15, cz + .9, .14 + n * .25), .15, .14, ['#8b7663', '#9b8470', '#7d6a58'][i % 3], 9)); } solido('vila', cx + 1.9, cz, .8); const lenha = malha(D), trilhas = []; depois.add(lenha);
+      const Pq = camp.praca, a = camp.fonte, F = campos[0], trilha = (m, x, z) => { trilhas.push(m); depois.add(m); for (const k of [.3, .5, .7, .9]) camp.caminhos.push({ x: Pq.x + (x - Pq.x) * k, z: Pq.z + (z - Pq.z) * k }); }; camp.caminhos = []; partes.filter(p => p.t !== 'praca').forEach(p => { const d = Math.hypot(p.x - Pq.x, p.z - Pq.z), ux = (p.x - Pq.x) / d, uz = (p.z - Pq.z) / d, q = d - 1.7; if (q < 2) return; trilha(faixa([[Pq.x + ux * 1.6, Pq.z + uz * 1.6], [Pq.x + ux * d * .5 - uz * .5, Pq.z + uz * d * .5 + ux * .5], [Pq.x + ux * q, Pq.z + uz * q]], .95, '#c79a68', .85), p.x, p.z); }); trilha(faixa([[Pq.x + 1, Pq.z], [(Pq.x + cx) / 2, (Pq.z + cz) / 2 + .8], [cx + .6, cz]], .85, '#c79a68', .8), cx, cz);
+      const cansar = k => { F.t.crescer(1 - .48 * k); F.t.cor(OURO.clone().lerp(CANSADO, k)); F.t.m.count = Math.round(F.t.total + (22 - F.t.total) * k); F.s.material.color.setRGB(1 + .75 * k, 1 + .7 * k, 1 + .6 * k); }; if (!devagar) cansar(1);
       // beira pisada e a mancha de barro na água
       const mx = a.x + a.ax * 1.7, mz = a.z + a.az * 1.7, lama = tapete(mx, mz, 2.1, new T.MeshLambertMaterial({ map: mancha('255,255,255', .5), color: '#7a5233', transparent: true, opacity: .92, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 }), .045); depois.add(lama); const tx = terra === 'varzea' ? a.x - 1.5 : N.x, tz = terra === 'varzea' ? a.z - 6 : N.z, turva = new T.Mesh(new T.CircleGeometry(1, 30).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ map: mancha('255,255,255', .35), color: '#a87a4c', transparent: true, opacity: .8, depthWrite: false })); turva.scale.set(terra === 'varzea' ? 6.5 : 1.55, 1, terra === 'varzea' ? 3.4 : 1.55); turva.position.set(tx, terra === 'varzea' ? NIVEL_AGUA + .16 : yN + .05, tz); turva.renderOrder = 3; depois.add(turva);
       // o que nasce depois de cada cuidado
@@ -230,7 +240,13 @@ export function criarVale(cena, mundo) {
       tocos = { x: cx - .6, z: cz + .3 }; beira = { x: a.x + a.ax * .7, z: a.z + a.az * .7 };
       camp.marcas = { mata: { ...tocos, h: 1.4 }, solo: { x: F.x, z: F.z, h: 1.3 }, agua: { ...beira, h: 1.3 } };
       camp.cuidar = (id, k) => { if (id === 'mata') (k ? rebrota : mudas).visible = true; if (id === 'solo') { F.s.material.color.set('#c9a78a'); F.t.cor(OURO); if (k) { F.t.m.count = F.t.total; F.t.crescer(1); } else { F.t.m.visible = false; folhas.m.visible = true; } } if (id === 'agua') { juncos.m.visible = true; turva.visible = false; lama.material.opacity = .4; } };
-      return camp.marcas;
+      if (!devagar) return camp.marcas;
+      [...tocosM, ...trilhas, lenha, lama, turva].forEach(m => { m.visible = false; }); const cair = i => { mundo.cortar(idx[i]); tocosM[i].visible = true; };
+      return [() => { cair(0); trilhas.forEach((m, i) => { m.visible = i % 2 === 0; }); }, () => { cansar(.4); trilhas.forEach(m => { m.visible = true; }); }, () => { cair(1); lenha.visible = lama.visible = true; }, () => { cansar(.75); turva.visible = true; }, () => { cair(2); cansar(1); }];
+    },
+    // quem segue viagem passa pela comunidade, com a bagagem nas costas
+    chamarViajantes(lugares) {
+      return lugares.map(([x, z], i) => { const m = add(['Viajante', 'Jovem viajante'][i], x, z, [camp.praca.x, camp.praca.z], [{ pose: 'em pe', tom: 1, roupa: '#8a5a3a', cabelo: 'coque', pintura: 'faces', brinco: '#f3ead8' }, { pose: 'em pe', tom: 3, roupa: '#7a4a2c', cabelo: 'curto', pintura: 'testa' }][i]), t = malha([bola([0, 1.24, -.27], .2, ['#9c6a3e', '#b98452'][i], [1.15, 1.25, .8], 1, { tex: 'couro' }), haste([-.3, 1.42, -.24], [.3, 1.42, -.24], .05, .05, '#c9a878', 8, { tex: 'fios' }), ...[-1, 1].map(l => haste([l * .1, 1.36, -.14], [l * .13, 1.1, .1], .014, .014, '#5b3018', 5))]); m.add(t); return m; });
     },
     atualizar(dt, t, jog, atento, cam) {
       fogueira.atualizar(dt, t, { position: { x: cam.position.x - fx, y: cam.position.y - fy, z: cam.position.z - fz } }, this.brilho); farol.userData.pulsar(t); animarGente(this.gente.filter(g => g.visible), dt, t, jog, atento, cam, this);

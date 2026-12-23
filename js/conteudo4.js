@@ -29,7 +29,8 @@ export const falas4 = {
     'Veja aquele trigo. Ninguém plantou. Ele nasceu onde, no ano passado, deixamos cair os grãos.',
     'E se, desta vez, a gente semear de propósito? Leve estes grãos até a terra que limpamos.'
   ],
-  crescer: ['Vieram as chuvas. Alguém precisou ficar por perto, para tirar o mato e espantar os pássaros.', 'E o trigo cresceu, ficou alto e amadureceu. É hora de colher.', 'Nas pedras de luz, eu vejo também as colheitas que ainda vão vir. Venha ver comigo.'],
+  crescer: ['Vieram as chuvas. Alguém precisou ficar por perto, para tirar o mato.', 'O trigo está quase maduro. Os pássaros também já perceberam. Ajude a vigiar a roça!'],
+  colher: ['O trigo ficou alto e amadureceu. É hora de colher.', 'Nas pedras de luz, eu vejo também as colheitas que ainda vão vir. Venha ver comigo.'],
   cabras: ['O que você viu levou mais de mil anos. Nenhum de nós verá o fim. Mas o começo é agora.', 'Com os animais é parecido. Há três cabras por perto. Uma é mansa: segue as pessoas. As outras têm medo.', 'Leve as três até o cercado. Chegue por trás, com calma. O cão vai com você.'],
   conta1: ['As espigas que seguram os grãos. As cabras que ficam por perto. Você percebeu o que há de parecido?'],
   ouvir: ['Faz um ano que não mudamos o acampamento de lugar. Nem todos pensam a mesma coisa sobre isso.', 'Converse com cinco pessoas do grupo. Depois de ouvir cada uma, decida: é um ganho, um custo ou os dois?'],
@@ -41,14 +42,16 @@ export const falas4 = {
   planta: ['Uma casa se ergue em poucos dias. Uma comunidade precisa de um desenho.', 'Vamos fazer a planta: o lugar visto de cima, como um pássaro vê.'],
   material: ['A planta está pronta. Agora, olhe em volta: do que vão ser feitas as casas?'],
   pronta: ['O desenho virou lugar. Cada coisa está onde vocês marcaram.'],
-  conta4: ['Quem não estava aqui também vai entender esta planta? É isso que eu quero saber.'],
-  impactos: ['Dez anos se passaram. Nasceram crianças que nunca dormiram em outro lugar.', 'A paisagem também mudou. A luz mostra três marcas. Diante de cada uma, pergunte por que ela está ali.'],
+  prova: ['Quem não estava aqui também vai entender esta planta? Vamos pôr à prova.', 'Escondi três coisas pela comunidade. Desta vez, não há luz nem seta. Só a planta.'],
+  conta4: ['Você achou as três coisas, e eu não apontei o caminho. A planta falou por mim.'],
+  impactos: ['Você viu o que mudou em dez anos. Mas ver ainda não é entender.', 'A luz mostra as três marcas. Diante de cada uma, pergunte: quem a fez, e por quê?'],
   hoje: ['Você leu as três marcas. Em todas elas, há uma escolha do nosso povo.', 'É assim em toda paisagem. Um dia, alguém vai olhar para uma cidade e perguntar: quem fez isto, e por quê?'],
   fim: ['Guarde isso, {povo}: ficar foi a nossa escolha, não a única escolha possível.', 'Já somos muitos. Há celeiro para cuidar, água para dividir e crianças para ensinar.', 'Quem decide? Quem produz? Quem ensina? Amanhã, vamos conversar sobre isso.'],
   dicas: {
     semear: 'A terra limpa fica à direita, onde está a luz. São quatro covas.',
     cabras: 'Fique atrás da cabra e ande com calma: ela foge para o lado contrário. A mansa vem sozinha.',
     ouvir: 'Converse com quem está perto da fogueira. A seta mostra quem ainda falta.',
+    prova: 'Abra a planta. Ela diz tudo: a legenda, a seta do norte e a escala.',
     lugares: 'A várzea fica à esquerda, para o lado do rio. A encosta fica à direita, no morro.',
     impactos: 'Siga a luz. São três marcas: nas árvores, na roça e na água.',
     fim: 'Esta jornada terminou. Descanse. Amanhã, vamos falar de quem decide, quem produz e quem ensina.'
@@ -75,6 +78,11 @@ export const cao = 'O rabo dele abana. Os cães foram os primeiros animais a viv
 
 // ---------- etapa 1: semear, escolher espigas e reunir as cabras
 export const plantio = { objetivo: 'Semeie as quatro covas', acao: 'Semear', aviso: ['Uma cova. Os grãos ficam cobertos, longe dos pássaros.', 'Duas covas.', 'Três covas. Falta uma.'], pronto: 'A terra está semeada. Agora, é esperar.' };
+// entre a semeadura e a colheita, os pássaros descem para comer os grãos
+export const vigiar = {
+  titulo: 'Pássaros espantados', toque: 'Toquem em cada pássaro para espantar.', tecla: 'Cliquem em cada pássaro, ou apertem E.', foi: ['Esse já foi!', 'Lá se vai mais um.', 'Continuem de olho na roça.'], comeu: 'Esse comeu e foi embora. Ainda há muito trigo.',
+  todos: 'Nenhum pássaro encheu o papo hoje!', alguns: 'Os pássaros levaram um pouco. Ainda sobra muito trigo.', porque: 'Foi assim por muitos dias. Quem planta precisa vigiar, e quem vigia não pode ir longe.'
+};
 export const espigas = {
   titulo: 'A colheita', pedir: 'Toquem nas espigas para colher. Encham o cesto.', olhar: 'Olhem bem: há espigas fechadas e espigas que já se abrem.', conta: 'seguram os grãos', cesto: 'No cesto', semear: 'Semear estes grãos', continuar: 'Continuar', caiu: 'Ao toque, os grãos caíram no chão. Assim é o trigo selvagem.', ficou: 'Os grãos ficaram presos. Esta vai para o cesto.',
   rodadas: [
@@ -100,6 +108,15 @@ export const balanca = {
     { quem: 'Mulher do grupo', curto: 'Casa para os mais velhos', diz: 'Minha mãe já não aguenta andar por três vales. Aqui, ela descansa e ensina as crianças.', certa: 0, dica: 'Para quem a caminhada era mais difícil?', explicacao: 'Ficar ajuda idosos, bebês e pessoas doentes. E dá tempo para ensinar e aprender.' },
     { quem: 'Jovem', curto: 'Mais gente', diz: 'Nasceram sete crianças neste ano. São mais braços na roça e mais bocas para comer!', certa: 2, dica: 'Leiam a frase inteira: ela tem dois lados.', explicacao: 'Com moradia fixa, a população cresce. Há mais gente para ajudar, e é preciso produzir mais comida.' }
   ]
+};
+// depois de ouvir as cinco pessoas, a dupla põe um ganho e um custo na balança
+balanca.pesar = {
+  titulo: 'Vale a pena ficar?', ganho: 'Qual ganho pesa mais?', custo: 'Qual custo preocupa mais?', conta: 'E agora: o que pesa mais?', opcoes: ['Os ganhos', 'Os custos', 'Os dois, por igual'],
+  fim: ['Para vocês, ficar vale a pena, mesmo com {custo}.', 'Para vocês, ficar tem um preço alto: {custo}.', 'Para vocês, {ganho} e {custo} se equilibram.'],
+  mesmo: ['Para vocês, ter mais gente ajuda mais do que atrapalha.', 'Para vocês, ter mais gente atrapalha mais do que ajuda.', 'Para vocês, ter mais gente ajuda e atrapalha na mesma medida.'], depois: 'Cada povo fez essa conta do seu jeito. Por isso, uns ficaram e outros seguiram.', botao: 'Continuar',
+  diario: ['O ganho que pesa mais', 'O custo que mais preocupa'],
+  // anos depois, o ancião lembra o custo escolhido
+  lembra: { 'Caçador': 'Você me disse que o trabalho era o que mais preocupava. Terra cansada dá ainda mais trabalho a quem planta.', 'Menino': 'Você me disse que as doenças eram o que mais preocupava. Água barrenta também adoece. Cuidar da beira é cuidar da saúde.', 'Jovem': 'Você me disse que ter mais gente era o que mais preocupava. Mais gente pede mais casas e mais lenha. Por isso, a mata diminuiu.' }
 };
 // lugares em que as pessoas começaram a plantar, cada um a seu tempo; anos: há quantos mil anos, em número aproximado
 export const ritmos = {
@@ -173,13 +190,29 @@ export const materiais = { pergunta: 'Do que vão ser feitas as casas?', sobre: 
     varzea: { barro: ['Boa escolha', 'A várzea tem barro e capim de sobra. Misturados e secos ao sol, eles viram parede.'], pedra: ['Dá certo, com esforço', 'Na várzea há poucas pedras: será preciso trazê-las do morro. As paredes vão durar muito.'], couro: ['Boa para quem parte', 'A tenda de couro é leve e serve bem a quem viaja. Para ficar, escolham algo que aguente anos de chuva.'] },
     encosta: { barro: ['Dá certo, com esforço', 'Na encosta há pouco barro: será preciso trazê-lo da beira do rio. As casas vão ser frescas.'], pedra: ['Boa escolha', 'O morro oferece pedras à vontade. Empilhadas, elas viram paredes fortes.'], couro: ['Boa para quem parte', 'A tenda de couro é leve e serve bem a quem viaja. Para ficar, escolham algo que aguente anos de vento.'] }
   } };
-export const distancia = { pergunta: 'Na planta, a moradia mais perto da água está a {q} dela. Quantos passos são?', certo: '{r} passos', dica: 'A escala diz: 1 quadrado vale 5 passos.', explicacao: 'São {n} vezes 5: {r} passos. A escala liga o desenho ao tamanho real.' };
+// a planta posta à prova: em cada pista, uma parte da planta resolve. {n} quadrados, {r} passos
+export const prova = {
+  titulo: 'A planta à prova', pedir: 'Toquem no quadrado certo.', ir: 'Ir até lá', abrir: 'Planta', objetivo: 'Procure {coisa}', semPista: 'Abra a planta e leia a pista', acao: 'Pegar', perto: 'Está perto! Olhem para o chão.', ajuda: 'Uma luz para ajudar: é ali.',
+  aqui: 'A seta escura mostra onde vocês estão. Faltam {falta}.', chegaram: 'Vocês já estão no quadrado certo. Olhem para o chão.', achou: ['A legenda funcionou: a flauta está aqui!', 'A direção estava certa: aqui está a pedra de moer!', 'A escala funcionou: aqui está o cesto!'], fim: 'As três coisas foram achadas. Volte ao ancião.',
+  coisas: [{ nome: 'a flauta de osso', Nome: 'A flauta de osso' }, { nome: 'a pedra de moer', Nome: 'A pedra de moer' }, { nome: 'o cesto de sementes', Nome: 'O cesto de sementes' }],
+  nomes: { praca: ['da área coletiva', 'Da área coletiva', 'a área coletiva'], agua: ['do ponto de água', 'Do ponto de água', 'o ponto de água'], curral: ['do cercado das cabras', 'Do cercado das cabras', 'o cercado das cabras'] },
+  pistas: [
+    { ideia: 'Leiam a legenda', pista: '{Coisa} está junto do cercado das cabras.', dica: ['Procurem na legenda: que símbolo é o do cercado?', 'O símbolo do cercado está na legenda, em último lugar.', 'O quadrado que pisca é o do cercado.'], certo: 'Isso! A legenda conta o que cada símbolo quer dizer.' },
+    { ideia: 'Usem a seta do norte', pista: '{Coisa} está a {n} quadrados {de}, para o {dir}.', dica: ['Achem {ponto} e contem {n} quadrados para o {dir}.', 'A seta mostra o norte. Nesta planta, o {dir} fica {lado}.', 'O quadrado que pisca está {n} quadrados para o {dir}.'], certo: 'Isso! Nesta planta, o {dir} fica {lado}. A seta do norte diz para onde ir.' },
+    { ideia: 'Usem a escala', pista: '{Coisa} está a {r} passos {de}, para o {dir}.', dica: ['A escala diz: 1 quadrado vale 5 passos. Quantos quadrados dão {r} passos?', 'São {n} quadrados. Contem a partir {de}, para o {dir}.', 'O quadrado que pisca está a {n} quadrados: {r} passos.'], certo: 'Isso! São {n} quadrados de 5 passos. A escala liga o desenho ao tamanho real.' }
+  ]
+};
 export const perguntasPlanta = [
   { pergunta: 'Uma visitante abre a planta e não sabe o que são os desenhos. Onde ela descobre?', opcoes: ['Na legenda', 'Na seta do norte', 'Na cor do papel'], certa: 0, dica: 'Que parte explica o que cada símbolo quer dizer?', explicacao: 'A legenda explica os símbolos. Sem ela, só entende a planta quem a desenhou.' },
   { pergunta: 'Qual é a diferença entre uma planta e uma foto do chão?', opcoes: ['Nenhuma: as duas são iguais', 'A planta mostra o lugar visto de cima, com símbolos e escala', 'A foto do chão sempre mostra tudo'], certa: 1, dica: 'De onde o pássaro olha?', explicacao: 'Quem desenha a planta escolhe o que mostrar e o que deixar de fora.' }
 ];
 
-// ---------- etapa 5: o que mudou na paisagem, por que mudou e como cuidar
+// ---------- etapa 5: dez anos vistos do alto, e o que mudou na paisagem, por que mudou e como cuidar
+export const dezAnos = {
+  ano: 'Ano', anos: [[1, 'A comunidade acaba de nascer.'], [3, 'As casas e as cercas pedem madeira. O fogo pede lenha.'], [5, 'Todo ano, o trigo nasce na mesma terra.'], [7, 'Todo dia, pessoas e cabras descem até a água.'], [9, 'Nasceram crianças que nunca dormiram em outro lugar.']],
+  titulo: 'O que mudou em dez anos?', guia: 'Comparem as duas imagens. Toquem no que mudou.', botoes: ['Ano 1', 'Ano 10'], conta: '{n} de 3 mudanças', fim: 'Vocês acharam as três. Agora falta saber por quê.', botao: 'Descobrir por quê', nada: 'Aqui quase nada mudou.', caminhos: 'Sim, abriram-se caminhos: são os passos de todo dia. Procurem outras três mudanças.', dicas: { mata: 'Comparem as árvores.', solo: 'Comparem as roças.', agua: 'Comparem a beira da água.' },
+  achou: { mata: 'Há menos árvores.', solo: 'Uma roça ficou falhada e clara.', agua: 'A água e a beira ficaram barrentas.' }
+};
 export const impactos = {
   mata: { alvo: 'as árvores cortadas', nome: 'Árvores cortadas', ver: 'Onde havia mata, há tocos. O chão ficou sem sombra.', pergunta: 'Por que a mata sumiu daqui?', opcoes: ['As árvores morreram de velhas, todas juntas', 'Quem fica usa madeira do mesmo lugar, ano após ano: casas, cercas, lenha', 'O vento levou as árvores'], certa: 1, dica: 'O que as pessoas queimam e constroem todos os dias?', explicacao: 'Antes, o grupo partia, e a mata se refazia. Agora, o corte não para, e ela não tem tempo de voltar.',
     cuidado: 'O que o povo vai combinar?', opcoesCuidado: [['Plantar mudas onde houve corte', 'As mudas levam anos para crescer. Quem planta hoje cuida de quem ainda vai nascer.'], ['Cortar só galhos e deixar o tronco brotar', 'Muitas árvores rebrotam quando o tronco fica vivo. É madeira hoje e amanhã.']] },
@@ -189,9 +222,14 @@ export const impactos = {
     cuidado: 'O que o povo vai combinar?', opcoesCuidado: [['Deixar as plantas da beira crescerem', 'As plantas da margem seguram a terra e filtram o que a chuva traz.'], ['Separar o lugar de beber do lugar de lavar', 'Quem bebe fica mais perto de onde a água vem. Quem lava fica mais abaixo.']] }
 };
 export const perguntaFinal4 = {
-  antes: ['Hoje passou por aqui um povo que nunca para. Trouxe histórias, sementes e conchas do mar.', 'Um menino riu deles porque não têm casa. Por isso, quero lhe fazer uma última pergunta.'],
+  antes: ['Os viajantes trouxeram histórias, sementes e conchas do mar.', 'Um menino riu deles porque não têm casa. Por isso, quero lhe fazer uma última pergunta.'],
   pergunta: 'O que dizer ao menino sobre o povo que viaja?', opcoes: ['Que ele está atrasado: ainda não aprendeu a ficar', 'Que um dia todos os povos vão viver como nós', 'Que ele fez outra escolha e tem saberes que nós não temos'], certa: 2,
   dica: 'Lembre-se de tudo o que nós sabíamos quando também andávamos.', explicacao: 'Não há um caminho único. Até hoje, há povos que ficam, povos que seguem e povos que fazem as duas coisas.'
+};
+// um povo que nunca para passa pela comunidade
+export const viajantes = {
+  chegaram: 'Chegaram viajantes à área coletiva. Vá conversar com eles.', objetivo: 'Converse com os viajantes', acao: 'Conversar',
+  falas: { 'Viajante': ['Nossa casa cabe nas costas. O que não cabe, a gente leva na cabeça.', 'Eu sei onde há água em cada mês do ano. E sei que planta cura e que planta faz mal.'], 'Jovem viajante': ['Já vi o mar, o deserto e a montanha. Estas conchas são para vocês.', 'Quando a caça some daqui, nós sabemos para onde ela foi.'] }
 };
 export const cartas4 = {
   espiga: { nome: 'A espiga que espera', texto: 'O trigo selvagem solta os grãos no chão. O domesticado segura até a colheita. Essa mudança levou mais de mil anos e aparece nos grãos achados em sítios antigos.' },

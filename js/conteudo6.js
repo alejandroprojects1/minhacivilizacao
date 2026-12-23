@@ -29,25 +29,24 @@ export const falas6 = {
     'Há cinco coisas esquisitas na aldeia. Vá ver uma por uma e pergunte: isto é daqui? É do nosso tempo?'
   ],
   intrusos: ['Quatro coisas foram embora, e uma ficou. Agora, cada uma precisa voltar para o seu tempo.'],
-  porques: ['Quem visita vai perguntar: por que vocês fizeram assim? “Porque sim” não é resposta.'],
-  acampamento: ['Reconhece este lugar? Foi aqui que passamos o nosso primeiro ano.', 'A visita precisa começar aqui e chegar à aldeia sem ninguém se perder.', 'Vamos traçar o caminho. Olhe bem o relevo: a linha reta nem sempre é a melhor.'],
-  tracado: ['Pronto: o caminho está no chão. Só há um jeito de saber se ele é bom.', 'Ande por ele até a aldeia. Encontro você lá.'],
-  chegou: ['Cheguei antes de você! E nem cansei.'],
+  porques: ['Uma história precisa ser coerente: cada coisa combina com o seu tempo e com as outras escolhas.', 'Quem visita vai perguntar: por que vocês fizeram assim? “Porque sim” não é resposta.'],
+  acampamento: ['Reconhece este lugar? Foi aqui que passamos o nosso primeiro ano. A visita vai começar aqui.', 'Trace o caminho até a aldeia. Olhe bem o relevo: a linha reta nem sempre é a melhor.'],
+  tracado: ['O caminho está no chão. Será que ele é bom? Ande por ele até a aldeia. Encontro você lá.'],
+  chegou: ['Viu por onde ele passa? Um caminho conta quem passou e o que foi preciso evitar. Muitas estradas de hoje seguem trilhas antigas.'],
   agua: { varzea: ['Agora, a água. O rio está perto, mas, na cheia, ela vem turva.', 'Debaixo do chão há água limpa. É só saber onde cavar.'], encosta: ['Agora, a água. A nascente é limpa, mas carregar potes toma a manhã inteira.', 'E se a água viesse sozinha até nós? É só achar a descida.'] },
   aguaPronta: { varzea: ['Água fresca, a poucos passos de casa!'], encosta: ['A água vem sozinha, dia e noite!'] },
-  canoa: ['O nosso caminho de terra acaba aqui. Mas olhe o rio: ele continua.', 'Muito antes de nós, o povo cruzou o mar em uma jangada, com troncos amarrados.', 'Desta vez, um tronco só basta. Vamos fazer uma canoa!'],
-  troncos: ['A chuva derrubou estas três árvores. Não é preciso cortar nenhuma.', 'Só uma delas serve. Olhe bem antes de escolher.'],
-  fogo: ['O topo já está reto. Aqui ninguém tem metal: quem ajuda a escavar é o fogo.', 'Ele queima só a parte de cima. Depois, a gente raspa o carvão e acende de novo.', 'Fique de olho na barra. No verde, é hora de raspar!'],
+  canoa: ['O nosso caminho de terra acaba aqui. Mas olhe o rio: ele continua.', 'O povo antigo cruzou o mar com troncos amarrados. Desta vez, um tronco só basta. Vamos fazer uma canoa!'],
+  troncos: ['A chuva derrubou estas três árvores. Só uma delas serve. Olhe bem antes de escolher.'],
+  fogo: ['Aqui ninguém tem metal: quem ajuda a escavar é o fogo. Ele queima a parte de cima, e a gente raspa o carvão.', 'Fique de olho na barra. No verde, é hora de raspar!'],
   navega: ['Ela flutua! E quem olhar de longe vai saber: aí vem o nosso povo.'],
-  guardar: ['Caminho, água e canoa. E a comida?', 'O guarda do celeiro quer mostrar uma coisa para você.'],
-  obra: ['Ouviu o trovão? As grandes chuvas estão chegando.', 'Água demais também é problema. Onde vamos segurá-la?'],
-  vigia: ['A água não entrou. Falta pensar em quem chega.', 'À noite, alguém precisa ficar de olho no caminho. De onde se vê melhor?'],
-  portal: ['Nenhum muro faria isso por nós. Comida guardada, gente atenta e acordos também protegem.', 'Falta a porta da aldeia.', 'Quem chega precisa saber: aqui começa a nossa aldeia. Vamos levantar um portal.'],
-  paradas: ['Que portal! Agora, as histórias.', 'O que você e sua dupla criaram vai ficar à vista de quem passa: são quatro paradas no caminho.'],
-  teste: ['Está tudo no lugar. Mas nós conhecemos o caminho de cor. E quem nunca veio aqui?', 'Chamei uma senhora do litoral. Ela vai andar do acampamento até a aldeia.', 'A regra é uma só: observe e não ajude. Se ela parar, o problema não é dela: é do lugar.'],
-  capa: ['Você viu? Os dois chegaram sem ajuda. O lugar já conta a nossa história sem nós.', 'Falta a capa do guia. É ela que faz alguém querer entrar.'],
-  hoje: ['O guia ficou pronto. Qualquer pessoa pode levar o nosso povo na mão.'],
-  fim: ['Este lugar está aberto. Quem vier de longe pode entrar.', 'Mas nada fica parado para sempre. O rio sobe, a chuva falha, gente nova chega.', 'Amanhã, vamos descobrir o que acontece quando tudo muda.'],
+  guardar: ['Caminho, água e canoa. E a comida? O guarda do celeiro quer mostrar uma coisa para você.'],
+  obra: ['Ouviu o trovão? Água demais também é problema. Onde vamos segurá-la?'],
+  vigia: ['A água não entrou. Mas, à noite, alguém precisa ficar de olho no caminho. De onde se vê melhor?'],
+  portal: ['Nenhum muro faria isso por nós. Comida guardada, gente atenta e acordos também protegem.', 'Quem chega precisa saber: aqui começa a nossa aldeia. Vamos levantar um portal.'],
+  paradas: ['Que portal! Agora, o que você e sua dupla criaram vai ficar à vista de quem passa: são quatro paradas no caminho.'],
+  teste: ['Está tudo no lugar. Mas e quem nunca veio aqui? Chamei uma senhora do litoral. Ela vai andar do acampamento até a aldeia.', 'A regra é uma só: observe e não ajude. Se ela parar, o problema não é dela: é do lugar.'],
+  capa: ['Os dois chegaram sem ajuda! O lugar já conta a nossa história sem nós. Falta só a capa do guia.'],
+  fim: ['Este lugar está aberto. Quem vier de longe pode entrar.', 'Mas nada fica parado: o rio sobe, a chuva falha, gente nova chega. Amanhã, vamos descobrir o que acontece quando tudo muda.'],
   dicas: {
     intrusos: 'Siga a luz. Diante de cada coisa, pergunte: ela é deste lugar? É deste tempo?',
     andar: 'O caminho está marcado no chão. Siga as pedras claras até a aldeia.',
@@ -82,7 +81,6 @@ export const intrusos = {
   roda: { nome: 'Rodas de carro', alvo: 'Madeira redonda', ver: 'Duas rodas de madeira, presas por um eixo.', certa: 1, anos: 5500, quando: 'há cerca de 5.500 anos', dica: 'Como os cestos chegam ao celeiro: em um carro ou nos braços?', explicacao: 'Parece simples, mas as rodas de carro só aparecem há cerca de 5.500 anos. Na nossa aldeia, a carga vai nos braços e nas costas.' }
 };
 export const linhaDoTempo = { titulo: 'Devolvam cada coisa ao seu tempo', guia: 'Toquem do mais antigo para o mais recente.', errou: 'Esta veio depois. Qual surgiu antes?', pronto: 'Olhem o tamanho do vazio: entre a nossa aldeia e a primeira roda passaram-se cerca de 2.500 anos.', aldeia: 'Nossa aldeia', hoje: 'Hoje' };
-export const perguntaTempo = { pergunta: 'Por que tirar a lâmpada da nossa aldeia?', opcoes: ['Porque ela é feia', 'Porque quem visita entenderia errado o nosso tempo', 'Porque vidro quebra com facilidade'], certa: 1, dica: 'Quem visita não viveu aqui. Só sabe o que o lugar mostra.', explicacao: 'Uma história precisa ser coerente: cada coisa combina com o seu tempo, com o seu lugar e com as outras escolhas.' };
 // a primeira resposta de cada escolha é a certa; o jogo embaralha
 export const porques = {
   titulo: 'Os porquês do povo', guia: 'Liguem cada escolha ao seu porquê.', outra: 'Este porquê explica outra escolha. Leiam de novo.', pronto: 'Agora, quem visita vai entender as escolhas do povo.', certo: 'Isso explica.', explica: ['A explicação mostra o que o lugar oferece e que perigo ele evita.', 'A forma da casa mostra o que o lugar oferece e o que o povo sabe fazer.', 'A explicação mostra como o povo resolve os seus problemas.'], erradas: ['Gostar não explica. O que esta escolha resolve?', 'Nem todos os povos fizeram assim. O que esta escolha resolve aqui?'],
@@ -113,7 +111,6 @@ export const traco = {
   },
   longe: 'O caminho ainda não chegou à entrada da aldeia.', medida: '{m} metros'
 };
-export const perguntaCaminho = { pergunta: 'O que decide por onde passa um bom caminho?', opcoes: ['A sorte de quem passou primeiro', 'O relevo: ele evita o brejo e a ladeira', 'A linha reta, que é sempre a melhor'], certa: 1, dica: 'O que fez vocês mudarem o traçado no mapa?', explicacao: 'Todo caminho conta uma história: quem passou, para onde ia e o que precisou evitar. Muitas estradas de hoje seguem trilhas antigas.' };
 export const poco = { titulo: 'Onde cavar o poço?', guia: 'Este é o terreno cortado, visto de lado. Toquem em um lugar para cavar.',
   lugares: [['Na beira do rio', 'A água apareceu logo. Mas, na cheia, o rio cobre o poço e suja tudo.'], ['Ao lado do curral', 'Há água, mas o esterco das cabras desce pela terra e suja o poço.'], ['Em chão firme, perto das casas', 'Água limpa! Aqui a cheia não chega, e a água está perto da superfície.'], ['No alto do morro', 'Cavaram, cavaram… e a terra continua seca. A água está funda demais.']], certa: 2, botao: 'Construir o poço', saber: 'Debaixo do chão, a água enche os espaços entre os grãos de terra. Ela se chama água subterrânea.' };
 export const canal = { titulo: 'O caminho da água', guia: 'Os números mostram a altura do terreno. Levem a água da nascente até o tanque: ela só desce.', sobe: 'De {a} para {b}? A água não sobe sozinha.', longe: 'Toquem em um quadrado vizinho da água.', sujo: 'Aqui ficam as cabras: a água chegaria suja às casas.', preso: 'A água parou: em volta, tudo é mais alto. Voltem um passo.', certo: 'A água chegou limpa ao tanque, sem ninguém carregar um pote.', voltar: 'Voltar um passo', botao: 'Construir o canal',
@@ -136,19 +133,15 @@ export const guardar = {
   objetivo: 'Vá até o celeiro', acao: 'Ouvir o guarda', intro: ['Três coisas estragam o grão: a chuva, a umidade do chão e os ratos.', 'Este celeiro enfrenta as três. Será que você descobre como?'],
   titulo: 'Três perigos, três respostas', pedir: 'O que protege o grão contra {p}? Toquem no celeiro.', perigos: { chuva: 'a chuva', umidade: 'a umidade do chão', ratos: 'os ratos' },
   partes: { telhado: 'Telhado inclinado', pes: 'Piso alto, com vão embaixo', porta: 'Porta alta e fechada' }, resposta: { chuva: 'telhado', umidade: 'pes', ratos: 'porta' },
-  certo: { chuva: 'A água escorre pela palha e cai longe da parede.', umidade: 'O ar passa por baixo, e o grão fica seco. O piso alto também atrapalha os ratos.', ratos: 'A porta fica longe do chão, e a escada sai à noite.' }, nao: 'Esta parte ajuda em outra coisa.', depois: ['Isso! Cada parte tem um motivo. É por isso que comemos o ano inteiro.', 'O céu está escuro. Vá falar com o ancião: vem uma chuva grande.'] };
+  certo: { chuva: 'A água escorre pela palha e cai longe da parede.', umidade: 'O ar passa por baixo, e o grão fica seco. O piso alto também atrapalha os ratos.', ratos: 'A porta fica longe do chão, e a escada sai à noite.' }, nao: 'Esta parte ajuda em outra coisa.', depois: ['Isso! Cada parte tem um motivo. Mas olhe o céu: vem uma chuva grande. Vá falar com o ancião.'] };
 export const obra = {
   varzea: { titulo: 'Onde erguer o dique?', texto: 'Um dique é um monte de terra que segura a água. Testem um lugar.', certa: 1, botao: 'Erguer o dique', nome: 'dique',
     lugares: [['Na beira do rio', 'O rio bateu com toda a força e rompeu o dique. E a roça ficou sem a lama fértil da cheia.'], ['Entre a parte que alaga e as casas', 'As casas ficaram secas. E a cheia ainda deixou lama fértil na parte baixa.'], ['Atrás das casas', 'A água chegou primeiro às casas. O dique ficou do lado errado.']],
-    chuva: ['O rio subiu a noite inteira…', '…e parou no dique. Ninguém precisou acordar as crianças.'] },
+    chuva: ['O rio subiu a noite inteira…', '…e parou no dique. Lidar com o rio não é vencer a água: é dar lugar a ela.'] },
   encosta: { titulo: 'Onde erguer as muretas?', texto: 'Na chuva forte, a água desce o morro e leva a terra. Muretas de pedra seguram as duas. Testem um lugar.', certa: 2, botao: 'Erguer as muretas', nome: 'mureta',
     lugares: [['Abaixo das casas', 'A água passou pelas casas antes de chegar às pedras.'], ['Morro abaixo, ao lado do sulco', 'A mureta virou um corredor: a água desceu ainda mais depressa.'], ['Acima das casas, atravessadas na descida', 'A água perdeu força e entrou na terra. O solo ficou no lugar.']],
-    chuva: ['A água desceu o morro com força…', '…e perdeu a pressa nas muretas. As casas estão secas.'] },
+    chuva: ['A água desceu o morro com força…', '…e perdeu a pressa nas muretas. No alto, as raízes da mata também seguraram a terra.'] },
   testar: 'Testar', outro: 'Escolher outro lugar'
-};
-export const perguntaObra = {
-  varzea: { pergunta: 'Por que não fechar o rio inteiro com o dique?', opcoes: ['Porque faltaria terra no mundo', 'Porque a cheia também traz lama fértil para a roça', 'Porque o rio ficaria triste'], certa: 1, dica: 'O que fica no chão da roça quando o rio baixa?', explicacao: 'A mesma cheia que ameaça as casas alimenta a roça. Lidar com o rio não é vencer a água: é dar lugar a ela.' },
-  encosta: { pergunta: 'Além das muretas, o que segura a terra do morro?', opcoes: ['O vento', 'As raízes das plantas e das árvores', 'O peso das casas'], certa: 1, dica: 'O que existia no morro antes de cortarmos as árvores?', explicacao: 'As raízes prendem o solo, e as folhas quebram a força da chuva. Cuidar da mata no alto protege quem mora embaixo.' }
 };
 export const vigia = { titulo: 'O posto de vigia', guia: 'À noite, o vigia enxerga até 20 metros, e as casas tapam a vista. Toquem no mapa: a parte clara é o que ele vê.', guia2: 'O que está tapando a vista? Testem outro lugar.', conta: 'Ele vê {n} de {t} pontos do caminho.', meta: 'É preciso ver pelo menos {n}.', ruim: { casa: 'Aqui já existe uma construção.', brejo: 'Aqui alaga. O posto afundaria.', caminho: 'Aqui passa o caminho. Ponham o posto ao lado.', arvore: 'Aqui há uma árvore ou uma pedra.' }, botao: 'Erguer o posto aqui', pronto: 'Daqui dá para ver quase todo o caminho.' };
 export const noite = {
@@ -159,9 +152,8 @@ export const noite = {
 
 // ---------- etapa 4: o portal, as paradas e os créditos
 export const portal = { titulo: 'O portal em 3D', guia: 'Todo objeto em 3D tem três medidas. Mudem uma de cada vez e olhem o portal.', eixos: { x: ['Largura', 'x'], y: ['Altura', 'y'], z: ['Profundidade', 'z'] }, menos: 'Diminuir', mais: 'Aumentar', testar: 'Testar o portal', usar: 'Escolher o material',
-  ruim: { x: ['Está estreito: duas pessoas com cestos não passam lado a lado.', 'Está largo demais: a viga entorta no meio.'], y: ['Está baixo: quem é alto bate a cabeça.', 'Está alto demais: ninguém alcança para amarrar a viga.'], z: ['Está fino: o vento derruba.', 'Está fundo demais: parece um túnel, e quem chega não vê a aldeia.'] }, certo: 'Passa gente com cestos, ninguém bate a cabeça, e o vento não derruba.',
+  ruim: { x: ['Está estreito: duas pessoas com cestos não passam lado a lado.', 'Está largo demais: a viga entorta no meio.'], y: ['Está baixo: quem é alto bate a cabeça.', 'Está alto demais: ninguém alcança para amarrar a viga.'], z: ['Está fino: o vento derruba.', 'Está fundo demais: parece um túnel, e quem chega não vê a aldeia.'] }, certo: 'Passa gente com cestos, ninguém bate a cabeça, e o vento não derruba. Para o computador, um modelo 3D é uma lista de medidas: mudou o número, mudou a forma.',
   material: { titulo: 'De que ele é feito?', nota: 'Escolha da dupla. No 3D, a imagem que cobre a forma se chama textura.', opcoes: { madeira: 'Madeira', pedra: 'Pedra', barro: 'Barro' }, botao: 'Usar este portal' } };
-export const pergunta3D = { pergunta: 'Para o computador, o que é este portal?', opcoes: ['Uma foto colada na tela', 'Uma lista de formas, com medidas, posição e cor', 'Um desenho feito à mão, folha por folha'], certa: 1, dica: 'O que mudou quando vocês tocaram no botão da altura?', explicacao: 'Um modelo 3D é feito de números. Mudou o número, mudou a forma. Por isso dá para girar, entrar e corrigir sem refazer tudo.' };
 export const paradas6 = {
   acampamento: { nome: 'O acampamento', semana: 'Jornada 2', texto: 'O começo: abrigos leves e fogo no centro.', longo: 'Vivíamos sem morada fixa, colhendo, pescando e mudando de lugar conforme a chuva e a seca.', autoria: 'Cena, foto e legendas' },
   mapa: { nome: 'A rota', semana: 'Jornada 3', texto: 'De onde viemos e por onde passamos.', longo: 'Cada parada do mapa conta por que chegamos, o que encontramos e por que partimos.', autoria: 'Rota e legendas' },
@@ -173,11 +165,6 @@ export const boasVindas = { titulo: 'O que a placa do portal vai dizer?', nota: 
 export const perguntaCredito = { pergunta: 'Qual crédito está completo?', opcoes: ['Mapa: internet', 'Mapa: achamos no celular', 'Contornos do mapa: Natural Earth, domínio público. Rota: feita pela dupla'], certa: 2, dica: 'Quem lê consegue achar a fonte? Dá para saber quem fez cada parte?', explicacao: 'Crédito diz quem fez, de onde veio e se pode usar. Estar na internet não quer dizer que é de todos.' };
 
 // ---------- etapa 5: o teste com a visitante
-// antes do teste, a dupla dá palpites; depois, compara com o que aconteceu. As chaves iguais às de "duvidas" são os acertos
-export const palpites = {
-  sobre: 'Um palpite antes do teste', titulo: 'Onde ela pode parar?', guia: 'Vocês conhecem o caminho. Ela, não. Marquem até três lugares.', cheio: 'São três palpites. Para mudar, toquem em um deles e tirem a marca.', botao: 'Fechar o palpite', lugares: { seta: 'Na partida', um: 'Na parada 1', letra: 'Na parada 2', rampa: 'Na entrada', tres: 'Na parada 3' },
-  fim: ['Nenhum palpite acertou o lugar. É por isso que se testa: quem conhece o caminho não vê o que falta.', 'Um palpite de vocês acertou. Os outros problemas, só o teste mostrou.', 'Dois palpites de vocês acertaram! O terceiro problema, só o teste mostrou.', 'Os três palpites acertaram! Vocês já olham o lugar com os olhos de quem chega.']
-};
 export const teste = {
   objetivo: 'Acompanhe a visitante', nota: 'Só observe: {n} de 3', acao: 'Descobrir por quê', parou: 'Por que ela parou?', perto: 'Chegue perto dela', aviso: 'Ela parou. Vá até ela.', certo: 'Boa observação.', errado: 'Observem de novo.',
   duvidas: {

@@ -16,8 +16,11 @@ export const pausarSom = p => { if (ctx) p ? ctx.suspend() : ctx.resume(); };
 const nota = (f, dur, vol, { tipo = 'sine', ate = f, em = 0, ataque = .01 } = {}) => { if (!ctx || !ligado) return; const t = ctx.currentTime + em, o = ctx.createOscillator(), g = ctx.createGain(); o.type = tipo; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, ate), t + dur); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + ataque); g.gain.exponentialRampToValueAtTime(.0001, t + dur); o.connect(g).connect(geral); o.start(t); o.stop(t + dur + .05); };
 const sopro = (f, dur, vol, tipo = 'bandpass', em = 0) => { if (!ctx || !ligado) return; const t = ctx.currentTime + em, s = ctx.createBufferSource(), fi = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = R; fi.type = tipo; fi.frequency.value = f; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur); s.connect(fi).connect(g).connect(geral); s.start(t, Math.random() * 2); s.stop(t + dur); };
 const tambor = (f, vol, em) => { nota(f, .45, vol, { ate: f * .5, em, ataque: .004 }); sopro(900, .05, vol * .4, 'lowpass', em); };
+// o chão muda o som dos passos: terra, areia, lama e neve
+let piso = 'terra'; export const definirPiso = p => { piso = p; };
+const PASSOS = { terra: () => sopro(700 + Math.random() * 500, .09, .1), areia: () => sopro(1500 + Math.random() * 400, .13, .07), lama: () => { sopro(360 + Math.random() * 120, .15, .2, 'lowpass'); sopro(1100, .07, .05, 'bandpass', .1); }, neve: () => { sopro(2300 + Math.random() * 500, .11, .16); sopro(1500 + Math.random() * 300, .13, .14, 'bandpass', .07); } };
 export const som = {
-  passo: () => sopro(700 + Math.random() * 500, .09, .1), escovar: () => sopro(2600 + Math.random() * 900, .12, .09), toque: () => nota(520, .09, .06, { tipo: 'triangle', ate: 640 }),
+  passo: () => PASSOS[piso](), escovar: () => sopro(2600 + Math.random() * 900, .12, .09), toque: () => nota(520, .09, .06, { tipo: 'triangle', ate: 640 }),
   colher: () => { sopro(1500, .16, .3); nota(392, .16, .1, { tipo: 'triangle', em: .06 }); nota(523, .22, .1, { tipo: 'triangle', em: .15 }); },
   erro: () => { nota(220, .22, .13, { tipo: 'triangle' }); nota(185, .32, .13, { tipo: 'triangle', em: .15 }); },
   acerto: () => [392, 494, 587, 784].forEach((f, i) => nota(f, .4, .12, { tipo: 'triangle', em: i * .09 })),

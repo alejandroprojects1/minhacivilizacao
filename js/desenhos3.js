@@ -35,3 +35,12 @@ export const OBJETOS = {
   contas: '<svg viewBox="0 0 60 50" aria-hidden="true"><path d="M8 10q22 44 44 0" fill="none" stroke="#8a5630" stroke-width="2"/>' + Array.from({ length: 9 }, (_, i) => { const k = (i + .5) / 9; return `<circle cx="${8 + 44 * k}" cy="${10 + 88 * k * (1 - k)}" r="4.200" fill="#f6ecd9" stroke="#c9a27a"/>`; }).join('') + '</svg>',
   lasca: '<svg viewBox="0 0 60 50" aria-hidden="true"><path d="M30 4q14 12 14 26-2 14-14 16-13-3-14-16 1-14 14-26z" fill="#8d8279"/><path d="M30 4l-6 20 8 6-4 15M32 30l11-3" fill="none" stroke="#c9bfb2" stroke-width="2"/></svg>'
 };
+// os símbolos dos quatro climas, no mapa e na legenda
+const TRACOS = {
+  seco: ['#c4521a', '<circle r="4.6" fill="#c4521a" stroke="none"/>' + Array.from({ length: 8 }, (_, i) => `<path d="M0-7v-3" transform="rotate(${i * 45})"/>`).join('')],
+  umido: ['#17695c', '<path d="M-5.500 1.500a3.400 3.400 0 0 1 .4-6.700 4.600 4.600 0 0 1 8.700-.6 3.700 3.700 0 0 1 1.400 7.300z" fill="#17695c"/><path d="M-4 5l-1.200 3.500M.5 5l-1.200 3.500M5 5l-1.200 3.500"/>'],
+  frio: ['#46608a', '<path d="M-9-3H2.500a2.800 2.800 0 1 0-2.600-3.700M-9 1H6a2.900 2.900 0 1 1-2.700 3.900M-9 5h6.500"/>'],
+  neve: ['#1f78a8', [0, 60, 120].map(a => `<path d="M0-9.500V9.500M-2.800-7.600L0-4.800 2.800-7.600M-2.800 7.600L0 4.800 2.800 7.600" transform="rotate(${a})"/>`).join('')]
+};
+export const simboloClima = (tipo, r = 14) => `<circle r="${r}" fill="#fdf1da" stroke="${TRACOS[tipo][0]}" stroke-width="2"/><g transform="scale(${r / 14})" fill="none" stroke="${TRACOS[tipo][0]}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${TRACOS[tipo][1]}</g>`;
+export const quadroClima = tipo => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-16 -16 32 32" width="40" height="40" aria-hidden="true">${simboloClima(tipo)}</svg>`;

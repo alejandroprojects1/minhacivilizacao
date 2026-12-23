@@ -1,6 +1,6 @@
 # Minha Civilização
 
-Jogo educativo em 3D, em primeira pessoa, para o 6º ano. Integra História, Geografia e Inclusão Digital. Cada jornada corresponde a uma semana do projeto e tem cinco etapas. São oito, da primeira fogueira até a Mostra das Civilizações.
+Jogo educativo em 3D, em primeira pessoa, para o 6º ano. Integra História, Geografia e Inclusão Digital. Cada jornada corresponde a uma semana do projeto e tem cinco etapas. São oito, da primeira fogueira até a Mostra das Civilizações. O progresso fica salvo no fim de cada etapa: dá para dividir uma jornada entre os três encontros da semana.
 
 **Jornada 1, Origem.** São três missões, uma por disciplina; o Olhar atento, em que uma luz guia a dupla por sete detalhes do lugar; e a noite do mito, que encerra a jornada. O ancião é o guardião do conhecimento: é ele quem faz as perguntas, dá pistas e entrega uma conta do colar a cada acerto. O produto final é a ficha de identidade do povo.
 
@@ -16,10 +16,10 @@ Os produtos finais são o acampamento virtual com legendas e o quadro das estaç
 
 **Jornada 3, Migrações.** Por que partir e por onde seguir?
 
-1. Por que partir: a dupla lê três sinais (a lagoa seca, os arbustos sem frutos, os abrigos novos) e decide quantas pessoas partem.
+1. Por que partir: a dupla lê três sinais (a lagoa seca, os arbustos sem frutos, os abrigos novos) e decide quantas pessoas partem. Quando ela responde, o lugar mostra o que lembra: a lagoa cheia, os arbustos carregados.
 2. Por onde seguir: acha os pontos cardeais pelo sol e pela sombra de uma vara, mede a rota com uma corda de nós (um nó vale 500 km) e compara as barreiras naturais de dois caminhos.
 3. O encontro e a travessia: aproxima-se de outro povo, troca objetos e saberes, define a relação entre os dois, monta uma jangada e cruza o mar.
-4. O mapa digital: escolhe pelo menos quatro paradas, usa os pontos cardeais para se orientar e explica por que o povo chegou, o que encontrou e por que partiu. Em pelo menos dois climas diferentes, a dupla entra na parada em 3D e resolve o que aquele clima pede:
+4. O mapa digital: escolhe pelo menos quatro paradas, usa os pontos cardeais para se orientar e explica por que o povo chegou, o que encontrou e por que partiu. O mapa mostra o Equador, os trópicos, o Círculo Polar e o calor do Sol em cada faixa. Com ele, a dupla dá um palpite sobre o clima antes de chegar. Em pelo menos dois climas diferentes, ela entra na parada em 3D, confere o palpite e resolve o que aquele clima pede:
    - **calor seco** (Arábia): sai ao amanhecer e anda de sombra em sombra até os lagos antigos;
    - **calor e chuva** (Índia, sudeste da Ásia): junta material e ergue um abrigo longe do chão molhado;
    - **frio com vento** (Europa, China, Beríngia): acha de onde vem o vento e escolhe o lugar e a porta do abrigo;
@@ -56,14 +56,14 @@ Os produtos finais são o dossiê da civilização e o infográfico, duas imagen
 2. Caminho, água e canoa: desenha no mapa o caminho do acampamento à aldeia, desviando do brejo, da ladeira e das pedras, e anda por ele. Traz água limpa: um poço na várzea ou um canal na encosta. Na beira do rio, faz uma canoa de um tronco só: escolhe o tronco, escava com fogo e raspador, equilibra a carga e pinta o símbolo do povo na proa.
 3. Guardar e proteger: levanta um celeiro contra a umidade e os ratos, ergue a obra que o terreno pede (um dique ou muretas), escolhe um posto de vigia e decide como receber quem chega à noite.
 4. Um só lugar: modela um portal em 3D com largura, altura e profundidade, reúne o acampamento, a rota, a planta e o dossiê em quatro paradas e dá crédito a autores e fontes.
-5. A visita: dá um palpite sobre onde uma visitante vai parar, observa o teste sem ajudar, descobre por que ela para e conserta a sinalização, o texto e o acesso. Na segunda visita, ela traz o filho, que não enxerga, e a dupla monta a descrição da planta para ele (texto alternativo). Por fim, escolhe a capa do guia.
+5. A visita: observa uma visitante andar sem ajuda, descobre por que ela para e conserta a sinalização, o texto e o acesso. Na segunda visita, ela traz o filho, que não enxerga, e a dupla monta a descrição da planta para ele (texto alternativo). Por fim, escolhe a capa do guia.
 
 O produto final é a civilização virtual: um modo visita, em que outra pessoa anda sozinha do acampamento à aldeia, e o guia do visitante, uma imagem que pode ser salva. Nas paradas, o botão Ouvir lê o texto e a descrição da imagem; ele só aparece quando o aparelho tem uma voz em português, e nenhum texto sai do aparelho. A jornada usa o que a dupla fez nas anteriores; o que faltar é completado com um modelo. As datas são aproximadas.
 
 **Jornada 7, Desafios.** O que acontece quando tudo muda?
 
 1. A carta: a dupla vira uma das seis cartas (seca, cheia, recém-chegados, doença, excedente, solo cansado) ou toca na carta que já foi sorteada na sala. A aldeia muda diante dela. Três sinais mostram o que é causa e o que é consequência, e a dupla junta as causas e diz quem foi mais afetado.
-2. O debate: cada pessoa defende uma saída, e a dupla pensa no risco de cada uma. Depois compara o que ajuda e o que custa, decide, combina um cuidado e escreve a justificativa. Nenhuma saída é a certa: vale a decisão bem justificada.
+2. O debate: a câmera vai até cada pessoa, que defende uma saída. Depois, a dupla descobre o que cada saída custa, compara, decide, combina um cuidado e escreve a justificativa. Nenhuma saída é a certa: vale a decisão bem justificada.
 3. A planta muda: a dupla marca o que o desafio atingiu, explica por que aqueles lugares sofreram mais, põe duas construções novas na planta e ajuda a erguê-las em mutirão: o trabalho avança quando a dupla bate no tambor junto com o povo.
 4. Vinte anos depois: os anos passam diante da câmera, e a dupla arrasta uma linha para comparar a mesma paisagem antes, durante e depois do desafio. Três marcas mostram uma mudança esperada, uma que ninguém esperava e algo que permaneceu. A dupla liga as causas, o desafio, a decisão, a mudança e a nova mudança.
 5. O Diário e a visita: escreve o que mudou, separa o que pode e o que não pode ser compartilhado, gera o código da civilização e vai de canoa até a de outra dupla. No rio, a dupla lê o desenho da água para achar a passagem entre as pedras escondidas.
@@ -150,7 +150,7 @@ python3 -m http.server 8000
 | `js/paineis3.js` | Corda de nós, trocas, mapa digital e diário da Jornada 3 |
 | `js/paineis4.js` | Colheita, ganhos e custos, balança, comparação, legenda, planta digital, o que mudou em dez anos e diário da Jornada 4 |
 | `js/paineis5.js` | Formas de decidir, pote, partilha, regras testadas em três casas, batidas, os dois lados de cada briga, dossiê, infográfico e diário da Jornada 5 |
-| `js/paineis6.js` | Linha do tempo, porquês, caminho, canal, celeiro, obra, vigia, portal, ordem das paradas, palpites, descrição da planta, capa, guia e diário da Jornada 6 |
+| `js/paineis6.js` | Linha do tempo, porquês, caminho, canal, celeiro, obra, vigia, portal, ordem das paradas, descrição da planta, capa, guia e diário da Jornada 6 |
 | `js/voz.js` | Leitura em voz alta, com a voz do próprio aparelho |
 | `js/paineis7.js` | Cartas, causas, saídas, planta depois do desafio, corrente do tempo, Diário, código e comentários da Jornada 7 |
 | `js/paineis8.js` | Linha do tempo, roteiro, ensaio, revisão, licença, autoavaliação, cartaz e diário da Jornada 8 |

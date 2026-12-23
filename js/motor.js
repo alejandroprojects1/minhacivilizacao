@@ -107,6 +107,8 @@ export const controle = v => { ctl.definir(v); $('#hud').classList.toggle('parad
 // ---------- pontos, cartas e telas de passagem
 export const premiar = (recurso, n) => { J[recurso] += n; ui.pontos({ [recurso]: J[recurso] }); };
 export const guardarCarta = (...ids) => ids.forEach(i => { if (!J.album.includes(i)) J.album.push(i); });
+// carta que não para o jogo: vai para o Diário, e a dupla lê no fim da etapa
+export const achados = [], criarAchar = cartas => id => { if (!J.album.includes(id)) { guardarCarta(id); achados.push([id, cartas[id]]); } }, conta = d => { J.contas.push(d); som.conta(); };
 
 export async function escuro(textos, meio) {
   const pr = $('#preto'), pt = $('#preto p'); pr.classList.remove('lento'); pr.classList.add('on'); await espera(900); await meio?.();

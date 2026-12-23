@@ -85,6 +85,8 @@ export function criarCosta(cena, mundo) {
   praia.add(malha(Q)); porAbrigo(praia, 'praia', C.x + 1.4, C.z + 4.1, -2.6, .85);
   // fumaça vista de longe; some quando o fogo se apaga
   const fumo = Array.from({ length: 9 }, (_, i) => { const s = new T.Sprite(new T.SpriteMaterial({ map: mancha('235,225,215', .1), color: '#e9dfd6', transparent: true, opacity: 0, depthWrite: false })); s.userData.f = i / 9; s.renderOrder = 4; praia.add(s); return s; }); let quantoFumo = 1;
+  // a fogueira do Povo da Costa acende quando a dupla entrega a brasa
+  const chamas = ['#ff7a24', '#ffa53c', '#ffdf8c', '#ff8a35'].map((c, i) => { const s = new T.Sprite(new T.SpriteMaterial({ map: mancha('255,255,255'), color: c, transparent: true, opacity: 0, depthWrite: false, blending: T.AdditiveBlending })); s.renderOrder = 5; s.visible = false; praia.add(s); return s; }); let costaAcesa = false, chama = 0;
 
   // ---------- troncos na praia e a jangada
   const troncos = L.troncos.map(([x, z, a], i) => { const m = malha([peca(tubo([[-1.7, .2, 0], [-.5, .24, .05], [.6, .22, -.03], [1.7, .2, .03]], [.19, .23, .22, .17], 11, 14), ['#8b7663', '#9b8470'][i % 2], O2('casca')), haste([.5, .3, 0], [.95, .72, .2], .05, .02, '#8b7663', 6)]); m.position.set(...P(x, z)); m.rotation.y = a; m.visible = false; cena.add(m); return { x, z, m, vivo: false }; });
@@ -105,7 +107,7 @@ export function criarCosta(cena, mundo) {
   const camp = {
     todos, gente: [...povo, ...costa], povo, costa, anciao, fogueira, farol, letras, troncos, jangada, sombrear, brilho: 1, humor: null, fala: false, doOutroLado: false,
     apontar(o, k = 1) { farol.userData.apontar(o, k); },
-    fumaca(v) { quantoFumo = v; },
+    fumaca(v) { quantoFumo = v; }, acenderCosta(v) { costaAcesa = v; },
     mostrarTroncos(v) { troncos.forEach(t => { t.vivo = v; t.m.visible = v; }); },
     // o grupo que partiu, já do outro lado do mar; os vizinhos ficam na costa de antes
     atravessar() {
@@ -127,6 +129,7 @@ export function criarCosta(cena, mundo) {
     atualizar(dt, t, jog, atento, cam) {
       fogueira.atualizar(dt, t, cam, this.brilho); farol.userData.pulsar(t); animarGente(this.gente.filter(g => g.visible), dt, t, jog, atento, cam, this); if (aqui.visible) sombrear();
       if (praia.visible) fumo.forEach(s => { const f = (s.userData.f + t * .055) % 1; s.position.set(C.x + .5 + f * f * 3.4 + .3 * Math.sin(t * .5 + f * 5), altura(C.x, C.z) + .3 + f * 7.5, C.z + .5); s.scale.setScalar(.5 + f * 2.6); s.material.opacity = quantoFumo * .34 * Math.sin(f * 3.14); s.visible = quantoFumo > 0; });
+      if (praia.visible && (costaAcesa || chama > 0)) { chama = Math.max(0, Math.min(1, chama + (costaAcesa ? dt : -dt) * .8)); chamas.forEach((s, i) => { const h = i < 3 ? .7 - i * .12 + .09 * Math.sin(t * (8 + i) + i * 2) : 1; s.visible = chama > 0; s.position.set(C.x + .5 + (i < 3 ? .06 * Math.sin(t * (3 + i)) : 0), altura(C.x + .5, C.z + .5) + (i < 3 ? .2 + h * .42 : .35), C.z + .5); s.scale.set(i < 3 ? .8 - i * .16 : 3.4, i < 3 ? h * 1.7 : 2.2, 1); s.material.opacity = chama * (i < 3 ? .85 : .3); }); }
       if (cam.position.z < -10) espuma.forEach((m, i) => { const k = 1 + .1 * Math.sin(t * 1.6 + i); m.scale.set(k, 1, k); m.material.opacity = .78 + .16 * Math.sin(t * 1.6 + i + 1); });
     }
   };

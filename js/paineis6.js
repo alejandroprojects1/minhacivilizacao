@@ -4,7 +4,7 @@ import { ui } from './interface.js';
 import { CARTAS as ANTES, comporInfografico, nossoGoverno, normasDoPovo } from './paineis5.js';
 import { comporPlanta, nossoLugar } from './paineis4.js';
 import { comporMapa } from './paineis3.js';
-import { cartas6, intrusos, linhaDoTempo, TEMPO_DA_ALDEIA, traco, poco, canal, guardar, obra, vigia, portal, paradas6, ordemParadas, creditos, guia, porques, palpites, descrever, capas, canoa6 } from './conteudo6.js';
+import { cartas6, intrusos, linhaDoTempo, TEMPO_DA_ALDEIA, traco, poco, canal, guardar, obra, vigia, portal, paradas6, ordemParadas, creditos, guia, porques, descrever, capas, canoa6 } from './conteudo6.js';
 import { TINTAS } from './canoa.js';
 import { paradas } from './conteudo3.js';
 import { botaoOuvir, calar } from './voz.js';
@@ -129,12 +129,6 @@ export const ligarPorques = J => new Promise(fim => ui.livre(c => {
   }); escolher(0); c.classList.add('com-porques'); c.append(el('h2', P.titulo), av, E, R);
 }, true));
 
-// ---------- etapa 5: os palpites da dupla antes do teste
-export const darPalpites = () => new Promise(fim => ui.livre(c => {
-  const P = palpites, g = el('div', null, 'trilha-p'), av = status(el('p', P.guia, 'guia')), b = el('button', P.botao, 'cheio'), sel = new Set(); b.disabled = true;
-  Object.entries(P.lugares).forEach(([k, n]) => { const x = el('button'); x.append(el('i', '?'), el('span', n)); x.dataset.k = k; x.setAttribute('aria-pressed', false); x.onclick = () => { if (!sel.has(k) && sel.size === 3) { som.erro(); return guiar(av, P.cheio, 'tente'); } sel.has(k) ? sel.delete(k) : sel.add(k); som.toque(); x.setAttribute('aria-pressed', sel.has(k)); guiar(av, P.guia); b.disabled = !sel.size; }; g.append(x); });
-  b.onclick = () => { som.acerto(); ui.fecharPainel(); fim([...sel]); }; c.append(el('p', P.sobre, 'nota'), el('h2', P.titulo), av, g, b);
-}));
 // ---------- as imagens contadas com palavras
 const doLado = (de, ate) => { const x = de.c - ate.c, y = de.l - ate.l, h = x > 0 ? 'leste' : 'oeste', v = y > 0 ? 'sul' : 'norte'; return Math.abs(x) > 2.4 * Math.abs(y) ? 'a ' + h : Math.abs(y) > 2.4 * Math.abs(x) ? 'ao ' + v : 'a ' + { nortele: 'nordeste', norteoe: 'noroeste', sulle: 'sudeste', suloe: 'sudoeste' }[v + h.slice(0, 2)]; }, meio = l => ({ c: l.reduce((n, p) => n + p.c, 0) / l.length, l: l.reduce((n, p) => n + p.l, 0) / l.length });
 export function frasesDaPlanta(J) {
@@ -167,7 +161,6 @@ export const ordenarParadas = imagens => new Promise(fim => ui.livre(c => {
 // ler uma parada: imagem, texto curto e autoria
 export const lerParada = (id, n, imagem, botao, extra = '', autoria = 'dupla do povo', descricao = '') => new Promise(fim => ui.livre(c => { const q = paradas6[id], d = el('div', null, 'foto'), t = el('div', null, 'mapa-t'), i = el('img'), b = el('button', botao, 'cheio'); i.src = fonte(imagem); i.alt = descricao || `${q.nome}. ${q.texto}`; d.append(i); fechar(b, () => { calar(); fim(); }); const o = botaoOuvir([`Parada ${n}: ${q.nome}.`, q.texto, q.longo, descricao && `Na imagem: ${descricao}`].filter(Boolean).join(' '), 'Ouvir'); t.append(el('p', `Parada ${n} de 4`, 'nota'), el('h2', q.nome), el('p', q.texto, 'forte'), el('p', q.longo), el('p', `${q.autoria}: ${autoria}. ${q.semana}. ${extra}`, 'nota'), ...(o ? [o] : []), b); c.classList.add('com-parada'); c.append(d, t); }, true));
 export const listaCreditos = J => { const l = el('ul', null, 'vistos creditos'); creditos.forEach(t => l.append(el('li', t.replace('{povo}', doPovo(J))))); return l; };
-export const mostrarCreditos = J => new Promise(fim => ui.livre(c => { const b = el('button', 'Continuar', 'cheio'); fechar(b, fim); c.append(el('h2', guia.fontes), el('p', 'Esta lista vai junto com a civilização virtual.', 'nota'), listaCreditos(J), b); }));
 
 // ---------- o guia do visitante: mapa do caminho, paradas, porquês e fontes em uma imagem
 const quebrar = (g, txt, larg) => { const l = []; let a = ''; for (const w of txt.split(' ')) { const b = a ? a + ' ' + w : w; if (g.measureText(b).width > larg && a) { l.push(a); a = w; } else a = b; } l.push(a); return l; }, letras = () => Promise.all(['800 30px Titulo', '600 30px Titulo', '400 24px Texto', '700 24px Texto'].map(f => document.fonts.load(f))).catch(() => {});

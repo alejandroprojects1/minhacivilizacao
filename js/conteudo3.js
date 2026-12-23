@@ -25,25 +25,25 @@ export const abertura3 = ['Muitas estações depois.', 'A chuva atrasou. Depois,
 export const falas3 = {
   semNome: ['Que bom ver você de pé tão cedo. Me lembre: qual é mesmo o nome do nosso povo?'],
   chegada: [
-    '{povo}, esta terra já nos deu muito. Agora ela está mudando.',
-    'Alguns querem partir. Outros querem ficar. Antes de decidir, precisamos entender o que está acontecendo.',
-    'A luz mostra três sinais. Diante de cada um, não pare no que você vê. Pergunte o que ele conta.'
+    '{povo}, esta terra já nos deu muito. Agora, ela está mudando. Alguns querem partir. Outros querem ficar.',
+    'Antes de decidir, é preciso entender. A luz mostra três sinais: pergunte o que cada um conta.',
+    'Quem pergunta recebe ajuda: o próprio lugar mostra o que ele lembra.'
   ],
   conta1: ['Você leu os três sinais. Vamos ver se eles contam a mesma história para nós dois.'],
   populacao: ['Então está decidido: uma parte do povo vai partir. Mas quantas pessoas devem ir?'],
-  rosa: ['Para não andar em círculos, precisamos saber para que lado seguimos.', 'O sol acaba de nascer. Vá até a vara fincada na areia: ela e o sol vão ajudar você.'],
-  aposRosa: ['Agora você sabe se orientar em qualquer lugar onde o sol apareça.', 'Falta saber a distância. Os antigos deixaram este desenho da terra e uma corda com nós.'],
-  encontro: ['Há fumaça na praia. Outro povo vive lá, e conhece o mar melhor do que nós.', 'Vá até eles. A primeira impressão conta muito.'],
-  outraMargem: ['Chegamos. Aqui choveu: há capim, água doce e pegadas de animais.', 'Olhe para o mar. A terra de onde viemos ficou do outro lado.'],
+  rosa: ['Para não andar em círculos, é preciso saber para que lado seguimos. Vá até a vara fincada na areia: ela e o sol vão ajudar você.'],
+  aposRosa: ['Agora você sabe se orientar. Falta a distância. Os antigos deixaram este desenho da terra e uma corda com nós.'],
+  encontro: ['Há fumaça na praia. Outro povo vive lá e conhece o mar melhor do que nós. Vá até eles.'],
+  outraMargem: ['Chegamos. Aqui choveu: há capim, água doce e pegadas de animais. A terra de onde viemos ficou do outro lado do mar.'],
   mapa: [
     'Nenhum de nós verá o fim deste caminho. Os filhos dos nossos filhos vão continuar.',
-    'Nos meus sonhos com as pedras de luz, eu vejo a terra inteira, vista do alto. Vamos marcar nela a rota do nosso povo?',
+    'Nos meus sonhos, eu vejo a terra inteira, vista do alto. Vamos marcar nela a rota do nosso povo?',
     'Cada parada pede três respostas: por que chegamos, o que encontramos e por que partimos.'
   ],
-  conta4: ['O mapa ficou claro. Qualquer pessoa consegue ler o caminho e entender os motivos.', 'Só falta uma conversa sobre os mapas do tempo das pedras de luz.'],
-  hoje: ['Sonhei de novo com o futuro. As pessoas continuam partindo e chegando.', 'Mas nem toda partida é igual. Olhe com cuidado e me diga: por que cada uma partiu?'],
+  conta4: ['Qualquer pessoa consegue ler o seu mapa e entender os motivos. E o que ele contou para você?'],
+  hoje: ['Sonhei de novo com o futuro. As pessoas continuam partindo e chegando. Mas nem toda partida é igual. Olhe com cuidado e me diga: por que cada uma partiu?'],
   geracoes: ['Olhe para a praia. São os que vieram antes e os que ainda vão vir.', 'Uma caminhada que nenhuma pessoa fez sozinha, e que muita gente fez junta.'],
-  fim: ['Guarde isso, {povo}: quem chega traz saberes, e quem recebe também aprende.', 'Este lugar tem água, terra boa e sementes que nascem onde caem.', 'Será que vale a pena ficar? Os filhos dos nossos filhos vão pensar nisso.'],
+  fim: ['Guarde isso, {povo}: quem chega traz saberes, e quem recebe também aprende.', 'Este lugar tem água, terra boa e sementes que nascem onde caem. Será que vale a pena ficar?'],
   dicas: {
     sinais: 'Siga a luz. São três sinais: na lagoa, nos arbustos e no acampamento.',
     rosa: 'A vara fincada na areia fica à esquerda do acampamento, a caminho da praia.',
@@ -131,7 +131,7 @@ export const encontro = {
   jangada: ['A Pescadora desenha na areia: troncos lado a lado, amarrados com a corda.', 'O mar deixou quatro troncos na praia. Juntem todos e levem até a beira da água.']
 };
 // os passos têm uma ordem: a dupla escolhe o que vem primeiro
-export const perguntaObra = { sobre: 'A ordem dos passos', titulo: 'O que fazer agora?', errou: 'Ainda não. Um passo depende do outro: o que precisa estar pronto antes?' };
+export const perguntaObra = { sobre: 'A ordem dos passos', titulo: 'O que fazer agora?', guia: 'Toquem no passo que vem primeiro.', errou: 'Ainda não. Um passo depende do outro: o que precisa estar pronto antes?', pronto: 'A jangada está pronta!', botao: 'Continuar' };
 export const obraJangada = [['Alinhar os troncos', 'Os troncos ficam lado a lado, para a jangada não virar.'], ['Amarrar com a corda', 'A corda que vocês aprenderam a trançar segura tudo.'], ['Colocar o remo e a carga', 'Água, comida e brasa: só o que é preciso para a travessia.']];
 export const travessia = { inicio: 'A correnteza empurra a jangada. Levem-na até a luz e desviem das pedras.', toque: 'Arraste o polegar esquerdo para os lados para remar.', teclas: 'Use A e D para remar.', bateu: 'A jangada raspou na pedra, mas a corda aguentou!', meio: 'Metade do caminho! Os golfinhos vieram ver quem passa.', fim: ['Ninguém dormiu. Ao clarear, os pés tocaram a areia do outro lado.'] };
 
@@ -150,12 +150,16 @@ export const paradas = {
   brasil: { nome: 'Serra da Capivara, no Brasil', lon: -42.5, lat: -8.5, tempo: 'há mais de 12 mil anos', segue: [], fica: true, texto: 'No Piauí, paredões guardam milhares de pinturas de caçadas, danças e animais. Alguns pesquisadores acham que a ocupação é bem mais antiga, e o debate continua.', chegou: ['gerações atravessaram a América até aqui', 'chegou com Cabral, em 1500'], achou: ['paredões de pedra, bons para abrigo e pintura', 'um lugar sem nenhum animal'], partiu: ['aprendeu a viver ali e deixou sua arte na pedra', 'a pedra era macia demais'] },
   chile: { nome: 'Monte Verde, no Chile', lon: -73, lat: -41.5, tempo: 'data em debate', segue: [], fica: true, texto: 'Aqui se conservaram abrigos de madeira, plantas medicinais e até algas. Por décadas, o sítio foi datado em cerca de 14 mil anos. Em 2026, um estudo propôs uma idade bem menor, e outros pesquisadores discordam.', chegou: ['seguiu o litoral do Pacífico para o sul', 'atravessou o Atlântico a nado'], achou: ['um riacho, bosques e o mar por perto', 'areia quente e camelos'], partiu: ['ergueu abrigos e conhecia as plantas do lugar', 'usava as algas como dinheiro'] }
 };
+// o nome do lugar com o artigo, para usar no meio de uma frase
+export const comArtigo = id => (id === 'chile' ? '' : /^(siberia|beringia|norte|brasil)$/.test(id) ? 'a ' : 'o ') + paradas[id].nome;
 export const mapaDigital = {
   minimo: 4, titulo: 'A rota do nosso povo', escolher: 'Para onde o povo seguiu? Toquem no mapa.',
   aviso: 'Este mapa tem o oceano Pacífico no meio. Assim, a rota inteira cabe nele.',
   pergunta: 'Para que lado fica {lugar}?', erroLado: 'No mapa, o norte fica em cima, e o leste, à direita.',
   erro: 'Releiam a ficha: algo não combina com ela.', ok: 'A parada explica os três porquês.',
-  encerrar: 'Terminar a rota aqui', seguir: 'Seguir viagem', geracoes: 'Entre uma parada e outra, passaram-se muitas gerações.',
+  encerrar: 'Terminar a rota aqui', geracoes: 'Entre uma parada e outra, passaram-se muitas gerações.',
+  // o que aparece enquanto o povo anda no mapa
+  passam: ['Partem os avós, com os filhos nos braços…', '…os filhos crescem no caminho…', '…os netos seguem adiante…', '…e os netos dos netos chegam.'],
   escrever: 'O que o povo de vocês aprendeu no caminho?', nota: 'O texto vai aparecer no mapa. Não usem nomes de vocês.', modelo: 'Aprendemos que cada lugar pede um jeito de viver.'
 };
 // ---------- os lugares que a dupla visita em 3D, um para cada clima
@@ -163,10 +167,17 @@ export const mapaDigital = {
 // "linha" é a linha da ficha que a visita já respondeu.
 export const climas3 = {
   de: { arabia: 'seco', india: 'umido', sudeste: 'umido', europa: 'frio', china: 'frio', siberia: 'neve', beringia: 'frio' },
+  // o palpite antes da visita: a distância até o Equador ajuda a prever o clima
+  prever: {
+    sobre: 'Um palpite antes de chegar', pergunta: 'Que clima vocês esperam {em} {lugar}?', guia: 'Olhem as linhas e as cores do mapa.',
+    nomes: { seco: 'Calor seco', umido: 'Calor e chuva', frio: 'Frio e vento', neve: 'Neve e gelo' }, em: { siberia: 'na', beringia: 'na' }, dito: { seco: 'calor seco', umido: 'calor e chuva', frio: 'frio e vento', neve: 'neve e gelo' },
+    certo: 'Você esperava {palpite}. Acertou!', errado: 'Você esperava {palpite}, mas encontrou {clima}.',
+    porque: { seco: 'Perto dos trópicos, há uma faixa de ar seco. É nela que ficam muitos desertos.', umido: 'Perto do Equador, o Sol aquece muito. E o vento que vem do mar traz chuva.', frio: 'Longe do Equador, o Sol chega inclinado e aquece menos. E ainda era a época do gelo.', neve: 'Perto do Círculo Polar, o Sol passa baixo no céu e quase não aquece. E ainda era a época do gelo.' }
+  },
   linha: { arabia: 'partiu' }, viu: 'Vocês viram isto na visita.', gostaria: { sobre: 'Escolha da dupla', pergunta: '{lugar} tem outro clima. Querem conhecer este lugar por dentro?', opcoes: ['Visitar o lugar', 'Fazer só a ficha'] },
   rever: { titulo: 'Os climas do caminho', texto: 'Cada visita leva poucos minutos. Escolham um lugar:', botao: 'Visitar os climas', voltar: 'Voltar' },
   seco: {
-    nome: 'Calor seco', lugar: 'Sul da Arábia', medida: 'Calor do corpo', abertura: 'As chuvas diminuíram.', carta: 'lagosVelhos', tituloCarta: 'O lago guardou a história da chuva',
+    nome: 'Calor seco', lugar: 'Sul da Arábia', medida: 'Calor do corpo', abertura: 'As chuvas diminuíram.', carta: 'lagosVelhos',
     fala: ['Os antigos contam que aqui havia lagos e capim alto. Depois, a chuva foi ficando rara.', 'Precisamos chegar à água. Mas o sol tira a força de quem anda sem parar.'],
     quando: { sobre: 'Decisão da dupla', pergunta: 'Quando vamos andar até a água?', opcoes: [['Agora, com o sol no alto', 'O sol está forte. Vá de sombra em sombra e descanse em cada uma.'], ['Quando o sol baixar', 'Boa ideia. Ainda hoje, muita gente do deserto prefere andar nas horas frescas.']] },
     objetivo: 'Vá até a água, de sombra em sombra', ande: 'Siga a luz até a próxima sombra', descanse: 'Descanse até o calor baixar', cheguem: 'Olhe as margens da água', limite: 'O corpo pediu descanso. Fique na sombra até o calor baixar.', acao: 'Olhar as margens',
@@ -174,7 +185,7 @@ export const climas3 = {
     dica: 'Siga a luz de sombra em sombra. Na sombra, espere o calor do corpo baixar.', outros: { 'Mãe': 'Levo água em ovos de avestruz. Cada gole é dividido.', 'Caçador': 'Os animais também procuram a sombra. Ao meio-dia, nada se mexe aqui.' }
   },
   umido: {
-    nome: 'Calor úmido e chuva', lugar: 'Sudeste Asiático', medida: null, abertura: 'Faz calor, e chove quase todo dia.', carta: 'estacas', tituloCarta: 'Um abrigo para este lugar',
+    nome: 'Calor úmido e chuva', lugar: 'Sudeste Asiático', medida: null, abertura: 'Faz calor, e chove quase todo dia.', carta: 'estacas',
     fala: ['Aqui o ar é pesado, e a chuva não pede licença. Em pouco tempo, a água cobre o chão.', 'Precisamos de um abrigo que sirva para este lugar. Junte bambu, folhas largas e cipó.'],
     objetivo: 'Junte bambu, folhas e cipó', contagem: '{n} de 3: siga a seta', feixes: [['Bambu', 'Pegar o bambu', 'Bambu: leve, oco e muito forte.'], ['Folhas', 'Pegar as folhas', 'Folhas largas: a chuva escorre por elas.'], ['Cipó', 'Pegar o cipó', 'Cipó: amarra tudo, sem prego nenhum.']],
     obra: 'Erga o abrigo na clareira', acao: 'Erguer o abrigo',
@@ -187,7 +198,7 @@ export const climas3 = {
     dica: 'Junte os três feixes: bambu, folhas largas e cipó. Depois, erga o abrigo na clareira.', outros: { 'Mãe': 'A pele fica molhada o dia todo, mesmo sem chuva. É o ar daqui.', 'Caçador': 'Aqui não se enxerga longe. A gente caça com os ouvidos.' }
   },
   frio: {
-    nome: 'Frio e vento', lugar: 'Sudeste da Europa', medida: 'Frio no corpo', abertura: 'O inverno é longo, e o vento não para.', carta: 'ossos', tituloCarta: 'Cada lugar oferece um material',
+    nome: 'Frio e vento', lugar: 'Sudeste da Europa', medida: 'Frio no corpo', abertura: 'O inverno é longo, e o vento não para.', carta: 'ossos',
     antes: { europa: ['Vimos fumaça no vale. Outro grupo vive aqui há muito mais tempo do que nós.'] },
     fala: ['Aqui, o vento rouba o calor do corpo. Escolher bem o lugar da tenda protege o grupo inteiro.', 'Fincamos varas com tiras de couro. Vá até a primeira e veja o que a tira mostra.'],
     objetivo: 'Veja a tira de couro na vara', primeira: 'Siga a luz até a primeira vara', acao: 'Sentir o vento', venta: ['A tira voa esticada. Aqui, o vento leva embora o calor.', 'Procure uma barreira. O que poderia segurar o vento?'], procure: 'Ache um lugar sem vento', procureN: 'A pedra grande pode ajudar', aindaVenta: 'A tira continua voando. Procure perto da pedra grande.', calmo: ['A tira caiu, parada. A pedra grande segura o vento.', 'Vamos montar a tenda bem aqui.'], limite: 'O frio apertou. Aqueça as mãos no fogo e tente de novo.',
@@ -196,20 +207,25 @@ export const climas3 = {
     dica: 'As tiras de couro mostram o vento. Procure o lugar em que a tira fica parada, perto da pedra grande.', outros: { 'Caçador': 'O capim daqui alimenta manadas enormes. É por elas que ficamos.', 'Mulher do grupo': 'Duas peles, uma por cima da outra: é o ar entre elas que esquenta.' }
   },
   neve: {
-    nome: 'Neve e gelo', lugar: 'Sibéria', medida: 'Frio no corpo', abertura: 'O rio virou gelo. Está tudo branco.', carta: 'agulha', tituloCarta: 'Um furo que muda tudo',
+    nome: 'Neve e gelo', lugar: 'Sibéria', medida: 'Frio no corpo', abertura: 'O rio virou gelo. Está tudo branco.', carta: 'agulha',
     fala: ['Aqui, o frio entra por qualquer fresta. E o seu casaco ainda está aberto dos lados.', 'As renas passaram ao amanhecer. Vá até a estaca vermelha e sinta se dá para segui-las assim.'],
     objetivo: 'Vá até a estaca vermelha', estaca: 'O casaco está aberto dos lados', gelou: ['Volte, volte! O vento passou pelas aberturas do casaco.', 'Temos agulha de osso e fio de tendão. Feche essas costuras antes de sair.'],
     costura: { titulo: 'Costurem o casaco', texto: 'Toquem nos furos, de um lado para o outro, a partir da agulha.', erro: 'O fio cruza de um lado para o outro. Qual é o próximo furo?', pronto: 'Costura fechada! Agora o calor do corpo fica dentro da roupa.', botao: 'Vestir o casaco' },
     siga: 'Siga os rastros das renas', sigaN: 'Com o casaco fechado, o frio entra devagar', limite: 'O frio apertou. Aqueça-se no fogo e siga os rastros outra vez.',
     alto: ['Olhe! As renas e, mais atrás, os mamutes.', 'Onde elas estão, há carne, pele e osso. Por isso o nosso povo aprendeu a viver aqui.'],
-    pergunta: { sobre: 'A paisagem conta', pergunta: 'Na Sibéria foi achada uma agulha de osso, com mais de 40 mil anos e um furo na ponta. O que ela conta?', opcoes: ['Que o osso servia para pescar no verão', 'Que as pessoas costuravam roupas para aguentar o frio', 'Que alguém perdeu um brinquedo'], certa: 1, dica: 'Para que serve o furo de uma agulha?', explicacao: 'Um objeto pequeno revela um modo de vida inteiro: caçar, preparar o couro e costurar. Foi assim que as pessoas puderam morar no gelo.' },
+    pergunta: { sobre: 'A paisagem conta', pergunta: 'No sul da Sibéria foi achada uma agulha de osso, com mais de 40 mil anos e um furo na ponta. O que ela conta?', opcoes: ['Que o osso servia para pescar no verão', 'Que as pessoas costuravam roupas para aguentar o frio', 'Que alguém perdeu um brinquedo'], certa: 1, dica: 'Para que serve o furo de uma agulha?', explicacao: 'Um objeto pequeno revela um modo de vida inteiro: caçar, preparar o couro e costurar. Foi assim que as pessoas puderam morar no gelo.' },
     dica: 'Siga as marcas de casco na neve. Se o frio apertar, volte para perto do fogo.', outros: { 'Caçador': 'Casco redondo e aberto: é rena. Ela anda sobre a neve quase sem afundar.', 'Mulher do grupo': 'O fio de tendão incha quando molha e tapa o furo da agulha. Aprendi com a minha avó.' }
   }
 };
+// uma pergunta de Geografia sobre o mapa e uma de Inclusão Digital; as outras só entram se houver erro
+export const perguntasClima = [
+  { pergunta: 'O sul da Arábia e o Sudeste Asiático ficam quase à mesma distância do Equador. Um é seco, e o outro, chuvoso. O que isso mostra?', opcoes: ['Que o mapa está errado', 'Que o mar, os ventos e o relevo também mudam o clima', 'Que o Equador não tem nada a ver com o clima'], certa: 1, dica: 'De onde vem a água que chove no Sudeste Asiático?', explicacao: 'Quanto mais longe do Equador, menos calor do Sol. Mas o mar, os ventos e as montanhas também decidem onde chove.' },
+  { pergunta: 'Por que faz tanto frio perto do Círculo Polar?', opcoes: ['Porque ninguém mora lá', 'Porque os raios do Sol chegam inclinados e aquecem menos', 'Porque o norte fica em cima no mapa'], certa: 1, dica: 'Ao meio-dia, onde o Sol fica mais alto no céu: no Equador ou perto do polo?', explicacao: 'Com o Sol baixo no céu, o mesmo calor se espalha por uma área maior e aquece menos.' }
+];
 export const perguntasMapa = [
-  { pergunta: 'Para que serve a legenda de um mapa?', opcoes: ['Para deixar o mapa mais colorido', 'Para esconder os erros', 'Para explicar o que os símbolos e as cores querem dizer'], certa: 2, dica: 'Sem ela, alguém saberia o que são os pontos numerados?', explicacao: 'A legenda faz o mapa ser entendido por quem não estava aqui quando ele foi feito.' },
   { pergunta: 'Um jogo no celular pede para mostrar, a todos os jogadores, onde você está agora. O que fazer?', opcoes: ['Não permitir e conversar com um adulto de confiança', 'Permitir, porque todo mundo permite', 'Mandar também o endereço da escola'], certa: 0, dica: 'Você contaria a um desconhecido na rua onde você mora?', explicacao: 'A localização é um dado pessoal. Só deve ser compartilhada com quem você conhece, com motivo e com a ajuda de um adulto.' },
-  { pergunta: 'Dois mapas na internet mostram rotas diferentes para a saída da África. O que isso quer dizer?', opcoes: ['Que os dois são falsos', 'Que os pesquisadores ainda investigam, e é bom conferir a fonte e a data', 'Que vale o mapa mais bonito'], certa: 1, dica: 'Uma descoberta nova pode mudar o que se sabia?', explicacao: 'A ciência revisa suas ideias quando surgem novas provas. Por isso, olhamos quem fez o mapa e quando.' }
+  { pergunta: 'Dois mapas na internet mostram rotas diferentes para a saída da África. O que isso quer dizer?', opcoes: ['Que os dois são falsos', 'Que os pesquisadores ainda investigam, e é bom conferir a fonte e a data', 'Que vale o mapa mais bonito'], certa: 1, dica: 'Uma descoberta nova pode mudar o que se sabia?', explicacao: 'A ciência revisa suas ideias quando surgem novas provas. Por isso, olhamos quem fez o mapa e quando.' },
+  { pergunta: 'Para que serve a legenda de um mapa?', opcoes: ['Para deixar o mapa mais colorido', 'Para esconder os erros', 'Para explicar o que os símbolos e as cores querem dizer'], certa: 2, dica: 'Sem ela, alguém saberia o que são os pontos numerados?', explicacao: 'A legenda faz o mapa ser entendido por quem não estava aqui quando ele foi feito.' }
 ];
 
 // ---------- etapa 5: as migrações de ontem e de hoje
@@ -221,7 +237,7 @@ export const partidas = [
 ];
 export const perguntaPartida = 'Por que estas pessoas partiram?';
 export const perguntaFinal3 = {
-  antes: ['No começo desta jornada, éramos nós que chegávamos a uma terra desconhecida.', 'E alguém nos recebeu na praia. Por isso, quero lhe fazer uma última pergunta.'],
+  antes: ['Quando chegamos a uma terra desconhecida, alguém nos recebeu na praia. Por isso, quero lhe fazer uma última pergunta.'],
   pergunta: 'Chegou à escola uma estudante de outro país, que fala pouco português. O que fazer?', opcoes: ['Deixá-la sozinha até aprender', 'Acolher, ouvir e ajudar: todos aprendem', 'Pedir que ela esqueça os costumes dela'], certa: 1,
   dica: 'Lembre-se do que aconteceu quando encontramos o Povo da Costa.', explicacao: 'Os povos se formaram em encontros. Quem chega tem direito a respeito, e a convivência faz todos aprenderem.'
 };
@@ -233,7 +249,7 @@ export const cartas3 = {
   lagosVelhos: { nome: 'A Arábia já foi verde', texto: 'Marcas de lagos antigos mostram que a Arábia teve várias épocas de chuva, com capim e animais. Nessas épocas, grupos humanos passaram por lá. Depois, o deserto voltava.' },
   estacas: { nome: 'Casas no alto', texto: 'Folhas, bambu e cipó apodrecem: quase nada restou dos abrigos de floresta tão antigos. O que vocês ergueram é um abrigo possível. Hoje, povos da Ásia e da Amazônia ainda fazem casas sobre estacas, longe da água.' },
   ossos: { nome: 'Círculos de osso', texto: 'Nas planícies frias do leste da Europa, há grandes círculos feitos com ossos de mamute, com até 25 mil anos. Podem ter sido abrigos ou depósitos de carne: os pesquisadores ainda estudam.' },
-  agulha: { nome: 'A agulha de osso', texto: 'Na Sibéria foram achadas agulhas de osso com mais de 40 mil anos. O furo para passar o fio é a pista: já se costurava. Roupa justa, bem fechada, guarda o calor do corpo.' },
+  agulha: { nome: 'A agulha de osso', texto: 'No sul da Sibéria foram achadas agulhas de osso com mais de 40 mil anos. O furo para passar o fio é a pista: já se costurava. Roupa justa, bem fechada, guarda o calor do corpo.' },
   herdeiros: { nome: 'Todos parentes', texto: 'O estudo do DNA mostra que toda a humanidade de hoje tem antepassados africanos. As diferenças entre os povos são pequenas perto do que temos em comum.' }
 };
 export const agora3 = [

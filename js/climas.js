@@ -69,6 +69,18 @@ function criarAr(cena) {
   const r = new T.LineSegments(gl, new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: UL, vertexShader: `attribute float aP;uniform vec3 uD,uCam,uDir;varying float vA;void main(){vec3 p=position+uD;p.xz=mod(p.xz-uCam.xz,${L}.)-${L / 2}.;p.y-=2.2;float d=length(p.xz);vA=aP*smoothstep(${L / 2}.,${L * .3},d)*smoothstep(1.,3.,d);p+=uDir*aP*1.9;gl_Position=projectionMatrix*viewMatrix*vec4(p+uCam,1.);}`, fragmentShader: 'uniform float uA;varying float vA;void main(){gl_FragColor=vec4(.97,.98,1.,uA*vA);}' })); r.frustumCulled = false; r.renderOrder = 9; cena.add(f, r);
   const a = { v: new T.Vector3(), vento: 0, forca: 1, alvo: 1, definir({ v = [0, 0, 0], cor = '#fff', tam = .06, alfa = 1, vento = 0, balanco = .5 }) { a.v.set(...v); U.uCor.value.set(cor); U.uTam.value = tam; a.alfa = alfa; a.vento = vento; U.uB.value = balanco; a.forca = a.alvo = 1; UL.uDir.value.copy(a.v).normalize(); }, atualizar(dt, t, cam) { a.forca += (a.alvo - a.forca) * Math.min(1, dt * 2.4); U.uT.value = t; U.uCam.value.copy(cam.position); U.uD.value.addScaledVector(a.v, dt * (.35 + .65 * a.forca)); UL.uD.value.addScaledVector(a.v, dt * 2.6); U.uA.value = a.alfa * (.4 + .6 * a.forca); UL.uA.value = a.vento * a.forca; U.uEsc.value = innerHeight * .9; }, tirar() { cena.remove(f, r); g.dispose(); gl.dispose(); } }; return a;
 }
+// o ar quente que sai da boca de quem olha e das outras pessoas, no frio
+function criarBafo(cena, turma) {
+  const tex = mancha('255,255,255'), N = 9, L = Array.from({ length: N }, () => { const s = new T.Sprite(new T.SpriteMaterial({ map: tex, color: '#f2f6fb', transparent: true, opacity: 0, depthWrite: false })); s.renderOrder = 8; s.visible = false; cena.add(s); return { s, t: 9, v: new T.Vector3(), k: 1 }; }), f = new T.Vector3(); let prox = 0, vez = 0, quem = 0;
+  const soltar = (x, y, z, dx, dz, k) => { const b = L[vez++ % N]; b.t = 0; b.k = k; b.s.position.set(x, y, z); b.v.set(dx, .16, dz); b.s.visible = true; };
+  return { atualizar(dt, cam) { if ((prox -= dt) < 0) { prox = 1.15; if (quem++ % 2) { const g = turma[(quem >> 1) % turma.length], a = g.rotation.y; if (g.visible) soltar(g.position.x + Math.sin(a) * .28, g.position.y + g.userData.alturaOlhos - .1, g.position.z + Math.cos(a) * .28, Math.sin(a) * .3, Math.cos(a) * .3, 1); } else { cam.getWorldDirection(f); soltar(cam.position.x + f.x * .75, cam.position.y + f.y * .75 - .34, cam.position.z + f.z * .75, f.x * .35, f.z * .35, .8); } }
+    for (const b of L) { if (!b.s.visible) continue; b.t += dt; const u = b.t / 1.9; if (u >= 1) { b.s.visible = false; continue; } b.s.position.addScaledVector(b.v, dt * (1 - u * .6)); b.s.scale.setScalar((.1 + .62 * u) * b.k); b.s.material.opacity = .3 * suave(0, .12, u) * (1 - u); } }, tirar() { L.forEach(b => { cena.remove(b.s); b.s.material.dispose(); }); } };
+}
+// as pegadas da dupla ficam no chão por onde ela passa
+function criarPegadas(cena, cor, alfa) {
+  const N = 140, g = juntar([peca(new T.CircleGeometry(.085, 12).rotateX(-Math.PI / 2), cor, { p: [0, 0, -.07], s: [.78, 1, 1.25], liso: true, var: 0 }), peca(new T.CircleGeometry(.062, 10).rotateX(-Math.PI / 2), cor, { p: [0, 0, .1], s: [.85, 1, 1], liso: true, var: 0 })]), m = new T.InstancedMesh(g, new T.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: alfa, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 }), N), o = new T.Object3D(); let n = 0; m.count = 0; m.frustumCulled = false; m.renderOrder = 2; cena.add(m);
+  return { pisar(x, z, giro) { const l = n % 2 ? .12 : -.12; o.position.set(x + Math.cos(giro) * l, altura(x, z) + .035, z - Math.sin(giro) * l); o.rotation.set(0, giro, 0); o.updateMatrix(); m.setMatrixAt(n % N, o.matrix); n++; m.count = Math.min(n, N); m.instanceMatrix.needsUpdate = true; }, tirar() { cena.remove(m); g.dispose(); m.material.dispose(); m.dispose(); } };
+}
 // luzes do norte
 function criarAurora() {
   const g = new T.PlaneGeometry(1, 1, 90, 1), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const u = p.getX(i), a = u * 1.9 + .12 * Math.sin(u * 9), r = 230 + 26 * Math.sin(u * 7); p.setXYZ(i, Math.sin(a) * r, 40 + (p.getY(i) + .5) * 95 + 9 * Math.sin(u * 11), Math.cos(a) * r); }
@@ -157,7 +169,7 @@ export function criarClimas(cena, mundo, camp) {
   };
   // as pessoas do grupo com roupas de pele costurada
   const vestir = () => frios ||= [['Ancião', '#8a6440', {}], ['Caçador', '#7a5a3e', {}], ['Mulher do grupo', '#9a7650', { pose: 'em pe' }]].map(([n, c, x]) => { const m = pessoa({ ...ELENCO[n], ...x, agasalho: c }); m.userData.nome = n; m.visible = false; cena.add(m); return m; });
-  const por = (m, x, z, ox, oz) => { m.position.set(...P(x, z)); m.rotation.y = Math.atan2(ox - x, oz - z); m.userData.olharBase = m.rotation.y; m.visible = true; }; let ar = null, antes = null;
+  const por = (m, x, z, ox, oz) => { m.position.set(...P(x, z)); m.rotation.y = Math.atan2(ox - x, oz - z); m.userData.olharBase = m.rotation.y; m.visible = true; }; let ar = null, antes = null, bafo = null, pegadas = null;
 
   return {
     get atual() { return atual; },
@@ -165,14 +177,14 @@ export function criarClimas(cena, mundo, camp) {
       const g = new T.Group(); cena.add(g); camp.guardar(true); const d = MONTAR[tipo](g), Q = PONTOS[tipo], turma = d.gente === 'frios' ? vestir() : ['Ancião', 'Caçador', 'Mãe'].map(quem);
       if (d.gente === 'povo') antes = turma.map(m => [m, m.position.clone(), m.rotation.y, m.userData.olharBase]); por(turma[0], 0, 0, Q.inicio[0], Q.inicio[1]); Q.gente.forEach(([x, z, a, b], i) => por(turma[i + 1], x, z, a, b)); turma.forEach(m => solido(m.position.x, m.position.z, .5));
       if (d.fogo) { camp.lar.visible = true; this.fogueira(1.5, 1.1); camp.fogueira.mostrar(true); solido(1.5, 1.1, .95); }
-      camp.anciao = turma[0]; camp.gente = turma; ar = criarAr(cena); ar.definir(d.ar); mundo.clima(CEU[d.ceu]); atual = { tipo, g, ...d, turma }; Object.defineProperty(atual, 'limpo', { get: () => d.limpo }); return atual;
+      camp.anciao = turma[0]; camp.gente = turma; bafo = d.fogo ? criarBafo(cena, turma) : null; pegadas = { neve: ['#8296b4', .75], seco: ['#8d6236', .5] }[tipo] ? criarPegadas(cena, ...{ neve: ['#8296b4', .75], seco: ['#8d6236', .5] }[tipo]) : null; ar = criarAr(cena); ar.definir(d.ar); mundo.clima(CEU[d.ceu]); atual = { tipo, g, ...d, turma }; Object.defineProperty(atual, 'limpo', { get: () => d.limpo }); return atual;
     },
     ceu(a, b, k) { mundo.clima(CEU[a], CEU[b ?? a], k); },
-    vento(v) { if (ar) ar.alvo = v; },
+    vento(v) { if (ar) ar.alvo = v; }, pisar(x, z, giro) { pegadas?.pisar(x, z, giro); },
     por(i, x, z, ox, oz) { por(atual.turma[i], x, z, ox, oz); }, fogueira(x, z) { camp.lar.position.set(x, altura(x, z) - altura(0, 0) + .02, z); },
     sair() {
-      if (!atual) return; atual.turma.forEach(m => { m.visible = false; }); antes?.forEach(([m, p, r, o]) => { m.position.copy(p); m.rotation.y = r; m.userData.olharBase = o; }); antes = null; cena.remove(atual.g); atual.g.traverse(o => { o.geometry?.dispose(); o.material?.map?.dispose?.(); }); matCouro.userData.neve.value = 0; ar.tirar(); ar = null; camp.lar.position.set(0, 0, 0); mundo.paisagem(null); mundo.clima(null); mundo.estacao(.55, 0); camp.guardar(false); atual = null;
+      if (!atual) return; atual.turma.forEach(m => { m.visible = false; }); antes?.forEach(([m, p, r, o]) => { m.position.copy(p); m.rotation.y = r; m.userData.olharBase = o; }); antes = null; cena.remove(atual.g); atual.g.traverse(o => { o.geometry?.dispose(); o.material?.map?.dispose?.(); }); matCouro.userData.neve.value = 0; ar.tirar(); ar = null; bafo?.tirar(); pegadas?.tirar(); bafo = pegadas = null; camp.lar.position.set(0, 0, 0); mundo.paisagem(null); mundo.clima(null); mundo.estacao(.55, 0); camp.guardar(false); atual = null;
     },
-    atualizar(dt, t, cam) { if (!atual) return; ar.atualizar(dt, t, cam); atual.quadro?.(dt, t, cam); }
+    atualizar(dt, t, cam) { if (!atual) return; ar.atualizar(dt, t, cam); bafo?.atualizar(dt, cam); atual.quadro?.(dt, t, cam); }
   };
 }

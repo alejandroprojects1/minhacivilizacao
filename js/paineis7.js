@@ -13,7 +13,7 @@ import { desenharCodigo, LIMITE, limparTexto } from './codigo.js';
 import { pintura, SIMBOLO } from './simbolo.js';
 const { el } = ui; export { doPovo }; export const CARTAS = { ...ANTES, ...cartas7 };
 const tecla = (g, ir) => { g.onclick = ir; g.onkeydown = e => { if (/^(Enter|Space)$/.test(e.code)) { e.preventDefault(); ir(); } }; }, status = e => { e.setAttribute('role', 'status'); return e; }, fechar = (b, fim, v) => { b.onclick = () => { som.toque(); ui.fecharPainel(); fim(v); }; };
-const guiar = (av, t, cl = '') => { av.textContent = t; av.className = 'guia ' + cl; }, misturar = l => l.map(x => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]), foco = b => b.focus({ preventScroll: true }), minuscula = t => t[0].toLowerCase() + t.slice(1), F = 'font-family="Texto,Arial,Helvetica,sans-serif"';
+const guiar = (av, t, cl = '') => { av.textContent = t; av.className = 'guia ' + cl; }, misturar = l => l.map(x => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]), foco = b => b.focus({ preventScroll: true }), minuscula = t => t[0].toLowerCase() + t.slice(1), maiuscula = t => t[0].toUpperCase() + t.slice(1) + '.', F = 'font-family="Texto,Arial,Helvetica,sans-serif"';
 // a planta da dupla depois do desafio: o que foi atingido, a zona da água e o que ficou de pé
 export const estado7 = J => { const todas = [...J.pecas, ...J.oficinas], { zona, onde } = atingidos(J.carta, J.terra, todas), caiu = J.carta === 'cheia' ? onde.filter(p => p.t === 'casa') : []; return { zona, onde, caiu, dePe: todas.filter(p => !caiu.includes(p)) }; };
 
@@ -46,18 +46,21 @@ export const marcarCausas = carta => new Promise(fim => ui.livre(c => {
 // quem foi mais afetado: escolha da dupla, sem resposta errada
 export const quemFoiAfetado = carta => new Promise(fim => ui.livre(c => { const D = desafios[carta].afetados, g = el('div', null, 'opcoes com-nota'); D.opcoes.forEach(([q, m], i) => { const b = el('button'); b.append(el('b', q), el('span', m[0].toUpperCase() + m.slice(1) + '.')); b.onclick = () => { som.acerto(); ui.fecharPainel(); fim(i); }; g.append(b); }); c.append(el('p', afetados.sobre, 'nota'), el('h2', D.pergunta), g); }));
 
-// ---------- etapa 2: as saídas. Devolve a saída que a dupla quer escutar, ou null quando já ouviu todas
-export const escolherSaida = (carta, ouvidas) => new Promise(fim => ui.livre(c => {
-  const Q = debate, S = desafios[carta].saidas, ids = Object.keys(S), g = el('div', null, 'opcoes com-nota'), falta = ids.some(k => !ouvidas.includes(k)), b = el('button', Q.comparar, 'cheio');
-  ids.forEach(k => { const x = el('button'), ja = ouvidas.includes(k); x.dataset.k = k; x.append(el('b', S[k].nome), el('span', ja ? `✓ ${Q.ouvida}` : `${Q.ouvir}: ${minuscula(nomes7[S[k].quem] || S[k].quem)}`)); if (ja) x.classList.add('ja'); x.onclick = () => { som.toque(); ui.fecharPainel(); fim(k); }; g.append(x); }); b.disabled = falta; if (falta) b.textContent = `${ouvidas.length} de ${ids.length} saídas ouvidas`; fechar(b, fim, null); c.append(el('h2', Q.titulo), g, b);
+// ---------- etapa 2: a roda, o custo de cada saída e a decisão
+// depois da roda, a dupla liga cada saída ao seu custo; "aoMudar" põe na cena quem defendeu a saída. A última sobra sozinha e aparece na comparação
+export const descobrirCustos = (carta, aoMudar) => new Promise(fim => ui.livre(c => {
+  document.querySelector('#painel').classList.add('ronda'); const Q = debate, S = desafios[carta].saidas, ids = Object.keys(S), sobram = new Set(ids), n = el('p', '', 'nota'), h = el('h2'), a = el('p', null, 'bom'), p = el('p', Q.custo, 'forte'), g = el('div', null, 'opcoes'), av = status(el('p', '', 'guia')), b = el('button', Q.proxima, 'cheio'); let i = 0, erros = 0;
+  const mostrar = () => { const k = ids[i]; aoMudar(k); n.textContent = Q.saida.replace('{n}', i + 1).replace('{t}', ids.length); h.textContent = S[k].nome; a.replaceChildren(el('b', Q.ajuda + ' '), S[k].ganho + '.'); av.hidden = b.hidden = true; g.replaceChildren(...misturar([...sobram]).map(o => { const x = el('button', maiuscula(S[o].custo)); x.dataset.k = o; x.onclick = () => { av.hidden = false; if (o !== k) { erros++; som.erro(); x.remove(); return guiar(av, `${Q.errado} ${S[k].pensar.dica}`, 'tente'); } som.acerto(); sobram.delete(k); [...g.children].forEach(y => { if (y !== x) y.remove(); }); x.classList.add('sim'); x.disabled = true; guiar(av, S[k].pensar.explica, 'certo'); b.textContent = i < ids.length - 2 ? Q.proxima : Q.escolher; b.hidden = false; foco(b); }; return x; })); };
+  b.onclick = () => { som.toque(); if (++i < ids.length - 1) return mostrar(); ui.fecharPainel(); fim(erros); }; c.append(n, h, a, p, g, av, b); mostrar();
 }));
 // comparar o que ajuda e o que custa, e decidir
 export const decidirSaida = carta => new Promise(fim => ui.livre(c => {
   const Q = debate, S = desafios[carta].saidas, ids = Object.keys(S), g = el('div', null, 'comparar'), b = el('button', Q.decidir, 'cheio'), linha = (r, t, cl) => { const p = el('p', null, cl); p.append(el('b', r + ' '), t); return p; }; let sel = null; b.disabled = true;
   ids.forEach(k => { const x = el('button'); x.dataset.k = k; x.setAttribute('aria-pressed', false); x.append(el('strong', S[k].nome), linha(Q.ajuda, S[k].ganho, 'bom'), linha(Q.custa, S[k].custo, 'risco')); x.onclick = () => { som.toque(); sel = k; [...g.children].forEach(y => y.setAttribute('aria-pressed', y === x)); b.disabled = false; }; g.append(x); });
-  b.onclick = () => { som.tambores(); ui.fecharPainel(); fim(sel); }; c.classList.add('com-comparar'); g.dataset.n = ids.length; c.append(el('h2', 'Qual saída o povo escolhe?'), el('p', Q.nota.replace('Toquem em cada saída. ', ''), 'nota'), g, b);
+  b.onclick = () => { som.tambores(); ui.fecharPainel(); fim(sel); }; c.classList.add('com-comparar'); g.dataset.n = ids.length; c.append(el('h2', Q.titulo), el('p', Q.nota, 'nota'), g, b);
 }));
-export const escolherCuidado = (carta, saida) => new Promise(fim => ui.livre(c => { const Q = debate, g = el('div', null, 'opcoes'); desafios[carta].saidas[saida].cuidado.forEach(([n], i) => { const b = el('button', n); b.onclick = () => { som.acerto(); ui.fecharPainel(); fim(i); }; g.append(b); }); c.append(el('p', Q.sobreCuidado, 'nota'), el('h2', Q.cuidado), g); }));
+// "sobre" conta como o povo fechou a conversa, conforme a forma de governo
+export const escolherCuidado = (carta, saida, sobre) => new Promise(fim => ui.livre(c => { const Q = debate, g = el('div', null, 'opcoes'); desafios[carta].saidas[saida].cuidado.forEach(([n], i) => { const b = el('button', n); b.onclick = () => { som.acerto(); ui.fecharPainel(); fim(i); }; g.append(b); }); c.append(el('p', sobre, 'nota'), el('h2', Q.cuidado), g); }));
 
 // ---------- etapa 3: o que o desafio mudou no território
 const semVeu = svg => svg.replace(/ opacity="(1|.62)"/g, ''), porCima = (svg, x) => svg.slice(0, svg.lastIndexOf('</svg>')) + x + '</svg>', porBaixo = (svg, x) => { const i = svg.indexOf('<g class="peca"'); return i < 0 ? porCima(svg, x) : svg.slice(0, i) + x + svg.slice(i); };
@@ -125,7 +128,7 @@ export async function comporDiario(J) {
 }
 let pronta = null; export const esquecerDiario = () => { pronta = null; };
 export function diarioNaTela(J) { const f = el('figure', null, 'foto guia-f'), p = el('p', diario.preparando, 'nota'); f.append(p); (pronta ||= comporDiario(J)).then(u => { const i = el('img'), a = el('a', diario.salvar, 'botao vazio'); i.src = a.href = u; i.alt = `${diario.titulo}. ${textosDoDiario(J).map((t, k) => `${diario.partes[k]}: ${t.map(ponto).join(' ')}`).join(' ')}`; a.download = 'diario-da-civilizacao.jpg'; p.replaceWith(i); f.append(a); }).catch(e => { console.error(e); pronta = null; p.textContent = diario.falhou; const d = el('div'); textosDoDiario(J).forEach((t, k) => { d.append(el('h3', diario.partes[k])); t.forEach(x => d.append(el('p', x))); }); f.append(d); }); return f; }
-export const mostrarDiario = (J, botao = 'Continuar') => new Promise(fim => ui.livre(c => { const b = el('button', botao, 'cheio'); fechar(b, fim); c.append(el('h2', diario.pronto, 'certo'), diarioNaTela(J), b); }));
+export const mostrarDiario = (J, botao = 'Continuar') => new Promise(fim => ui.livre(c => { const b = el('button', botao, 'cheio'); fechar(b, fim); c.append(el('h2', diario.pronto, 'certo'), diarioNaTela(J), el('p', diario.versoes, 'nota'), b); }));
 
 // o que pode ser compartilhado: uma informação por vez
 export const separarInformacoes = () => new Promise(fim => ui.livre(c => {

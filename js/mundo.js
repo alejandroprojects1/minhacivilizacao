@@ -1,7 +1,7 @@
 // Cenário: terreno, céu, rio, plantas e animais
 import * as T from '../vendor/three.min.js';
 import { jornada } from './qual.js';
-const lugar = jornada >= 5 && jornada <= 7 ? 4 : jornada;   // as Jornadas 5, 6 e 7 acontecem no mesmo vale da Jornada 4
+const lugar = jornada >= 5 && jornada <= 8 ? 4 : jornada;   // as Jornadas 5 a 8 acontecem no mesmo vale da Jornada 4
 import { camada, detalhar, texturaFolhas, mancha } from './texturas.js';
 
 export const SOL_AZ = Math.PI - .33;   // o sol nasce atrás do rio, um pouco à direita

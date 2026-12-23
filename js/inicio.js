@@ -1,7 +1,7 @@
 // Tela inicial e lista das jornadas, iguais para todas
 import { ui } from './interface.js';
 import { jornadas } from './conteudo.js';
-import { lerSave, PRONTAS, abrirJornada } from './qual.js';
+import { lerSave, PRONTAS, abrirJornada, voltarPara } from './qual.js';
 const { $, el } = ui;
 
 export function telaInicial({ n, salvo, inicio, retomar, comecar }) {
@@ -20,6 +20,6 @@ export function telaInicial({ n, salvo, inicio, retomar, comecar }) {
       else { const b = el('button', s?.etapa === 'fim' ? 'Rever' : 'Abrir'); b.setAttribute('aria-label', `${b.textContent} a Jornada ${k}: ${nome}`); b.onclick = () => abrirJornada(k); li.append(b); }
       l.append(li);
     });
-    const b = el('button', 'Voltar', 'cheio'); b.onclick = ui.fecharPainel; c.append(l, b);
+    const b = el('button', 'Voltar', 'cheio'), g = el('button', 'Galeria da turma', 'vazio'); b.onclick = ui.fecharPainel; g.onclick = () => { voltarPara.guardar(null); abrirJornada('G'); }; c.append(l, g, b);
   });
 }

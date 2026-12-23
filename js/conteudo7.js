@@ -176,7 +176,7 @@ export const visita7 = {
   volta: 'Conte ao ancião o que você entendeu', voltaNota: '4 de 4 lugares vistos', dica: 'Siga a luz. Faltam lugares para ver.',
   teste: { sobre: 'O teste da civilização', pergunta: 'O que este povo decidiu?', dica: 'A resposta está na pedra “A decisão”.', certo: 'A história está clara!', errado: 'Leiam de novo a pedra “A decisão”.', explicacao: 'Se quem visita entende a decisão e o motivo, a civilização cumpriu a sua tarefa.' },
   comentario: { titulo: 'O comentário da dupla', guia: 'Escrevam algo que ajude. Sem nomes e com respeito.', gostei: 'O que chamou a atenção e por quê?', modeloG: 'Chamou a atenção… porque…', pergunta: 'Que pergunta vocês fariam a este povo?', modeloP: 'Como vocês…?', sugestao: 'Que sugestão pode ajudar? (se quiserem)', modeloS: 'Vocês poderiam…', botao: 'Entregar o comentário' },
-  entregue: 'Comentário entregue!', mostrar: 'Mostrem este código à dupla que criou a civilização. O comentário abre no aparelho dela.', vizinho: 'O povo vizinho leu o comentário e agradece.', sair: 'Voltar à Jornada 7', sairLista: 'Voltar às jornadas', rever: 'Andar mais um pouco', obrigado: ['Você olhou com atenção. Volte quando quiser!']
+  entregue: 'Comentário entregue!', mostrar: 'Mostrem este código à dupla que criou a civilização. O comentário abre no aparelho dela.', vizinho: 'O povo vizinho leu o comentário e agradece.', sair: 'Voltar à Jornada {n}', sairLista: 'Voltar às jornadas', sairGaleria: 'Voltar à galeria da turma', ensina: 'O que este povo ensina', visitarOutra: 'Visitar outra civilização', rever: 'Andar mais um pouco', obrigado: ['Você olhou com atenção. Volte quando quiser!']
 };
 export const recebido = { titulo: 'Chegou um comentário!', de: 'De: dupla do {povo}', gostei: 'O que chamou a atenção', pergunta: 'A pergunta', sugestao: 'A sugestão', conversa: 'Conversem: o que vocês responderiam? O comentário muda alguma coisa na sua civilização?', guardar: 'Guardar no Diário', outro: 'Este comentário é para outra civilização. Abram o link no aparelho em que ela foi criada.', vazio: 'Nenhum comentário ainda. Mostrem o código da civilização a outra dupla.' };
 
@@ -194,5 +194,5 @@ export const agora7 = [
   'Mostrem o código a outra dupla. Leiam juntos os comentários e conversem sobre o que mudariam.',
   'Salvem o Diário da Civilização e mostrem aos professores. Ele é o produto da semana 7.',
   'Que desafio a sua cidade enfrenta hoje? Quem é mais afetado? Que saídas estão em debate?',
-  'O progresso está salvo. Na Jornada 8, Culminância, vocês vão apresentar a civilização a todos. Ela chega em breve.'
+  'O progresso está salvo. Na Jornada 8, Culminância, vocês vão apresentar a civilização a todos.'
 ];

@@ -12,7 +12,7 @@ import { desafios } from './desafios7.js';
 import { svgMundo } from './paineis3.js';
 import { desenharPlanta } from './planta.js';
 import { desenharCodigo, LIMITE, limparTexto } from './codigo.js';
-import { cartas8, linha, partes, frases8, nomesDoDesafio, roteiro, ensaio, mostra, revisar, licenca, avaliacao, cartaz, corda } from './conteudo8.js';
+import { cartas8, linha, partes, frases8, nomesDoDesafio, roteiro, ensaio, mostra, revisar, licenca, avaliacao, cartaz, corda, leitura8 } from './conteudo8.js';
 import { pintura, SIMBOLO } from './simbolo.js';
 const { el } = ui; export { doPovo }; export const CARTAS = { ...ANTES, ...cartas8 };
 const status = e => { e.setAttribute('role', 'status'); return e; }, fechar = (b, fim, v) => { b.onclick = () => { som.toque(); ui.fecharPainel(); fim(typeof v === 'function' ? v() : v); }; }, minuscula = t => t[0].toLowerCase() + t.slice(1), primeira = t => (t.match(/^.*?[.!?](?=\s|$)/) || [t])[0];
@@ -48,12 +48,23 @@ export const dividirVozes = J => new Promise(fim => ui.livre(c => {
 const relogio = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`; export { relogio };
 // a ficha que ajuda a lembrar: quem fala, como começa, a marca e o porquê
 export function fichaDaFala(J, i) { const P = partes[i], d = marcaDaParte(J, i), f = el('article', null, 'doc ficha8'), t = el('div', null, 'ficha-t'), s = selo(d); s.lastChild.remove(); t.append(s, el('h3', P.nome), vozDe(J.vozes?.[i] ?? 0)); f.append(t, el('p', preencher(P.comeco, J)), el('p', fraseDe(J, d), 'forte')); const p = el('p', null, 'porque8'); p.append(el('b', ensaio.digam + ' '), P.porque); f.append(p); return f; }
-export const ensaiar = J => new Promise(fim => ui.livre(c => {
+// "aoPassar" é chamada a cada parte contada, para quem escuta reagir
+export const ensaiar = (J, aoPassar = () => {}) => new Promise(fim => ui.livre(c => {
   const comeco = () => { const b = el('button', ensaio.comecar, 'cheio'); b.onclick = () => { som.tambores(); falar(0, performance.now()); }; c.replaceChildren(el('h2', ensaio.titulo), el('p', ensaio.explica), el('p', ensaio.de, 'nota'), b); };
-  const falar = (i, t0) => { const r = el('b', '0:00', 'relogio'), n = el('div', null, 'cab-e'), b = el('button', i < 4 ? ensaio.proxima : ensaio.acabar, 'cheio'), anda = () => { if (!r.isConnected) return; r.textContent = relogio((performance.now() - t0) / 1000); setTimeout(anda, 250); }; n.append(el('p', `${roteiro.passo.replace('{n}', i + 1)}. ${ensaio.nota}`, 'nota'), r); b.onclick = () => { som.toque(); i < 4 ? falar(i + 1, t0) : acabar((performance.now() - t0) / 1000); }; c.replaceChildren(n, fichaDaFala(J, i), b); anda(); c.scrollTop = 0; };
+  const falar = (i, t0) => { const r = el('b', '0:00', 'relogio'), n = el('div', null, 'cab-e'), b = el('button', i < 4 ? ensaio.proxima : ensaio.acabar, 'cheio'), anda = () => { if (!r.isConnected) return; r.textContent = relogio((performance.now() - t0) / 1000); setTimeout(anda, 250); }; n.append(el('p', `${roteiro.passo.replace('{n}', i + 1)}. ${ensaio.nota}`, 'nota'), r); b.onclick = () => { som.toque(); aoPassar(i); i < 4 ? falar(i + 1, t0) : acabar((performance.now() - t0) / 1000); }; c.replaceChildren(n, fichaDaFala(J, i), b); anda(); c.scrollTop = 0; };
   const acabar = s => { const b = el('button', ensaio.seguir, 'cheio'), v = el('button', ensaio.deNovo, 'vazio'), k = s < 90 ? 'curto' : s <= 300 ? 'bom' : 'longo', f = el('div', null, 'faixa-t'), m = el('i'); m.style.width = Math.min(100, s / 3) + '%'; f.append(m); f.dataset.k = k; som.acerto(); fechar(b, fim, s); v.onclick = comeco; c.replaceChildren(el('h2', ensaio.tempo.replace('{t}', relogio(s)), k === 'longo' ? 'tente' : 'certo'), f, el('p', ensaio.de, 'nota'), el('p', ensaio[k]), b, v); };
-  c.classList.add('com-ensaio'); comeco();
+  c.classList.add('com-ensaio'); c.parentNode.classList.add('ronda'); comeco();
 }));
+
+// ---------- a cidade de hoje: um palpite, um olhar para o outro tempo e a explicação
+export const lerMarca = (Q, n, { olhar, voltar }) => new Promise(fim => {
+  const R = leitura8, c = el('section', null, 'lente8'), focar = () => c.focus({ preventScroll: true }), l = el('div', null, 'opcoes'); c.tabIndex = -1; c.setAttribute('role', 'dialog'); c.setAttribute('aria-label', Q.nome);
+  Q.opcoes.forEach((t, i) => { const b = el('button', t); b.onclick = async () => {
+    const ok = i === Q.certa; som.toque(); [...l.children].forEach(x => { x.disabled = true; }); b.classList.add('meu'); await olhar(); ok ? som.acerto() : som.conta(); const v = el('button', R.voltar, 'cheio'); v.onclick = async () => { som.toque(); v.disabled = true; await voltar(); c.remove(); fim(ok); };
+    c.replaceChildren(el('p', Q.tempo, 'quando'), el('h2', ok ? R.certo : R.outro, ok ? 'certo' : ''), el('p', Q.texto), v); focar();
+  }; l.append(b); });
+  c.append(el('p', `${R.passo.replace('{n}', n)}: ${Q.nome.toLowerCase()}`, 'nota'), el('h2', Q.pergunta), l); document.body.append(c); focar();
+});
 
 // ---------- etapa 3: as imagens dos cinco painéis e a hora de apresentar
 const carregar = u => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(Error('imagem da Mostra')); i.src = u; }), deSvg = s => carregar('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s.includes('xmlns=') ? s : s.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '))), letras = () => Promise.all(['800 30px Titulo', '600 30px Titulo', '400 24px Texto', '700 24px Texto'].map(f => document.fonts.load(f))).catch(() => {});

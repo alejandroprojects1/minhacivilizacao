@@ -177,5 +177,6 @@ ui.escrever = (titulo, nota, max, { botao = 'Contar o mito', min = 0, modelo = '
 ui.livre = (montar, largo) => { const c = abrirPainel(largo); montar(c); return c; };
 
 ui.objetivo = (t, n = '', m = null) => { const o = $('#objetivo'); if (m !== null) $('#obj-m').textContent = m; const igual = $('#obj-t').textContent === t; o.hidden = !t; $('#obj-t').textContent = t || ''; $('#obj-n').textContent = n; if (t && !igual) { o.classList.remove('novo'); void o.offsetWidth; o.classList.add('novo'); } };
-let ra; ui.aviso = (t, ms = 2600) => { const a = $('#aviso'); $('#missao').classList.remove('on'); a.textContent = t; a.classList.add('on'); clearTimeout(ra); ra = setTimeout(() => a.classList.remove('on'), ms); };
+// "cena" deixa o aviso aparecer também enquanto a câmera mostra uma cena
+let ra; ui.aviso = (t, ms = 2600, cena = false) => { const a = $('#aviso'); a.classList.toggle('cena', cena); $('#missao').classList.remove('on'); a.textContent = t; a.classList.add('on'); clearTimeout(ra); ra = setTimeout(() => a.classList.remove('on'), ms); };
 ui.pontos = p => { for (const [k, v] of Object.entries(p)) { const e = $('#p-' + k); e.hidden = !v; if (e.lastChild.textContent !== String(v)) { e.lastChild.textContent = v; e.classList.remove('sobe'); void e.offsetWidth; e.classList.add('sobe'); } } };

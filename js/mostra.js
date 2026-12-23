@@ -1,4 +1,4 @@
-// Cenário da Jornada 8: a corda do tempo, os painéis da Mostra, as vinte lanternas, o bastão e a cidade de hoje
+// Cenário da Jornada 8: a corda do tempo, os painéis da Mostra, as vinte lanternas, os vaga-lumes, o bastão e a cidade de longe (a de perto está em cidade.js)
 import * as T from '../vendor/three.min.js';
 import { peca, haste, bola, altura, distRio } from './mundo.js';
 import { mancha } from './texturas.js';
@@ -6,6 +6,7 @@ import { rotaLivre } from './caminho.js';
 import { malha } from './parada.js';
 import { rocha } from './gente.js';
 import { criarMudancas } from './mudancas.js';
+import { criarCidade } from './cidade.js';
 
 const O2 = tex => ({ tex, liso: true }), LISO = { liso: true, var: 0 }, GALHO = '#7d5f48', P = (x, z, y = 0) => [x, altura(x, z) + y, z], dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const tela = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; }, texDe = c => { const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t; };
@@ -13,7 +14,7 @@ const limpar = G => { G.traverse(m => { m.geometry?.dispose(); if (m.userData.te
 export const NOS = 30, ANOS = 300;   // trinta nós, trezentos mil anos
 
 export function criarMostra(cena, mundo) {
-  const camp = criarMudancas(cena, mundo), G = Object.fromEntries(['corda', 'estacas', 'cores', 'estacoes', 'lanternas', 'cidade', 'ruas'].map(k => { const g = new T.Group(); cena.add(g); return [k, g]; })), solidos = {}, antes = camp.atualizar, luzes = [];
+  const primeiro = cena.children.length, camp = criarMudancas(cena, mundo), G = Object.fromEntries(['corda', 'estacas', 'cores', 'estacoes', 'lanternas', 'cidade', 'ruas'].map(k => { const g = new T.Group(); cena.add(g); return [k, g]; })), solidos = {}, luzes = [];
   const solido = (de, x, z, r) => { const o = { x, z, r, leve: true }; (solidos[de] ||= []).push(o); mundo.obstaculos.push(o); }, soltar = de => { (solidos[de] || []).forEach(o => { o.r = 0; const i = mundo.obstaculos.indexOf(o); if (i >= 0) mundo.obstaculos.splice(i, 1); }); solidos[de] = []; };
 
   // ---------- a corda: começa na primeira fogueira, segue o caminho e acaba junto do fogo da aldeia
@@ -84,14 +85,27 @@ export function criarMostra(cena, mundo) {
         const m = new T.InstancedMesh(geo, mat, n), cor = new T.Color(); for (let i = 0; i < n; i++) { const a = (i + .5) / n * 2 - 1 + (rnd() - .5) * .05, x = px + a * (b === 2 ? 46 : 58) + (rnd() - .5) * 3, z = z0 - rnd() * dz, centro = 1 - Math.abs(a) * .72, h = (h0 + (h1 - h0) * rnd() ** 1.6) * centro + .6, l = l0 + l1 * (rnd() - .5); M.compose(new T.Vector3(x, altura(x, z) - .8, z), q.setFromAxisAngle(new T.Vector3(0, 1, 0), (rnd() - .5) * .7), new T.Vector3(l, h + .8, l * (.8 + rnd() * .5))); m.setMatrixAt(i, M); m.setColorAt(i, cor.setHSL(.07 + rnd() * .06, .25, .62 + rnd() * .38)); }
         m.frustumCulled = false; m.visible = false; G.cidade.add(m); camp.bairros.push(m);
       });
-      // o caminho antigo ganha postes de luz
-      const v = []; camp.trajeto.forEach((p, i) => { if (i % 4) return; const t = camp.noTrajeto(p.s); for (const l of [-1, 1]) v.push(...P(p.x - t.uz * 1.1 * l, p.z + t.ux * 1.1 * l, 1.9)); }); for (let i = 0; i < 26; i++) { const x = px - 50 + i * 4; v.push(x, altura(x, -45) + 2.2, -45 + Math.sin(i) * .6); } const a = new T.Points(new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(v, 3)), new T.PointsMaterial({ map: mancha('255,214,140'), size: 1.5, transparent: true, opacity: 0, depthWrite: false, blending: T.AdditiveBlending, fog: false })); a.frustumCulled = false; G.ruas.add(a); camp.postes = a.material;
+      // as luzes da beira, do outro lado do rio
+      const v = []; for (let i = 0; i < 26; i++) { const x = px - 50 + i * 4; v.push(x, altura(x, -45) + 2.2, -45 + Math.sin(i) * .6); } const a = new T.Points(new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(v, 3)), new T.PointsMaterial({ map: mancha('255,214,140'), size: 1.5, transparent: true, opacity: 0, depthWrite: false, blending: T.AdditiveBlending, fog: false })); a.frustumCulled = false; G.ruas.add(a); camp.postes = a.material;
     },
     // "k" vai de 0 (só a aldeia) a 1 (a cidade inteira)
-    crescerCidade(k) { camp.bairros.forEach((m, i) => { const q = Math.max(0, Math.min(1, k * 3 - i * .9)), e = q * q * (3 - 2 * q); m.visible = e > .01; m.scale.y = Math.max(.01, e); }); camp.postes.opacity = Math.max(0, Math.min(1, k * 2 - .6)) * .95; },
+    crescerCidade(k) { G.cidade.visible = G.ruas.visible = true; camp.bairros.forEach((m, i) => { const q = Math.max(0, Math.min(1, k * 3 - i * .9)), e = q * q * (3 - 2 * q); m.visible = e > .01; m.scale.y = Math.max(.01, e); }); camp.postes.opacity = Math.max(0, Math.min(1, k * 2 - .6)) * .95; },
     tirarCidade() { limpar(G.cidade); limpar(G.ruas); camp.bairros = []; },
+    // troca a aldeia pela cidade de hoje, no mesmo lugar; só o fogo aparece nos dois tempos
+    trocarTempo(hoje) {
+      if (hoje === !!guardados) return; if (hoje) { const fica = new Set([camp.grupoFogo, G.cidade, G.ruas]); guardados = cena.children.slice(primeiro).filter(o => o.visible && !fica.has(o) && !camp.daCidade.has(o)); guardados.forEach(o => { o.visible = false; }); } else { guardados.forEach(o => { o.visible = true; }); guardados = null; } camp.mostrarHoje(hoje); G.cidade.visible = G.ruas.visible = hoje;
+    },
 
-    limpar8() { Object.values(G).forEach(limpar); Object.keys(solidos).forEach(soltar); luzes.length = 0; camp.estacoes = null; }
+    // ---------- os vaga-lumes saem das lanternas e desenham o símbolo do povo no céu
+    // "pontos" traz a posição e a cor de cada pixel pintado; a função devolvida leva todos de 0 (lanternas) a 1 (desenho)
+    soltarVagalumes(pontos, tam = 1.5) {
+      const n = pontos.length, de = [], v = new Float32Array(n * 3), c = new Float32Array(n * 3), k0 = new T.Color(); luzes.forEach(l => { const a = l.quatro.geometry.attributes.position; for (let i = 0; i < a.count; i++) de.push([a.getX(i), a.getY(i), a.getZ(i)]); }); pontos.forEach(({ cor }, i) => k0.set(cor).toArray(c, i * 3));
+      const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(v, 3)); g.setAttribute('color', new T.BufferAttribute(c, 3)); const m = new T.Points(g, new T.PointsMaterial({ map: mancha('255,255,255'), size: tam, vertexColors: true, transparent: true, depthWrite: false, blending: T.AdditiveBlending, fog: false })); m.frustumCulled = false; m.renderOrder = 7; cena.add(m);
+      const mover = (k, t) => { pontos.forEach(({ p }, i) => { const o = de[i % de.length], q = Math.max(0, Math.min(1, k * 1.5 - (i * 37 % n) / n * .5)), e = q * q * (3 - 2 * q), s = Math.sin(e * Math.PI), f = i * 1.7; v[i * 3] = o[0] + (p.x - o[0]) * e + Math.sin(t * 1.3 + f) * (.12 + 2.2 * s); v[i * 3 + 1] = o[1] + (p.y - o[1]) * e + Math.sin(t * 1.7 + f * 2) * (.1 + 1.1 * s); v[i * 3 + 2] = o[2] + (p.z - o[2]) * e + Math.cos(t * 1.1 + f) * (.12 + 2.2 * s); }); g.attributes.position.needsUpdate = true; m.material.size = tam * (1 + .1 * Math.sin(t * 5)); m.material.opacity = Math.min(1, k * 8); };
+      mover.parar = () => { cena.remove(m); g.dispose(); m.material.dispose(); }; return mover;
+    },
+
+    limpar8() { if (guardados) camp.trocarTempo(false); camp.tirarHoje(); Object.values(G).forEach(limpar); Object.keys(solidos).forEach(soltar); luzes.length = 0; camp.estacoes = null; }
   });
   // cabaças com brasa dentro, em estacas baixas dos dois lados do painel
   function porLanternas(p, i) {
@@ -99,7 +113,8 @@ export function criarMostra(cena, mundo) {
     const geo = new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(v, 3)), ponto = (cor, tam, op) => { const m = new T.Points(geo, new T.PointsMaterial({ map: mancha(cor), size: tam, transparent: true, opacity: op, depthWrite: false, blending: T.AdditiveBlending })); m.visible = false; m.renderOrder = 6; return m; }, quatro = ponto('255,206,110', .62, .95), halo = ponto('255,150,60', 2.3, .4); G.lanternas.add(malha(L), quatro, halo); luzes[i] = { quatro, halo, k: 0 };
   }
   // ---------- o bastão de quem conta a história
-  camp.criarBastao = () => { const L = [haste([0, -.75, 0], [0, .6, 0], .024, .028, '#6b4a30', 10, { tex: 'casca' })]; for (let i = 0; i < 8; i++) L.push(peca(new T.TorusGeometry(.03, .009, 6, 14).rotateX(Math.PI / 2), ['#c23b1f', '#f3b65c', '#2f7f7a', '#fdf1da', '#4f9a3c', '#d08a22', '#3d6f86', '#a5341a'][i], { p: [0, .08 + i * .055, 0], ...LISO })); const g = new T.Group(), conta = new T.Mesh(new T.SphereGeometry(.062, 18, 14).scale(1, 1.15, 1), new T.MeshBasicMaterial({ color: '#ffd98a' })), luz = new T.Sprite(new T.SpriteMaterial({ map: mancha('255,190,90'), transparent: true, opacity: .55, depthWrite: false, blending: T.AdditiveBlending })); conta.position.y = luz.position.y = .66; luz.scale.setScalar(.42); g.add(malha(L), conta, luz); return g; };
-  camp.atualizar = function (dt, t, jog, atento, cam) { antes.call(this, dt, t, jog, atento, cam); luzes.forEach((l, i) => { if (!l || l.k <= .02) return; const f = 1 + .1 * Math.sin(t * 9 + i * 2) + .06 * Math.sin(t * 21 + i); l.quatro.material.size = .62 * f * l.k; l.halo.material.opacity = (.34 + .06 * Math.sin(t * 5 + i)) * l.k; }); };
+  camp.criarBastao = () => { const L = [haste([0, -.75, 0], [0, .6, 0], .024, .028, '#6b4a30', 10, { tex: 'casca' })]; for (let i = 0; i < 8; i++) L.push(peca(new T.TorusGeometry(.03, .009, 6, 14).rotateX(Math.PI / 2), ['#c23b1f', '#f3b65c', '#2f7f7a', '#fdf1da', '#4f9a3c', '#d08a22', '#3d6f86', '#a5341a'][i], { p: [0, .08 + i * .055, 0], ...LISO })); const g = new T.Group(), conta = new T.Mesh(new T.SphereGeometry(.046, 22, 16).scale(1, 1.2, 1), new T.MeshLambertMaterial({ color: '#e8902a', emissive: '#c2570c', emissiveIntensity: .55 })), brilho = new T.Mesh(new T.SphereGeometry(.012, 10, 8), new T.MeshBasicMaterial({ color: '#fff3d0' })), luz = new T.Sprite(new T.SpriteMaterial({ map: mancha('255,180,80'), transparent: true, opacity: .3, depthWrite: false, blending: T.AdditiveBlending })); conta.position.y = luz.position.y = .655; brilho.position.set(-.016, .68, .037); luz.scale.setScalar(.24); L.push(peca(new T.CylinderGeometry(.042, .03, .05, 12), '#4a3020', { p: [0, .6, 0], ...LISO })); g.add(malha(L), conta, brilho, luz); return g; };
+  criarCidade(camp, cena, mundo); let guardados = null;
+  const antes8 = camp.atualizar; camp.atualizar = function (dt, t, jog, atento, cam) { antes8.call(this, dt, t, jog, atento, cam); luzes.forEach((l, i) => { if (!l || l.k <= .02) return; const f = 1 + .1 * Math.sin(t * 9 + i * 2) + .06 * Math.sin(t * 21 + i); l.quatro.material.size = .62 * f * l.k; l.halo.material.opacity = (.34 + .06 * Math.sin(t * 5 + i)) * l.k; }); };
   return camp;
 }

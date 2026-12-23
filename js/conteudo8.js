@@ -148,7 +148,7 @@ export const ensaio = {
 // ---------- etapa 3: a Mostra. Os convidados perguntam, e a dupla responde
 export const mostra = {
   objetivo: 'Apresente: {parte}', nota: '{n} de 5 partes contadas', acao: 'Apresentar', chegam: ['Ao fim da tarde, os convidados chegam pelo caminho.'], lanternas: 'Quatro lanternas acesas: {dimensoes}.',
-  sobre: 'Um convidado pergunta', certo: 'Boa resposta!', errado: 'A resposta ainda não explica.', todas: 'As vinte dimensões do povo estão acesas.'
+  sobre: 'Um convidado pergunta', certo: 'Boa resposta!', errado: 'A resposta ainda não explica.', todas: 'As vinte dimensões do povo estão acesas.', vagalumes: 'Os vaga-lumes desenham o símbolo do {povo}.'
 };
 export const duvidas = {
   somos: { quem: 'Visitante', pergunta: 'Ouvi falar do mito de origem deste povo. Foi assim que tudo começou?',
@@ -225,7 +225,18 @@ export const perguntaFinal8 = {
   dica: 'Pense nas marcas que você aprendeu a ler: a fogueira, o caminho, a aldeia.',
   explicacao: 'Toda paisagem guarda marcas. Quem sabe perguntar como e por que elas surgiram entende o presente e pode escolher melhor o futuro.'
 };
-export const hoje8 = ['O tempo não parou. Aldeias viraram vilas. Vilas viraram cidades.', 'O caminho virou rua. O poço virou praça. As pessoas continuaram chegando.', 'Hoje, quem lê as marcas do lugar são vocês.'];
+export const hoje8 = ['O tempo não parou. A aldeia virou vila.', 'A vila virou cidade. As pessoas continuaram chegando.', 'Vocês viram este lugar nascer. Agora, leiam as marcas que ficaram nele.'];
+// ---------- as quatro marcas da cidade de hoje: primeiro a dupla dá um palpite; depois, olha para o outro tempo
+export const leitura8 = {
+  titulo: 'Leiam as marcas da cidade', nota: '{n} de 4 marcas lidas', guia: 'Toquem em uma marca para descobrir o que existe por trás dela.', passo: 'Marca {n} de 4', hoje: 'Hoje', certo: 'Isso mesmo!', outro: 'Olhem de novo.', voltar: 'Voltar para hoje', lida: 'lida',
+  fim: ['Hoje, quem lê as marcas do lugar são vocês.', 'Na rua, na praça ou na escola, perguntem: quem fez, quando e por quê?']
+};
+export const marcas8 = {
+  rua: { nome: 'A rua', tempo: 'Muito antes', pergunta: 'Por que esta rua faz tantas curvas?', opcoes: ['Porque segue um caminho antigo', 'Porque alguém errou o desenho'], certa: 0, texto: 'O povo abriu este caminho desviando das casas, das roças e das pedras. Muito depois, a rua foi feita por cima dele, com as mesmas curvas.' },
+  praca: { nome: 'A praça', tempo: 'Muito antes', pergunta: 'Por que a praça é redonda e fica bem aqui?', opcoes: ['Porque sobrou um terreno vazio', 'Porque o povo já se reunia aqui'], certa: 1, texto: 'Era a roda do fogo. O povo sentava em volta para contar histórias e decidir. As construções mudaram, mas o lugar do encontro continua.' },
+  agua: { nome: 'O chafariz', tempo: 'Muito antes', pergunta: 'Por que há um chafariz neste ponto da cidade?', opcoes: ['Porque aqui o povo buscava água', 'Porque alguém achou bonito'], certa: 0, texto: 'As primeiras casas ficaram perto da água, e a cidade cresceu em volta delas. A água de hoje é a mesma de ontem. Quem cuida dela agora?' },
+  bairros: { nome: 'Os dois bairros', tempo: 'E se fosse assim?', pergunta: 'De um lado do muro, há muita luz. Do outro, quase nenhuma. Por quê?', opcoes: ['Porque sempre foi assim', 'Porque pessoas decidiram onde a luz chega primeiro'], certa: 1, texto: 'Um bairro pode mostrar desigualdades. Luz, rua calçada e escola chegam aonde as pessoas decidem que cheguem. Se foi decidido, pode mudar.' }
+};
 
 // ---------- a apresentação e o cartaz
 export const apresentacao = {

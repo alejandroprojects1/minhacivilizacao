@@ -231,7 +231,7 @@ async function ajudar() {
     const p = J.passos % 3 + 1; let k = 0; meta += R.batidas; juntas += await noRitmo({ nome: T7.passos[p - 1], textos: R, meta: R.batidas, tempo: R.tempos[p - 1], suave: J.suave, aoQuadro: f => gente.forEach(g => { g.userData.corpo.rotation.x = J.suave ? 0 : .24 * Math.max(0, 1 - f * 5); }), aoAvancar: q => { if (q >= 1) return; const de = k, ate = .17 * q; k = ate; animar(.2, u => { if (k === ate) n.passo(p, de + (ate - de) * u); }); } });
     gente.forEach(g => { g.userData.corpo.rotation.x = 0; }); const de = k; k = 1; await animar(J.suave ? .2 : .9, u => n.passo(p, de + (1 - de) * u)); n.passo(p, 1); sombra(); J.passos++; som.colher(); salvar();
   } while (J.passos % 3);
-  soltarLente(); som.tambores(); ui.aviso(`${R.pronta} ${R.ritmo.replace('{n}', juntas).replace('{t}', meta)}`, 3200); premiar('territorio', juntas >= meta * .6 ? 2 : 1); await espera(J.suave ? 300 : 1500);
+  soltarLente(); som.tambores(); ui.aviso(`${R.pronta} ${R.ritmo.replace('{n}', juntas).replace('{t}', meta)}`, 3200, true); premiar('territorio', juntas >= meta * .6 ? 2 : 1); await espera(J.suave ? 300 : 1500);
   if (J.passos < 6) { guiarMutirao(); await voltarAoJogo(); await linhaDoOlhar(); return controle(true); } return cuidarDoLugar();
 }
 async function cuidarDoLugar() {

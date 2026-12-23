@@ -19,7 +19,7 @@ Os produtos finais são o acampamento virtual com legendas e o quadro das estaç
 1. Por que partir: a dupla lê três sinais (a lagoa seca, os arbustos sem frutos, os abrigos novos) e decide quantas pessoas partem.
 2. Por onde seguir: acha os pontos cardeais pelo sol e pela sombra de uma vara, mede a rota com uma corda de nós (um nó vale 500 km) e compara as barreiras naturais de dois caminhos.
 3. O encontro e a travessia: aproxima-se de outro povo, troca objetos e saberes, define a relação entre os dois, monta uma jangada e cruza o mar.
-4. O mapa digital: escolhe pelo menos quatro paradas, diz para que lado cada uma fica e explica por que o povo chegou, o que encontrou e por que partiu. Em pelo menos dois climas diferentes, a dupla entra na parada em 3D e resolve o que aquele clima pede:
+4. O mapa digital: escolhe pelo menos quatro paradas, usa os pontos cardeais para se orientar e explica por que o povo chegou, o que encontrou e por que partiu. Em pelo menos dois climas diferentes, a dupla entra na parada em 3D e resolve o que aquele clima pede:
    - **calor seco** (Arábia): sai ao amanhecer e anda de sombra em sombra até os lagos antigos;
    - **calor e chuva** (Índia, sudeste da Ásia): junta material e ergue um abrigo longe do chão molhado;
    - **frio com vento** (Europa, China, Beríngia): acha de onde vem o vento e escolhe o lugar e a porta do abrigo;

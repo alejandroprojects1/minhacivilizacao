@@ -203,7 +203,7 @@ export const climas3 = {
     siga: 'Siga os rastros das renas', sigaN: 'Com o casaco fechado, o frio entra devagar', limite: 'O frio apertou. Aqueça-se no fogo e siga os rastros outra vez.',
     alto: ['Olhe! As renas e, mais atrás, os mamutes.', 'Onde elas estão, há carne, pele e osso. Por isso o nosso povo aprendeu a viver aqui.'],
     pergunta: { sobre: 'A paisagem conta', pergunta: 'Na Sibéria foi achada uma agulha de osso, com mais de 40 mil anos e um furo na ponta. O que ela conta?', opcoes: ['Que o osso servia para pescar no verão', 'Que as pessoas costuravam roupas para aguentar o frio', 'Que alguém perdeu um brinquedo'], certa: 1, dica: 'Para que serve o furo de uma agulha?', explicacao: 'Um objeto pequeno revela um modo de vida inteiro: caçar, preparar o couro e costurar. Foi assim que as pessoas puderam morar no gelo.' },
-    dica: 'Siga as marcas de casco na neve. Se o frio apertar, volte para perto do fogo.', outros: { 'Caçador': 'Casco redondo e aberto: é rena. Ela anda sobre a neve sem afundar.', 'Mulher do grupo': 'Fio de tendão não arrebenta quando molha. Aprendi com a minha avó.' }
+    dica: 'Siga as marcas de casco na neve. Se o frio apertar, volte para perto do fogo.', outros: { 'Caçador': 'Casco redondo e aberto: é rena. Ela anda sobre a neve quase sem afundar.', 'Mulher do grupo': 'O fio de tendão incha quando molha e tapa o furo da agulha. Aprendi com a minha avó.' }
   }
 };
 export const perguntasMapa = [

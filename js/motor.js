@@ -93,7 +93,7 @@ function marcador() {
   const d = Math.hypot(a.x - jog.x, a.z - jog.z); if (d < 2.6) { marca.hidden = true; return; }
   v3.set(a.x, altura(a.x, a.z) + (a.h ?? 1.6), a.z).project(cam); const atras = v3.z > 1, w = innerWidth, h = innerHeight; let x = (v3.x * .5 + .5) * w, y = (-v3.y * .5 + .5) * h;
   if (atras) { x = w - x; y = h * .6; x = x < w / 2 ? 0 : w; }
-  const mx = a.nome ? 92 : 46, ob = $('#objetivo'), my = x < ob.offsetLeft + ob.offsetWidth + 70 ? ob.getBoundingClientRect().bottom + 48 : w < h ? 190 : 96, fora = x < mx || x > w - mx; x = Math.max(mx, Math.min(w - mx, x)); y = Math.max(my, Math.min(h * .72, y));
+  const mx = a.nome ? 92 : 46, ob = $('#objetivo'), my = x < ob.offsetLeft + ob.offsetWidth + 70 ? ob.getBoundingClientRect().bottom + 48 : w < h ? 190 : 112, fora = x < mx || x > w - mx; x = Math.max(mx, Math.min(w - mx, x)); y = Math.max(my, Math.min(h * .72, y));
   marca.hidden = false; marca.style.transform = `translate(${x}px,${y}px)`; marca.classList.toggle('fora', fora); marca.classList.toggle('esq', x < w / 2); $('#marca b').textContent = (a.nome ? a.nome + ', ' : '') + Math.round(d) + ' m';
 }
 function acharAcao() {

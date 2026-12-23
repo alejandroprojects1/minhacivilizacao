@@ -26,11 +26,11 @@ O produto final é o mapa digital, uma imagem com a rota, as figuras e as legend
 
 **Jornada 4, Sedentarismo.** Vale a pena ficar?
 
-1. Sementes e cabras: a dupla semeia, vê o trigo crescer, escolhe espigas ao longo de muitas gerações e conduz as cabras até o cercado, andando atrás delas com calma.
-2. Ganhos e custos: ouve cinco pessoas do grupo, decide se cada mudança é um ganho, um custo ou os dois e vê no mapa que povos diferentes começaram a plantar em lugares e tempos diferentes.
+1. Sementes e cabras: a dupla semeia, vê o trigo crescer, espanta os pássaros da roça, escolhe espigas ao longo de muitas gerações e conduz as cabras até o cercado, andando atrás delas com calma.
+2. Ganhos e custos: ouve cinco pessoas do grupo, decide se cada mudança é um ganho, um custo ou os dois, pesa tudo em uma balança (o ganho e o custo que a dupla escolhe pesam mais) e vê no mapa que povos diferentes começaram a plantar em lugares e tempos diferentes.
 3. Dois lugares: compara a várzea e a encosta quanto à água, ao solo, ao relevo e ao clima, escolhe uma delas e pensa em como lidar com os riscos.
-4. A planta da comunidade: cria a legenda, acha o norte, usa a escala (um quadrado vale cinco passos) e põe na planta a água, as moradias, a área coletiva, os cultivos e o cercado. O jogo confere o que funciona, e o desenho vira lugar.
-5. A paisagem muda: dez anos depois, a dupla lê três marcas que o povo deixou, explica como e por que surgiram e combina como cuidar. A última pergunta lembra que não existe um caminho único para todos os povos.
+4. A planta da comunidade: cria a legenda, acha o norte, usa a escala (um quadrado vale cinco passos) e põe na planta a água, as moradias, a área coletiva, os cultivos e o cercado. O jogo confere o que funciona, e o desenho vira lugar. Depois, a planta passa por uma prova: com três pistas, a bússola e a escala, a dupla acha no terreno três coisas escondidas.
+5. A paisagem muda: dez anos passam diante da câmera, e a dupla compara as duas imagens para achar o que mudou. Depois, lê as três marcas de perto, explica como e por que surgiram e combina como cuidar. No fim, dois viajantes que nunca pararam contam como vivem: não existe um caminho único para todos os povos.
 
 O produto final é a planta da comunidade, uma imagem com legenda, escala, orientação e a justificativa da dupla, que pode ser salva. As duas escolhas de território funcionam até o fim. As datas são aproximadas.
 
@@ -38,21 +38,21 @@ O produto final é a planta da comunidade, uma imagem com legenda, escala, orien
 
 1. Quem decide: em um círculo de pedras, a dupla observa quatro reuniões do passado (Egito, Roma, Atenas e povo Tupinambá), descobre pela forma de cada uma quem tinha o poder e escolhe como o seu povo decide, com um limite para esse poder.
 2. Quem produz: ouve quatro ofícios, põe a olaria, o tear, o celeiro e o lugar das trocas na planta feita na Jornada 4 e modela um pote que sirva para buscar água.
-3. Quem reparte: divide a colheita de um ano bom, enfrenta um ano de seca com o que guardou, escolhe a regra da partilha e faz uma corrente de trocas até conseguir obsidiana.
-4. Quem ensina: repete a história do povo em batidas de tambor, escolhe como as crianças aprendem, lê três marcas de conflito na aldeia e combina as normas. Cada combinado muda o lugar.
+3. Quem reparte: divide a colheita de um ano bom, enfrenta um ano de seca com o que guardou, testa três regras de partilha em três casas (quem come e quem fica sem?), escolhe uma e faz uma corrente de trocas até conseguir obsidiana.
+4. Quem ensina: repete a história do povo em batidas de tambor, ajuda uma menina que trocou uma batida, escolhe como as crianças aprendem, lê três marcas de conflito na aldeia, ouve os dois lados de cada briga e combina as normas. Cada combinado muda o lugar. Um ano depois, uma norma falha, e a aldeia se reúne, na forma de governo escolhida pela dupla, para mudar o combinado.
 5. O dossiê: a dupla escreve em um documento de duas pessoas, revisa o texto da outra, acha uma frase que não combina com o resto, usa o histórico de versões e monta o infográfico "Como nossa sociedade funciona".
 
 Os produtos finais são o dossiê da civilização e o infográfico, duas imagens que podem ser salvas. As decisões da dupla aparecem no texto, no infográfico e na aldeia. As datas são aproximadas, e cada povo é mostrado de forma simplificada.
 
 **Jornada 6, Construção digital.** Como tudo isso vira um lugar?
 
-1. O que é deste tempo: a dupla acha objetos fora de época na aldeia (anacronismos), põe cada um na linha do tempo e justifica três escolhas do seu povo.
+1. O que é deste tempo: a dupla acha objetos fora de época na aldeia (anacronismos), põe cada um na linha do tempo e liga três escolhas do seu povo aos seus porquês.
 2. Caminho e água: desenha no mapa o caminho do acampamento à aldeia, desviando do brejo, da ladeira e das pedras, e anda por ele. Depois traz água limpa: um poço na várzea ou um canal na encosta.
 3. Guardar e proteger: levanta um celeiro contra a umidade e os ratos, ergue a obra que o terreno pede (um dique ou muretas), escolhe um posto de vigia e decide como receber quem chega à noite.
 4. Um só lugar: modela um portal em 3D com largura, altura e profundidade, reúne o acampamento, a rota, a planta e o dossiê em quatro paradas e dá crédito a autores e fontes.
-5. A visita: observa uma visitante percorrer o caminho sem ajuda, descobre por que ela para e conserta a sinalização, o texto e o acesso.
+5. A visita: dá um palpite sobre onde uma visitante vai parar, observa o teste sem ajudar, descobre por que ela para e conserta a sinalização, o texto e o acesso. Na segunda visita, ela traz o filho, que não enxerga, e a dupla monta a descrição da planta para ele (texto alternativo). Por fim, escolhe a capa do guia.
 
-O produto final é a civilização virtual: um modo visita, em que outra pessoa anda sozinha do acampamento à aldeia, e o guia do visitante, uma imagem que pode ser salva. A jornada usa o que a dupla fez nas anteriores; o que faltar é completado com um modelo. As datas são aproximadas.
+O produto final é a civilização virtual: um modo visita, em que outra pessoa anda sozinha do acampamento à aldeia, e o guia do visitante, uma imagem que pode ser salva. Nas paradas, o botão Ouvir lê o texto e a descrição da imagem; ele só aparece quando o aparelho tem uma voz em português, e nenhum texto sai do aparelho. A jornada usa o que a dupla fez nas anteriores; o que faltar é completado com um modelo. As datas são aproximadas.
 
 **Jornada 7, Desafios.** O que acontece quando tudo muda?
 
@@ -121,6 +121,8 @@ python3 -m http.server 8000
 | `js/memoria.js` | Cenas de luz: a memória dos lugares e as gerações |
 | `js/costa.js` | Lugar da Jornada 3: costa seca, Povo da Costa, jangada, mar e outra margem |
 | `js/vale.js` | Lugar da Jornada 4: vale, trigo, cabras, cão e a comunidade que nasce da planta |
+| `js/passaros.js` | Jornada 4: os pássaros na roça |
+| `js/prova.js` | Jornada 4: a prova da planta, com pistas, esconderijos e bússola |
 | `js/visoes.js` | Jornada 5: círculo de pedras e reuniões feitas de luz |
 | `js/aldeia.js` | Jornada 5: oficinas, pote, visitantes e marcas dos conflitos na aldeia da Jornada 4 |
 | `js/visita.js` | Jornada 6: caminho, água, obra, posto de vigia, portal, paradas e visitantes na aldeia |
@@ -137,9 +139,10 @@ python3 -m http.server 8000
 | `js/paisagens.js` | Desenhos das paisagens e dos rastros |
 | `js/paineis2.js` | Quadro das estações, foto com legendas e diário da Jornada 2 |
 | `js/paineis3.js` | Corda de nós, trocas, mapa digital e diário da Jornada 3 |
-| `js/paineis4.js` | Colheita, ganhos e custos, comparação, legenda, planta digital e diário da Jornada 4 |
-| `js/paineis5.js` | Formas de decidir, pote, partilha, batidas, dossiê, infográfico e diário da Jornada 5 |
-| `js/paineis6.js` | Linha do tempo, caminho, canal, celeiro, obra, vigia, portal, ordem das paradas, guia e diário da Jornada 6 |
+| `js/paineis4.js` | Colheita, ganhos e custos, balança, comparação, legenda, planta digital, o que mudou em dez anos e diário da Jornada 4 |
+| `js/paineis5.js` | Formas de decidir, pote, partilha, regras testadas em três casas, batidas, os dois lados de cada briga, dossiê, infográfico e diário da Jornada 5 |
+| `js/paineis6.js` | Linha do tempo, porquês, caminho, canal, celeiro, obra, vigia, portal, ordem das paradas, palpites, descrição da planta, capa, guia e diário da Jornada 6 |
+| `js/voz.js` | Leitura em voz alta, com a voz do próprio aparelho |
 | `js/paineis7.js` | Cartas, causas, saídas, planta depois do desafio, corrente do tempo, Diário, código e comentários da Jornada 7 |
 | `js/paineis8.js` | Linha do tempo, roteiro, ensaio, revisão, licença, autoavaliação, cartaz e diário da Jornada 8 |
 | `js/apresentacao.js` | A apresentação da Mostra em tela cheia |

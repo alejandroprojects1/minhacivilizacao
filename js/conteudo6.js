@@ -41,7 +41,8 @@ export const falas6 = {
   portal: ['Temos caminho, água, celeiro e proteção. Falta a porta.', 'Quem chega precisa saber: aqui começa a nossa aldeia. Vamos levantar um portal.'],
   paradas: ['Que portal! Agora, as histórias.', 'O que você e sua dupla criaram vai ficar à vista de quem passa: são quatro paradas no caminho.'],
   teste: ['Está tudo no lugar. Mas nós conhecemos o caminho de cor. E quem nunca veio aqui?', 'Chamei uma senhora do litoral. Ela vai andar do acampamento até a aldeia.', 'A regra é uma só: observe e não ajude. Se ela parar, o problema não é dela: é do lugar.'],
-  hoje: ['Você viu? Ela chegou sozinha. O lugar já conta a nossa história sem nós.'],
+  capa: ['Você viu? Os dois chegaram sem ajuda. O lugar já conta a nossa história sem nós.', 'Falta a capa do guia. É ela que faz alguém querer entrar.'],
+  hoje: ['O guia ficou pronto. Qualquer pessoa pode levar o nosso povo na mão.'],
   fim: ['Este lugar está aberto. Quem vier de longe pode entrar.', 'Mas nada fica parado para sempre. O rio sobe, a chuva falha, gente nova chega.', 'Amanhã, vamos descobrir o que acontece quando tudo muda.'],
   dicas: {
     intrusos: 'Siga a luz. Diante de cada coisa, pergunte: ela é deste lugar? É deste tempo?',
@@ -62,7 +63,7 @@ export const falas6 = {
   }
 };
 // como cada pessoa é chamada nesta jornada
-export const nomes6 = { 'Mãe': 'Oleira', 'Mulher do grupo': 'Tecelã', 'Caçador': 'Guarda do celeiro', 'Jovem': 'Jovem das trocas', 'Visitante': 'Senhora do litoral' };
+export const nomes6 = { 'Mãe': 'Oleira', 'Mulher do grupo': 'Tecelã', 'Caçador': 'Guarda do celeiro', 'Jovem': 'Jovem das trocas', 'Visitante': 'Senhora do litoral', 'Filho': 'Jovem do litoral' };
 
 // ---------- etapa 1: o que não combina com a aldeia. A aldeia vive em um tempo de cerca de 8 mil anos atrás
 export const TEMPO_DA_ALDEIA = 8000;
@@ -80,7 +81,7 @@ export const linhaDoTempo = { titulo: 'Devolvam cada coisa ao seu tempo', guia: 
 export const perguntaTempo = { pergunta: 'Por que tirar a lâmpada da nossa aldeia?', opcoes: ['Porque ela é feia', 'Porque quem visita entenderia errado o nosso tempo', 'Porque vidro quebra com facilidade'], certa: 1, dica: 'Quem visita não viveu aqui. Só sabe o que o lugar mostra.', explicacao: 'Uma história precisa ser coerente: cada coisa combina com o seu tempo, com o seu lugar e com as outras escolhas.' };
 // a primeira resposta de cada escolha é a certa; o jogo embaralha
 export const porques = {
-  titulo: 'Os porquês do povo', pedir: 'Por quê?', certo: 'Isso explica.', explica: ['A explicação mostra o que o lugar oferece e que perigo ele evita.', 'A forma da casa mostra o que o lugar oferece e o que o povo sabe fazer.', 'A explicação mostra como o povo resolve os seus problemas.'], erradas: ['Gostar não explica. O que esta escolha resolve?', 'Nem todos os povos fizeram assim. O que esta escolha resolve aqui?'],
+  titulo: 'Os porquês do povo', guia: 'Liguem cada escolha ao seu porquê.', outra: 'Este porquê explica outra escolha. Leiam de novo.', pronto: 'Agora, quem visita vai entender as escolhas do povo.', certo: 'Isso explica.', explica: ['A explicação mostra o que o lugar oferece e que perigo ele evita.', 'A forma da casa mostra o que o lugar oferece e o que o povo sabe fazer.', 'A explicação mostra como o povo resolve os seus problemas.'], erradas: ['Gostar não explica. O que esta escolha resolve?', 'Nem todos os povos fizeram assim. O que esta escolha resolve aqui?'],
   lugar: {
     varzea: ['Moramos na várzea, perto do rio.', ['A água e a terra fértil ficam perto, e as casas ficam fora da parte que alaga', 'Porque o rio é bonito', 'Porque todos os povos antigos moravam na várzea']],
     encosta: ['Moramos na encosta, perto da nascente.', ['A nascente dá água limpa, e a cheia do rio não alcança as casas', 'Porque a vista é bonita', 'Porque todos os povos antigos moravam no alto']]
@@ -159,6 +160,11 @@ export const boasVindas = { titulo: 'O que a placa do portal vai dizer?', nota: 
 export const perguntaCredito = { pergunta: 'Qual crédito está completo?', opcoes: ['Mapa: internet', 'Mapa: achamos no celular', 'Contornos do mapa: Natural Earth, domínio público. Rota: feita pela dupla'], certa: 2, dica: 'Quem lê consegue achar a fonte? Dá para saber quem fez cada parte?', explicacao: 'Crédito diz quem fez, de onde veio e se pode usar. Estar na internet não quer dizer que é de todos.' };
 
 // ---------- etapa 5: o teste com a visitante
+// antes do teste, a dupla dá palpites; depois, compara com o que aconteceu. As chaves iguais às de "duvidas" são os acertos
+export const palpites = {
+  sobre: 'Um palpite antes do teste', titulo: 'Onde ela pode parar?', guia: 'Vocês conhecem o caminho. Ela, não. Marquem até três lugares.', cheio: 'São três palpites. Para mudar, toquem em um deles e tirem a marca.', botao: 'Fechar o palpite', lugares: { seta: 'Na partida', um: 'Na parada 1', letra: 'Na parada 2', rampa: 'Na entrada', tres: 'Na parada 3' },
+  fim: ['Nenhum palpite acertou o lugar. É por isso que se testa: quem conhece o caminho não vê o que falta.', 'Um palpite de vocês acertou. Os outros problemas, só o teste mostrou.', 'Dois palpites de vocês acertaram! O terceiro problema, só o teste mostrou.', 'Os três palpites acertaram! Vocês já olham o lugar com os olhos de quem chega.']
+};
 export const teste = {
   objetivo: 'Acompanhe a visitante', nota: 'Só observe: {n} de 3', acao: 'Descobrir por quê', parou: 'Por que ela parou?', perto: 'Chegue perto dela', aviso: 'Ela parou. Vá até ela.', certo: 'Boa observação.', errado: 'Observem de novo.',
   duvidas: {
@@ -166,8 +172,19 @@ export const teste = {
     letra: { pensa: 'Quanta letrinha…', ver: 'Ela chegou perto do painel, apertou os olhos e desistiu de ler.', pergunta: 'Qual é o problema desta parada?', opcoes: ['Ela não gosta de ler', 'A parada deveria ficar escondida', 'As letras são pequenas, e o texto é comprido'], certa: 2, dica: 'Olhem o painel: quanto texto há? De que tamanho?', explicacao: 'Letra grande, texto curto e cor que contrasta ajudam todo mundo: quem enxerga pouco, quem lê de longe e quem tem pressa.' },
     rampa: { pensa: 'Como eu subo isto?', ver: 'Há um degrau alto na entrada. Com o cajado, ela não consegue subir.', pergunta: 'Como resolver para todos?', opcoes: ['Trocar o degrau por uma rampa', 'Pedir que ela volte para casa', 'Carregar cada visitante no colo'], certa: 0, dica: 'A solução precisa funcionar mesmo quando não houver ninguém por perto.', explicacao: 'A rampa serve a quem usa cajado ou cadeira de rodas e a quem carrega cestos. Isso é acessibilidade: o lugar se adapta às pessoas.' }
   },
-  deNovo: ['O lugar mudou em três pontos. Será que funciona?', 'Ela vai tentar outra vez, desde o começo.'], chegou: ['Cheguei sozinha! Vi o acampamento, a rota, a planta e o jeito de vocês viverem.', 'Agora eu sei quem é o povo daqui.']
+  deNovo: ['O lugar mudou em três pontos. Será que funciona?', 'Ela vai tentar outra vez, desde o começo. E, agora, com o filho, que não enxerga.'], chegou: ['Chegamos sem ajuda! Vi o acampamento, a rota, a planta e o jeito de vocês viverem.'],
+  filho: ['Eu não enxergo. O chão firme e a rampa me trouxeram até aqui.', 'Mas as paradas têm imagens. O que há nelas?'], ouviu: ['Agora eu sei como é a aldeia de vocês!', 'Quem não enxerga também quer visitar. É só contar o que há na imagem.']
 };
+// a descrição da planta para quem não enxerga: as frases certas saem da planta da própria dupla
+export const descrever = {
+  sobre: 'Uma imagem também se conta com palavras', titulo: 'Descrevam a planta para ele', guia: 'Toquem nas três frases que ajudam quem não enxerga.', certo: 'Isso ajuda.', pronto: 'A descrição ficou assim:', nota: 'Em sites e aplicativos, isso se chama texto alternativo.', ouvir: 'Ouvir a descrição',
+  frases: ['Planta da aldeia, vista de cima.', '{casas} casas ficam perto da área coletiva.', { varzea: 'O rio corre {agua} das casas, e as roças ficam {roca} da área coletiva.', encosta: 'A nascente fica {agua} das casas, e as roças ficam {roca} da área coletiva.' }],
+  fora: [['Ficou muito bonita!', 'Isso é opinião. Ele quer saber o que há na imagem.'], ['planta-final-2.jpg', 'O nome do arquivo não conta o que há na imagem.'], ['Olhe aqui embaixo, à direita.', 'Ele não sabe onde é “aqui”. Digam o que há e de que lado fica.']],
+  numeros: ['Nenhuma', 'Uma', 'Duas', 'Três', 'Quatro', 'Cinco', 'Seis', 'Sete', 'Oito'],
+  // as outras três paradas já vêm com a descrição pronta
+  outras: { acampamento: 'Foto do acampamento: abrigos de galhos e palha em volta de uma fogueira.', mapa: 'Mapa-múndi com uma linha que sai do leste da África e passa por {rota}.', dossie: 'Cinco desenhos em roda: quem decide, quem produz, como se reparte, como se ensina e como se convive.' }
+};
+export const capas = { titulo: 'Qual imagem convida a entrar?', guia: 'Escolham a capa do guia do visitante.', botao: 'Usar esta capa', fotos: { chegada: 'A chegada', alto: 'Do alto', fogo: 'Em volta do fogo' } };
 export const perguntaFinal6 = {
   antes: ['Construímos um lugar que se pode visitar sem estar aqui.', 'Me diga uma última coisa.'],
   pergunta: 'Para que serve uma civilização virtual?', opcoes: ['Para provar que o nosso povo é melhor do que os outros', 'Para que outras pessoas visitem, entendam e façam perguntas', 'Para guardar tudo sem ninguém ver'], certa: 1,
@@ -175,7 +192,7 @@ export const perguntaFinal6 = {
 };
 
 // ---------- o produto: a civilização virtual e o guia do visitante
-export const visita = { titulo: 'Modo visita', entrar: 'Entrar no modo visita', inicio: ['Boas-vindas à civilização virtual do {povo}.', 'Siga as setas e o caminho. São quatro paradas até a aldeia.'], objetivo: 'Siga o caminho até a aldeia', paradas: '{n} de 4 paradas vistas', ler: 'Ler a parada {n}', proxima: 'Seguir o caminho', fim: 'Vocês chegaram à aldeia!', fimTexto: 'Andem à vontade. Se quiserem, conversem com quem mora aqui.', sair: 'Terminar a visita', pergunta: 'Para conversar: o que vocês fariam diferente? Que pergunta fariam a este povo?' };
+export const visita = { titulo: 'Modo visita', entrar: 'Entrar no modo visita', inicio: ['Boas-vindas à civilização virtual do {povo}.', 'Siga as setas e o caminho. São quatro paradas até a aldeia.'], objetivo: 'Siga o caminho até a aldeia', paradas: '{n} de 4 paradas vistas', ler: 'Ler a parada {n}', ouvir: 'Ouvir', proxima: 'Seguir o caminho', fim: 'Vocês chegaram à aldeia!', fimTexto: 'Andem à vontade. Se quiserem, conversem com quem mora aqui.', sair: 'Terminar a visita', pergunta: 'Para conversar: o que vocês fariam diferente? Que pergunta fariam a este povo?' };
 export const guia = { titulo: 'Guia do visitante', salvar: 'Salvar o guia', pronto: 'O guia do visitante está pronto!', paradas: 'As paradas', porque: 'Por que é assim', fontes: 'Fontes e autoria', medida: 'Caminho de {m} metros, do acampamento à aldeia' };
 export const creditos = [
   'Acampamento, rota, planta, dossiê e portal: criados pela dupla do {povo}.',

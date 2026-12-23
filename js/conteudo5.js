@@ -40,9 +40,11 @@ export const falas5 = {
   colheita: ['O tempo da colheita chegou, e o celeiro de todos está cheio.', 'O guarda do celeiro precisa de ajuda. Repartir é a parte mais difícil.'],
   trocas: ['Você deu um pote, e o que chegou foi obsidiana. Três povos se ajudaram.'],
   noite: ['Eu estou velho. Um dia, não vou mais estar perto deste fogo.', 'Tudo o que sei está na minha cabeça. Se eu não ensinar, some comigo.', 'A nossa história cabe em cinco batidas. Escute e repita.'],
-  ensino: ['Isso! Agora a história mora em você também.'],
+  ensino: ['Viu? Eu ensinei a você, e você ensinou a ela. É assim que uma história não morre.'],
   conflitos: ['Alguns anos se passaram. A aldeia é grande, e as brigas também cresceram.', 'A luz mostra três marcas. Diante de cada uma, pergunte: quem fez isto, e por quê?'],
   normas: ['Três brigas, três combinados. É assim que nasce uma norma.'],
+  envelhece: ['Mas uma norma também envelhece. Venha ver o que aconteceu um ano depois.'],
+  revista: ['Você viu? Mudar um combinado não é fraqueza. É sinal de que o povo escuta.'],
   dossie: ['Você sabe quem decide, quem produz e quem ensina. E quem vier depois de nós?', 'Vamos registrar. As pedras de luz guardam textos que várias mãos podem escrever.', 'Você e sua dupla vão dividir o trabalho. Uma pessoa escreve, a outra lê e ajuda a melhorar.'],
   hoje: ['Ficou bom. Quem ler vai entender como a nossa sociedade funciona.'],
   fim: ['Guarde isso: toda forma de viver juntos foi escolhida por alguém. E pode ser mudada.', 'Temos acampamento, rota, planta e dossiê. Falta juntar tudo em um só lugar.', 'Um lugar que outras pessoas possam visitar. Amanhã, começamos a construir.'],
@@ -136,11 +138,14 @@ export const partilha = {
   resta: 'Cestos para repartir', pronto: 'Repartir assim', bom: 'O povo comeu, plantou e guardou.', semReserva: 'O povo comeu e plantou. Mas guardou pouco. E se o próximo ano for ruim?',
   seca: ['O rio baixou. As chuvas não vieram.', 'No ano passado, vocês guardaram {r}. É a hora de usar.'], vazia: 'No ano passado, vocês não guardaram nenhum cesto.', ajuda: 'Faltavam {n} para passar a seca. Um povo vizinho emprestou, e vocês vão devolver na próxima colheita.', salvou: 'A reserva salvou o ano: ninguém passou fome, e há semente para plantar.', passou: 'Ninguém passou fome, e há semente para plantar. Com a ajuda dos vizinhos, o povo atravessou a seca.'
 };
-export const regras = { pergunta: 'Como a comida é dividida entre as famílias?', sobre: 'Escolha da dupla: pensem em quem ganha e em quem perde',
+// a dupla testa as três regras em três casas (12 pessoas, 12 porções) antes de escolher. adulto: foi à roça neste ano
+export const regras = { pergunta: 'Como a comida é dividida entre as famílias?', sobre: 'Doze pessoas, doze porções: testem as três regras', pedir: 'Toquem em cada regra e vejam quem come e quem fica sem.', botao: 'Escolher esta regra',
+  casas: [['adulto', 'adulto', 'crianca', 'crianca', 'idoso', 'idoso'], ['adulto', 'adulto', 'adulto'], ['adulto', 'crianca', 'idoso']], casa: 'Casa', todos: 'Todos comem', falta: 'Falta para', sobra: 'Sobra',
+  pessoas: { adulto: 'pessoa que foi à roça', crianca: 'criança', idoso: 'pessoa idosa' },
   opcoes: [
-    ['Conforme o número de pessoas', 'Família com mais gente recebe mais. É preciso contar todo ano.', 'conforme o número de pessoas de cada família'],
-    ['Partes iguais para cada família', 'É simples de contar. Mas a família grande pode passar aperto.', 'em partes iguais para cada família'],
-    ['Mais para quem trabalhou mais', 'Anima quem trabalha. Mas crianças, idosos e doentes precisam de uma parte garantida.', 'conforme o trabalho, com uma parte garantida para crianças, idosos e doentes']
+    { nome: 'Conforme as pessoas', partes: [6, 3, 3], texto: 'Uma porção para cada pessoa. Mas é preciso contar todo mundo, todo ano.', depois: 'Combinado. Todo ano, vou de porta em porta contar as pessoas.', frase: 'conforme o número de pessoas de cada família' },
+    { nome: 'Partes iguais', partes: [4, 4, 4], texto: 'Cada casa recebe o mesmo. É simples de contar. Mas igual é sempre justo?', depois: 'Combinado. E quando faltar na casa cheia, quem tiver sobra divide.', frase: 'em partes iguais para cada família, e quem tem sobra divide com quem precisa' },
+    { nome: 'Conforme o trabalho', partes: [4, 6, 2], texto: 'Duas porções para quem foi à roça. Mas cuidar de criança e de idoso não é trabalho também?', depois: 'Combinado. Mas, antes, separo uma parte para crianças, idosos e doentes. Ninguém fica sem.', frase: 'conforme o trabalho, com uma parte garantida para crianças, idosos e doentes' }
   ] };
 // a corrente de trocas: cada pessoa tem uma coisa e quer outra
 export const trocas = {
@@ -168,6 +173,16 @@ export const ritmo = {
     { batidas: ['rio', 'passos', 'jangada', 'passos', 'trigo', 'casa'], conta: 'Rio, caminho, mar, caminho, trigo, casa. É a história inteira.' }
   ]
 };
+// quem aprendeu, ensina: a menina repete a história e troca uma batida
+export const ensinar = {
+  quem: 'Menina', pede: ['Eu também quero contar! Escutem se está certo.'], sobre: 'Agora, vocês ensinam', ouvir: 'Escutem a menina…', titulo: 'Qual batida ela trocou?', achou: 'É essa mesmo!', errado: 'Esta batida está no lugar certo.', outra: 'Ouvir de novo',
+  trocas: [
+    { pos: 2, por: 'casa', certo: 'Era a jangada. Sem ela, ninguém cruza o mar.' },
+    { pos: 4, por: 'rio', certo: 'Era o trigo. Foi por causa dele que o povo ficou.' },
+    { pos: 0, por: 'trigo', certo: 'Era o rio. É lá que a nossa história começa.' }
+  ],
+  depois: ['Agora eu sei! Vou ensinar ao meu irmão.']
+};
 export const ensinos = { pergunta: 'Como o nosso povo ensina as crianças?', sobre: 'Escolha da dupla: aqui não há resposta errada',
   opcoes: [
     ['Cada criança aprende um ofício com quem sabe', 'Cada criança aprende um ofício ao lado de quem sabe, fazendo junto.', 'Aprende-se fazendo, com quem sabe'],
@@ -175,14 +190,29 @@ export const ensinos = { pergunta: 'Como o nosso povo ensina as crianças?', sob
     ['Histórias com os mais velhos, trabalho com a família', 'Os mais velhos ensinam as histórias, e as famílias ensinam o trabalho.', 'Os mais velhos contam, a família mostra']
   ] };
 export const conflitos = {
-  cabras: { alvo: 'a roça pisada', nome: 'Roça pisada', ver: 'As cabras de uma família entraram na roça da outra e comeram metade do trigo.', pergunta: 'Por que esta briga não acontecia no tempo das caminhadas?', opcoes: ['Porque ninguém ficava com raiva', 'Porque não havia roças nem rebanhos', 'Porque as cabras eram obedientes'], certa: 1, dica: 'O que existe na aldeia que não existia no acampamento?', explicacao: 'Quem fica tem roça, rebanho, casa e celeiro. Com eles surgem brigas novas, e o povo precisa de normas.',
+  cabras: { alvo: 'a roça pisada', nome: 'Roça pisada', ver: 'As cabras de uma família entraram na roça da outra e comeram metade do trigo.',
+    lados: [['Quem plantou', 'Perdi metade do trigo. O que a minha família vai comer na seca?'], ['Quem cuida das cabras', 'O vento derrubou a cerca à noite. Sem as cabras, as crianças ficam sem leite.']], pergunta: 'Por que esta briga não acontecia no tempo das caminhadas?', opcoes: ['Porque ninguém ficava com raiva', 'Porque não havia roças nem rebanhos', 'Porque as cabras eram obedientes'], certa: 1, dica: 'O que existe na aldeia que não existia no acampamento?', explicacao: 'Quem fica tem roça, rebanho, casa e celeiro. Com eles surgem brigas novas, e o povo precisa de normas.',
     norma: 'O que fica combinado?', opcoesNorma: [['Quem cuida das cabras ajuda a replantar', 'Quem causou o dano ajuda a consertar. As duas famílias semearam juntas.'], ['Todos ajudam a cercar as roças', 'O problema de dois virou trabalho de todos. As cabras não entraram mais.']] },
-  agua: { alvo: 'a cerca na água', nome: 'Cerca na água', ver: 'Uma família pôs uma cerca no caminho da água. Quem quer passar precisa pedir.', pergunta: 'O que esta cerca mostra?', opcoes: ['Que a água acabou', 'Que ela serve de enfeite', 'Que alguém quer mandar no que era de todos'], certa: 2, dica: 'Agora, quem decide se os outros podem beber?', explicacao: 'Parece só madeira. Mas uma cerca também mostra uma relação de poder: separa quem pode de quem não pode.',
+  agua: { alvo: 'a cerca na água', nome: 'Cerca na água', ver: 'Uma família pôs uma cerca no caminho da água. Quem quer passar precisa pedir.',
+    lados: [['Quem pôs a cerca', 'Muita gente pisa na beira, e a água fica suja. Cerquei para proteger.'], ['Quem busca água', 'Ninguém fez o rio. E agora preciso pedir licença para beber?']], pergunta: 'O que esta cerca mostra?', opcoes: ['Que a água acabou', 'Que ela serve de enfeite', 'Que alguém quer mandar no que era de todos'], certa: 2, dica: 'Agora, quem decide se os outros podem beber?', explicacao: 'Parece só madeira. Mas uma cerca também mostra uma relação de poder: separa quem pode de quem não pode.',
     norma: 'O que fica combinado?', opcoesNorma: [['A água é de todos: ninguém cerca', 'A cerca saiu do caminho e virou lenha para a festa da aldeia.'], ['Há uma ordem: primeiro a sede, depois a roça', 'A cerca saiu do caminho. Quem tem sede passa na frente.']] },
-  casa: { alvo: 'a casa maior', nome: 'Casa maior', ver: 'Esta casa ficou maior do que as outras. Na porta, há mais potes do que a família usa.', pergunta: 'O que esta casa conta sobre a aldeia?', opcoes: ['Que algumas famílias passaram a ter mais do que outras', 'Que a casa cresceu sozinha', 'Que os outros não gostam de casas grandes'], certa: 0, dica: 'Quem ficou com mais? Quem ficou com menos?', explicacao: 'A paisagem também mostra desigualdades. Pergunte sempre: por que aqui há mais, e ali há menos?',
+  casa: { alvo: 'a casa maior', nome: 'Casa maior', ver: 'Esta casa ficou maior do que as outras. Na porta, há mais potes do que a família usa.',
+    lados: [['Quem mora na casa', 'Guardei o celeiro o ano inteiro. Achei justo ficar com os potes que sobraram.'], ['Quem mora ao lado', 'Esses potes são da colheita de todos. Quem viu a conta?']], pergunta: 'O que esta casa conta sobre a aldeia?', opcoes: ['Que algumas famílias passaram a ter mais do que outras', 'Que a casa cresceu sozinha', 'Que os outros não gostam de casas grandes'], certa: 0, dica: 'Quem ficou com mais? Quem ficou com menos?', explicacao: 'A paisagem também mostra desigualdades. Pergunte sempre: por que aqui há mais, e ali há menos?',
     norma: 'O que fica combinado?', opcoesNorma: [['A guarda do celeiro muda de família todo ano', 'Ninguém fica dono do celeiro. Os potes que sobravam voltaram para lá.'], ['As contas do celeiro são feitas diante de todos', 'Uma marca no barro para cada cesto. Os potes que sobravam voltaram para o celeiro.']] }
 };
-export const perguntaNormas = { pergunta: 'Para que servem as normas de um povo?', opcoes: ['Para que ninguém possa falar', 'Para conviver e resolver conflitos sem violência', 'Para que uma família mande nas outras'], certa: 1, dica: 'O que mudou na aldeia depois de cada combinado?', explicacao: 'Uma norma justa vale para todos e pode ser revista. Vale perguntar quem a criou e quem ela protege.' };
+export const ouvirOsLados = { sobre: 'Antes de decidir', titulo: 'Ouçam os dois lados', pedir: 'Toquem em cada pessoa para ouvir.', um: 'Falta ouvir o outro lado.', botao: 'Decidir o que fica combinado' };
+// um ano depois, a norma da água falha, e a reunião muda o combinado. "casos" segue a norma escolhida
+export const revisao = {
+  passou: ['Um ano depois, veio a seca.', 'Uma das normas não deu conta.'], titulo: 'A reunião do povo', reuniao: { conselho: 'O conselho se reuniu, com uma pessoa de cada família.', assembleia: 'A assembleia se reuniu. Cada pessoa vale um voto.', lideranca: 'A liderança chamou o povo para ouvir.' }, quem: 'Menina',
+  casos: [
+    { fala: ['A água é de todos, sim. Mas, na seca, quem rega a roça chega cedo e leva quase tudo.', 'Quando eu chego, o pote volta vazio.'], opcoes: [['Na seca, primeiro a sede, depois a roça', 'Na seca, as roças esperaram. E nenhum pote voltou vazio.'], ['Na seca, cada casa enche os mesmos potes', 'Cada casa encheu os mesmos potes. E sobrou água para a noite.']] },
+    { fala: ['Nós bebemos primeiro, sim. Mas as cabras descem junto e sujam a água.', 'Meu irmão bebeu e passou mal.'], opcoes: [['Pessoas buscam água rio acima, e as cabras bebem rio abaixo', 'A água suja das cabras desce o rio, para longe dos potes.'], ['As cabras só descem ao rio depois das pessoas', 'De manhã, a água é dos potes. À tarde, é das cabras.']] }
+  ],
+  pergunta: { pergunta: 'A norma não deu conta. O que o povo pode fazer?', opcoes: ['Fingir que nada aconteceu', 'Conversar de novo e mudar o combinado', 'Deixar que a pessoa mais forte resolva'], certa: 1, dica: 'Quem fez a norma? Quem pode mudar o que foi feito?', explicacao: 'Normas são feitas por pessoas. Quando a vida muda, elas podem mudar também.' },
+  limite: ['O povo tinha combinado: se houver erro, dá para trocar quem decide. Desta vez, bastou conversar.', 'A conversa foi diante de todos, como o povo tinha combinado.', 'O povo tinha combinado: qualquer pessoa pode pedir uma nova conversa. A menina pediu.'],
+  sobre: 'A norma da água', escolha: 'O que muda no combinado?', mudou: 'O que mudou', nota: 'Revista um ano depois'
+};
+export const perguntaNormas = { pergunta: 'Para que servem as normas de um povo?', opcoes: ['Para que ninguém possa falar', 'Para conviver e resolver conflitos sem violência', 'Para que uma família mande nas outras'], certa: 1, dica: 'O que mudou na aldeia depois de cada combinado?', explicacao: 'Uma norma justa vale para todos. Pergunte sempre quem a criou e quem ela protege.' };
 
 // ---------- etapa 5: o dossiê, escrito a quatro mãos
 export const secoes5 = { decide: 'Quem decide', produz: 'Quem produz', reparte: 'Como se reparte', ensina: 'Como se ensina', convive: 'Como se convive' };

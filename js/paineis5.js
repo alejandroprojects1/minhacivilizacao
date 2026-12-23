@@ -2,7 +2,7 @@
 import { som } from './som.js';
 import { ui } from './interface.js';
 import { CARTAS as ANTES, nossoLugar } from './paineis4.js';
-import { cartas5, governos, escolhaGoverno, limites, pecas5, oficinas, montagemPote, partilha, regras, ritmo, ensinos, conflitos, secoes5, frases5, dossie, infografico, visoes } from './conteudo5.js';
+import { cartas5, governos, escolhaGoverno, limites, pecas5, oficinas, montagemPote, partilha, regras, ritmo, ensinar, ensinos, conflitos, ouvirOsLados, revisao, secoes5, frases5, dossie, infografico, visoes } from './conteudo5.js';
 import { naoDa, terrenos } from './conteudo4.js';
 import { OFICIOS, tipoDe, conferir5, desenharPlanta, simbolo } from './planta.js';
 import { pintura, SIMBOLO } from './simbolo.js';
@@ -72,7 +72,27 @@ export const repartir = (i, total) => new Promise(fim => ui.livre(c => {
   b.onclick = () => { const f = ids.find(k => v[k] < D[k].min); if (f) { som.erro(); falta = f; av.textContent = D[f].falta; av.className = 'guia-c tente'; av.scrollIntoView({ block: 'nearest' }); return; } som.acerto(); ui.fecharPainel(); fim(v); };
   mostrar(); const h = el('div', null, 'cab-r'); h.append(el('h2', A.titulo), resto); c.append(h, av, g, b);
 }));
-export const escolherRegra = () => new Promise(fim => ui.livre(c => { const g = el('div', null, 'opcoes com-nota'); regras.opcoes.forEach(([n, t], i) => { const b = el('button'); b.append(el('b', n), el('span', t)); b.onclick = () => { som.acerto(); ui.fecharPainel(); fim(i); }; g.append(b); }); c.append(el('p', regras.sobre, 'nota'), el('h2', regras.pergunta), g); }));
+// três casas, doze pessoas, doze porções: a dupla vê o que cada regra faz antes de escolher
+const ALGUEM = {
+  adulto: '<circle cx="12" cy="7" r="5.500"/><path d="M2 38V23q0-9 10-9t10 9v15z"/>', crianca: '<circle cx="12" cy="17" r="4.800"/><path d="M4 38v-7q0-7.500 8-7.500t8 7.500v7z"/>', idoso: '<circle cx="10" cy="10" r="5.200"/><path d="M1 38V26q0-9.500 9-9.500 7 0 8.500 6.500V38z"/><path d="M22 38V21q0-3-3-3" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/>'
+}, figura = t => `<svg viewBox="0 0 24 40" class="alguem ${t}" fill="currentColor" aria-hidden="true">${ALGUEM[t]}</svg>`, tigela = cheia => `<svg viewBox="0 0 26 18" class="tigela${cheia ? ' cheia' : ''}" aria-hidden="true">${cheia ? '<path d="M4 8q2-6 9-6t9 6z" fill="#f3d28a"/><path d="M1 8h24q-1 9-9 9h-6q-8 0-9-9z" fill="#e0803c"/>' : '<path d="M2 8h22q-1 8-8 8h-6q-7 0-8-8z" fill="none" stroke="#ffb48a" stroke-width="2" stroke-dasharray="3.500 3"/>'}</svg>`;
+export const escolherRegra = () => new Promise(fim => ui.livre(c => {
+  const R = regras, vistas = new Set(), g = el('div', null, 'opcoes tres'), casas = el('div', null, 'casas-r'), t = status(el('p', R.pedir, 'guia')), b = el('button', `0 de ${R.opcoes.length}`, 'cheio'); let sel = null; b.disabled = true;
+  const mostrar = o => casas.replaceChildren(...R.casas.map((gente, i) => {
+    const n = o ? o.partes[i] : 0, d = el('div', null, 'casa-r'), f = el('div', null, 'fila-r'), dif = n - gente.length, r = el('b', !o ? `${gente.length} pessoas` : dif < 0 ? `${R.falta} ${-dif}` : dif ? `${R.sobra} ${dif}` : R.todos, !o ? '' : dif < 0 ? 'falta' : 'sim'); let q = 0;
+    const por = (html, cheia) => { const x = el('span'); x.innerHTML = html + (o ? tigela(cheia) : ''); if (cheia) x.style.setProperty('--e', `${q++ * 90}ms`); f.append(x); };
+    gente.forEach((p, k) => por(figura(p), k < n)); for (let k = gente.length; k < n; k++) por('<svg viewBox="0 0 24 40" class="alguem" aria-hidden="true"></svg>', true);
+    d.append(el('strong', `${R.casa} ${i + 1}`), f, r); f.setAttribute('role', 'img'); f.setAttribute('aria-label', gente.map(p => R.pessoas[p]).join(', ') + (o ? `. ${n} porções.` : '')); return d;
+  }));
+  R.opcoes.forEach((o, i) => { const x = el('button', o.nome); x.setAttribute('aria-pressed', false); x.onclick = () => { som.colher(); sel = i; vistas.add(i); marcar(g, i); mostrar(o); t.textContent = o.texto; const falta = vistas.size < R.opcoes.length; b.disabled = falta; b.textContent = falta ? `${vistas.size} de ${R.opcoes.length}` : R.botao; }; g.append(x); });
+  b.onclick = () => { som.acerto(); ui.fecharPainel(); fim(sel); }; mostrar(null); c.classList.add('com-casas'); c.append(el('p', R.sobre, 'nota'), el('h2', R.pergunta), g, casas, t, b);
+}));
+// duas pessoas, duas versões da mesma briga: só dá para decidir depois de ouvir as duas
+export const ouvirLados = lados => new Promise(fim => aoLado(c => {
+  const O = ouvirOsLados, g = el('div', null, 'opcoes lados'), t = status(el('p', O.pedir, 'guia')), b = el('button', '0 de 2', 'cheio'), vistos = new Set(); b.disabled = true;
+  lados.forEach(([quem, fala], i) => { const x = el('button'); x.append(el('b', quem)); x.setAttribute('aria-pressed', false); x.onclick = () => { som.toque(); vistos.add(i); marcar(g, i); x.classList.add('ouvido'); t.className = 'guia fala-l'; t.textContent = `“${fala}”`; b.disabled = vistos.size < 2; b.textContent = vistos.size < 2 ? O.um : O.botao; }; g.append(x); });
+  fechar(b, fim); c.append(el('p', O.sobre, 'nota'), el('h2', O.titulo), g, t, b);
+}));
 
 // ---------- etapa 4: a história em batidas. A dupla escuta (ou vê) a sequência e repete
 export const tocarRitmo = n => new Promise(fim => aoLado(c => {
@@ -83,12 +103,20 @@ export const tocarRitmo = n => new Promise(fim => aoLado(c => {
   const bater = s => { if (!livre) return; acender(s); if (s !== V.batidas[pos]) { livre = false; erros++; setTimeout(() => { som.erro(); tx.textContent = R.errou; }, 260); g.classList.add('espera'); return setTimeout(ouvir, 1100); } pos++; pontos(); if (pos < V.batidas.length) return; livre = false; setTimeout(() => { som.acerto(); tx.textContent = V.conta; const b = el('button', R.continuar, 'cheio'); fechar(b, fim, erros); de.replaceWith(b); g.classList.add('espera'); b.focus({ preventScroll: true }); }, 420); };
   de.onclick = ouvir; c.append(el('p', `${R.titulo}: ${n + 1} de ${R.versos.length}`, 'nota'), tx, faixa, g, de); ouvir();
 }));
+// a menina repete a história com uma batida trocada; a dupla acha qual foi. Devolve quantos erros houve
+export const acharBatida = () => new Promise(fim => aoLado(c => {
+  const E = ensinar, S = Object.keys(ritmo.sinais), V = ritmo.versos.at(-1).batidas, X = E.trocas[Math.floor(Math.random() * E.trocas.length)], L = V.map((s, i) => i === X.pos ? X.por : s), g = el('div', null, 'batidas seis'), tx = status(el('h2', E.ouvir)), av = status(el('p', '', 'guia')), de = el('button', E.outra, 'vazio'); let erros = 0, vez = 0, livre = false;
+  const B = L.map((s, i) => { const b = el('button'); b.innerHTML = desenho(s, 40, 'currentColor', '#7e2712'); b.append(el('span', ritmo.sinais[s])); b.setAttribute('aria-label', `Batida ${i + 1}: ${ritmo.sinais[s]}`); b.dataset.i = i; b.onclick = () => tocar(i); g.append(b); return b; });
+  const ouvir = () => { const eu = ++vez; livre = false; tx.textContent = E.ouvir; av.textContent = ''; g.classList.add('espera'); de.disabled = true; L.forEach((s, i) => setTimeout(() => { if (eu !== vez || !c.contains(g)) return; som.batida(S.indexOf(s)); B[i].classList.add('soa'); setTimeout(() => B[i].classList.remove('soa'), 330); }, 600 + i * 620)); setTimeout(() => { if (eu !== vez || !c.contains(g)) return; livre = true; g.classList.remove('espera'); de.disabled = false; tx.textContent = E.titulo; }, 700 + L.length * 620); };
+  const tocar = i => { if (!livre) return; som.batida(S.indexOf(L[i])); if (i !== X.pos) { erros++; B[i].classList.add('confere'); B[i].disabled = true; av.textContent = E.errado; av.className = 'guia tente'; return; } livre = false; som.acerto(); const s = V[i]; B[i].innerHTML = desenho(s, 40, 'currentColor', '#f3b65c'); B[i].append(el('span', ritmo.sinais[s])); B[i].classList.add('certa'); tx.textContent = E.achou; av.textContent = X.certo; av.className = 'guia certo'; const b = el('button', ritmo.continuar, 'cheio'); fechar(b, fim, erros); de.replaceWith(b); g.classList.add('espera'); b.focus({ preventScroll: true }); };
+  de.onclick = ouvir; c.append(el('p', E.sobre, 'nota'), tx, g, av, de); ouvir();
+}));
 // normas combinadas, com o que mudou na aldeia
-export const normasDoPovo = J => { const l = el('ul', null, 'vistos'); Object.entries(J.normas).forEach(([k, i]) => { const [t, x] = conflitos[k].opcoesNorma[i], li = el('li'); li.append(el('b', t), el('span', x)); l.append(li); }); return l; };
+export const normasDoPovo = J => { const l = el('ul', null, 'vistos'); Object.entries(J.normas).forEach(([k, i]) => { const [t, x] = conflitos[k].opcoesNorma[i], li = el('li'); li.append(el('b', t), el('span', x)); const v = k === 'agua' && revisao.casos[i].opcoes[J.revista]; if (v) li.append(el('span', `${revisao.nota}: ${v[0]}.`, 'revista')); l.append(li); }); return l; };
 
 // ---------- etapa 5: o dossiê, um documento de duas pessoas
 export const textoDe = (J, s, so = false) => ({
-  decide: [governos[J.governo]?.frase, limites.frases[J.limite], !so && J.textos.decide], produz: [frases5.produz], reparte: [frases5.reparte.replace('{regra}', regras.opcoes[J.regra ?? 0][2]), !so && J.textos.reparte], ensina: [ensinos.opcoes[J.ensino ?? 0][1]], convive: Object.entries(J.normas).map(([k, i]) => conflitos[k].opcoesNorma[i][0] + '.')
+  decide: [governos[J.governo]?.frase, limites.frases[J.limite], !so && J.textos.decide], produz: [frases5.produz], reparte: [frases5.reparte.replace('{regra}', regras.opcoes[J.regra ?? 0].frase), !so && J.textos.reparte], ensina: [ensinos.opcoes[J.ensino ?? 0][1]], convive: Object.entries(J.normas).flatMap(([k, i]) => [conflitos[k].opcoesNorma[i][0], k === 'agua' && revisao.casos[i].opcoes[J.revista]?.[0]])
 }[s].filter(Boolean).map(t => /[.!?…]$/.test(t) ? t : t + '.').join(' '));
 const pessoa = i => { const p = el('span', `${i + 1}`, 'autor a' + i); p.setAttribute('aria-hidden', true); return p; }, barraDoc = (quem = null) => { const d = el('div', null, 'doc-barra'); d.append(el('b', dossie.titulo)); [0, 1].forEach(i => { const p = pessoa(i); if (quem === i) p.classList.add('escreve'); d.append(p); }); return d; };
 export const combinarDupla = () => new Promise(fim => ui.livre(c => { const [h, t, b0] = dossie.combinar, b = el('button', b0, 'cheio'), g = el('div', null, 'dupla'); dossie.pessoas.forEach((n, i) => { const x = el('div'); x.append(pessoa(i), el('b', n)); g.append(x); }); fechar(b, fim); c.append(el('h2', h), g, el('p', t), b); }));

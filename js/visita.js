@@ -28,7 +28,7 @@ const INTRUSO = {
 };
 // ---------- a tocha e a visitante
 const tocha = (h = 1.6) => { const g = new T.Group(), m = malha([haste([0, -.2, 0], [0, h, 0], .034, .026, GALHO, 7), peca(new T.CylinderGeometry(.075, .05, .2, 9), '#3b2a20', { p: [0, h + .05, 0], ...O2('palha') })]), c = brilho('255,196,92', .5, 1), l = brilho('255,140,50', 2.1, .5); c.position.y = h + .24; l.position.y = h + .2; g.add(m, c, l); g.userData = { c, l, h, f: Math.random() * 9 }; return g; };
-const CHEGAM = [{ pose: 'em pe', tom: 3, roupa: '#5f8a8c', cabelo: 'coque', cabeloCor: '#d8d0c4', objeto: 'cajado', brinco: '#f3ead8', anda: true }, { pose: 'em pe', tom: 1, roupa: '#4f7472', cabelo: 'curto', anda: true }, { pose: 'em pe', tom: 0, roupa: '#7fa3a0', cabelo: 'trancas', anda: true, escala: .74, crianca: true }];
+const CHEGAM = [{ pose: 'em pe', tom: 3, roupa: '#5f8a8c', cabelo: 'coque', cabeloCor: '#d8d0c4', objeto: 'cajado', brinco: '#f3ead8', anda: true }, { pose: 'em pe', tom: 1, roupa: '#4f7472', cabelo: 'curto', objeto: 'cajado', anda: true }, { pose: 'em pe', tom: 0, roupa: '#7fa3a0', cabelo: 'trancas', anda: true, escala: .74, crianca: true }];
 
 export function criarVisita(cena, mundo) {
   const camp = criarAldeia(cena, mundo), G = Object.fromEntries(['intrusos', 'trilha', 'agua', 'obra', 'vigia', 'portal', 'paradas', 'sinais', 'tochas', 'banco'].map(k => { const g = new T.Group(); cena.add(g); return [k, g]; })), antes = camp.atualizar, solidos = {}, luzes = [], X = {};

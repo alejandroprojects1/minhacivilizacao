@@ -8,6 +8,9 @@ export function pintura(c, linhas, tam, { cor = null, gasto = 0, margem = .04 } 
   linhas.forEach((l, y) => [...l].forEach((v, x) => { const a = r(), b = r(), d = r(); if (v === '0' || a < gasto) return; c.globalAlpha = .78 + b * .2; c.fillStyle = cor || tintas[+v][1]; c.beginPath(); c.roundRect(m + x * q - .5 - a * q * .05, m + y * q - .5 - b * q * .05, q * (1.02 + d * .05), q * (1.02 + a * .05), q * .16); c.fill(); })); c.globalAlpha = 1;
 }
 
+// desenho usado quando a dupla ainda não criou o símbolo do povo
+export const SIMBOLO = ['000001100000', '010001100010', '001000000100', '000011110000', '000113311000', '110133331011', '110133331011', '000113311000', '000011110000', '001000000100', '010001100010', '000001100000'];
+
 // modo "ler": pinta conforme os códigos; modo "criar": desenho livre com tintas
 export function pintar(raiz, { ler = false } = {}) {
   return new Promise(fim => {

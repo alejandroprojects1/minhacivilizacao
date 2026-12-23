@@ -211,3 +211,7 @@ export function criarAbrigo() {
   g.userData.duracao = partes.length * .13 + .5;
   return g;
 }
+// todas as peças do abrigo já juntas, para gastar poucos desenhos
+export function abrigoPronto() { const a = criarAbrigo(), g = new T.Group(), por = new Map(); a.userData.erguer(99); a.children.forEach(m => { if (!por.has(m.material)) por.set(m.material, []); por.get(m.material).push(m.geometry); }); por.forEach((L, mat) => { const m = new T.Mesh(juntar(L), mat); m.castShadow = m.receiveShadow = true; g.add(m); }); return g; }
+// disco que acompanha o terreno
+export function tapete(x, z, r, mat, h = .035) { const g = new T.PlaneGeometry(2 * r, 2 * r, 18, 18).rotateX(-Math.PI / 2), a = g.attributes.position; for (let i = 0; i < a.count; i++) a.setY(i, altura(x + a.getX(i), z + a.getZ(i)) + h); g.computeVertexNormals(); const m = new T.Mesh(g, mat); m.position.set(x, 0, z); m.receiveShadow = true; m.renderOrder = 1; return m; }

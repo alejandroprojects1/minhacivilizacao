@@ -4,7 +4,7 @@ import { altura, distRio } from './mundo.js';
 import { criarPedra } from './gente.js';
 import { criarParada, criarObjeto, criarRestos, LUGARES } from './parada.js';
 import { pescar, acenderFogo, deixarMao, rochaPintada } from './oficios.js';
-import { pintura } from './simbolo.js';
+import { pintura, SIMBOLO } from './simbolo.js';
 import { som, definirChuva, definirFogo } from './som.js';
 import { ui } from './interface.js';
 import { M, espera, toque, render, cena, cam, mundo, lente, jog, J, ctl, acoes, golpear, olharPara, enquadrar, aproximar, afastar, dizer, olharPessoa, controle, premiar, guardarCarta, escuro, abrirSom, desafio, reagir, voar, fixarCamera, fotografar, iniciarLaco, fixarNivel } from './motor.js';
@@ -173,7 +173,7 @@ async function irPintar() {
   Object.assign(jog, { x: fx, z: fz, vx: 0, vz: 0, pit: -.05, yaw: Math.atan2(fx - rochedo.x, fz - rochedo.z) }); J.camera = 'jogador'; entrar('montar'); controle(true);
 }
 const ids = ['abrigo', 'alimento', 'ferramentas', 'cultura'], RAIO = { abrigo: 2.1, alimento: 1.5, ferramentas: 1.4, cultura: 1.3 }, ALTO = { abrigo: 2.5, alimento: 1.8, ferramentas: 1.6, cultura: 2.2 }, SUGESTAO = { abrigo: [5.6, 5.6], alimento: [-4.6, 6.4], ferramentas: [5.6, -3.4], cultura: [-5.6, -2] };
-const SIMBOLO = ['000001100000', '010001100010', '001000000100', '000011110000', '000113311000', '110133331011', '110133331011', '000113311000', '000011110000', '001000000100', '010001100010', '000001100000'], postos = {}, solidos = [];
+const postos = {}, solidos = [];
 const previa = new T.Group(), corPrevia = new T.MeshBasicMaterial({ color: '#9be08a', transparent: true, opacity: .5, depthWrite: false }); { const d = new T.Mesh(new T.CylinderGeometry(1, 1, .5, 36), corPrevia), a = new T.Mesh(new T.RingGeometry(1.12, 1.28, 40).rotateX(-Math.PI / 2), corPrevia); a.position.y = .2; previa.add(d, a); previa.visible = false; cena.add(previa); }
 const lugar = { x: 0, z: 0, ok: false, por: 'bom', id: 'abrigo' }, raio = new T.Raycaster(), pt2 = new T.Vector2();
 function julgar(id, x, z) {

@@ -1,10 +1,10 @@
 // Cenário da Jornada 3: a costa seca, o Povo da Costa, a jangada, o mar e a outra margem
 import * as T from '../vendor/three.min.js';
-import { peca, juntar, haste, bola, matPadrao, altura, entre, rioZ, NIVEL_AGUA } from './mundo.js';
+import { peca, haste, bola, altura, entre, rioZ, NIVEL_AGUA } from './mundo.js';
 import { pessoa, tubo } from './figuras.js';
 import { mancha } from './texturas.js';
 import { cesto, malha, cinzas } from './parada.js';
-import { ELENCO, LENHA, rocha, couroNoChao, criarFogueira, criarFarol, animarGente, criarAbrigo } from './gente.js';
+import { ELENCO, LENHA, rocha, couroNoChao, criarFogueira, criarFarol, animarGente, abrigoPronto, tapete } from './gente.js';
 
 const O2 = tex => ({ tex, liso: true }), GALHO = '#7d5f48', P = (x, z, y = 0) => [x, altura(x, z) + y, z];
 // onde a água encosta na areia
@@ -31,12 +31,7 @@ function lamaRachada() {
   }
   g.putImageData(im, 0, 0); const t = new T.CanvasTexture(cv); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t;
 }
-// disco que acompanha o terreno
-function tapete(x, z, r, mat, h = .035) { const g = new T.PlaneGeometry(2 * r, 2 * r, 18, 18).rotateX(-Math.PI / 2), a = g.attributes.position; for (let i = 0; i < a.count; i++) a.setY(i, altura(x + a.getX(i), z + a.getZ(i)) + h); g.computeVertexNormals(); const m = new T.Mesh(g, mat); m.position.set(x, 0, z); m.receiveShadow = true; m.renderOrder = 1; return m; }
 const espinha = (L, x, z, a, k = 1) => { const c = Math.cos(a), s = Math.sin(a), Q = (u, v, h = .06) => P(x + (c * u - s * v) * k, z + (s * u + c * v) * k, h); L.push(haste(Q(-.34, 0), Q(.24, 0), .014, .012, '#efe4cc', 5), bola(Q(.32, 0), .06 * k, '#efe4cc', [1.3, .7, .8], 1)); for (let i = 0; i < 6; i++) { const u = -.24 + i * .08, l = .05 + .02 * Math.sin(i * .6) + i * .008; for (const e of [-1, 1]) L.push(haste(Q(u, 0), Q(u - .05, e * l), .007, .004, '#efe4cc', 4)); } for (const e of [-1, 1]) L.push(haste(Q(-.34, 0), Q(-.45, e * .09), .009, .004, '#efe4cc', 4)); };
-// todas as peças do abrigo já juntas, para gastar poucos desenhos
-function abrigoPronto() { const a = criarAbrigo(), g = new T.Group(), por = new Map(); a.userData.erguer(99); a.children.forEach(m => { if (!por.has(m.material)) por.set(m.material, []); por.get(m.material).push(m.geometry); }); por.forEach((L, mat) => { const m = new T.Mesh(juntar(L), mat); m.castShadow = m.receiveShadow = true; g.add(m); }); return g; }
-
 // jangada em três passos: troncos, cordas e carga
 export function criarJangada() {
   const g = new T.Group(), A = [], B = [], C = [], X = [-1.05, -.53, 0, .53, 1.05], tons = ['#8b7663', '#9b8470', '#7d6a58'];

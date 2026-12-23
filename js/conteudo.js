@@ -171,7 +171,7 @@ export const missoes = {
   5: { disciplina: 'Encerramento', nome: 'A noite do mito' }
 };
 
-// Os selos são as 20 dimensões do projeto. A Jornada 1 entrega três, e a Jornada 2, quatro.
+// Os selos são as 20 dimensões do projeto. A Jornada 1 entrega três, a Jornada 2, quatro, a Jornada 3, dois, e a Jornada 4, três.
 export const selos = {
   comunicacao: { numero: 12, nome: 'Comunicação', texto: 'O povo sabe ler e deixar mensagens.' },
   identidade: { numero: 1, nome: 'Identidade', texto: 'O povo tem nome, símbolo e região de partida.' },
@@ -181,7 +181,10 @@ export const selos = {
   cultura: { numero: 10, nome: 'Cultura', texto: 'O povo tem uma expressão artística.' },
   saude: { numero: 15, nome: 'Saúde', texto: 'O povo usa plantas e conhece os riscos de cada estação.' },
   populacao: { numero: 3, nome: 'População', texto: 'O povo sabe quantas pessoas partem e por quê.' },
-  relacoes: { numero: 18, nome: 'Relações externas', texto: 'O povo sabe conviver e trocar com outros grupos.' }
+  relacoes: { numero: 18, nome: 'Relações externas', texto: 'O povo sabe conviver e trocar com outros grupos.' },
+  territorio: { numero: 2, nome: 'Território', texto: 'O povo escolheu onde ficar e sabe explicar por quê.' },
+  moradia: { numero: 8, nome: 'Moradia', texto: 'O povo constrói com o que o lugar oferece e organiza o espaço.' },
+  ambiente: { numero: 16, nome: 'Meio ambiente', texto: 'O povo combinou como cuidar da água, do solo e da mata.' }
 };
 
 export const jornadas = [

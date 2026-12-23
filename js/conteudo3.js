@@ -43,7 +43,7 @@ export const falas3 = {
   conta4: ['O mapa ficou claro. Qualquer pessoa consegue ler o caminho e entender os motivos.', 'Só falta uma conversa sobre os mapas do tempo das pedras de luz.'],
   hoje: ['Sonhei de novo com o futuro. As pessoas continuam partindo e chegando.', 'Mas nem toda partida é igual. Olhe com cuidado e me diga: por que cada uma partiu?'],
   geracoes: ['Olhe para a praia. São os que vieram antes e os que ainda vão vir.', 'Uma caminhada que nenhuma pessoa fez sozinha, e que muita gente fez junta.'],
-  fim: ['Guarde isso, {povo}: quem chega traz saberes, e quem recebe também aprende.', 'Este lugar tem água, terra boa e sementes que nascem onde caem.', 'Será que vale a pena ficar? Amanhã, vamos pensar nisso.'],
+  fim: ['Guarde isso, {povo}: quem chega traz saberes, e quem recebe também aprende.', 'Este lugar tem água, terra boa e sementes que nascem onde caem.', 'Será que vale a pena ficar? Os filhos dos nossos filhos vão pensar nisso.'],
   dicas: {
     sinais: 'Siga a luz. São três sinais: na lagoa, nos arbustos e no acampamento.',
     rosa: 'A vara fincada na areia fica à esquerda do acampamento, a caminho da praia.',
@@ -51,7 +51,7 @@ export const falas3 = {
     troncos: 'O mar deixa troncos na areia. A seta mostra o mais próximo.',
     jangada: 'Leve tudo para a beira da água, onde está a luz.',
     travessia: 'A jangada está pronta. Suba nela, na beira da água.',
-    fim: 'Esta jornada terminou. Descanse. Amanhã, vamos pensar se vale a pena ficar.'
+    fim: 'Esta jornada terminou. Descanse. Um dia, o nosso povo vai pensar se vale a pena ficar.'
   },
   outros: {
     'Mulher do grupo': 'Ontem andei metade do dia para encher uma única cabaça de água.',
@@ -187,5 +187,5 @@ export const cartas3 = {
 export const agora3 = [
   'Salvem o mapa digital e mostrem aos professores: ele é o produto da semana 3.',
   'Perguntem em casa: de onde veio a nossa família? Marquem os lugares em um mapa.',
-  'O progresso está salvo. Na Jornada 4, Sedentarismo, o povo vai decidir se vale a pena ficar. Ela chega em breve.'
+  'O progresso está salvo. Na Jornada 4, Sedentarismo, o povo vai decidir se vale a pena ficar. Ela já está pronta: toquem em Encerrar por hoje e depois em Jornadas.'
 ];

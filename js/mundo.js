@@ -6,13 +6,24 @@ import { camada, detalhar, texturaFolhas, mancha } from './texturas.js';
 export const SOL_AZ = Math.PI - .33;   // o sol nasce atrás do rio, um pouco à direita
 
 // ---------- números aleatórios repetíveis, para o mundo ser sempre o mesmo
-let semente = [, 7, 4421, 913][jornada];
+let semente = [, 7, 4421, 913, 2609][jornada];
 export const sorte = () => { semente = (semente * 16807) % 2147483647; return semente / 2147483647; };
 export const entre = (a, b) => a + (b - a) * sorte();
 export const suave = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
 // ---------- cada jornada acontece em um lugar diferente
 const LUGAR = {
+  // um vale do Crescente Fértil: a várzea do rio, a oeste, e a encosta de um morro, a leste
+  4: { rio: x => -35.6 + 1.5 * Math.sin(x * .06 + .5) + .6 * Math.sin(x * .17), colina: [58, 4, 10, 430], girafas: false, carvalhos: true, trilhas: [[[2.4, -3], [5.6, -5.4], [8.6, -8.4]], [[-2.8, .6], [-6, 2.6], [-9.4, 4.8]], [[-2.6, -3], [-9, -7], [-17.4, -11]], [[3, .4], [10, 1.4], [17.6, 2]]],
+    limpo: [9, -9], arvore: [0, 0], batido: [[9, -9, 3.6], [-10, 5.4, 3.6], [-17.4, -11, 2.4], [17.6, 2, 2.4]],
+    // terreno nivelado: [x, z, raio do centro, raio da borda, altura, fundo]
+    nivel: [[-33, -13, 12, 27, .1, 0], [28, -4, 1.9, 4.6, 1.72, .75], [9, -9, 3, 6, .1, 0]],
+    // nas duas áreas da planta, só há as árvores e as pedras que aparecem nela
+    vazio: [[-47, -17, -36, 3], [17, 47, -15, 23], [-13.4, -5, 2, 9.4], [3, 13, -13, -4.6]],
+    solo: (x, z) => x < -16 && z < -12 ? ['#754c2f', suave(-16.4, -19, x) * suave(-12, -14.4, z + .9 * Math.sin(x * .5) + .5 * Math.sin(x * 1.3)) * .85] : x > 17 && x < 36 && Math.abs(z) < 7 ? ['#754c2f', .85 * suave(7, 5.4, Math.abs(z)) * suave(17, 19, x) * suave(36, 33.4, x)] : x > 14 ? ['#f6dcb4', .8 * suave(14, 24, x) * suave(6.2, 9, Math.abs(z) + Math.max(0, x - 33))] : null,
+    fixas: [[-44, 0, 1, 0], [-40, -4.2, .85, 1], [-24.4, .4, .95, 1], [-20, -.4, 1.1, 0], [-20.4, -4.4, .9, 1], [36, 20.4, 1, 0], [32.2, 20, .9, 1], [36.4, 16.2, .95, 1], [24, 16.4, 1, 0], [20, -11.6, 1.05, 1], [40, -12, .95, 0],
+      [-12.6, 13, 1.15, 0], [8.6, 14.4, 1.05, 1], [13.6, -18, 1.1, 0], [-6, 19, 1.2, 1], [-9.6, -17.6, 1, 0], [2, -21, 1.1, 1]],
+    manada: [[[6, 38], [10, 41], [-22, 40]], [[14, 36], [-26, 43]]] },
   1: { rio: x => -32 + 5 * Math.sin(x * .06) + 2.5 * Math.sin(x * .13 + 1), colina: [-16, 7, 2.6, 70], trilhas: [[[.5, -3.6], [5, -9], [9.5, -13], [12.8, -16.2]], [[-2.8, .6], [-8, 3], [-14.5, 6]], [[-2, -3.4], [-7, -6]]],
     limpo: [14, -18], arvore: [25, -1], batido: [],
     fixas: [[-14.5, 9, 1.05, 1], [17, -6, 1.2, 0], [-19, -9, 1, 1], [10, 15, 1.1, 0], [24, 8, 1.3, 1], [-27, 1, 1.25, 0], [30, -14, 1.1, 1], [-8, 24, 1.2, 1]],
@@ -38,6 +49,7 @@ function relevo(x, z) {
   let h = (.9 * Math.sin(x * .05 + 1) * Math.cos(z * .06) + .45 * Math.sin(x * .13) * Math.sin(z * .11 + 2)) * suave(5, 22, r);
   h += LUGAR.colina[2] * Math.exp(-((x - LUGAR.colina[0]) ** 2 + (z - LUGAR.colina[1]) ** 2) / LUGAR.colina[3]);   // colina do acampamento
   h += (1.5 + 2.5 * suave(-40, 40, z)) * suave(64, 112, r) * (1 + .5 * Math.sin(x * .07 + z * .05)); // bordas do vale
+  for (const [a, b, r0, r1, y, fundo] of LUGAR.nivel || []) { const d = Math.hypot(x - a, z - b); h += (y - h) * suave(r1, r0, d); h -= fundo * suave(r0, r0 * .4, d); }
   const k = suave(13, 4.5, distRio(x, z));
   return h * (1 - k) - 2.3 * k;
 }
@@ -163,6 +175,7 @@ export function criarMundo(cena, { leve }) {
     c.lerp(c2.set('#97994a'), suave(24, 13, d) * .8);
     c.lerp(c2.set('#d3a76c'), suave(12.5, 9.5, d)); c.lerp(c2.set('#80573a'), suave(8.5, 6, d));
     c.lerp(c2.set('#c08a57'), Math.max(tr * .85, camp)); c.lerp(c2.set('#6e4a33'), (1 - suave(.6, 2, r)) * .6);
+    const so = LUGAR.solo?.(x, z); if (so) c.lerp(c2.set(so[0]), so[1] * (1 - tr) * (1 - camp));
     if (LUGAR.areia) c.lerp(c2.set('#e2bc86'), .22 + .5 * suave(21, 11, d));
     cc.set([c.r, c.g, c.b], i * 3); rel[i] = (MAR ? suave(13, 21, d) * .75 : suave(9.5, 14, d)) * (1 - Math.max(tr, camp)) * (.75 + .25 * Math.sin(x * .3) * Math.sin(z * .27));
   }
@@ -219,12 +232,17 @@ export function criarMundo(cena, { leve }) {
     pts.forEach((p, i) => { const m = [p[0] * .55, 3.3, p[2] * .55]; L.push(...galho([.13, 1.95, .1], m, .135, .09), ...galho(m, p, .09, .035), ...galho(m, [p[0] * 1.35, p[1] - .15, p[2] * 1.5 + .3], .06, .02)); C.push([p[0], p[1] + .15, p[2], 2 - i * .15, .42], [p[0] * 1.5, p[1] - .05, p[2] * 1.7 + .4, 1.3, .3]); });
     return [juntar(L), copa(C, leve ? 26 : 40, .5)];
   };
-  const livre = (x, z, folga) => distRio(x, z) > folga && Math.hypot(x, z) > 11;
-  const arv = [[], []];
+  // árvore de copa redonda e tronco curto, como os carvalhos do Crescente Fértil
+  const carvalho = v => {
+    const L = [haste([0, -.4, 0], [.04, .6, .02], .4, .25, '#7a5c42', 10), haste([.04, .6, .02], [.1, 1.5, .05], .25, .2, '#80624a', 9)], P = v ? [[-1.2, 2.9, .4, 1.35, 1], [1.1, 3.1, -.5, 1.4, 1.05], [.1, 3.9, .3, 1.35, .95], [.2, 2.7, 1.1, 1.05, .75]] : [[-1, 3.2, -.5, 1.4, 1.05], [1.2, 2.8, .4, 1.3, .95], [0, 3.8, 0, 1.45, 1], [-.2, 2.7, 1.1, 1.1, .8]];
+    P.forEach(([x, y, z]) => L.push(...galho([.1, 1.45, .05], [x * .8, y - .3, z * .8], .14, .05))); return [juntar(L), copa(P, leve ? 34 : 52, .52)];
+  };
+  const vazio = (x, z) => !!LUGAR.vazio?.some(([a, b, c, d]) => x > a && x < b && z > c && z < d), livre = (x, z, folga) => distRio(x, z) > folga && Math.hypot(x, z) > 11 && !vazio(x, z);
+  const arv = [[], []], arvMalhas = [];
   const fixas = LUGAR.fixas;
   fixas.forEach(([x, z, s, v]) => { arv[v].push({ x, z, s }); obstaculos.push({ x, z, r: .55 * s, arvore: true }); });
   for (let i = 0; i < (MAR ? 56 : 90); i++) { const a = entre(0, 6.28), r = entre(38, 112), x = Math.cos(a) * r, z = Math.sin(a) * r; if (!livre(x, z, 15)) continue; if (z < -40 && Math.abs(x - z * -.33) < 9) continue; if (Math.hypot(x - LUGAR.arvore[0], z - LUGAR.arvore[1]) < 7) continue; const s = entre(.85, 1.6); arv[i % 2].push({ x, z, s }); obstaculos.push({ x, z, r: .55 * s, arvore: true }); }
-  arv.forEach((p, v) => { const [tr, fo] = acacia(v); p.forEach(q => q.g = entre(0, 6.28)); semear(tr, matPadrao, p, true); semear(fo, matFolha, p, true); });
+  arv.forEach((p, v) => { const [tr, fo] = LUGAR.carvalhos ? carvalho(v) : acacia(v); p.forEach(q => q.g = entre(0, 6.28)); arvMalhas[v] = [semear(tr, matPadrao, p, true), semear(fo, matFolha, p, true)]; });
   estadoCopa = { copa, matFolha };
 
   const pedras = [];
@@ -268,7 +286,7 @@ export function criarMundo(cena, { leve }) {
     g.userData.pernas = [[.25, .7, 0], [-.25, .7, Math.PI], [.25, -.7, Math.PI * 1.1], [-.25, -.7, .1]].map(([x, z, f]) => { const m = new T.Mesh(pg, matPadrao); m.position.set(x, 2.4, z); m.userData.f = f; g.add(m); return m; });
     return g;
   };
-  (MAR ? [] : [[-34, -58, 1.1, 1], [-41, -62, 1.22, 1], [-47, -56, .8, 1]]).forEach(([x, z, s, v], i) => { const g = girafa(); g.scale.setScalar(s); g.userData.andar = { x, z, v: .55, i }; cena.add(g); animais.push(g); });
+  (MAR || LUGAR.girafas === false ? [] : [[-34, -58, 1.1, 1], [-41, -62, 1.22, 1], [-47, -56, .8, 1]]).forEach(([x, z, s, v], i) => { const g = girafa(); g.scale.setScalar(s); g.userData.andar = { x, z, v: .55, i }; cena.add(g); animais.push(g); });
   const gazela = pasta => {
     const p = ['#b9773b', '#a9682f', '#c68a4e'], co = { tex: 'couro' }, L = [bola([0, .85, 0], .3, p[0], [.75, .85, 1.5], 2, co), bola([0, .74, 0], .27, '#ecd9b4', [.74, .72, 1.38], 1, co)];
     [[.13, .3], [-.13, .3], [.13, -.32], [-.13, -.32]].forEach(([x, z]) => L.push(haste([x, .75, z], [x, 0, z + .04], .05, .025, '#b9773b', 7, co)));
@@ -330,6 +348,8 @@ export function criarMundo(cena, { leve }) {
     },
     // tira o capim de um círculo, para o abrigo ficar limpo por dentro
     capinar(x, z, r) { const m = new T.Matrix4().makeScale(0, 0, 0); tufos.forEach((t, i) => { if (Math.hypot(t.x - x, t.z - z) < r) capim.setMatrixAt(i, m); }); capim.instanceMatrix.needsUpdate = true; },
+    // corta uma das árvores fixas do lugar; o número é a posição dela na lista
+    cortar(i) { const f = LUGAR.fixas[i], v = f[3], k = LUGAR.fixas.slice(0, i).filter(q => q[3] === v).length, m = new T.Matrix4().makeScale(0, 0, 0); arvMalhas[v].forEach(o => { o.setMatrixAt(k, m); o.instanceMatrix.needsUpdate = true; }); const o = obstaculos.find(o => o.arvore && o.x === f[0] && o.z === f[1]); if (o) o.r = 0; return { x: f[0], z: f[1], s: f[2] }; },
     atualizar(dt, tempo, cam, render) {
       U.uT.value = tempo; if (chuva.visible) chuva.position.copy(cam.position); ceu.position.copy(cam.position); estrelas.position.copy(cam.position);
       if (figura.visible) { figT += dt; const e = .56; figura.position.set(0, Math.sin(e) * 380, -Math.cos(e) * 380).add(cam.position); figura.lookAt(cam.position); const g = figura.children[0].geometry; g.setDrawRange(0, Math.min(g.index.count, Math.floor(figT * 4.5) * 2)); }

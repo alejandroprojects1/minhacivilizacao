@@ -88,7 +88,7 @@ Os produtos finais são o cartaz da Mostra, a versão definitiva em código, a a
 
 **Como uma dupla visita a outra.** O código QR (ou o link) leva a civilização inteira dentro dele: não há servidor nem cadastro. Quem abre o código anda pela aldeia da outra dupla, lê três pedras de luz, pode decifrar os preços escritos com os números daquele povo, responde qual foi a decisão e escreve um comentário, que volta em outro código. Os códigos abrem o endereço em que o jogo está publicado. Quem não tem outra dupla por perto visita uma das três civilizações vizinhas que já vêm no jogo.
 
-**Corrida do Conhecimento.** É um jogo à parte, fora das jornadas: não dá pontos nem selos e não muda a civilização da dupla. Quem joga foge de um leão até o acampamento. A pista tem três caminhos e passa pela savana, pela beira do rio e pela terra de areia, em cerca de dois minutos. O dedo (ou as setas do teclado) muda de caminho para os lados, pula para cima e escorrega para baixo. Na primeira vez, três avisos ensinam os gestos, e o tempo quase para até o gesto certo. Um tropeço deixa o leão perto; dois seguidos levam quem corre para cima de uma acácia, e a corrida recomeça no início daquela paisagem, com as contas que já tinha ao entrar nela. No acampamento, as fogueiras param o leão. Por enquanto, a corrida tem só o jogo de correr; as perguntas de Inclusão Digital, História e Geografia entram depois. Ela abre pelo botão Corrida do Conhecimento, na lista das jornadas, ou pelo endereço que termina em `#corrida`. O aparelho guarda só os números das corridas.
+**Corrida do Conhecimento.** É um jogo à parte, fora das jornadas: não dá pontos nem selos e não muda a civilização da dupla. Quem joga foge de um leão até o acampamento. A pista tem três caminhos e passa pela savana, pela beira do rio e pela terra de areia, em cerca de dois minutos. O dedo (ou as setas do teclado) muda de caminho para os lados, pula para cima e escorrega para baixo. Na primeira vez, três avisos ensinam os gestos, e o tempo quase para até o gesto certo. Um tropeço deixa o leão perto; dois seguidos levam quem corre para cima de uma acácia, e a corrida recomeça no início daquela paisagem, com as contas que já tinha ao entrar nela. No acampamento, as fogueiras param o leão, e o ancião espera com outras pessoas do grupo. A roupa, as tranças, as contas, a pintura do corpo e as faixas de triângulos se inspiram em desenhos e enfeites de povos africanos; elas não copiam um povo só. A trilha usa mbira, balafon, arco musical, tambores, chocalho e agogô em doze tempos: ela acelera com a corrida e ganha instrumentos quando o leão chega perto. A pausa permite desligar o som. Na primeira vez, a corrida baixa cerca de 7 MB; depois, o navegador reaproveita os arquivos guardados. Por enquanto, a corrida tem só o jogo de correr; as perguntas de Inclusão Digital, História e Geografia entram depois. Ela abre pelo botão Corrida do Conhecimento, na lista das jornadas, ou pelo endereço que termina em `#corrida`. O aparelho guarda só os números das corridas.
 
 O jogo abre a primeira jornada que ainda não terminou. Para abrir uma delas direto, use um número de `#1` a `#8` no fim do endereço ou o botão Jornadas. O nome, o símbolo, os pontos e os selos passam de uma jornada para a seguinte; sem eles, cada jornada também funciona sozinha.
 
@@ -126,7 +126,10 @@ python3 -m http.server 8000
 | `js/galeria.js`, `js/turma.js` | A galeria da turma: mapa dos caminhos, cartões e comparação; a página que abre em `#G` |
 | `js/corrida.js` | Corrida do Conhecimento: gestos, treino, tropeços, câmera, pausa e chegada |
 | `js/percurso.js` | Corrida: paisagens, velocidade e sorteio dos obstáculos e das contas, sempre com um caminho livre |
-| `js/pista.js` | Corrida: chão, céu, plantas, bichos, obstáculos e acampamento |
+| `js/pista.js` | Corrida: chão, água, plantas, bichos, obstáculos e acampamento |
+| `js/ceu.js` | Corrida: céu, sol, luz do ambiente, névoa e aves de cada paisagem |
+| `js/pecas.js` | Corrida: abre os modelos e as texturas da pasta `corrida/` |
+| `js/trilha.js` | Corrida: a música, o rugido, a respiração e as batidas do coração |
 | `js/corredor.js`, `js/leao.js` | Corrida: os movimentos de quem corre e do leão |
 | `js/mundo.js` | Terreno, céu, rio, plantas e animais |
 | `js/figuras.js` | Corpo, rosto, roupas e expressões das pessoas |
@@ -171,6 +174,18 @@ python3 -m http.server 8000
 | `js/mapa-africa.js`, `js/mapa-mundo.js` | Contornos dos mapas (Natural Earth, domínio público) |
 | `js/controles.js` | Toque, teclado e mouse |
 | `js/interface.js` | Conversas e painéis |
-| `js/som.js` | Sons, todos gerados por código |
+| `js/som.js` | Sons das jornadas, todos gerados por código |
+| `corrida/` | Modelos, texturas, céus e sons da corrida |
 
 O 3D usa Three.js 0.188.0 (licença MIT, em `vendor/`). As fontes são Bricolage Grotesque e Source Sans 3 (licença OFL).
+
+### Créditos da corrida
+
+O que veio de outras pessoas é de uso livre e foi modificado para o jogo:
+
+- **Corpo de quem corre:** malha e esqueleto do [MakeHuman](https://github.com/makehumancommunity) (CC0). Roupa, tranças, contas, pintura e textura da pele foram feitas para o jogo.
+- **Movimento da corrida:** captura de movimento da [Carnegie Mellon University](http://mocap.cs.cmu.edu), de uso livre. O banco foi criado com apoio da NSF (EIA-0196217); a conversão para BVH é de Bruce Hahn. As outras poses foram feitas para o jogo.
+- **Leão:** o rosto parte da estátua *Lion Head*, do [Poly Haven](https://polyhaven.com) (CC0). Corpo, juba, pelo, esqueleto e galope foram feitos para o jogo.
+- **Chão, cascas, pedras, tronco e céus:** fotografias e modelos do Poly Haven (CC0), entre eles *Dirt Floor*, *Rocky Trail*, *Red Laterite Soil Stones*, *Withered Grass*, *Sparse Grass*, *Forrest Ground 01*, *Leafy Grass*, *Sand 01*, *Thatch Roof Angled*, *Fever Tree Bark*, *Bark Brown 02*, *Boulder 01*, *Namaqualand Boulder 04*, *Dead Quiver Trunk*, *Quiver Tree 02* e os céus *Sunflowers*, *Kloofendal 48d Partly Cloudy* e *Kloppenheim 06*. As montanhas foram acrescentadas.
+- **Instrumentos:** gravações da [Versilian Community Sample Library](https://github.com/sgossner/VCSL) (CC0): mbira dzaVadzimu, balafon, tambor de fenda, congas, tambor de aro, bumbo, chocalho, agogô e palmas.
+- **Feitos por cálculo para o jogo:** árvores, capins, juncos, cupinzeiros, bichos, cabanas, fogo, rugido, rosnado, respiração, coração e arco musical.

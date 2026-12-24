@@ -15,6 +15,8 @@ const volume = () => { if (ctx) geral.gain.setTargetAtTime(!ligado ? 0 : abafado
 export function ligarSom(v) { ligado = v; volume(); }
 export function abafar(v) { abafado = v; volume(); }
 export const definirChuva = v => { quantoChove = v; }, definirVento = v => { quantoVenta = v; }, definirFogo = v => { fogoAceso = v ? 1 : 0; };
+// para quem monta a própria trilha (a corrida)
+export const saida = () => ctx ? { ctx, geral } : null;
 export const pausarSom = p => { if (ctx) p ? ctx.suspend() : ctx.resume(); };
 const nota = (f, dur, vol, { tipo = 'sine', ate = f, em = 0, ataque = .01 } = {}) => { if (!ctx || !ligado) return; const t = ctx.currentTime + em, o = ctx.createOscillator(), g = ctx.createGain(); o.type = tipo; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, ate), t + dur); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + ataque); g.gain.exponentialRampToValueAtTime(.0001, t + dur); o.connect(g).connect(geral); o.start(t); o.stop(t + dur + .05); };
 const sopro = (f, dur, vol, tipo = 'bandpass', em = 0) => { if (!ctx || !ligado) return; const t = ctx.currentTime + em, s = ctx.createBufferSource(), fi = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = R; fi.type = tipo; fi.frequency.value = f; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur); s.connect(fi).connect(g).connect(geral); s.start(t, Math.random() * 2); s.stop(t + dur); };
@@ -37,7 +39,6 @@ export const som = {
   // corrida: pulo, chegada ao chão, escorregada, tropeço, água e a voz do leão
   pulo: () => { sopro(900, .18, .12); nota(260, .2, .05, { tipo: 'triangle', ate: 520 }); }, pousar: () => { sopro(420, .13, .26, 'lowpass'); tambor(120, .16, 0); }, raspar: () => { sopro(1300, .5, .16); sopro(700, .55, .14, 'lowpass', .05); },
   tropeco: () => { tambor(95, .55, 0); sopro(500, .3, .4, 'lowpass', .02); nota(240, .28, .1, { tipo: 'triangle', ate: 120, em: .05 }); }, agua: () => { sopro(1700, .35, .34); sopro(700, .5, .3, 'lowpass', .06); },
-  ritmo: (i, v) => tambor([74, 98, 147, 196][i], v, 0),
   junta: n => nota([523, 587, 659, 784, 880, 1047, 1175, 1319][Math.min(7, n)], .16, .07, { tipo: 'triangle' }), deslize: () => sopro(1100, .12, .1),
   rugido(v = 1) {
     if (!ctx || !ligado) return; const t = ctx.currentTime, d = 1.7, s = ctx.createGain(), f = ctx.createBiquadFilter(), tr = ctx.createGain(), lfo = ctx.createOscillator(), lg = ctx.createGain(); f.type = 'lowpass'; f.frequency.setValueAtTime(260, t); f.frequency.linearRampToValueAtTime(900, t + .3); f.frequency.linearRampToValueAtTime(240, t + d);

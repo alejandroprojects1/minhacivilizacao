@@ -45,11 +45,11 @@ O produto final é a planta da comunidade, uma imagem com legenda, escala, orien
 **Jornada 5, Organização social.** Quem decide, quem produz, quem ensina?
 
 1. Quem decide: em um círculo de pedras, a dupla observa quatro reuniões do passado (Egito, Roma, Atenas e povo Tupinambá), descobre pela forma de cada uma quem tinha o poder e escolhe como o seu povo decide, com um limite para esse poder.
-2. Quem produz: ouve quatro ofícios, põe a olaria, o tear, o celeiro e o lugar das trocas na planta feita na Jornada 4 e modela um pote que sirva para buscar água.
+2. Quem produz: ouve a oleira e a tecelã e põe a olaria e o tear na planta feita na Jornada 4, onde o celeiro e o lugar das trocas já têm lugar. Depois, modela um pote que sirva para buscar água.
 3. Quem reparte: divide a colheita de um ano bom, enfrenta um ano de seca com o que guardou, testa três regras de partilha em três casas (quem come e quem fica sem?) e escolhe uma. Depois, cria duas coisas que passam a fazer parte da aldeia:
    - **Os números do povo.** O guarda do celeiro se perde ao contar riscos. A dupla desenha dez sinais, de 0 a 9, e escreve 12 e 105 com eles: o mesmo sinal vale mais em outra casa, e o zero guarda o lugar vazio, como no sistema que usamos hoje.
    - **A moeda do povo.** Cansada de trocar uma coisa por outra, a dupla escolhe o material (cada um tem um lado bom e um problema), a forma, o desenho e o nome da moeda. O valor aparece no verso, com os sinais do povo. Com ela, paga a obsidiana lendo o preço nos próprios números e descobre o que faz uma moeda valer.
-4. Quem ensina: repete a história do povo em batidas de tambor, ajuda uma menina que trocou uma batida, escolhe como as crianças aprendem, lê três marcas de conflito na aldeia, ouve os dois lados de cada briga e combina as normas. Cada combinado muda o lugar. Um ano depois, uma norma falha, e a aldeia se reúne, na forma de governo escolhida pela dupla, para mudar o combinado.
+4. Quem ensina: repete a história do povo em batidas de tambor, escolhe como as crianças aprendem, lê três marcas de conflito na aldeia, ouve os dois lados de cada briga e combina as normas. Cada combinado muda o lugar. Um ano depois, uma norma falha, e a aldeia se reúne, na forma de governo escolhida pela dupla, para mudar o combinado.
 5. O dossiê: a dupla escreve em um documento de duas pessoas, revisa o texto da outra, acha uma frase que não combina com o resto, usa o histórico de versões e monta o infográfico "Como nossa sociedade funciona".
 
 Os produtos finais são o dossiê da civilização e o infográfico, duas imagens que podem ser salvas. As decisões da dupla aparecem no texto, no infográfico e na aldeia. A moeda e os sinais seguem com o povo: ficam em um couro de preços no lugar das trocas, nos diários, no cartaz da Mostra e no código da visita, em que outra dupla decifra os preços. Quem terminou a Jornada 5 antes de eles existirem pode criá-los no fim dela. As datas são aproximadas, e cada povo é mostrado de forma simplificada.
@@ -153,7 +153,7 @@ python3 -m http.server 8000
 | `js/paineis2.js` | Quadro das estações, foto com legendas e diário da Jornada 2 |
 | `js/paineis3.js` | Corda de nós, trocas, mapa digital e diário da Jornada 3 |
 | `js/paineis4.js` | Colheita, ganhos e custos, balança, comparação, legenda, planta digital, o que mudou em dez anos e diário da Jornada 4 |
-| `js/paineis5.js` | Formas de decidir, pote, partilha, regras testadas em três casas, batidas, os dois lados de cada briga, dossiê, infográfico e diário da Jornada 5 |
+| `js/paineis5.js` | Formas de decidir, planta dos ofícios, pote, partilha, regras testadas em três casas, batidas, dossiê, infográfico e diário da Jornada 5 |
 | `js/moeda.js`, `js/sinais.js` | Jornadas 5 a 8: desenho dos dez sinais e da moeda, contagem, pagamento e couro dos preços |
 | `js/paineis6.js` | Linha do tempo, porquês, caminho, canal, celeiro, obra, vigia, portal, ordem das paradas, descrição da planta, capa, guia e diário da Jornada 6 |
 | `js/voz.js` | Leitura em voz alta, com a voz do próprio aparelho: falas, perguntas e paradas |

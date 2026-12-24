@@ -2,7 +2,7 @@
 import { som } from './som.js';
 import { ui } from './interface.js';
 import { CARTAS as ANTES, nossoLugar } from './paineis4.js';
-import { cartas5, governos, escolhaGoverno, limites, pecas5, oficinas, montagemPote, partilha, regras, ritmo, ensinar, ensinos, conflitos, ouvirOsLados, revisao, secoes5, frases5, dossie, infografico, visoes, moeda5 } from './conteudo5.js';
+import { cartas5, governos, escolhaGoverno, limites, pecas5, oficinas, montagemPote, partilha, regras, ritmo, ensinos, conflitos, revisao, secoes5, frases5, dossie, infografico, visoes, moeda5 } from './conteudo5.js';
 import { naoDa, terrenos } from './conteudo4.js';
 import { OFICIOS, tipoDe, conferir5, desenharPlanta, simbolo } from './planta.js';
 import { pintura, SIMBOLO } from './simbolo.js';
@@ -36,21 +36,21 @@ export const escolherGoverno = ver => new Promise(fim => aoLado(c => {
   b.onclick = () => { som.acerto(); ui.fecharPainel(); fim(sel); }; c.append(el('p', E.sobre, 'nota'), el('h2', E.titulo), g, d, b);
 }));
 
-// ---------- etapa 2: os quatro ofícios entram na planta
+// ---------- etapa 2: a olaria e o tear entram na planta, onde já estão o celeiro e o lugar das trocas
 export const montarOficinas = (J, guardar) => new Promise(fim => ui.livre(c => {
-  const terra = J.terra, P = J.pecas, N = J.oficinas, d = el('div', null, 'mapa'), t = el('div', null, 'mapa-t planta-t'), g = el('div', null, 'fichas quatro-f'), av = status(el('p', null, 'guia')), ok = el('button', oficinas.conferir, 'cheio'), posta = k => N.find(p => p.t === k), proxima = () => OFICIOS.find(k => !posta(k)) || null;
+  const terra = J.terra, P = J.pecas, N = J.oficinas, d = el('div', null, 'mapa'), t = el('div', null, 'mapa-t planta-t'), PEDEM = OFICIOS.filter(k => pecas5[k].diz), g = el('div', null, 'fichas duas-f'), av = status(el('p', null, 'guia')), ok = el('button', oficinas.conferir, 'cheio'), posta = k => N.find(p => p.t === k), proxima = () => PEDEM.find(k => !posta(k)) || null;
   let sel = proxima(), avisos = [], foco = null; const guia = () => sel ? pecas5[sel].guia : oficinas.cheio;
   const desenhar = () => { d.innerHTML = desenharPlanta(terra, P, { simbolos: J.simbolos, avisos, tocar: 'novas', novas: N }); d.querySelectorAll('.quadrado').forEach(q => tecla(q, () => tocar(+q.dataset.c, +q.dataset.l))); if (foco) d.querySelector(`[data-c="${foco[0]}"][data-l="${foco[1]}"]`)?.focus({ preventScroll: true }); fichas(); ok.disabled = !!proxima(); };
-  const fichas = () => g.replaceChildren(...OFICIOS.map(k => { const b = el('button'); b.innerHTML = simbolo(k, 0, 30); b.append(el('span', pecas5[k].nome), el('b', posta(k) ? '✓' : '')); b.setAttribute('aria-pressed', sel === k); b.dataset.k = k; b.setAttribute('aria-label', `${pecas5[k].nome}: ${pecas5[k].curto}`); b.onclick = () => { som.toque(); sel = k; av.textContent = posta(k) ? `${pecas5[k].nome}: ${pecas5[k].curto}. Toquem em outro quadrado para mudar.` : guia(); av.className = 'guia'; fichas(); }; return b; }));
+  const fichas = () => g.replaceChildren(...PEDEM.map(k => { const b = el('button'); b.innerHTML = simbolo(k, 0, 30); b.append(el('span', pecas5[k].nome), el('b', posta(k) ? '✓' : '')); b.setAttribute('aria-pressed', sel === k); b.dataset.k = k; b.setAttribute('aria-label', `${pecas5[k].nome}: ${pecas5[k].curto}`); b.onclick = () => { som.toque(); sel = k; av.textContent = posta(k) ? `${pecas5[k].nome}: ${pecas5[k].curto}. Toquem em outro quadrado para mudar.` : guia(); av.className = 'guia'; fichas(); }; return b; }));
   const recusar = x => { som.erro(); av.textContent = x; av.className = 'guia tente'; };
   const tocar = (col, l) => {
     foco = document.activeElement?.classList.contains('quadrado') ? [col, l] : null; avisos = []; av.className = 'guia'; const i = N.findIndex(p => p.c === col && p.l === l);
-    if (i >= 0) { const [p] = N.splice(i, 1); som.toque(); sel = p.t; av.textContent = `${pecas5[p.t].nome} fora da planta. ${guia()}`; guardar(); return desenhar(); }
+    if (i >= 0 && !PEDEM.includes(N[i].t)) return recusar(oficinas.fixo); if (i >= 0) { const [p] = N.splice(i, 1); som.toque(); sel = p.t; av.textContent = `${pecas5[p.t].nome} fora da planta. ${guia()}`; guardar(); return desenhar(); }
     if (P.some(p => p.c === col && p.l === l)) return recusar(oficinas.fixo); const tipo = tipoDe(terra, col, l); if (/[rnpa]/.test(tipo)) return recusar(naoDa[tipo]); if (!sel) return recusar(oficinas.cheio);
     const era = N.findIndex(p => p.t === sel); if (era >= 0) N.splice(era, 1); N.push({ t: sel, c: col, l }); som.colher(); const nome = pecas5[sel].nome; sel = proxima(); av.replaceChildren(el('b', `${nome}: ${terrenos[tipo].toLowerCase()}. `), guia()); guardar(); desenhar();
   };
   ok.onclick = () => { const r = conferir5(terra, P, N), bom = r.every(x => x.ok); bom ? som.acerto() : som.erro(); avisos = r.flatMap(x => x.onde); sel = null; desenhar(); d.querySelectorAll('.quadrado').forEach(q => { q.onclick = q.onkeydown = null; }); const ruim = r.find(x => !x.ok)?.t;
-    const l = el('ul', null, 'conferir'); r.forEach(x => l.append(el('li', `${x.ok ? '✓' : '✗'} ${x.texto}`, x.ok ? 'feita' : 'falta'))); const b = el('button', bom ? oficinas.usar : oficinas.ajustar, 'cheio'); t.replaceChildren(el('h2', bom ? oficinas.ok : oficinas.falta, bom ? 'certo' : 'tente'), l, b); if (bom) fechar(b, fim); else b.onclick = () => { som.toque(); sel = ruim; av.textContent = `${pecas5[ruim].guia} Toquem em outro quadrado.`; av.className = 'guia'; montar(); desenhar(); c.scrollTop = 0; }; c.scrollTop = 0; b.focus({ preventScroll: true }); };
+    const l = el('ul', null, 'conferir'); r.forEach(x => l.append(el('li', `${x.ok ? '✓' : '✗'} ${x.texto}`, x.ok ? 'feita' : 'falta'))); const b = el('button', bom ? oficinas.usar : oficinas.ajustar, 'cheio'); t.replaceChildren(el('h2', bom ? oficinas.ok : oficinas.falta, bom ? 'certo' : 'tente'), l, b); if (bom) fechar(b, fim); else b.onclick = () => { som.toque(); sel = PEDEM.includes(ruim) ? ruim : null; av.textContent = `${pecas5[ruim].guia} Toquem em outro quadrado.`; av.className = 'guia'; montar(); desenhar(); c.scrollTop = 0; }; c.scrollTop = 0; b.focus({ preventScroll: true }); };
   const montar = () => t.replaceChildren(el('p', oficinas.titulo, 'nota'), av, g, ok); av.textContent = guia(); c.classList.add('com-planta'); c.append(d, t); montar(); desenhar();
 }, true));
 
@@ -88,29 +88,15 @@ export const escolherRegra = () => new Promise(fim => ui.livre(c => {
   R.opcoes.forEach((o, i) => { const x = el('button', o.nome); x.setAttribute('aria-pressed', false); x.onclick = () => { som.colher(); sel = i; vistas.add(i); marcar(g, i); mostrar(o); t.textContent = o.texto; const falta = vistas.size < R.opcoes.length; b.disabled = falta; b.textContent = falta ? `${vistas.size} de ${R.opcoes.length}` : R.botao; }; g.append(x); });
   b.onclick = () => { som.acerto(); ui.fecharPainel(); fim(sel); }; mostrar(null); c.classList.add('com-casas'); c.append(el('p', R.sobre, 'nota'), el('h2', R.pergunta), g, casas, t, b);
 }));
-// duas pessoas, duas versões da mesma briga: só dá para decidir depois de ouvir as duas
-export const ouvirLados = lados => new Promise(fim => aoLado(c => {
-  const O = ouvirOsLados, g = el('div', null, 'opcoes lados'), t = status(el('p', O.pedir, 'guia')), b = el('button', '0 de 2', 'cheio'), vistos = new Set(); b.disabled = true;
-  lados.forEach(([quem, fala], i) => { const x = el('button'); x.append(el('b', quem)); x.setAttribute('aria-pressed', false); x.onclick = () => { som.toque(); vistos.add(i); marcar(g, i); x.classList.add('ouvido'); t.className = 'guia fala-l'; t.textContent = `“${fala}”`; b.disabled = vistos.size < 2; b.textContent = vistos.size < 2 ? O.um : O.botao; }; g.append(x); });
-  fechar(b, fim); c.append(el('p', O.sobre, 'nota'), el('h2', O.titulo), g, t, b);
-}));
 
 // ---------- etapa 4: a história em batidas. A dupla escuta (ou vê) a sequência e repete
-export const tocarRitmo = n => new Promise(fim => aoLado(c => {
-  const R = ritmo, V = R.versos[n], S = Object.keys(R.sinais), usa = S.filter(s => R.versos.slice(0, n + 1).some(x => x.batidas.includes(s))), g = el('div', null, 'batidas'), tx = status(el('h2', R.ouvir)), faixa = el('div', null, 'sequencia'), de = el('button', R.outra, 'vazio'), B = {}; let pos = 0, livre = false, erros = 0, vez = 0;
-  usa.forEach(s => { const b = el('button'); b.innerHTML = desenho(s, 40, 'currentColor', '#7e2712'); b.append(el('span', R.sinais[s])); b.dataset.s = s; b.onclick = () => bater(s); g.append(b); B[s] = b; });
-  const acender = s => { som.batida(S.indexOf(s)); B[s].classList.add('soa'); setTimeout(() => B[s].classList.remove('soa'), 330); }, pontos = () => { faixa.replaceChildren(...V.batidas.map((s, i) => { const x = el('i', null, i < pos ? 'on' : ''); if (erros > 1 && i >= pos) x.innerHTML = desenho(s, 20); if (i < pos) x.innerHTML = desenho(s, 20, '#2a0e10', '#f3b65c'); return x; })); };
-  const ouvir = () => { const eu = ++vez; livre = false; pos = 0; pontos(); tx.textContent = R.ouvir; g.classList.add('espera'); de.disabled = true; V.batidas.forEach((s, i) => setTimeout(() => { if (eu === vez && c.contains(g)) acender(s); }, 700 + i * 620)); setTimeout(() => { if (eu !== vez || !c.contains(g)) return; livre = true; g.classList.remove('espera'); de.disabled = false; tx.textContent = R.repetir; }, 800 + V.batidas.length * 620); };
-  const bater = s => { if (!livre) return; acender(s); if (s !== V.batidas[pos]) { livre = false; erros++; setTimeout(() => { som.erro(); tx.textContent = R.errou; }, 260); g.classList.add('espera'); return setTimeout(ouvir, 1100); } pos++; pontos(); if (pos < V.batidas.length) return; livre = false; setTimeout(() => { som.acerto(); tx.textContent = V.conta; const b = el('button', R.continuar, 'cheio'); fechar(b, fim, erros); de.replaceWith(b); g.classList.add('espera'); b.focus({ preventScroll: true }); }, 420); };
-  de.onclick = ouvir; c.append(el('p', `${R.titulo}: ${n + 1} de ${R.versos.length}`, 'nota'), tx, faixa, g, de); ouvir();
-}));
-// a menina repete a história com uma batida trocada; a dupla acha qual foi. Devolve quantos erros houve
-export const acharBatida = () => new Promise(fim => aoLado(c => {
-  const E = ensinar, S = Object.keys(ritmo.sinais), V = ritmo.versos.at(-1).batidas, X = E.trocas[Math.floor(Math.random() * E.trocas.length)], L = V.map((s, i) => i === X.pos ? X.por : s), g = el('div', null, 'batidas seis'), tx = status(el('h2', E.ouvir)), av = status(el('p', '', 'guia')), de = el('button', E.outra, 'vazio'); let erros = 0, vez = 0, livre = false;
-  const B = L.map((s, i) => { const b = el('button'); b.innerHTML = desenho(s, 40, 'currentColor', '#7e2712'); b.append(el('span', ritmo.sinais[s])); b.setAttribute('aria-label', `Batida ${i + 1}: ${ritmo.sinais[s]}`); b.dataset.i = i; b.onclick = () => tocar(i); g.append(b); return b; });
-  const ouvir = () => { const eu = ++vez; livre = false; tx.textContent = E.ouvir; av.textContent = ''; g.classList.add('espera'); de.disabled = true; L.forEach((s, i) => setTimeout(() => { if (eu !== vez || !c.contains(g)) return; som.batida(S.indexOf(s)); B[i].classList.add('soa'); setTimeout(() => B[i].classList.remove('soa'), 330); }, 600 + i * 620)); setTimeout(() => { if (eu !== vez || !c.contains(g)) return; livre = true; g.classList.remove('espera'); de.disabled = false; tx.textContent = E.titulo; }, 700 + L.length * 620); };
-  const tocar = i => { if (!livre) return; som.batida(S.indexOf(L[i])); if (i !== X.pos) { erros++; B[i].classList.add('confere'); B[i].disabled = true; av.textContent = E.errado; av.className = 'guia tente'; return; } livre = false; som.acerto(); const s = V[i]; B[i].innerHTML = desenho(s, 40, 'currentColor', '#f3b65c'); B[i].append(el('span', ritmo.sinais[s])); B[i].classList.add('certa'); tx.textContent = E.achou; av.textContent = X.certo; av.className = 'guia certo'; const b = el('button', ritmo.continuar, 'cheio'); fechar(b, fim, erros); de.replaceWith(b); g.classList.add('espera'); b.focus({ preventScroll: true }); };
-  de.onclick = ouvir; c.append(el('p', E.sobre, 'nota'), tx, g, av, de); ouvir();
+export const tocarRitmo = () => new Promise(fim => aoLado(c => {
+  const R = ritmo, S = Object.keys(R.sinais), g = el('div', null, 'batidas'), tx = status(el('h2', R.ouvir)), faixa = el('div', null, 'sequencia'), de = el('button', R.outra, 'vazio'), B = {}; let pos = 0, livre = false, erros = 0, vez = 0;
+  S.forEach(s => { const b = el('button'); b.innerHTML = desenho(s, 40, 'currentColor', '#7e2712'); b.append(el('span', R.sinais[s])); b.dataset.s = s; b.onclick = () => bater(s); g.append(b); B[s] = b; });
+  const acender = s => { som.batida(S.indexOf(s)); B[s].classList.add('soa'); setTimeout(() => B[s].classList.remove('soa'), 330); }, pontos = () => { faixa.replaceChildren(...R.batidas.map((s, i) => { const x = el('i', null, i < pos ? 'on' : ''); if (erros > 1 && i >= pos) x.innerHTML = desenho(s, 20); if (i < pos) x.innerHTML = desenho(s, 20, '#2a0e10', '#f3b65c'); return x; })); };
+  const ouvir = () => { const eu = ++vez; livre = false; pos = 0; pontos(); tx.textContent = R.ouvir; g.classList.add('espera'); de.disabled = true; R.batidas.forEach((s, i) => setTimeout(() => { if (eu === vez && c.contains(g)) acender(s); }, 700 + i * 620)); setTimeout(() => { if (eu !== vez || !c.contains(g)) return; livre = true; g.classList.remove('espera'); de.disabled = false; tx.textContent = R.repetir; }, 800 + R.batidas.length * 620); };
+  const bater = s => { if (!livre) return; acender(s); if (s !== R.batidas[pos]) { livre = false; erros++; setTimeout(() => { som.erro(); tx.textContent = R.errou; }, 260); g.classList.add('espera'); return setTimeout(ouvir, 1100); } pos++; pontos(); if (pos < R.batidas.length) return; livre = false; setTimeout(() => { som.acerto(); tx.textContent = R.conta; const b = el('button', R.continuar, 'cheio'); fechar(b, fim, erros); de.replaceWith(b); g.classList.add('espera'); b.focus({ preventScroll: true }); }, 420); };
+  de.onclick = ouvir; c.append(el('p', R.titulo, 'nota'), tx, faixa, g, de); ouvir();
 }));
 // normas combinadas, com o que mudou na aldeia
 export const normasDoPovo = J => { const l = el('ul', null, 'vistos'); Object.entries(J.normas).forEach(([k, i]) => { const [t, x] = conflitos[k].opcoesNorma[i], li = el('li'); li.append(el('b', t), el('span', x)); const v = k === 'agua' && revisao.casos[i].opcoes[J.revista]; if (v) li.append(el('span', `${revisao.nota}: ${v[0]}.`, 'revista')); l.append(li); }); return l; };
@@ -132,8 +118,8 @@ export const revisarParte = (J, i) => new Promise(fim => ui.livre(c => {
   c.classList.add('com-doc'); c.append(el('p', dossie.passar.replace('{p}', dossie.pessoas[outra]), 'nota'), el('h2', dossie.revisar.replace('{p}', dossie.pessoas[E.quem])), d, g);
 }));
 // uma frase foi trocada: a dupla acha qual, comparando com o que decidiu
-export const acharErro = (J, falsa) => new Promise(fim => ui.livre(c => {
-  const E = dossie.erro, d = el('div', null, 'doc partes'), av = status(el('p', E.texto)), h = el('h2', E.titulo); d.append(barraDoc()); SECOES.forEach(s => { const b = el('button'); b.append(el('strong', secoes5[s]), el('span', s === falsa ? dossie.falsas[s] : textoDe(J, s, true))); b.dataset.s = s; b.onclick = () => { if (s !== falsa) { som.toque(); av.textContent = E.nao; av.className = 'pista'; b.classList.add('confere'); return; } som.acerto(); b.classList.add('trocada'); b.disabled = true; d.querySelectorAll('button').forEach(x => { if (x !== b) x.remove(); }); h.className = 'certo'; av.textContent = E.achou; av.className = 'pista'; const ok = el('button', E.botao, 'cheio'); fechar(ok, fim); c.append(ok); c.scrollTop = 0; ok.focus({ preventScroll: true }); }; d.append(b); });
+export const acharErro = (J, falsa, partes = SECOES) => new Promise(fim => ui.livre(c => {
+  const E = dossie.erro, d = el('div', null, 'doc partes'), av = status(el('p', E.texto)), h = el('h2', E.titulo); d.append(barraDoc()); partes.forEach(s => { const b = el('button'); b.append(el('strong', secoes5[s]), el('span', s === falsa ? dossie.falsas[s] : textoDe(J, s, true))); b.dataset.s = s; b.onclick = () => { if (s !== falsa) { som.toque(); av.textContent = E.nao; av.className = 'pista'; b.classList.add('confere'); return; } som.acerto(); b.classList.add('trocada'); b.disabled = true; d.querySelectorAll('button').forEach(x => { if (x !== b) x.remove(); }); h.className = 'certo'; av.textContent = E.achou; av.className = 'pista'; const ok = el('button', E.botao, 'cheio'); fechar(ok, fim); c.append(ok); c.scrollTop = 0; ok.focus({ preventScroll: true }); }; d.append(b); });
   c.classList.add('com-doc', 'achar'); c.append(h, av, d);
 }));
 export const abrirHistorico = () => new Promise(fim => ui.livre(c => {

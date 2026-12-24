@@ -19,28 +19,27 @@ export const missoes8 = {
   4: { disciplina: 'Geografia', nome: 'A roda dos povos', resumo: 'Vocês compararam caminhos e escolhas de povos diferentes.' },
   5: { disciplina: 'Inclusão Digital', nome: 'A versão definitiva' }
 };
-export const abertura8 = ['Uma fogueira na savana. Uma mão pintada na rocha. Um caminho longo.', 'Uma aldeia que mudou e continuou de pé.', 'Agora, alguém precisa contar essa história.'];
+export const abertura8 = ['Uma fogueira na savana. Um caminho longo. Uma aldeia que mudou e continuou de pé.', 'Agora, alguém precisa contar essa história.'];
 
 export const falas8 = {
   semNome: ['Que bom ver você. Me lembre: qual é mesmo o nome do nosso povo?'],
   chegada: [
-    'Você veio! Hoje, a aldeia vai receber convidados.',
-    'Eles querem saber quem somos. Quem vai contar não sou eu: é você.',
-    'Para contar bem uma história, é preciso saber o tamanho dela.'
+    'Você veio! Hoje, a aldeia recebe convidados. Eles querem saber quem somos.',
+    'Quem vai contar não sou eu: é você. E, para contar bem uma história, é preciso saber o tamanho dela.'
   ],
-  corda: ['Estendi uma corda pelo caminho, da primeira fogueira até aqui. Ela tem trinta nós.', 'Cada nó vale dez mil anos. A primeira fogueira é o começo. Aqui, junto do fogo, é hoje.', 'Siga a corda até o começo e finque a primeira estaca.'],
-  cordaVista: ['Olhe a corda do alto. O que está em vermelho é o tempo de andar.', 'O verde é o tempo de plantar e ficar.', 'As primeiras cidades e a escrita cabem em meio nó.'],
+  corda: ['Estendi uma corda da primeira fogueira até aqui. Ela tem trinta nós, e cada nó vale dez mil anos.', 'Aqui, junto do fogo, é hoje. Siga a corda até o começo e finque a primeira estaca.'],
+  cordaVista: ['Olhe a corda do alto. O vermelho é o tempo de andar. O verde é o tempo de plantar e ficar.', 'As primeiras cidades e a escrita cabem em meio nó.'],
   linha: ['A corda conta a história de muita gente. Agora, a nossa.'],
-  ensaio: ['Uma fala boa não conta tudo. Ela escolhe.', 'São cinco partes, uma para cada minuto. Em cada uma, escolha a marca que não pode faltar.'],
+  ensaio: ['Uma fala boa não conta tudo: ela escolhe. São cinco partes. Em cada uma, escolha a marca que não pode faltar.'],
   vozes: ['Agora, as vozes. As duas pessoas da dupla precisam falar.'],
-  treinar: ['Eu e as crianças seremos o público. Fale em voz alta, sem pressa.', 'Não leia tudo: olhe para quem escuta.'],
+  treinar: ['As crianças e eu seremos o público. Fale em voz alta, sem pressa, e olhe para quem escuta.'],
   convidados: ['Escute os passos no caminho. Eles chegaram!', 'Comece pelo portal e siga as luzes. O mapa das rotas guia a visita.'],
-  depoisDaMostra: ['Os convidados não querem ir embora. Isso é bom sinal.', 'Você reparou? Ninguém perguntou só “o quê”. Quiseram saber “como” e “por quê”.'],
-  roda: ['Vieram outros povos também. Cada um fez o seu caminho.', 'Sente comigo na roda. Vamos comparar.'],
-  publicar: ['Falta pouco. O que fica pronto precisa ser revisto antes de sair pelo mundo.', 'Mas antes: o que a nossa civilização ensina?'],
-  avaliar: ['Uma jornada termina quando a gente olha para trás.', 'Agora, cada pessoa responde sozinha. Depois, a dupla conversa.'],
+  depoisDaMostra: ['Você reparou? Ninguém perguntou só “o quê”. Quiseram saber “como” e “por quê”.', 'E o mapa guiou a visita. Tudo acontece em algum lugar, e o lugar ajuda a explicar a história.'],
+  roda: ['Vieram outros povos também. Sente comigo na roda: vamos comparar os caminhos.'],
+  publicar: ['Falta pouco! Antes de a nossa história sair pelo mundo, me diga: o que a nossa civilização ensina?'],
+  avaliar: ['Uma jornada termina quando a gente olha para trás. O que você descobriu nesta caminhada?'],
   legado: ['Chegue mais perto. Está vendo este bastão? Quem o segura conta a história.', 'Recebi de quem veio antes de mim. Hoje, ele é seu.'],
-  fim: ['O nosso povo não acaba aqui. Ele continua em quem conta.', 'Olhe para o lugar em que você vive. Pergunte como e por que ele ficou assim.', 'Boa caminhada.'],
+  fim: ['O nosso povo não acaba aqui. Ele continua em quem conta.', 'Olhe para o lugar em que você vive e pergunte como e por que ele ficou assim. Boa caminhada!'],
   dicas: {
     corda: 'Siga a corda e finque as estacas. Cada nó vale dez mil anos.',
     mostra: 'Siga a luz até a próxima parte da Mostra. Os convidados esperam por você.',
@@ -68,8 +67,8 @@ export const corda = {
   // [anos atrás, nome na estaca, texto depois de acertar]
   estacas: {
     origem: [300, 'Origem', 'Os fósseis mais antigos conhecidos da nossa espécie têm cerca de 300 mil anos. A corda começa aqui, na África.'],
-    partida: [60, 'A partida', 'Seis nós antes de hoje. Por mais de 200 mil anos, quase toda a nossa espécie viveu na África. Depois, a maior dispersão aconteceu entre 70 e 50 mil anos atrás.'],
-    ficar: [12, 'Plantar e ficar', 'Pouco mais de um nó antes de hoje! Alguns povos começaram a plantar nesse tempo. Outros continuaram nômades, e há povos nômades até hoje.'],
+    partida: [60, 'A partida', 'Por mais de 200 mil anos, quase toda a nossa espécie viveu na África. A maior dispersão aconteceu entre 70 e 50 mil anos atrás.'],
+    ficar: [12, 'Plantar e ficar', 'Pouco mais de um nó antes de hoje! Alguns povos começaram a plantar. Outros continuaram nômades, e há povos nômades até hoje.'],
     escrita: [5, 'Escrita e cidades', '']
   },
   cedo: 'Aqui é {anos}. É cedo demais: siga a corda na direção do fogo.', tarde: 'Aqui é {anos}. Você passou do ponto: volte na direção da primeira fogueira.',
@@ -130,7 +129,7 @@ export const frases8 = {
 export const nomesDoDesafio = { seca: 'a grande seca', cheia: 'a cheia', recem: 'a chegada de outro povo', doenca: 'a doença na aldeia', excedente: 'o excesso da colheita', solo: 'o cansaço do solo' };
 export const roteiro = {
   passo: 'Parte {n} de 5', guia: 'Qual marca não pode faltar nesta parte?', titulo: 'O roteiro da fala',
-  vozes: ['Primeira voz', 'Segunda voz', 'As duas vozes'], guiaVozes: 'Toquem em cada parte para trocar a voz.', pouco: 'Cada pessoa precisa falar em duas partes ou mais. Troquem uma voz.', certo: 'Cada pessoa tem a sua vez. Combinem quem é a primeira voz.', botao: 'Combinado'
+  vozes: ['Primeira voz', 'Segunda voz', 'As duas vozes'], guiaVozes: 'Esta é uma sugestão. Toquem em uma parte para trocar a voz.', pouco: 'Cada pessoa precisa falar em duas partes ou mais. Troquem uma voz.', certo: 'Cada pessoa tem a sua vez. Combinem quem é a primeira voz.', botao: 'Combinado'
 };
 export const perguntaComeco = {
   pergunta: 'Qual começo prende mais a atenção do público?',
@@ -139,10 +138,11 @@ export const perguntaComeco = {
   explicacao: 'Uma imagem forte, uma pergunta ou uma surpresa chama o público para dentro da história. Vocês podem usar este começo ou inventar outro.'
 };
 export const ensaio = {
-  titulo: 'Ensaio', nota: 'Uma parte, cerca de um minuto', comecar: 'Começar o ensaio', proxima: 'Próxima parte', acabar: 'Terminar o ensaio', digam: 'Digam por quê:',
-  explica: 'As fichas vão aparecer uma por uma, com um relógio. Falem em voz alta. As fichas ajudam a lembrar: não é preciso ler.',
-  tempo: 'Tempo da fala: {t}', de: 'Meta: até 5 minutos', deNovo: 'Ensaiar de novo', seguir: 'Seguir para a Mostra',
-  curto: 'Foi rápido! Na sala, contem um “porquê” em cada parte. É ele que explica as marcas.', bom: 'Ótimo ritmo! Cabe em cinco minutos e sobra tempo para as perguntas.', longo: 'Passou de cinco minutos. Escolham o que pode sair: uma fala curta é mais fácil de lembrar.'
+  // cada pessoa ensaia uma parte; quem quiser ensaia a fala inteira
+  titulo: 'Ensaio', nota: 'Cerca de um minuto', comecar: 'Começar o ensaio', proxima: 'Próxima parte', acabar: 'Terminar o ensaio', digam: 'Digam por quê:',
+  explica: 'Cada pessoa ensaia uma parte, em voz alta e com o relógio. A ficha ajuda a lembrar: não é preciso ler tudo.',
+  tempo: 'Tempo da fala: {t}', de: 'Meta: até um minuto por parte', inteira: 'Ensaiar a fala inteira', seguir: 'Seguir para a Mostra',
+  curto: 'Foi rápido! Contem um “porquê” em cada parte. É ele que explica as marcas.', bom: 'Ótimo ritmo! Assim, as cinco partes cabem em cinco minutos.', longo: 'Passou de um minuto por parte. Escolham o que pode sair: uma fala curta é mais fácil de lembrar.'
 };
 
 // ---------- etapa 3: a Mostra. Os convidados perguntam, e a dupla responde
@@ -150,6 +150,7 @@ export const mostra = {
   objetivo: 'Apresente: {parte}', nota: '{n} de 5 partes contadas', acao: 'Apresentar', chegam: ['Ao fim da tarde, os convidados chegam pelo caminho.'], lanternas: 'Quatro lanternas acesas: {dimensoes}.',
   sobre: 'Um convidado pergunta', certo: 'Boa resposta!', errado: 'A resposta ainda não explica.', todas: 'As vinte dimensões do povo estão acesas.', vagalumes: 'Os vaga-lumes desenham o símbolo do {povo}.'
 };
+// só três partes têm pergunta: "somos", "caminho" e "mudamos". Nas outras, os convidados aplaudem
 export const duvidas = {
   somos: { quem: 'Visitante', pergunta: 'Ouvi falar do mito de origem deste povo. Foi assim que tudo começou?',
     opcoes: ['É o nosso mito: mostra no que acreditamos. Os fósseis contam outra parte da origem', 'Foi exatamente assim, e quem duvida está errado', 'Não, é tudo mentira. Podem esquecer'], certa: 0,
@@ -157,21 +158,9 @@ export const duvidas = {
   caminho: { quem: 'Família do litoral', pergunta: 'Como se sabe que pessoas passaram mesmo por estes lugares do mapa?',
     opcoes: ['Porque está desenhado no mapa', 'Pelos vestígios que ficaram: pegadas, ferramentas, restos de fogueira', 'Porque todo mundo diz que foi assim'], certa: 1,
     dica: 'O mapa mostra a rota. O que prova que ela existiu?', explicacao: 'O mapa é uma representação. A prova está nos vestígios, que são escavados e datados. Com um achado novo, o mapa pode mudar.' },
-  vivemos: { quem: 'Visitante', pergunta: 'Por que as casas daqui são de {material}?',
-    opcoes: ['Porque só existe um jeito de fazer casa', 'Porque alguém mandou', 'Porque é o que o lugar oferece e serve para o clima daqui'], certa: 2,
-    dica: 'De onde vêm os materiais da casa?', explicacao: 'A forma da casa conta uma história: o que a natureza oferece, a técnica que o povo conhece e o jeito como ele vive.' },
-  decidimos: { quem: 'Família do litoral', pergunta: 'E se quem decide errar?',
-    opcoes: ['{limite}', 'Quem decide nunca erra', 'Aí ninguém pode mais falar do assunto'], certa: 0,
-    dica: 'Todo poder precisa de um limite. Qual foi o combinado do povo?', explicacao: 'O povo escolheu como decidir e também como corrigir um erro. Sem limite, quem decide pode mandar demais.' },
   mudamos: { quem: 'Visitante', pergunta: 'Se pudessem voltar no tempo, decidiriam igual?',
     opcoes: ['Sim, porque a nossa decisão foi perfeita', 'A decisão ajudou e também teve um custo. Decidimos com o que sabíamos e cuidamos do lado ruim', 'Não. Nunca mais vamos decidir nada'], certa: 1,
     dica: 'Toda saída ajuda em alguma coisa e custa alguma coisa.', explicacao: 'Reconhecer o custo não enfraquece a resposta: mostra que vocês pensaram antes de decidir.' }
-};
-export const perguntaMapa = {
-  pergunta: 'O mapa das rotas guiou a visita toda. Por que ele ajuda a contar a história?',
-  opcoes: ['Porque deixa a visita mais bonita', 'Porque mostra onde cada mudança aconteceu e faz perguntar por que foi ali', 'Porque dispensa qualquer explicação'], certa: 1,
-  dica: 'O que se descobre quando se olha onde uma coisa aconteceu?',
-  explicacao: 'Tudo acontece em algum lugar, e o lugar ajuda a explicar. Rios, desertos, mares e encontros abriram e fecharam caminhos.'
 };
 
 // ---------- etapa 4: a roda dos povos e a galeria da turma
@@ -183,10 +172,8 @@ export const galeria = {
 };
 export const comparar = {
   titulo: 'Iguais e diferentes', confere: 'Toquem em dois povos.',
-  // o jogo procura, entre os povos da roda, dois que tenham a mesma escolha
   tarefas: {
-    terra: { pergunta: 'Achem dois povos que vivem no mesmo tipo de lugar.', certo: 'Os dois vivem na {valor}. Agora, olhem as outras linhas: quais escolhas são diferentes?', errado: 'Um vive na várzea, e o outro, na encosta.' },
-    governo: { pergunta: 'Achem dois povos que decidem do mesmo jeito.', certo: 'Nos dois, {valor}. Povos distantes podem chegar a respostas parecidas.', errado: 'Olhem a linha “quem decide”: cada um escolheu um jeito.' }
+    terra: { pergunta: 'Achem dois povos que vivem no mesmo tipo de lugar.', certo: 'Os dois vivem na {valor}. Agora, olhem as outras linhas: quais escolhas são diferentes?', errado: 'Um vive na várzea, e o outro, na encosta.' }
   }
 };
 export const perguntaComparar = {
@@ -203,18 +190,13 @@ export const revisar = {
   suspeito: 'Este texto parece ter telefone, e-mail ou endereço. Corrijam antes de publicar.'
 };
 export const licenca = {
-  titulo: 'Como outras pessoas podem usar o trabalho?', sobre: 'Quem cria decide. Conversem e combinem.',
+  titulo: 'Como outras pessoas podem usar o trabalho?', sobre: 'Mesmo na internet, todo trabalho tem autoria. Quem cria decide como ele pode ser usado.',
   opcoes: { livre: ['Podem usar e mudar, até para vender', 'É preciso dizer quem criou.', 'Uso livre, com crédito'], credito: ['Podem usar e mudar, sem vender', 'É preciso dizer quem criou.', 'Uso livre, com crédito e sem venda'], perguntar: ['Só com a nossa autorização', 'Quem quiser usar precisa pedir antes.', 'Uso só com autorização'] }
-};
-export const perguntaCredito8 = {
-  pergunta: 'Outra turma quer usar o símbolo de vocês em um cartaz. O que é certo fazer?',
-  opcoes: ['Copiar, porque está na internet', 'Ler como o trabalho pode ser usado e dizer quem criou', 'Trocar uma cor e dizer que criou'], certa: 1,
-  dica: 'Estar na internet é o mesmo que não ter autoria?',
-  explicacao: 'Tudo o que alguém cria tem autoria, mesmo na internet. A licença diz o que pode ser feito, e o crédito mostra de quem é a ideia.'
 };
 export const publicado = { titulo: 'Publicado: a versão definitiva', guia: 'Este código abre a civilização pronta, com a lição do povo.', notas: ['Mostrem o código na Mostra: os convidados entram pelo celular.', 'Dentro dele não há nome de estudante, e nada fica guardado na internet.'] };
 export const avaliacao = {
-  titulo: 'Autoavaliação', voz: ['Primeira pessoa', 'Segunda pessoa'], passar: ['Primeira pessoa da dupla: pegue o aparelho. A outra pessoa espera.', 'Agora, passe o aparelho para a outra pessoa. As suas respostas estão guardadas e escondidas.'], pegar: 'Estou com o aparelho', caderno: 'Vou responder no caderno', pergunta: 'Pergunta {n} de 3',
+  // a primeira pergunta é da dupla; as outras duas, cada pessoa responde sozinha
+  titulo: 'Autoavaliação', como: 'Como vocês querem responder?', aparelho: 'Neste aparelho', papel: 'No caderno, as duas pessoas ao mesmo tempo', guiaPapel: 'Conversem sobre a primeira pergunta. As outras duas, cada pessoa responde sozinha. Não escrevam os nomes.', feito: 'Já respondemos', emDupla: 'Pergunta 1 de 3, em dupla. Conversem antes de escrever. Não usem nomes de vocês.', voz: ['Primeira pessoa', 'Segunda pessoa', 'A dupla'], passar: ['Primeira pessoa da dupla: pegue o aparelho. A outra pessoa espera.', 'Agora, passe o aparelho para a outra pessoa. As suas respostas estão escondidas.'], pegar: 'Estou com o aparelho', caderno: 'Vou responder no caderno', pergunta: 'Pergunta {n} de 3',
   perguntas: ['Qual decisão do nosso povo foi a mais difícil? Por quê?', 'O que aprendi sobre o modo de vida nômade que mudou o que eu pensava?', 'Como contribuí para a dupla? O que eu faria de outra forma?'],
   nota: 'Responda com sinceridade. Não escreva o seu nome.', modelos: ['A mais difícil foi… porque…', 'Eu pensava que… Agora, sei que…', 'Eu ajudei quando… Da próxima vez, eu…'], botao: 'Guardar', juntos: 'Agora, conversem', guiaJuntos: 'Leiam as respostas. Em que vocês concordam? Alguma resposta surpreendeu?', noCaderno: 'Resposta no caderno', salvar: 'Salvar a autoavaliação', concluir: 'Conversamos'
 };
@@ -226,9 +208,9 @@ export const perguntaFinal8 = {
   explicacao: 'Toda paisagem guarda marcas. Quem sabe perguntar como e por que elas surgiram entende o presente e pode escolher melhor o futuro.'
 };
 export const hoje8 = ['O tempo não parou. A aldeia virou vila.', 'A vila virou cidade. As pessoas continuaram chegando.', 'Vocês viram este lugar nascer. Agora, leiam as marcas que ficaram nele.'];
-// ---------- as quatro marcas da cidade de hoje: primeiro a dupla dá um palpite; depois, olha para o outro tempo
+// ---------- as marcas da cidade de hoje. A dupla lê três das quatro, e a última é sempre a dos bairros: primeiro a dupla dá um palpite; depois, olha para o outro tempo
 export const leitura8 = {
-  titulo: 'Leiam as marcas da cidade', nota: '{n} de 4 marcas lidas', guia: 'Toquem em uma marca para descobrir o que existe por trás dela.', passo: 'Marca {n} de 4', certo: 'Isso mesmo!', outro: 'Olhem de novo.', voltar: 'Voltar para hoje', lida: 'lida',
+  titulo: 'Leiam as marcas da cidade', nota: '{n} de 3 marcas lidas', guia: 'Toquem em uma marca para descobrir o que existe por trás dela.', ultima: 'Falta a última marca: os dois bairros.', passo: 'Marca {n} de 3', certo: 'Isso mesmo!', outro: 'Olhem de novo.', voltar: 'Voltar para hoje', lida: 'lida',
   fim: ['Hoje, quem lê as marcas do lugar são vocês.', 'Na rua, na praça ou na escola, perguntem: quem fez, quando e por quê?']
 };
 export const marcas8 = {

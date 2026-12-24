@@ -4,8 +4,8 @@ import { altura } from './mundo.js';
 import { criarMostra } from './mostra.js';
 import { som, definirFogo, definirChuva } from './som.js';
 import { ui } from './interface.js';
-import { M, espera, toque, render, cena, cam, mundo, lente, jog, J, ctl, acoes, olharPara, enquadrar, aproximar, afastar, dizer, olharPessoa, controle, premiar, guardarCarta, escuro, abrirSom, reagir, voar, fixarCamera, fotografar, iniciarLaco, fixarNivel } from './motor.js';
-import { etapas8, missoes8, abertura8, falas8, nomes8, corda, perguntaCorda, partes, perguntaComeco, mostra, duvidas, perguntaMapa, galeria, perguntaComparar, licao, perguntaCredito8, publicado, avaliacao, perguntaFinal8, hoje8, leitura8, marcas8, apresentacao, cartas8, agora8 } from './conteudo8.js';
+import { M, espera, toque, render, cena, cam, mundo, lente, jog, J, ctl, acoes, olharPara, enquadrar, aproximar, afastar, dizer, olharPessoa, controle, premiar, guardarCarta, achados, criarAchar, escuro, abrirSom, reagir, voar, fixarCamera, fotografar, iniciarLaco, fixarNivel } from './motor.js';
+import { etapas8, missoes8, abertura8, falas8, nomes8, corda, perguntaCorda, partes, perguntaComeco, mostra, duvidas, galeria, perguntaComparar, licao, publicado, avaliacao, perguntaFinal8, hoje8, leitura8, marcas8, apresentacao, cartas8, agora8 } from './conteudo8.js';
 import { desafios, ordemDesafios } from './desafios7.js';
 import { planta7, recebido as textoRecebido } from './conteudo7.js';
 import { AREAS, doModelo, noMundo, conferir, conferir5, crescer, resolver5 } from './planta.js';
@@ -66,7 +66,7 @@ const etapas = {
   fim() { J.alvo = null; ui.objetivo('Projeto concluído', 'Toque aqui para ver o fim da jornada', 'Passeio livre'); }
 };
 function entrar(nome) { J.etapa = J.salva = nome; J.horaAlvo = HORA[nome]; camp.apontar(null); const ok = salvar(); etapas[nome](); ui.passo(passo()); return ok; }
-async function concluir(n, proxima, premios, novos = []) { novos.forEach(s => { if (!J.selos.includes(s)) J.selos.push(s); }); J.salva = proxima; const ok = salvar(); await ui.missaoCompleta(n, missoes8[n], premios, novos, ok, J.contas); }
+async function concluir(n, proxima, premios, novos = []) { novos.forEach(s => { if (!J.selos.includes(s)) J.selos.push(s); }); J.salva = proxima; const ok = salvar(); await ui.missaoCompleta(n, missoes8[n], premios, novos, ok, J.contas, achados.splice(0)); }
 const aHora = v => { camp.vento = v > 1.3 ? .1 : 1; mundo.definirHora(J.hora = J.horaAlvo = v); }, clima = (k, f = 0) => { mundo.estacao(k, f); definirChuva(f); }, porJog = (x, z, ax, az) => Object.assign(jog, { x, z, vx: 0, vz: 0, pit: -.06, yaw: Math.atan2(x - ax, z - az), olhos: 1.56 }), soltarLente = () => { J.perto = false; lente.alvo = lente.ax = lente.ay = 0; }, sombra = () => { render.shadowMap.needsUpdate = true; };
 const voltarAoJogo = async (dur = .7) => { const p = ponto(jog.x, altura(jog.x, jog.z) + jog.olhos, jog.z); await voar(p, p.clone().add(ponto(-Math.sin(jog.yaw) * Math.cos(jog.pit), Math.sin(jog.pit), -Math.cos(jog.yaw) * Math.cos(jog.pit))), dur); J.camera = 'jogador'; };
 const linhaDoOlhar = (v = 1100) => J.alvo ? olharPara(J.alvo.x, altura(J.alvo.x, J.alvo.z) + 1.2, J.alvo.z, v) : null, animar = (seg, f) => new Promise(ok => { const t0 = performance.now(), p = () => { const k = Math.min(1, (performance.now() - t0) / (seg * 1000)); f(k); k < 1 ? requestAnimationFrame(p) : ok(); }; p(); });
@@ -88,7 +88,7 @@ async function insistir(q, { sobre, conta = null, certo = null, errado = 'Pense 
   return fora.length;
 }
 const PERGUNTA = ['História', 'Geografia', 'Inclusão Digital'].map(d => 'O ancião pergunta: ' + d), perguntar = async (q, disc) => { await aproximar('pergunta'); return insistir(q, { sobre: PERGUNTA[disc], conta: disc }); };
-const descobrir = async (id, titulo) => { guardarCarta(id); await ui.descoberta(titulo, [[id, cartas8[id]]]); };
+const achar = criarAchar(cartas8), descobrir = async (id, titulo) => { guardarCarta(id); await ui.descoberta(titulo, [[id, cartas8[id]]]); };
 
 // ---------- a aldeia da Jornada 7, vinte anos depois da decisão
 let entrada = null; const tipos = l => l.map(p => p?.t).sort().join();
@@ -184,7 +184,7 @@ const daCorda = () => { const v = J.terra === 'varzea', p = camp.praca, k = larg
 const nomesDaCorda = () => [['origem', largo() ? 1 : -1], ['partida', largo() ? -1 : -2], ['ficar', 3], ['escrita', 2], ['hoje', 1]].map(([k, n]) => { const e = corda.estacas[k], h = Math.sign(n) * (innerHeight < 431 ? 20 + 25 * (Math.abs(n) - 1) : 28 + 34 * (Math.abs(n) - 1)); return [e ? e[0] : 0, e ? `${e[1]}: ${e[0]} mil anos` : corda.hoje, h, COR8[k]]; });
 async function verCorda() {
   await escuro([], () => { porEstaca('escrita'); camp.fincar('hoje', 0, corda.hoje, COR8.hoje); fixarCamera(...daCorda()); aHora(.85); sombra(); }); let feito = -1; await animar(J.suave ? .3 : 4.5, q => { const n = Math.floor(q * 15); if (n !== feito) { feito = n; camp.pintarCorda(n / 15, true); if (n % 3 === 0) som.conta(); } }); rotular(nomesDaCorda()); som.colher(); lente.ay = largo() ? .03 : .08; await ui.falar('Ancião', falas8.cordaVista, true); lente.ay = 0; rotular([]); lado(true); await insistir(perguntaCorda, { sobre: PERGUNTA[0], conta: 0 }); lado(false);
-  await escuro([], () => { aAldeia(); J.camera = 'jogador'; aHora(HORA.linha); }); await descobrir('lukasa', 'Uma história nas pontas dos dedos'); entrar('linha'); await aproximar(); return montarLinha();
+  await escuro([], () => { aAldeia(); J.camera = 'jogador'; aHora(HORA.linha); }); achar('lukasa'); entrar('linha'); await aproximar(); return montarLinha();
 }
 async function montarLinha() { enquadrar('fala'); await dizer(falas8.linha); J.virada = await linhaDoPovo(J); premiar('memoria', 2); await concluir(1, 'roteiro', [['Estacas', 3], ['Memória', 10]]); camp.guardarCorda(); sombra(); entrar('roteiro'); return montarRoteiro(); }
 
@@ -200,7 +200,8 @@ async function treinar() {
 function publico() { const a = camp.anciao.position, p = camp.praca, usados = []; ['Menina', 'Menino', 'Mãe'].map(quem).filter(Boolean).forEach(g => { const q = camp.lugarPerto(a, [1.1, 1.5, 2], { min: .45, longe: .5, nota: (x, z) => 1.4 * Math.cos(Math.atan2(x - a.x, z - a.z) - Math.atan2(p.x - a.x, p.z - a.z)) * .2 - usados.reduce((n, u) => n + Math.max(0, .9 - Math.hypot(u.x - x, u.z - z)), 0) }); usados.push(q); camp.mudar(g, q.x, q.z, [p.x, p.z]); }); }
 
 // a cada parte contada, quem escuta pula de alegria
-function aplaudir() { som.conta(); if (J.suave) return; ['Menina', 'Menino', 'Mãe'].map(quem).filter(Boolean).forEach((g, i) => { const y = altura(g.position.x, g.position.z); espera(i * 90).then(() => animar(.62, k => { g.position.y = y + Math.abs(Math.sin(k * Math.PI * 2)) * .13 * (1 - k * .5); })).then(() => { g.position.y = y; }); }); }
+const aplaudir = () => pular(['Menina', 'Menino', 'Mãe'].map(quem).filter(Boolean));
+function pular(gente) { som.conta(); if (J.suave) return; gente.forEach((g, i) => { const y = altura(g.position.x, g.position.z); espera(i * 90).then(() => animar(.62, k => { g.position.y = y + Math.abs(Math.sin(k * Math.PI * 2)) * .13 * (1 - k * .5); })).then(() => { g.position.y = y; }); }); }
 
 // ---------- etapa 3: os convidados chegam, e a dupla apresenta as cinco partes
 const visitas = () => camp.chegarGente(3);
@@ -217,14 +218,14 @@ function esperarNa(i) { const e = camp.estacoes[i]; if (!e) return; const G = vi
 function guiarMostra() { const i = J.contadas, e = camp.estacoes?.[i]; if (!e) return; camp.apontar(e.frente, .8); J.alvo = { ...e.frente, h: 1.6, nome: partes[i].nome }; ui.objetivo(mostra.objetivo.replace('{parte}', partes[i].nome), mostra.nota.replace('{n}', i), m[3]); }
 const verEstacao = (e, D = 4) => mirante({ x: e.x, z: e.z, raio: 1.3 }, { D: largo() ? D : D * 1.35, h: 2, alto: 1.1, de: e.frente, giro: 1.2, tapa: .4 });
 async function apresentar() {
-  const i = J.contadas, e = camp.estacoes[i], P = partes[i], Q = duvidas[P.id], G = visitas(), quemPergunta = G.find(g => g.userData.nome === Q.quem) || G[0], v = valores(J); controle(false); camp.apontar(null); J.alvo = null; await voar(...verEstacao(e), .9); await apresentarParte(J, i, (await imagens8(J))[i]); som.tambores();
-  J.conversa = quemPergunta; const alto = quemPergunta.userData.alturaOlhos; await voar(...mirante(quemPergunta.position, { D: largo() ? 2 : 2.7, h: alto + .1, alto: alto - .2, de: e.frente, giro: 1.8 }), .8); lado(true); const erros = await insistir({ ...Q, pergunta: preencher(Q.pergunta, J, v), opcoes: Q.opcoes.map(o => preencher(o, J, v)) }, { sobre: `${nomeDe(Q.quem)}: ${mostra.sobre.toLowerCase()}`, conta: i === 0 ? 0 : 1, certo: mostra.certo, errado: mostra.errado }); lado(false); J.conversa = null;
+  const i = J.contadas, e = camp.estacoes[i], P = partes[i], Q = duvidas[P.id], G = visitas(), quemPergunta = G.find(g => g.userData.nome === Q?.quem) || G[0], v = valores(J); controle(false); camp.apontar(null); J.alvo = null; await voar(...verEstacao(e), .9); await apresentarParte(J, i, (await imagens8(J))[i]); som.tambores();
+  let erros = 0; if (!Q) { J.contas.push(1); pular(G); } else { J.conversa = quemPergunta; const alto = quemPergunta.userData.alturaOlhos; await voar(...mirante(quemPergunta.position, { D: largo() ? 2 : 2.7, h: alto + .1, alto: alto - .2, de: e.frente, giro: 1.8 }), .8); lado(true); erros = await insistir({ ...Q, pergunta: preencher(Q.pergunta, J, v), opcoes: Q.opcoes.map(o => preencher(o, J, v)) }, { sobre: `${nomeDe(Q.quem)}: ${mostra.sobre.toLowerCase()}`, conta: i === 0 ? 0 : 1, certo: mostra.certo, errado: mostra.errado }); lado(false); J.conversa = null; }
   await voar(...verEstacao(e, 5.2), .9); som.estrela(); await animar(J.suave ? .2 : 1.8, k => camp.acender8(i, k)); J.contadas++; P.dimensoes.forEach(d => { if (!J.selos.includes(d)) { J.selos.push(d); novosSelos.push(d); } }); premiar('territorio', erros ? 1 : 2); ui.aviso(lanternas(i), 3400, true); await espera(J.suave ? 200 : 2200); salvar();
   if (J.contadas < 5) { esperarNa(J.contadas); await voltarAoJogo(); guiarMostra(); await linhaDoOlhar(); return controle(true); } return fimDaMostra();
 }
 const novosSelos = [];
 async function fimDaMostra() {
-  await escuro([], () => { aHora(1.78); fixarCamera(...doAlto()); }); tirarFoto(); som.tambores(); ui.aviso(mostra.todas, 2400, true); await espera(J.suave ? 300 : 2400); await desenharNoCeu(); await escuro([], () => { ceu?.parar(); ceu = null; soltarLente(); sentarNaRoda(); J.camera = 'jogador'; aHora(HORA.galeria); }); await aproximar(); enquadrar('fala'); await dizer(falas8.depoisDaMostra); await perguntar(perguntaMapa, 1); await descobrir('rotas', 'Outro jeito de guardar um mapa');
+  await escuro([], () => { aHora(1.78); fixarCamera(...doAlto()); }); tirarFoto(); som.tambores(); ui.aviso(mostra.todas, 2400, true); await espera(J.suave ? 300 : 2400); await desenharNoCeu(); await escuro([], () => { ceu?.parar(); ceu = null; soltarLente(); sentarNaRoda(); J.camera = 'jogador'; aHora(HORA.galeria); }); await aproximar(); enquadrar('fala'); await dizer(falas8.depoisDaMostra); achar('rotas');
   await concluir(3, 'galeria', [['Partes contadas', 5], ['Lanternas', 20]], novosSelos.splice(0)); entrar('galeria'); return abrirRoda();
 }
 
@@ -241,14 +242,14 @@ function sentarNaRoda() { aAldeia(); camp.emRoda([...visitas(), quem('Homem da m
 const roda = () => povosDaRoda(nossoCodigo(), { maximo: 6 });
 async function abrirRoda() { await aproximar(); enquadrar('fala'); await dizer(falas8.roda); await mapaDaTurma(roda()); premiar('territorio', 2); entrar('comparar'); return compararPovos(); }
 async function compararPovos() {
-  const l = roda(); let e = 0; await aproximar(); soltarLente(); for (const t of ['terra', 'governo']) e += await acharIguais(l, t); premiar('territorio', e ? 2 : 3); await perguntar(perguntaComparar, 1); await descobrir('pessoa', 'Toda vida é uma história'); await concluir(4, 'publicar', [['Povos comparados', l.length], ['Território', 7]]);
+  const l = roda(); let e = 0; await aproximar(); soltarLente(); e += await acharIguais(l, 'terra'); premiar('territorio', e ? 2 : 3); await perguntar(perguntaComparar, 1); achar('pessoa'); await concluir(4, 'publicar', [['Povos comparados', l.length], ['Território', 7]]);
   await escuro(['Amanheceu. Os convidados partiram levando a história do povo.'], () => { camp.chegarGente(0); camp.acenderTochas(false); partes.forEach((_, i) => camp.acender8(i, 0)); camp.aoTrabalho(); aAldeia(); J.camera = 'jogador'; aHora(HORA.publicar); sombra(); }); entrar('publicar'); await aproximar(); return publicar();
 }
 
 // ---------- etapa 5: a versão definitiva, a autoavaliação e o bastão
 const verCodigo = (o = {}) => mostrarCodigo(linkDe(nossoCodigo()), { titulo: publicado.titulo, guia: publicado.guia, notas: publicado.notas, ...o });
 async function publicar() {
-  await aproximar(); enquadrar('fala'); await dizer(falas8.publicar); J.licao = limparTexto(await ui.escrever(licao.titulo, licao.nota, LIMITE.licao, { botao: licao.botao, min: 15, modelo: licao.modelo }), LIMITE.licao); salvar(); await revisarTextos(J, salvar); $('#povo').textContent = J.povo; J.licenca = await escolherLicenca(); esquecerCartaz(); salvar(); await perguntar(perguntaCredito8, 2); await descobrir('licencas', 'Um combinado que atravessa o mundo');
+  await aproximar(); enquadrar('fala'); await dizer(falas8.publicar); J.licao = limparTexto(await ui.escrever(licao.titulo, licao.nota, LIMITE.licao, { botao: licao.botao, min: 15, modelo: licao.modelo }), LIMITE.licao); salvar(); await revisarTextos(J, salvar); $('#povo').textContent = J.povo; J.licenca = await escolherLicenca(); esquecerCartaz(); salvar(); await descobrir('licencas', 'Um combinado que atravessa o mundo');
   som.tambores(); premiar('codigo', 3); await verCodigo(); await mostrarCartaz(J, linkDe(nossoCodigo())); entrar('avaliar'); return seAvaliar();
 }
 async function seAvaliar() { await aproximar(); enquadrar('fala'); await dizer(falas8.avaliar); await autoavaliar(J, salvar); await conversar(J); premiar('memoria', 2); entrar('legado'); return legado(); }
@@ -258,19 +259,20 @@ async function legado() {
   soltarLente(); await escuro([], () => { partes.forEach((_, i) => camp.acender8(i, 1)); aAldeia(); aHora(HORA.legado); J.camera = 'jogador'; sombra(); }); await aproximar(); enquadrar('fala'); await dizer(falas8.legado); darBastao(); const f = bastao.position.clone(); som.estrela(); await animar(J.suave ? .1 : 1.5, k => { const q = k * k * (3 - 2 * k); bastao.position.set(f.x * q, f.y + .12 * (1 - q), -1.5 + (f.z + 1.5) * q); }); await espera(500);
   const d = perguntaFinal8; await dizer(d.antes); await aproximar('pergunta'); await insistir(d, { sobre: 'A última pergunta do ancião', conta: 3 }); enquadrar('fala'); await dizer(nomear(falas8.fim)); bastao.visible = false; return verHoje();
 }
-// a aldeia vira vila, e a vila vira cidade; depois, a dupla lê quatro marcas dela, voltando no tempo em cada uma
+// a aldeia vira vila, e a vila vira cidade; depois, a dupla lê três marcas dela, voltando no tempo em cada uma
 const HOJE = 1.66; let marcasH = null, vistaH = null; const olharH = v => { vistaH = v; return v(largo()); }, faixaH = el('div', null, ''), botoesH = el('div'); faixaH.id = 'leitura'; botoesH.id = 'marcas8'; faixaH.hidden = botoesH.hidden = true; faixaH.setAttribute('role', 'status'); document.body.append(faixaH, botoesH);
 const ICONE8 = { rua: '<path d="M9 28Q4 18 14 14T14 3M23 28q-4-9 5-13T24 3" stroke-width="2.6"/><path d="M16 27q-3-7 3-11t0-11" stroke-dasharray="3 3.4" stroke-width="2"/>', praca: '<circle cx="16" cy="16" r="12" stroke-width="2.6"/><circle cx="16" cy="16" r="6.4" stroke-width="2"/><circle cx="16" cy="16" r="1.6" fill="currentColor"/>', agua: '<path d="M16 3q9 11 9 17a9 9 0 0 1-18 0q0-6 9-17z" stroke-width="2.6"/><path d="M11.500 20a4.500 4.500 0 0 0 4.500 4.500" stroke-width="2"/>', bairros: '<path d="M4 28V5h9v23M7.500 10h2M7.500 15h2M7.500 20h2M16.500 28V9M20 28v-6h4v6M24 28v-9h5v9M20 17h4" stroke-width="2.4"/>' };
 async function verHoje() {
   soltarLente(); await escuro([], () => { camp.porCidade(); camp.crescerCidade(0); marcasH = camp.construirHoje(J.terra, pintar); camp.crescerHoje(0); aHora(HOJE); fixarCamera(...olharH(marcasH.geral)); }); som.tambores(); await espera(J.suave ? 200 : 900);
   const P = [.2, .44, .72, 1]; await clarao(() => { camp.trocarTempo(true); camp.crescerHoje(P[0]); });
   for (let i = 0; i < 3; i++) { await animar(J.suave ? .2 : 3, k => { const q = P[i] + (P[i + 1] - P[i]) * k; camp.crescerHoje(q); camp.crescerCidade((i + k) / 3); }); lente.ay = largo() ? .06 : .1; await ui.falar(['Muito tempo depois', 'O lugar mudou', 'Hoje'][i], [hoje8[i]]); lente.ay = 0; }
-  const lidas = []; while (lidas.length < 4) { const id = await escolherMarcaDeHoje(lidas); await lerUma(id, lidas); }
+  const lidas = []; while (lidas.length < 3) { const id = await escolherMarcaDeHoje(lidas); await lerUma(id, lidas); }
   som.tambores(); lente.ay = largo() ? .06 : .1; await ui.falar('Hoje', leitura8.fim); lente.ay = 0;
   entrar('fim'); await escuro(['Fim da Jornada 8: Culminância.', nomear(['O {povo} chegou até aqui. Agora, a história é de vocês.'])[0]], () => { vistaH = null; camp.trocarTempo(false); camp.tirarHoje(); camp.crescerCidade(1); bastao.visible = true; aAldeia(); aHora(HORA.fim); J.camera = 'jogador'; }); painelFinal();
 }
 const escolherMarcaDeHoje = lidas => new Promise(fim => {
-  faixaH.replaceChildren(el('b', leitura8.titulo), el('p', lidas.length ? leitura8.nota.replace('{n}', lidas.length) : leitura8.guia)); botoesH.replaceChildren(); alfinetes = Object.entries(marcas8).map(([id, Q]) => { const o = marcasH[id], b = el('button', null, 'marca8'), i = el('i'), feita = lidas.includes(id); i.innerHTML = `<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${feita ? '<path d="M7 17l6 6L25 9" stroke-width="4"/>' : ICONE8[id]}</svg>`; b.append(i, el('b', Q.nome)); if (feita) { b.classList.add('lida'); b.setAttribute('aria-label', `${Q.nome}, ${leitura8.lida}`); } b.onclick = () => { som.toque(); faixaH.hidden = botoesH.hidden = true; alfinetes = []; fim(id); }; botoesH.append(b); return { d: b, p: noChao(o.x, o.z, o.h) }; }); faixaH.hidden = botoesH.hidden = false;
+  const so = lidas.length === 2 && !lidas.includes('bairros');   // a leitura sempre passa pelos dois bairros
+  faixaH.replaceChildren(el('b', leitura8.titulo), el('p', so ? leitura8.ultima : lidas.length ? leitura8.nota.replace('{n}', lidas.length) : leitura8.guia)); botoesH.replaceChildren(); alfinetes = Object.entries(marcas8).filter(([id]) => !so || id === 'bairros' || lidas.includes(id)).map(([id, Q]) => { const o = marcasH[id], b = el('button', null, 'marca8'), i = el('i'), feita = lidas.includes(id); i.innerHTML = `<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${feita ? '<path d="M7 17l6 6L25 9" stroke-width="4"/>' : ICONE8[id]}</svg>`; b.append(i, el('b', Q.nome)); if (feita) { b.classList.add('lida'); b.setAttribute('aria-label', `${Q.nome}, ${leitura8.lida}`); } b.onclick = () => { som.toque(); faixaH.hidden = botoesH.hidden = true; alfinetes = []; fim(id); }; botoesH.append(b); return { d: b, p: noChao(o.x, o.z, o.h) }; }); faixaH.hidden = botoesH.hidden = false;
 });
 async function lerUma(id, lidas) {
   const Q = marcas8[id], outro = id === 'bairros' ? v => animar(J.suave ? .2 : 1.8, k => camp.repartirHoje(v ? k : 1 - k)) : v => clarao(() => { camp.trocarTempo(!v); aHora(v ? .9 : HOJE); sombra(); }); camp.tracar(id); await voar(...olharH(marcasH[id].vista), 1.4); lado(true); const ok = await lerMarca(Q, lidas.includes(id) ? lidas.indexOf(id) + 1 : lidas.length + 1, { olhar: () => outro(true), voltar: () => outro(false) }); lado(false); if (!lidas.includes(id)) { lidas.push(id); premiar('memoria', ok ? 2 : 1); som.estrela(); } camp.tracar(null); await voar(...olharH(marcasH.geral), 1.2);

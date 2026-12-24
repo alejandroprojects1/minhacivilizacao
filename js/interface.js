@@ -40,7 +40,7 @@ ui.escolher = (titulo, opcoes, { sobre = null, fora = [] } = {}) => new Promise(
 const CONTAS = ['#d8572c', '#35a08e', '#6f92e6', '#f6ecd9'], TOTAL = 8;
 ui.colar = (contas, nova = false) => {
   const c = contas.filter(x => x < 3), n = TOTAL, extra = contas.includes(3), W = 26 * n + 20, P = i => { const t = (i + .5) / n; return [10 + t * (W - 20), 9 + Math.sin(t * Math.PI) * 20]; };
-  const d = el('div', null, 'colar'); d.setAttribute('role', 'img'); d.setAttribute('aria-label', `Colar do conhecimento: ${c.length} de ${n} contas${extra ? ' e uma concha' : ''}`);
+  const d = el('div', null, 'colar'); d.setAttribute('role', 'img'); d.setAttribute('aria-label', `Colar do conhecimento: ${Math.min(c.length, n)} de ${n} contas${extra ? ' e uma concha' : ''}`);
   d.innerHTML = `<svg viewBox="0 0 ${W} ${extra ? 52 : 42}" aria-hidden="true"><path d="M2 3Q${W / 2} 57 ${W - 2} 3" fill="none" stroke="#c99a63" stroke-width="2.5"/>${Array.from({ length: n }, (_, i) => { const [x, y] = P(i); return i < c.length ? `<g class="${nova && i === c.length - 1 ? 'nova' : ''}" style="transform-origin:${x}px ${y}px"><circle cx="${x}" cy="${y}" r="10" fill="${CONTAS[c[i]]}"/><circle cx="${x - 3}" cy="${y - 3.5}" r="2.6" fill="#fff" opacity=".55"/></g>` : `<circle cx="${x}" cy="${y}" r="7" fill="#3d1319" stroke="#a5714f" stroke-width="2"/>`; }).join('')}${extra ? `<path d="M${W / 2} 36c-7 4-7 12 0 15 7-3 7-11 0-15z" fill="${CONTAS[3]}"/>` : ''}</svg>`; return d;
 };
 // pergunta do ancião: ele fica à vista, e o painel ocupa só um lado da tela

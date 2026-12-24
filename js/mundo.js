@@ -125,6 +125,54 @@ vec3 ceu(vec3 d){float y=max(d.y,0.);
  vec3 c=mix(uHoriz,uMeio,smoothstep(0.,.26,y));c=mix(c,uTopo,smoothstep(.14,.75,y));
  float s=max(dot(d,uSol),0.);return c+uCorSol*(pow(s,5.)*.16+pow(s,40.)*.3);}`;
 
+// ---------- plantas e animais: formas usadas aqui e na corrida
+// ramalhetes de folhas espalhados sobre a copa
+export const copa = (centros, porCopa, tam) => {
+  const pos = [], nor = [], uv = [], col = [], k = new T.Color(), a = new T.Vector3(), b = new T.Vector3(), n = new T.Vector3();
+  for (const [x, y, z, rx, ry] of centros) for (let i = 0; i < porCopa; i++) {
+    const t = entre(0, 6.283), d = Math.sqrt(sorte()) * 1.02, e = (sorte() < .78 ? 1 : -.55) * Math.sqrt(Math.max(0, 1 - Math.min(1, d * d))), P = [x + Math.cos(t) * d * rx, y + e * ry, z + Math.sin(t) * d * rx], m = tam * entre(.75, 1.25);
+    n.set(Math.cos(t) * d * .55 + entre(-.35, .35), .95, Math.sin(t) * d * .55 + entre(-.35, .35)).normalize(); a.set(entre(-1, 1), 0, entre(-1, 1)).cross(n).normalize(); b.crossVectors(n, a); k.set(['#93a04a', '#7f8f40', '#a7ab55', '#6f7f38'][i % 4]).multiplyScalar(.78 + .3 * (e + .55) + entre(-.06, .06));
+    const q = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, v]) => [P[0] + (a.x * u + b.x * v) * m, P[1] + (a.y * u + b.y * v) * m, P[2] + (a.z * u + b.z * v) * m]), un = [Math.cos(t) * d * .5, .86, Math.sin(t) * d * .5];
+    for (const j of [0, 1, 2, 0, 2, 3]) { pos.push(...q[j]); nor.push(...un); uv.push(j === 1 || j === 2 ? 1 : 0, j > 1 ? 1 : 0); col.push(k.r, k.g, k.b); }
+  }
+  const g = new T.BufferGeometry(); [['position', pos, 3], ['normal', nor, 3], ['uv', uv, 2], ['color', col, 3]].forEach(([nm, l, t]) => g.setAttribute(nm, new T.BufferAttribute(new Float32Array(l), t))); return g;
+};
+const galho = (a, b, r1, r2) => { const m = [(a[0] + b[0]) / 2 + entre(-.1, .1), (a[1] + b[1]) / 2 + .12, (a[2] + b[2]) / 2 + entre(-.1, .1)]; return [haste(a, m, r1, (r1 + r2) / 2, '#8a6a4e', 8), haste(m, b, (r1 + r2) / 2, r2, '#8a6a4e', 7), bola(m, (r1 + r2) / 2, '#8a6a4e', [1, 1, 1], 0, { tex: 'casca' })]; };
+export const acacia = (v, leve) => {
+  const L = [], pts = v ? [[-1.7, 4.3, .3], [1.5, 4.7, -.5], [.2, 4.9, 1.2]] : [[-1.4, 4.6, -.4], [1.9, 4.2, .5]], C = [[.1, 4.95, 0, 2.1, .42]];
+  L.push(haste([0, -.4, 0], [.05, .5, .03], .36, .22, '#86664a', 10), haste([.05, .5, .03], [.15, 2, .1], .22, .17, '#8a6a4e', 9), bola([.14, 2, .1], .175, '#8a6a4e', [1, 1, 1], 0, { tex: 'casca' }));
+  pts.forEach((p, i) => { const m = [p[0] * .55, 3.3, p[2] * .55]; L.push(...galho([.13, 1.95, .1], m, .135, .09), ...galho(m, p, .09, .035), ...galho(m, [p[0] * 1.35, p[1] - .15, p[2] * 1.5 + .3], .06, .02)); C.push([p[0], p[1] + .15, p[2], 2 - i * .15, .42], [p[0] * 1.5, p[1] - .05, p[2] * 1.7 + .4, 1.3, .3]); });
+  return [juntar(L), copa(C, leve ? 26 : 40, .5)];
+};
+// árvore de copa redonda e tronco curto, como os carvalhos do Crescente Fértil
+export const carvalho = (v, leve) => {
+  const L = [haste([0, -.4, 0], [.04, .6, .02], .4, .25, '#7a5c42', 10), haste([.04, .6, .02], [.1, 1.5, .05], .25, .2, '#80624a', 9)], P = v ? [[-1.2, 2.9, .4, 1.35, 1], [1.1, 3.1, -.5, 1.4, 1.05], [.1, 3.9, .3, 1.35, .95], [.2, 2.7, 1.1, 1.05, .75]] : [[-1, 3.2, -.5, 1.4, 1.05], [1.2, 2.8, .4, 1.3, .95], [0, 3.8, 0, 1.45, 1], [-.2, 2.7, 1.1, 1.1, .8]];
+  P.forEach(([x, y, z]) => L.push(...galho([.1, 1.45, .05], [x * .8, y - .3, z * .8], .14, .05))); return [juntar(L), copa(P, leve ? 34 : 52, .52)];
+};
+// tufo de lâminas finas: capim, juncos
+export const lamina = (n, alt, larg, base, meio, ponta, abre) => {
+  const pos = [], nor = [], col = [], k = [base, meio, ponta].map(h => new T.Color(h));
+  for (let i = 0; i < n; i++) { const a = i * 2.4 + .3, r = .05 + .1 * ((i * 53) % 10) / 10, x = Math.cos(a) * r, z = Math.sin(a) * r, h = alt * (.6 + .5 * ((i * 37) % 10) / 10), f = abre * (.6 + .8 * ((i * 71) % 10) / 10), px = -Math.sin(a) * larg, pz = Math.cos(a) * larg, m = [x + Math.cos(a) * f * .32, h * .58, z + Math.sin(a) * f * .32], t = [x + Math.cos(a) * f, h, z + Math.sin(a) * f];
+    for (const [q, c] of [[[x - px, 0, z - pz], 0], [[x + px, 0, z + pz], 0], [[m[0] + px * .7, m[1], m[2] + pz * .7], 1], [[x - px, 0, z - pz], 0], [[m[0] + px * .7, m[1], m[2] + pz * .7], 1], [[m[0] - px * .7, m[1], m[2] - pz * .7], 1], [[m[0] - px * .7, m[1], m[2] - pz * .7], 1], [[m[0] + px * .7, m[1], m[2] + pz * .7], 1], [t, 2]]) { pos.push(...q); nor.push(Math.cos(a) * .25, .93, Math.sin(a) * .25); col.push(k[c].r, k[c].g, k[c].b); } }
+  const g = new T.BufferGeometry(); [['position', pos], ['normal', nor], ['color', col]].forEach(([nm, l]) => g.setAttribute(nm, new T.BufferAttribute(new Float32Array(l), 3))); return g;
+};
+export const girafa = () => {
+  const p = '#e6b06a', gf = { tex: 'girafa' }, g = new T.Group();
+  const corpo = juntar([bola([0, 2.55, 0], .62, p, [.8, .95, 1.55], 2, gf), haste([0, 2.8, .75], [0, 4.55, 1.45], .3, .15, p, 10, gf), bola([0, 4.7, 1.62], .2, '#d8a05c', [.8, .85, 1.7], 1, { tex: 'couro' }), bola([0, 4.6, 1.95], .11, '#6b4530', [1, .8, 1]), haste([.07, 4.8, 1.45], [.09, 5.05, 1.4], .025, .03, '#4a2c1c', 4), haste([-.07, 4.8, 1.45], [-.09, 5.05, 1.4], .025, .03, '#4a2c1c', 4), haste([0, 2.8, -.9], [0, 1.9, -1.05], .04, .05, '#5a3420', 4)]);
+  g.add(new T.Mesh(corpo, matPadrao));
+  const pg = juntar([haste([0, 0, 0], [0, -1.2, 0], .13, .075, '#e0a860', 8, gf), haste([0, -1.2, 0], [0, -2.3, 0], .075, .06, '#e9c890', 8, { tex: 'couro' }), haste([0, -2.3, 0], [0, -2.4, .02], .09, .09, '#4a2c1c', 6)]);
+  g.userData.pernas = [[.25, .7, 0], [-.25, .7, Math.PI], [.25, -.7, Math.PI * 1.1], [-.25, -.7, .1]].map(([x, z, f]) => { const m = new T.Mesh(pg, matPadrao); m.position.set(x, 2.4, z); m.userData.f = f; g.add(m); return m; });
+  return g;
+};
+export const gazela = pasta => {
+  const p = ['#b9773b', '#a9682f', '#c68a4e'], co = { tex: 'couro' }, L = [bola([0, .85, 0], .3, p[0], [.75, .85, 1.5], 2, co), bola([0, .74, 0], .27, '#ecd9b4', [.74, .72, 1.38], 1, co)];
+  [[.13, .3], [-.13, .3], [.13, -.32], [-.13, -.32]].forEach(([x, z]) => L.push(haste([x, .75, z], [x, 0, z + .04], .05, .025, '#b9773b', 7, co)));
+  const c = pasta ? [0, .32, .85] : [0, 1.45, .62];
+  L.push(haste([0, .95, .34], c, .11, .07, p[0], 8, co), bola([c[0], c[1] + (pasta ? -.02 : .03), c[2] + .1], .1, p[0], [.8, .85, 1.6], 1, co));
+  [-1, 1].forEach(l => L.push(haste([l * .04, c[1] + .08, c[2]], [l * .1, c[1] + .42, c[2] - .14], .018, .008, '#3b271c', 4), bola([l * .11, c[1] + .08, c[2] - .02], .05, '#c68a4e', [1, .5, .5], 0)));
+  return juntar(L);
+};
+
 let estadoCopa;
 export function criarMundo(cena, { leve }) {
   const U = { uTopo: { value: new T.Color() }, uMeio: { value: new T.Color() }, uHoriz: { value: new T.Color() }, uSol: { value: new T.Vector3() }, uCorSol: { value: new T.Color() }, uDisco: { value: new T.Color() }, uT: { value: 0 }, uNub: { value: 0 } };
@@ -215,35 +263,12 @@ export function criarMundo(cena, { leve }) {
   const folha = texturaFolhas(), matFolha = new T.MeshLambertMaterial({ map: folha, alphaTest: .42, side: T.DoubleSide, vertexColors: true, emissive: '#3d4418' });
   matFolha.onBeforeCompile = s => { s.uniforms.uT = U.uT; s.vertexShader = 'uniform float uT;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
     transformed.y+=.035*sin(uT*1.3+position.x*1.7+position.z*1.3);transformed.x+=.03*sin(uT*.9+position.z*2.);`); s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', 'vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;'); };
-  // ramalhetes de folhas espalhados sobre a copa
-  const copa = (centros, porCopa, tam) => {
-    const pos = [], nor = [], uv = [], col = [], k = new T.Color(), a = new T.Vector3(), b = new T.Vector3(), n = new T.Vector3();
-    for (const [x, y, z, rx, ry] of centros) for (let i = 0; i < porCopa; i++) {
-      const t = entre(0, 6.283), d = Math.sqrt(sorte()) * 1.02, e = (sorte() < .78 ? 1 : -.55) * Math.sqrt(Math.max(0, 1 - Math.min(1, d * d))), P = [x + Math.cos(t) * d * rx, y + e * ry, z + Math.sin(t) * d * rx], m = tam * entre(.75, 1.25);
-      n.set(Math.cos(t) * d * .55 + entre(-.35, .35), .95, Math.sin(t) * d * .55 + entre(-.35, .35)).normalize(); a.set(entre(-1, 1), 0, entre(-1, 1)).cross(n).normalize(); b.crossVectors(n, a); k.set(['#93a04a', '#7f8f40', '#a7ab55', '#6f7f38'][i % 4]).multiplyScalar(.78 + .3 * (e + .55) + entre(-.06, .06));
-      const q = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, v]) => [P[0] + (a.x * u + b.x * v) * m, P[1] + (a.y * u + b.y * v) * m, P[2] + (a.z * u + b.z * v) * m]), un = [Math.cos(t) * d * .5, .86, Math.sin(t) * d * .5];
-      for (const j of [0, 1, 2, 0, 2, 3]) { pos.push(...q[j]); nor.push(...un); uv.push(j === 1 || j === 2 ? 1 : 0, j > 1 ? 1 : 0); col.push(k.r, k.g, k.b); }
-    }
-    const g = new T.BufferGeometry(); [['position', pos, 3], ['normal', nor, 3], ['uv', uv, 2], ['color', col, 3]].forEach(([nm, l, t]) => g.setAttribute(nm, new T.BufferAttribute(new Float32Array(l), t))); return g;
-  };
-  const galho = (a, b, r1, r2) => { const m = [(a[0] + b[0]) / 2 + entre(-.1, .1), (a[1] + b[1]) / 2 + .12, (a[2] + b[2]) / 2 + entre(-.1, .1)]; return [haste(a, m, r1, (r1 + r2) / 2, '#8a6a4e', 8), haste(m, b, (r1 + r2) / 2, r2, '#8a6a4e', 7), bola(m, (r1 + r2) / 2, '#8a6a4e', [1, 1, 1], 0, { tex: 'casca' })]; };
-  const acacia = v => {
-    const L = [], pts = v ? [[-1.7, 4.3, .3], [1.5, 4.7, -.5], [.2, 4.9, 1.2]] : [[-1.4, 4.6, -.4], [1.9, 4.2, .5]], C = [[.1, 4.95, 0, 2.1, .42]];
-    L.push(haste([0, -.4, 0], [.05, .5, .03], .36, .22, '#86664a', 10), haste([.05, .5, .03], [.15, 2, .1], .22, .17, '#8a6a4e', 9), bola([.14, 2, .1], .175, '#8a6a4e', [1, 1, 1], 0, { tex: 'casca' }));
-    pts.forEach((p, i) => { const m = [p[0] * .55, 3.3, p[2] * .55]; L.push(...galho([.13, 1.95, .1], m, .135, .09), ...galho(m, p, .09, .035), ...galho(m, [p[0] * 1.35, p[1] - .15, p[2] * 1.5 + .3], .06, .02)); C.push([p[0], p[1] + .15, p[2], 2 - i * .15, .42], [p[0] * 1.5, p[1] - .05, p[2] * 1.7 + .4, 1.3, .3]); });
-    return [juntar(L), copa(C, leve ? 26 : 40, .5)];
-  };
-  // árvore de copa redonda e tronco curto, como os carvalhos do Crescente Fértil
-  const carvalho = v => {
-    const L = [haste([0, -.4, 0], [.04, .6, .02], .4, .25, '#7a5c42', 10), haste([.04, .6, .02], [.1, 1.5, .05], .25, .2, '#80624a', 9)], P = v ? [[-1.2, 2.9, .4, 1.35, 1], [1.1, 3.1, -.5, 1.4, 1.05], [.1, 3.9, .3, 1.35, .95], [.2, 2.7, 1.1, 1.05, .75]] : [[-1, 3.2, -.5, 1.4, 1.05], [1.2, 2.8, .4, 1.3, .95], [0, 3.8, 0, 1.45, 1], [-.2, 2.7, 1.1, 1.1, .8]];
-    P.forEach(([x, y, z]) => L.push(...galho([.1, 1.45, .05], [x * .8, y - .3, z * .8], .14, .05))); return [juntar(L), copa(P, leve ? 34 : 52, .52)];
-  };
   const vazio = (x, z) => !!LUGAR.vazio?.some(([a, b, c, d]) => x > a && x < b && z > c && z < d), livre = (x, z, folga) => distRio(x, z) > folga && Math.hypot(x, z) > 11 && !vazio(x, z);
   const arv = [[], []], arvMalhas = [];
   const fixas = LUGAR.fixas;
   fixas.forEach(([x, z, s, v]) => { arv[v].push({ x, z, s }); obstaculos.push({ x, z, r: .55 * s, arvore: true }); });
   for (let i = 0; i < (MAR ? 56 : 90); i++) { const a = entre(0, 6.28), r = entre(38, 112), x = Math.cos(a) * r, z = Math.sin(a) * r; if (!livre(x, z, 15)) continue; if (z < -40 && Math.abs(x - z * -.33) < 9) continue; if (Math.hypot(x - LUGAR.arvore[0], z - LUGAR.arvore[1]) < 7) continue; const s = entre(.85, 1.6); arv[i % 2].push({ x, z, s }); obstaculos.push({ x, z, r: .55 * s, arvore: true }); }
-  arv.forEach((p, v) => { const [tr, fo] = LUGAR.carvalhos ? carvalho(v) : acacia(v); p.forEach(q => q.g = entre(0, 6.28)); arvMalhas[v] = [semear(tr, matPadrao, p, true), semear(fo, matFolha, p, true)]; });
+  arv.forEach((p, v) => { const [tr, fo] = LUGAR.carvalhos ? carvalho(v, leve) : acacia(v, leve); p.forEach(q => q.g = entre(0, 6.28)); arvMalhas[v] = [semear(tr, matPadrao, p, true), semear(fo, matFolha, p, true)]; });
   estadoCopa = { copa, matFolha };
 
   const pedras = [];
@@ -258,12 +283,6 @@ export function criarMundo(cena, { leve }) {
   { const g = juntar([haste([0, -.1, 0], [.1, .5, 0], .035, .015, '#8a6a4e', 5), haste([0, 0, 0], [-.3, .5, .2], .03, .012, '#8a6a4e', 5), haste([0, 0, 0], [.2, .45, -.3], .03, .012, '#8a6a4e', 5)]); arbustos.forEach(p => p.g = entre(0, 6.28)); moitas.push(semear(g, matPadrao, arbustos, false)); moitas.push(semear(copa([[0, .5, 0, .75, .4], [.45, .35, .2, .5, .3], [-.35, .33, -.3, .5, .3]], 13, .33), matFolha, arbustos, true)); }
 
   // capim com vento
-  const lamina = (n, alt, larg, base, meio, ponta, abre) => {
-    const pos = [], nor = [], col = [], k = [base, meio, ponta].map(h => new T.Color(h));
-    for (let i = 0; i < n; i++) { const a = i * 2.4 + .3, r = .05 + .1 * ((i * 53) % 10) / 10, x = Math.cos(a) * r, z = Math.sin(a) * r, h = alt * (.6 + .5 * ((i * 37) % 10) / 10), f = abre * (.6 + .8 * ((i * 71) % 10) / 10), px = -Math.sin(a) * larg, pz = Math.cos(a) * larg, m = [x + Math.cos(a) * f * .32, h * .58, z + Math.sin(a) * f * .32], t = [x + Math.cos(a) * f, h, z + Math.sin(a) * f];
-      for (const [q, c] of [[[x - px, 0, z - pz], 0], [[x + px, 0, z + pz], 0], [[m[0] + px * .7, m[1], m[2] + pz * .7], 1], [[x - px, 0, z - pz], 0], [[m[0] + px * .7, m[1], m[2] + pz * .7], 1], [[m[0] - px * .7, m[1], m[2] - pz * .7], 1], [[m[0] - px * .7, m[1], m[2] - pz * .7], 1], [[m[0] + px * .7, m[1], m[2] + pz * .7], 1], [t, 2]]) { pos.push(...q); nor.push(Math.cos(a) * .25, .93, Math.sin(a) * .25); col.push(k[c].r, k[c].g, k[c].b); } }
-    const g = new T.BufferGeometry(); [['position', pos], ['normal', nor], ['color', col]].forEach(([nm, l]) => g.setAttribute(nm, new T.BufferAttribute(new Float32Array(l), 3))); return g;
-  };
   const gc = lamina(9, .92, .016, '#8a6430', '#c99a4b', '#f3d893', .3);
   const mc = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide });
   mc.onBeforeCompile = s => { s.uniforms.uT = U.uT; s.vertexShader = 'uniform float uT;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
@@ -279,23 +298,7 @@ export function criarMundo(cena, { leve }) {
 
   // ---------- animais
   const animais = [];
-  const girafa = () => {
-    const p = '#e6b06a', gf = { tex: 'girafa' }, g = new T.Group();
-    const corpo = juntar([bola([0, 2.55, 0], .62, p, [.8, .95, 1.55], 2, gf), haste([0, 2.8, .75], [0, 4.55, 1.45], .3, .15, p, 10, gf), bola([0, 4.7, 1.62], .2, '#d8a05c', [.8, .85, 1.7], 1, { tex: 'couro' }), bola([0, 4.6, 1.95], .11, '#6b4530', [1, .8, 1]), haste([.07, 4.8, 1.45], [.09, 5.05, 1.4], .025, .03, '#4a2c1c', 4), haste([-.07, 4.8, 1.45], [-.09, 5.05, 1.4], .025, .03, '#4a2c1c', 4), haste([0, 2.8, -.9], [0, 1.9, -1.05], .04, .05, '#5a3420', 4)]);
-    g.add(new T.Mesh(corpo, matPadrao));
-    const pg = juntar([haste([0, 0, 0], [0, -1.2, 0], .13, .075, '#e0a860', 8, gf), haste([0, -1.2, 0], [0, -2.3, 0], .075, .06, '#e9c890', 8, { tex: 'couro' }), haste([0, -2.3, 0], [0, -2.4, .02], .09, .09, '#4a2c1c', 6)]);
-    g.userData.pernas = [[.25, .7, 0], [-.25, .7, Math.PI], [.25, -.7, Math.PI * 1.1], [-.25, -.7, .1]].map(([x, z, f]) => { const m = new T.Mesh(pg, matPadrao); m.position.set(x, 2.4, z); m.userData.f = f; g.add(m); return m; });
-    return g;
-  };
   (MAR || LUGAR.girafas === false ? [] : [[-34, -58, 1.1, 1], [-41, -62, 1.22, 1], [-47, -56, .8, 1]]).forEach(([x, z, s, v], i) => { const g = girafa(); g.scale.setScalar(s); g.userData.andar = { x, z, v: .55, i }; cena.add(g); animais.push(g); });
-  const gazela = pasta => {
-    const p = ['#b9773b', '#a9682f', '#c68a4e'], co = { tex: 'couro' }, L = [bola([0, .85, 0], .3, p[0], [.75, .85, 1.5], 2, co), bola([0, .74, 0], .27, '#ecd9b4', [.74, .72, 1.38], 1, co)];
-    [[.13, .3], [-.13, .3], [.13, -.32], [-.13, -.32]].forEach(([x, z]) => L.push(haste([x, .75, z], [x, 0, z + .04], .05, .025, '#b9773b', 7, co)));
-    const c = pasta ? [0, .32, .85] : [0, 1.45, .62];
-    L.push(haste([0, .95, .34], c, .11, .07, p[0], 8, co), bola([c[0], c[1] + (pasta ? -.02 : .03), c[2] + .1], .1, p[0], [.8, .85, 1.6], 1, co));
-    [-1, 1].forEach(l => L.push(haste([l * .04, c[1] + .08, c[2]], [l * .1, c[1] + .42, c[2] - .14], .018, .008, '#3b271c', 4), bola([l * .11, c[1] + .08, c[2] - .02], .05, '#c68a4e', [1, .5, .5], 0)));
-    return juntar(L);
-  };
   const manada = LUGAR.manada;
   manada.forEach((l, v) => semear(gazela(!v), matPadrao, l.map(([x, z]) => ({ x, z, s: entre(.95, 1.15) })), true));
   manada.flat().forEach(([x, z]) => obstaculos.push({ x, z, r: .6 }));

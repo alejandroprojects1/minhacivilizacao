@@ -20,6 +20,6 @@ export function telaInicial({ n, salvo, inicio, retomar, comecar }) {
       else { const b = el('button', s?.etapa === 'fim' ? 'Rever' : 'Abrir'); b.setAttribute('aria-label', `${b.textContent} a Jornada ${k}: ${nome}`); b.onclick = () => abrirJornada(k); li.append(b); }
       l.append(li);
     });
-    const b = el('button', 'Voltar', 'cheio'), g = el('button', 'Galeria da turma', 'vazio'); b.onclick = ui.fecharPainel; g.onclick = () => { voltarPara.guardar(null); abrirJornada('G'); }; c.append(l, g, b);
+    const b = el('button', 'Voltar', 'cheio'), g = el('button', 'Galeria da turma', 'vazio'), r = el('button', 'Corrida do Conhecimento', 'vazio'); r.onclick = () => abrirJornada('corrida'); b.onclick = ui.fecharPainel; g.onclick = () => { voltarPara.guardar(null); abrirJornada('G'); }; c.append(l, r, g, b);
   });
 }

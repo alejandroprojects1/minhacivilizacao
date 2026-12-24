@@ -136,15 +136,16 @@ const contas = (n, f, cores, r = .009) => Array.from({ length: n }, (_, i) => pe
 export const DISC = ['#c2512a', '#2f8f7f', '#4c6cb8'];
 
 // pose: 'banco', 'sentado' ou 'em pe'. A figura olha para +z. Com "anda", pernas e braços ficam soltos, para caminhar.
-export function pessoa({ pose = 'sentado', tom = 0, roupa = '#b0713a', cabelo = 'curto', velho = false, crianca = false, escala = 1, objeto = null, bebe = false, pintura = null, brinco = null, anda = false, cabeloCor = null, agasalho = null }) {
+export function pessoa({ pose = 'sentado', tom = 0, roupa = '#b0713a', cabelo = 'curto', velho = false, crianca = false, escala = 1, objeto = null, bebe = false, pintura = null, brinco = null, anda = false, cabeloCor = null, agasalho = null, corre = false }) {
   const cor = PELE[tom], corP = agasalho ? '#6b4a32' : cor, g = new T.Group(), L = [], pe = pose === 'em pe', banco = pose === 'banco', q = pe ? .9 : banco ? .47 : .19, y = h => q + h, sobe = l => l.forEach(x => L.push(x)), P = (x, h, z) => [x, y(h), z];
   const tr = new T.Group(); g.add(tr);
   L.push(peca(malha(26, 26, (u, v) => { const a = u * 6.2832, h = mix(-.08, .68, v), [rx, rz] = raioTorso(h), c = Math.cos(a), f = c > 0 ? 1 + .05 * sino(h - .37, .05) - .03 * sino(Math.sin(a), .15) * suave(.25, .45, h) : 1; return P(Math.sin(a) * rx, h, c * rz * f); }), cor, { ...T0, tex: 'pele', var: 0 }));
   const sobeY = m => { m.translate(0, q, 0); return m; }, diag = a => .3 + .16 * Math.sin(a + .5), jag = (c, n) => a => -c - .02 * Math.abs(Math.sin(a * n)) - .012 * Math.sin(a * 5 + 1);
   if (velho) L.push(sobeY(veste(roupa, a => .33 + .1 * Math.sin(a - .4), jag(.12, 9), { folga: .016, abre: 1.6, frente: .9 })));
-  else L.push(sobeY(veste(roupa, cabelo === 'curto' && !crianca ? diag : a => .4 + .04 * Math.sin(a + .5), jag(pe ? .34 : .1, 8), { abre: pe ? 1.15 : 1.8, frente: pe ? 0 : 1 })));
+  else L.push(sobeY(veste(roupa, cabelo === 'curto' && !crianca ? diag : a => .4 + .04 * Math.sin(a + .5), jag(corre ? .06 : pe ? .34 : .1, 8), { abre: corre ? 1.2 : pe ? 1.15 : 1.8, frente: pe ? 0 : 1 })));
   L.push(peca(tubo([P(.12, .4, .1), P(.15, .5, .035), P(.12, .5, -.05), P(.08, .38, -.105)], [.03, .034, .034, .028], 7, 12), roupa, { ...T0, tex: 'couro' }), sobeY(peca(malha(36, 2, (u, v) => { const a = u * 6.2832, [rx, rz] = raioTorso(.05); return [Math.sin(a) * (rx + .026), .045 + v * .028, Math.cos(a) * (rz + .026)]; }), '#5b3018', { ...T0, tex: 'couro' })));
   if (agasalho) L.push(sobeY(veste(agasalho, () => .53, jag(pe ? .5 : .14, 7), { folga: .034, abre: pe ? .8 : 1.7, frente: pe ? 0 : 1 })));   // casaco costurado, do pescoço ao joelho
+  if (corre) return corredor({ g, L, tom, cor, roupa, cabelo, cabeloCor, crianca, pintura, brinco, escala });
   // pernas
   const membros = [], soltar = (l, [x, h, z], fase) => { const g = juntar(l); g.translate(-x, -h, -z); const m = new T.Mesh(g, matGente); m.castShadow = true; m.position.set(x, h, z); m.userData.f = fase; tr.add(m); membros.push(m); };
   for (const l of [-1, 1]) if (anda && pe) soltar(perna(P(l * .085, .01, 0), [l * .1, .48, .035], [l * .1, .07, -.02], corP, l), P(l * .085, .01, 0), l); else sobe(pe ? perna(P(l * .085, .01, 0), [l * .1, .48, .035], [l * .1, .07, -.02], corP, l) : banco ? perna(P(l * .09, -.02, .02), [l * .15, q + .03, .4], [l * .13, .07, .43], corP, l) : perna(P(l * .09, -.02, .02), [l * .19, q + .27, .36], [l * .15, .07, .5], corP, l));
@@ -177,6 +178,28 @@ export function pessoa({ pose = 'sentado', tom = 0, roupa = '#b0713a', cabelo = 
   const corpo = new T.Mesh(juntar(L), matGente); corpo.castShadow = corpo.receiveShadow = true; tr.add(corpo);
   const cab = criarCabeca({ tom, cabelo: velho ? 'ralo' : cabelo, cabeloCor: velho ? '#d8d0c4' : cabeloCor, velho, crianca, pintura, brinco, agasalho }); cab.position.set(0, y(.6), .012); tr.add(cab);
   g.scale.setScalar(escala); g.userData = { cabeca: cab, corpo: tr, solto, velho, membros, fase: entre(0, 6), alturaOlhos: (y(.6) + .139 * (crianca ? 1.16 : 1)) * escala, expressao: cab.userData.expressao }; return g;
+}
+
+// quem corre: a mesma pessoa, com quadril, ombros, joelhos e cotovelos que dobram. Usada na Corrida do Conhecimento
+const QUADRIL = .92;
+function corredor({ g, L, tom, cor, roupa, cabelo, cabeloCor, crianca, pintura, brinco, escala }) {
+  const P = (x, h, z) => [x, .9 + h, z], peso = { ...T0, tex: 'pele', var: .02 }, raiz = new T.Group(), tronco = new T.Group(); g.clear(); g.add(raiz); raiz.add(tronco); raiz.position.y = QUADRIL;
+  const parte = (l, pai, onde) => { const m = new T.Mesh(juntar(l), matGente), j = new T.Group(); m.castShadow = true; j.position.set(...onde); j.add(m); pai.add(j); return j; };
+  // dois colares: um de contas, junto ao pescoço, e as tornozeleiras, que mostram bem o passo de quem é visto de costas
+  L.push(...contas(24, a => { const f = Math.cos(a), h = .52 - .07 * (.5 + .5 * f), [rx, rz] = raioTorso(Math.min(.5, h)); return P(Math.sin(a) * Math.min(.1, rx + .012), h, f * (Math.min(.1, rz + .016))); }, ['#f3ead8', '#a5341a', '#d98a34'], .0095));
+  const corpo = new T.Mesh(juntar(L), matGente); corpo.castShadow = true; corpo.position.y = -QUADRIL; tronco.add(corpo);
+  // a saia fica presa ao quadril, e não ao tronco: cobre bem quem se inclina, pula ou escorrega
+  const saia = new T.Mesh(juntar([veste(roupa, () => .07, a => -.19 - .02 * Math.abs(Math.sin(a * 8)) - .012 * Math.sin(a * 5 + 1), { folga: .02, abre: 2 })]), matGente); saia.castShadow = true; saia.position.y = .9 - QUADRIL; raiz.add(saia);
+  const lados = [-1, 1].map(l => {
+    const coxa = parte([peca(tubo([[0, .03, 0], [l * .004, -.2, .018], [l * .008, -.43, .012]], [.092, .08, .055], 12, 14), cor, peso), peca(tubo([[0, .05, 0], [l * .002, -.07, .008], [l * .004, -.17, .016]], [.1, .1, .094], 12, 8), roupa, { ...T0, tex: 'couro', var: .02 })], raiz, [l * .088, -.02, 0]);
+    const joelho = parte([peca(new T.SphereGeometry(.055, 12, 10), cor, { ...peso, p: [0, 0, .004] }), peca(tubo([[0, .01, 0], [0, -.13, -.014], [0, -.4, -.01]], [.052, .058, .033], 12, 12), cor, peso), ...contas(12, a => [Math.sin(a) * .044, -.355, -.01 + Math.cos(a) * .044], ['#f3ead8', '#a5341a'], .0095)], coxa, [l * .008, -.43, .012]);
+    const pe = parte([peca(new T.SphereGeometry(1, 16, 12), cor, { ...peso, p: [0, -.026, .052], s: [.045, .036, .118], r: [0, l * .1, 0] }), ...[-2, -1, 0, 1, 2].map(i => peca(new T.SphereGeometry(i === -2 * l ? .017 : .0125, 8, 6), cor, { ...peso, p: [i * .0165 + l * .012, -.04, .162 - Math.abs(i + 2 * l) * .0075] }))], joelho, [0, -.41, -.01]);
+    const ombro = parte([peca(new T.SphereGeometry(.057, 12, 10), cor, peso), peca(tubo([[0, .01, 0], [l * .022, -.13, 0], [l * .034, -.265, -.004]], [.058, .05, .041], 11, 12), cor, peso)], tronco, [l * .176, .9 + .455 - QUADRIL, -.005]);
+    const cotovelo = parte([peca(new T.SphereGeometry(.041, 10, 8), cor, peso), peca(tubo([[0, .005, 0], [0, -.12, .004], [0, -.25, .006]], [.041, .042, .028], 10, 10), cor, peso), ...mao([0, -.24, .006], [0, -1, .05], cor, false), ...contas(12, a => [Math.sin(a) * .033, -.215, .006 + Math.cos(a) * .033], ['#d98a34', '#f3ead8'], .0075)], ombro, [l * .034, -.265, -.004]);
+    return { coxa, joelho, pe, ombro, cotovelo };
+  });
+  const cab = criarCabeca({ tom, cabelo, cabeloCor, crianca, pintura, brinco }); cab.position.set(0, .9 + .6 - QUADRIL, .012); tronco.add(cab);
+  g.scale.setScalar(escala); g.userData = { raiz, tronco, cabeca: cab, lados, quadril: QUADRIL, expressao: cab.userData.expressao }; return g;
 }
 
 // antebraço e mão de quem joga, segurando a pedra lascada

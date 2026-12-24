@@ -88,6 +88,8 @@ Os produtos finais são o cartaz da Mostra, a versão definitiva em código, a a
 
 **Como uma dupla visita a outra.** O código QR (ou o link) leva a civilização inteira dentro dele: não há servidor nem cadastro. Quem abre o código anda pela aldeia da outra dupla, lê três pedras de luz, pode decifrar os preços escritos com os números daquele povo, responde qual foi a decisão e escreve um comentário, que volta em outro código. Os códigos abrem o endereço em que o jogo está publicado. Quem não tem outra dupla por perto visita uma das três civilizações vizinhas que já vêm no jogo.
 
+**Corrida do Conhecimento.** É um jogo à parte, fora das jornadas: não dá pontos nem selos e não muda a civilização da dupla. Quem joga foge de um leão até o acampamento. A pista tem três caminhos e passa pela savana, pela beira do rio e pela terra de areia, em cerca de dois minutos. O dedo (ou as setas do teclado) muda de caminho para os lados, pula para cima e escorrega para baixo. Na primeira vez, três avisos ensinam os gestos, e o tempo quase para até o gesto certo. Um tropeço deixa o leão perto; dois seguidos levam quem corre para cima de uma acácia, e a corrida recomeça no início daquela paisagem, com as contas que já tinha ao entrar nela. No acampamento, as fogueiras param o leão. Por enquanto, a corrida tem só o jogo de correr; as perguntas de Inclusão Digital, História e Geografia entram depois. Ela abre pelo botão Corrida do Conhecimento, na lista das jornadas, ou pelo endereço que termina em `#corrida`. O aparelho guarda só os números das corridas.
+
 O jogo abre a primeira jornada que ainda não terminou. Para abrir uma delas direto, use um número de `#1` a `#8` no fim do endereço ou o botão Jornadas. O nome, o símbolo, os pontos e os selos passam de uma jornada para a seguinte; sem eles, cada jornada também funciona sozinha.
 
 O progresso fica salvo só no navegador do aparelho. O jogo não pede nome de estudante e não envia dados. A autoavaliação fica só no aparelho e na imagem que a dupla salvar. Os códigos das Jornadas 7 e 8 levam só o que a dupla escreveu e escolheu para o seu povo, e só vão para quem os receber.
@@ -122,6 +124,10 @@ python3 -m http.server 8000
 | `js/jornada1.js` a `js/jornada8.js` | Roteiro de cada jornada |
 | `js/visitante.js` | A visita à civilização de outra dupla |
 | `js/galeria.js`, `js/turma.js` | A galeria da turma: mapa dos caminhos, cartões e comparação; a página que abre em `#G` |
+| `js/corrida.js` | Corrida do Conhecimento: gestos, treino, tropeços, câmera, pausa e chegada |
+| `js/percurso.js` | Corrida: paisagens, velocidade e sorteio dos obstáculos e das contas, sempre com um caminho livre |
+| `js/pista.js` | Corrida: chão, céu, plantas, bichos, obstáculos e acampamento |
+| `js/corredor.js`, `js/leao.js` | Corrida: os movimentos de quem corre e do leão |
 | `js/mundo.js` | Terreno, céu, rio, plantas e animais |
 | `js/figuras.js` | Corpo, rosto, roupas e expressões das pessoas |
 | `js/texturas.js` | Texturas de terra, palha, couro, pedra e folhas, geradas por código |

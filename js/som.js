@@ -34,6 +34,17 @@ export const som = {
   asas: () => { for (let i = 0; i < 5; i++) sopro(900 + i * 160, .06, .2 - i * .03, 'bandpass', i * .055); nota(2300, .12, .03, { ate: 1500, em: .04 }); }, pio: () => { nota(2500, .07, .03, { ate: 3100 }); nota(2700, .08, .026, { ate: 2100, em: .11 }); },
   remo: () => { sopro(620 + Math.random() * 160, .42, .13, 'lowpass'); sopro(1500, .1, .035, 'bandpass', .3); },
   bater: () => tambor(170 + Math.random() * 60, .3, 0),
+  // corrida: pulo, chegada ao chão, escorregada, tropeço, água e a voz do leão
+  pulo: () => { sopro(900, .18, .12); nota(260, .2, .05, { tipo: 'triangle', ate: 520 }); }, pousar: () => { sopro(420, .13, .26, 'lowpass'); tambor(120, .16, 0); }, raspar: () => { sopro(1300, .5, .16); sopro(700, .55, .14, 'lowpass', .05); },
+  tropeco: () => { tambor(95, .55, 0); sopro(500, .3, .4, 'lowpass', .02); nota(240, .28, .1, { tipo: 'triangle', ate: 120, em: .05 }); }, agua: () => { sopro(1700, .35, .34); sopro(700, .5, .3, 'lowpass', .06); },
+  ritmo: (i, v) => tambor([74, 98, 147, 196][i], v, 0),
+  junta: n => nota([523, 587, 659, 784, 880, 1047, 1175, 1319][Math.min(7, n)], .16, .07, { tipo: 'triangle' }), deslize: () => sopro(1100, .12, .1),
+  rugido(v = 1) {
+    if (!ctx || !ligado) return; const t = ctx.currentTime, d = 1.7, s = ctx.createGain(), f = ctx.createBiquadFilter(), tr = ctx.createGain(), lfo = ctx.createOscillator(), lg = ctx.createGain(); f.type = 'lowpass'; f.frequency.setValueAtTime(260, t); f.frequency.linearRampToValueAtTime(900, t + .3); f.frequency.linearRampToValueAtTime(240, t + d);
+    s.gain.setValueAtTime(.0001, t); s.gain.exponentialRampToValueAtTime(.55 * v, t + .16); s.gain.setValueAtTime(.55 * v, t + .75); s.gain.exponentialRampToValueAtTime(.0001, t + d); tr.gain.value = .62; lfo.frequency.setValueAtTime(29, t); lfo.frequency.linearRampToValueAtTime(19, t + d); lg.gain.value = .38; lfo.connect(lg).connect(tr.gain); tr.connect(f).connect(s).connect(geral); lfo.start(t); lfo.stop(t + d);
+    for (const [q, w] of [[1, .5], [1.51, .28], [2.02, .2]]) { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(66 * q, t); o.frequency.linearRampToValueAtTime(104 * q, t + .28); o.frequency.exponentialRampToValueAtTime(43 * q, t + d); g.gain.value = w; o.connect(g).connect(tr); o.start(t); o.stop(t + d); }
+    const n = ctx.createBufferSource(), ng = ctx.createGain(); n.buffer = R; ng.gain.value = .9; n.connect(ng).connect(tr); n.start(t, Math.random()); n.stop(t + d);
+  },
   batida: i => tambor([82, 104, 131, 165, 208][i], .75, 0)   // cinco tambores, do mais grave ao mais agudo
 };
 export function ambiente(dt, tempo, distFogo, distRio, hora) {

@@ -11,7 +11,7 @@ import { AREAS, doModelo, noMundo, conferir, conferir5, crescer, resolver5 } fro
 import { preparar, conferir7 } from './planta7.js';
 import { acharEntrada, avaliar, caminhoBom, melhorVigia, podeVigia } from './caminho.js';
 import { bomPortal } from './paineis6.js';
-import { doPovo, estado7, sortearCarta, marcarCausas, quemFoiAfetado, descobrirCustos, decidirSaida, escolherCuidado, verEstrago, construirNaPlanta, ligarCorrente, compararPaisagem, mostrarDiario, diarioNaTela, esquecerDiario, separarInformacoes, mostrarCodigo, lerAgua, escolherVisita, lerRecebido, listaComentarios, diario7 } from './paineis7.js';
+import { doPovo, estado7, sortearCarta, marcarCausas, quemFoiAfetado, descobrirCusto, decidirSaida, escolherCuidado, verEstrago, construirNaPlanta, ligarCorrente, compararPaisagem, mostrarDiario, diarioNaTela, esquecerDiario, separarInformacoes, mostrarCodigo, lerAgua, escolherVisita, lerRecebido, listaComentarios, diario7 } from './paineis7.js';
 import { guardarCivilizacao, lerComentario, acharCodigo, lerCivilizacao, marcaDe, linkDe, codigoDoVizinho, LIMITE, limparTexto } from './codigo.js';
 import { paradas } from './conteudo3.js';
 import { governos } from './conteudo5.js';
@@ -36,8 +36,8 @@ camp.todos.forEach(falarCom); function falarCom(g) {
   if (g.userData.comAcao) return; g.userData.comAcao = true; if (g === camp.anciao) return acao({ r: 2.9, texto: 'Falar com o ancião', ativa: () => !/titulo|abrindo/.test(J.etapa), fazer: falarAnciao }, () => g.position.x, () => g.position.z);
   acao({ r: 2.7, texto: 'Conversar', ativa: () => g.visible && !/titulo|abrindo|chegada/.test(J.etapa), fazer: async () => { controle(false); await olharPessoa(g); await ui.falar(nomeDe(g.userData.nome), [falaDe(g)]); controle(true); } }, () => g.position.x, () => g.position.z);
 }
-[0, 1, 2].forEach(i => {
-  const s = () => J.carta && camp.sinais?.[D().sinais[i].prop], m7 = () => camp.marcas7?.[i]; acao({ r: 3.1, prior: true, texto: sinais.acao, ativa: () => J.etapa === 'sinais' && !J.sinais.includes(i) && !!s(), fazer: () => verSinal(i) }, () => s()?.x ?? 999, () => s()?.z ?? 999);
+[0, 1, 2].forEach(i => {   // a marca 2 é a área coletiva, onde o ancião conta o que permaneceu
+  const s = () => J.carta && camp.sinais?.[D().sinais[i].prop], m7 = () => camp.marcas7?.[i]; acao({ r: 3.1, prior: true, texto: sinais.acao, ativa: () => J.etapa === 'sinais' && faltaSinal().includes(i) && !!s(), fazer: () => verSinal(i) }, () => s()?.x ?? 999, () => s()?.z ?? 999);
   acao({ r: 2.7, prior: true, texto: tempo7.acao, ativa: () => J.etapa === 'marcas' && i === proximaMarca() && !!m7(), fazer: () => verMarca(i) }, () => luzDaMarca(m7()).x, () => luzDaMarca(m7()).z);
 });
 const obraAtual = () => J.etapa === 'mutirao' && J.passos < 6 ? camp.novas?.[Math.floor(J.passos / 3)] : null;
@@ -56,13 +56,13 @@ const TEMPO = { seca: 0, cheia: 1, recem: .7, doenca: .6, excedente: .85, solo: 
 const etapas = {
   carta() { J.alvo = ancora(); ui.objetivo('Vire a carta com o ancião', 'Seis cartas, uma mudança', m[1]); },
   sinais() { guiarSinal(); ui.missao(1, missoes7[1]); },
-  porque() { J.alvo = ancora(); ui.objetivo('Volte ao ancião', '3 de 3 sinais vistos', m[1]); },
+  porque() { J.alvo = ancora(); ui.objetivo('Volte ao ancião', sinais.nota.replace('{n}', 2), m[1]); },
   debate() { J.alvo = ancora(); ui.objetivo('Participe do debate', 'O povo está reunido', m[2]); ui.missao(2, missoes7[2]); },
   planta() { J.alvo = ancora(); ui.objetivo('Reveja a planta com o ancião', 'A decisão precisa aparecer no chão', m[3]); ui.missao(3, missoes7[3]); },
   mutirao() { guiarMutirao(); },
   tempo() { J.alvo = ancora(); ui.objetivo('Fale com o ancião', 'A aldeia está pronta', m[4]); ui.missao(4, missoes7[4]); },
   marcas() { guiarMarca(); },
-  corrente() { J.alvo = ancora(); ui.objetivo('Volte ao ancião', '3 de 3 marcas vistas', m[4]); },
+  corrente() { J.alvo = ancora(); ui.objetivo('Volte ao ancião', tempo7.nota.replace('{n}', 2), m[4]); },
   diario() { J.alvo = ancora(); ui.objetivo('Escreva o Diário com o ancião', 'O produto da semana 7', m[5]); ui.missao(5, missoes7[5]); },
   compartilhar() { J.alvo = ancora(); ui.objetivo('Prepare o código com o ancião', 'O Diário está pronto', m[5]); },
   navegar() { J.alvo = ancora(); ui.objetivo('Vá de canoa até outra civilização', 'Fale com o ancião para partir', m[5]); },
@@ -140,7 +140,7 @@ async function comecar() {
   ui.aviso(toque ? 'Polegar esquerdo: andar. Polegar direito: olhar.' : 'W, A, S, D para andar. Arraste o mouse para olhar. E para agir.', 6000); if (toque && !largo()) setTimeout(() => ui.aviso('Vire o celular de lado para enxergar melhor.', 4000), 6600);
 }
 async function retomar(s) {
-  abrirSom(); $('#titulo').classList.add('sai'); GUARDAR.forEach(k => { if (s[k] !== undefined) J[k] = s[k]; }); J.rota = lerSave(3)?.rota || []; let etapa = s.etapa; if (etapa !== 'carta' && !D()) etapa = 'carta'; const foi = e => ORDEM.indexOf(etapa) >= ORDEM.indexOf(e); if (foi('planta') && !S()) etapa = 'debate'; J.salva = etapa; J.etapa = 'abrindo'; if (etapa === 'mutirao') J.passos = Math.min(J.passos, 5);   // quem saiu logo depois do último passo refaz só esse passo
+  abrirSom(); $('#titulo').classList.add('sai'); GUARDAR.forEach(k => { if (s[k] !== undefined) J[k] = s[k]; }); J.rota = lerSave(3)?.rota || []; let etapa = s.etapa; if (etapa !== 'carta' && !D()) etapa = 'carta'; const foi = e => ORDEM.indexOf(etapa) >= ORDEM.indexOf(e); if (foi('planta') && !S()) etapa = 'debate'; if (etapa === 'sinais' && !faltaSinal().length) etapa = 'porque'; if (etapa === 'marcas' && proximaMarca() === undefined) etapa = 'corrente'; J.salva = etapa; J.etapa = 'abrindo'; if (etapa === 'mutirao') J.passos = Math.min(J.passos, 5);   // quem saiu logo depois do último passo refaz só esse passo
   await escuro([`${J.povo}: a jornada continua.`], () => {
     $('#titulo').hidden = true; J.camera = 'jogador'; prepararVila(); if (etapa === 'carta') J.carta = null; if (J.carta) { if (!foi('marcas')) porDesafio(); else camp.estragar(J.carta, estado7(J).onde); } if (foi('mutirao')) { acertarNovas(); if (foi('tempo')) J.passos = 6; porObras(J.passos); if (etapa === 'mutirao') ajudantes(); } if (foi('marcas')) vinteAnos();
     aAldeia(); aHora(HORA[etapa]); ui.pontos({ memoria: J.memoria, territorio: J.territorio, codigo: J.codigo }); $('#povo').textContent = J.povo; sombra();
@@ -183,14 +183,16 @@ async function cenaDoDesafio() {
   if (c === 'seca') { await escuro([], () => { fixarCamera(...doAlto()); }); const sol = q => { mundo.estacao(.85 * (1 - q), 0); mundo.definirHora(1.05 - .75 * Math.abs(Math.cos(q * Math.PI * 3))); }; await animar(J.suave ? .4 : 4, sol); }
   await escuro([Q.cena[0]], () => { porDesafio(); aHora(c === 'doenca' ? .55 : .9); fixarCamera(...ver(a)); }); await narrar([Q.cena[1]]); await voar(...ver(b), 1.7); return narrar([Q.cena[2]]);
 }
-function guiarSinal() { const l = [0, 1, 2].filter(i => !J.sinais.includes(i)), s = i => camp.sinais[D().sinais[i].prop], i = perto(l, s); if (i === undefined) return; const q = s(i); camp.apontar(q, .8); J.alvo = { x: q.x, z: q.z, h: q.h, nome: D().sinais[i].nome }; ui.objetivo(sinais.objetivo, `${J.sinais.length} de 3 sinais vistos`, m[1]); }
+// a dupla procura dois dos três sinais: uma causa e uma consequência
+const faltaSinal = () => [0, 1, 2].filter(i => !D().sinais[i].livre && !J.sinais.includes(i));
+function guiarSinal() { const l = faltaSinal(), s = i => camp.sinais[D().sinais[i].prop], i = perto(l, s); if (i === undefined) return; const q = s(i); camp.apontar(q, .8); J.alvo = { x: q.x, z: q.z, h: q.h, nome: D().sinais[i].nome }; ui.objetivo(sinais.objetivo, sinais.nota.replace('{n}', 2 - l.length), m[1]); }
 async function verSinal(i) {
   const q = D().sinais[i], o = camp.sinais[q.prop]; controle(false); camp.apontar(null); J.alvo = null; await voar(...vistaDoSinal(q.prop, o.foco2 || o, jog), 1); lado(true);
-  const e = await insistir({ pergunta: sinais.pergunta, opcoes: sinais.respostas, certa: q.tipo, dica: 'O que veio primeiro: isto ou o problema?', explicacao: q.explica }, { sobre: `Sinal ${J.sinais.length + 1} de 3: ${q.nome}`, fixa: true, contexto: q.ver, certo: sinais.certo[q.tipo], errado: sinais.errado }); lado(false); J.sinais.push(i); premiar('memoria', e ? 1 : 2); await voltarAoJogo();
-  if (J.sinais.length < 3) { salvar(); guiarSinal(); } else { entrar('porque'); ui.aviso('Os três sinais foram vistos. Fale com o ancião.', 4200); } await linhaDoOlhar(); controle(true);
+  const e = await insistir({ pergunta: sinais.pergunta, opcoes: sinais.respostas, certa: q.tipo, dica: 'O que veio primeiro: isto ou o problema?', explicacao: q.explica }, { sobre: `Sinal ${3 - faltaSinal().length} de 2: ${q.nome}`, fixa: true, contexto: q.ver, certo: sinais.certo[q.tipo], errado: sinais.errado }); lado(false); J.sinais.push(i); premiar('memoria', e ? 1 : 2); await voltarAoJogo();
+  if (faltaSinal().length) { salvar(); guiarSinal(); } else { entrar('porque'); ui.aviso('Os dois sinais foram vistos. Fale com o ancião.', 4200); } await linhaDoOlhar(); controle(true);
 }
 async function juntarCausas() {
-  const antes = J.memoria, e = await marcarCausas(J.carta); premiar('memoria', e ? 2 : 3); conta(0); J.afetados = await quemFoiAfetado(J.carta); await concluir(1, 'debate', [['Sinais', 3], ['Memória', J.memoria - antes + 6]]); entrar('debate'); return debater();
+  const antes = J.memoria, e = await marcarCausas(J.carta); premiar('memoria', e ? 2 : 3); conta(0); J.afetados = await quemFoiAfetado(J.carta); await concluir(1, 'debate', [['Sinais', 2], ['Memória', J.memoria - antes + 6]]); entrar('debate'); return debater();
 }
 
 // ---------- etapa 2: ouvir, comparar, decidir e justificar
@@ -199,8 +201,10 @@ function reunir() { const l = [...new Set(Object.values(D().saidas).map(s => s.q
 const verQuemFala = k => { const g = quem(D().saidas[k].quem), olhos = g.userData.alturaOlhos; J.conversa = g; const vista = mirante(g.position, { D: largo() ? 2.1 : 2.8, h: olhos + .12, alto: olhos - .2, de: { x: g.position.x + Math.sin(g.rotation.y), z: g.position.z + Math.cos(g.rotation.y) }, giro: 1.7, tapa: .3 }); camp.mudar(g, g.position.x, g.position.z, [vista[0].x, vista[0].z]); return voar(...vista, .9); };
 async function debater() {
   soltarLente(); await escuro(['O povo se reúne na área coletiva.'], () => { reunir(); aHora(HORA.debate); J.camera = 'jogador'; }); await aproximar(); enquadrar('fala'); await dizer(falas7.debate); J.ouvidas ||= []; soltarLente(); J.alvo = null;
-  const Q = D(), E = debate, ids = Object.keys(Q.saidas); for (const k of ids) { if (J.ouvidas.includes(k)) continue; const s = Q.saidas[k]; await verQuemFala(k); lente.ay = .08; await ui.falar(nomeDe(s.quem), s.defesa); lente.ay = 0; J.ouvidas.push(k); salvar(); }
-  lado(true); const e = await descobrirCustos(J.carta, verQuemFala); lado(false); premiar('memoria', Math.max(3, ids.length + 3 - e)); conta(0); J.conversa = null; soltarLente(); await voltarAoJogo(.6); await aproximar(); enquadrar('fala'); await dizer(falas7.decidir);
+  // cada pessoa defende a sua saída e, na mesma parada, a dupla descobre o que ela custa
+  const Q = D(), E = debate, ids = Object.keys(Q.saidas); let e = 0;
+  for (const [i, k] of ids.entries()) { if (J.ouvidas.includes(k)) continue; const s = Q.saidas[k]; await verQuemFala(k); lente.ay = .08; await ui.falar(nomeDe(s.quem), s.defesa); lente.ay = 0; if (i < E.perguntas) { lado(true); e += await descobrirCusto(J.carta, k, J.ouvidas); lado(false); } J.ouvidas.push(k); salvar(); }
+  premiar('memoria', Math.max(3, ids.length + 3 - e)); conta(0); J.conversa = null; soltarLente(); await voltarAoJogo(.6);
   J.saida = await decidirSaida(J.carta); J.cuidado = await escolherCuidado(J.carta, J.saida, decidiu[J.governo]); J.novas = []; J.passos = 0; J.decisao = limparTexto(await ui.escrever(E.porque, E.notaPorque, LIMITE.porque, { botao: E.botao, min: 20, modelo: E.modelo }), LIMITE.porque); som.tambores(); salvar(); achar(Q.carta); await concluir(2, 'planta', [['Saídas ouvidas', J.ouvidas.length], ['Decisão', 1]]); entrar('planta'); return reverPlanta();
 }
 
@@ -224,44 +228,45 @@ const luzDaMarca = q => q ? q.luz ||= q.raio ? beira(q) : q : { x: 999, z: 999 }
 function guiarMutirao() { const n = obraAtual(); if (!n) return; const b = beira(n), k = Math.floor(J.passos / 3); camp.apontar(b, .8); J.alvo = { ...b, h: 1.7, nome: textoDaPeca(J.carta, n.t).nome }; ui.objetivo(mutirao.objetivo, mutirao.nota.replace('{n}', k).replace('{t}', 2), m[3]); }
 // quem está dentro do canteiro da obra vai para a beira antes de ela subir
 async function sairDoCanteiro(n) { const d = Math.hypot(jog.x - n.x, jog.z - n.z); if (d > n.raio + .45) return; const b = beira(n), x = jog.x, z = jog.z; await animar(J.suave ? .1 : .7, k => { jog.x = x + (b.x - x) * k; jog.z = z + (b.z - z) * k; }); }
-// cada obra sobe em três passos, e cada passo é um trecho no ritmo do tambor
+// a primeira obra sobe em três passos, cada um no ritmo do tambor; na segunda, o povo já pegou o ritmo, e ela sobe de uma vez
 async function ajudar() {
   const n = obraAtual(); if (!n) return; const T7 = textoDaPeca(J.carta, n.t), R = mutirao, gente = GENTE_DA_OBRA(Math.floor(J.passos / 3)); let juntas = 0, meta = 0; controle(false); camp.apontar(null); J.alvo = null; if (J.passos % 3 === 0) { await sairDoCanteiro(n); n.firmar(); }
   await voar(...n.vista, .9); lente.ay = largo() ? .04 : .1; if (largo()) lente.ax = .06;
   do {
-    const p = J.passos % 3 + 1; let k = 0; meta += R.batidas; juntas += await noRitmo({ nome: T7.passos[p - 1], textos: R, meta: R.batidas, tempo: R.tempos[p - 1], suave: J.suave, aoQuadro: f => gente.forEach(g => { g.userData.corpo.rotation.x = J.suave ? 0 : .24 * Math.max(0, 1 - f * 5); }), aoAvancar: q => { if (q >= 1) return; const de = k, ate = .17 * q; k = ate; animar(.2, u => { if (k === ate) n.passo(p, de + (ate - de) * u); }); } });
-    gente.forEach(g => { g.userData.corpo.rotation.x = 0; }); const de = k; k = 1; await animar(J.suave ? .2 : .9, u => n.passo(p, de + (1 - de) * u)); n.passo(p, 1); sombra(); J.passos++; som.colher(); salvar();
+    const p = J.passos % 3 + 1, junto = J.passos >= 3; let k = 0; meta += R.batidas; juntas += await noRitmo({ nome: junto ? R.deUmaVez.replace('{obra}', T7.nome) : T7.passos[p - 1], textos: junto ? { ...R, dica: R.embalo } : R, meta: R.batidas, tempo: R.tempos[junto ? 1 : p - 1], suave: J.suave, aoQuadro: f => gente.forEach(g => { g.userData.corpo.rotation.x = J.suave ? 0 : .24 * Math.max(0, 1 - f * 5); }), aoAvancar: q => { if (q >= 1) return; const de = k, ate = .17 * q; k = ate; animar(.2, u => { if (k === ate) n.passo(p, de + (ate - de) * u); }); } });
+    gente.forEach(g => { g.userData.corpo.rotation.x = 0; }); const de = k; k = 1;
+    for (let r = p; r <= (junto ? 3 : p); r++) { const a = r === p ? de : 0; await animar(J.suave ? .2 : .9, u => n.passo(r, a + (1 - a) * u)); n.passo(r, 1); sombra(); J.passos++; som.colher(); salvar(); }
   } while (J.passos % 3);
   soltarLente(); som.tambores(); ui.aviso(`${R.pronta} ${R.ritmo.replace('{n}', juntas).replace('{t}', meta)}`, 3200, true); premiar('territorio', juntas >= meta * .6 ? 2 : 1); await espera(J.suave ? 300 : 1500);
-  if (J.passos < 6) { guiarMutirao(); await voltarAoJogo(); await linhaDoOlhar(); return controle(true); } return cuidarDoLugar();
+  if (J.passos < 6) { guiarMutirao(); await voltarAoJogo(); await linhaDoOlhar(); return controle(true); } return fecharMutirao();
 }
-async function cuidarDoLugar() {
-  const q = camp.novas.find(n => manejo.tipos[n.t]), [certa, dica, explicacao] = manejo.tipos[q.t], e = manejo.erradas; await voar(...mirante({ x: q.x, z: q.z, raio: q.raio + .3 }, { D: q.raio + 3.4, h: 2.6, alto: Math.min(1, q.h * .35), de: jog }), 1.1); lado(true); await insistir({ pergunta: `${textoDaPeca(J.carta, q.t).nome}. ${manejo.pergunta}`, opcoes: [certa, e[0][0], e[1][0]], certa: 0, dica, explicacao }, { sobre: manejo.sobre, conta: 1, erradas: [null, e[0][1], e[1][1]], errado: 'Olhe de novo.' }); lado(false); achar('canto');
+async function fecharMutirao() {
+  conta(1); achar('canto');
   await concluir(3, 'tempo', [['Obras', 2], ['Território', 6]]); soltarLente(); await escuro([], () => { camp.aoTrabalho(); aAldeia(); aHora(HORA.tempo); J.camera = 'jogador'; }); entrar('tempo'); await aproximar(); return passarOTempo();
 }
 
 // ---------- etapa 4: vinte anos depois
 async function passarOTempo() {
-  enquadrar('fala'); await dizer(falas7.pronto); soltarLente(); J.alvo = null; ui.objetivo(''); await escuro([], () => { fixarCamera(...doAlto()); aHora(.8); }); som.estrela(); await verOsAnos();
+  enquadrar('fala'); const obra = camp.novas.find(n => manejo.tipos[n.t]); await dizer([...(obra ? [`${manejo.frase} ${manejo.tipos[obra.t]}`] : []), ...falas7.pronto]); soltarLente(); J.alvo = null; ui.objetivo(''); await escuro([], () => { fixarCamera(...doAlto()); aHora(.8); }); som.estrela(); await verOsAnos();
   await escuro([], () => { tirarFoto('depois'); aAldeia(); aHora(HORA.marcas); J.camera = 'jogador'; }); await aproximar(); enquadrar('fala'); J.marcas = []; await dizer(falas7.tempo.slice(0, 1)); await compararPaisagem(J); await dizer(falas7.tempo.slice(1)); await afastar(); entrar('marcas'); await linhaDoOlhar(); controle(true);
 }
 // a câmera não sai do lugar: só o tempo passa. As mudanças grandes acontecem durante as noites
 async function verOsAnos() {
   const c = el('div'), n = el('b'), t = el('p'), T0 = TEMPO[J.carta], N = [.322, .572, .822]; let ano = 0, parte = 0, frase = -1; c.id = 'passa'; t.setAttribute('role', 'status'); c.append(n, t); document.body.append(c);
-  await animar(J.suave ? 7 : 13, q => {
+  await animar(J.suave ? 7 : 11, q => {
     const a = Math.max(1, Math.round(q * 20)), i = tempo7.anos.reduce((m, [x], j) => a >= x ? j : m, 0); if (a !== ano) { ano = a; n.textContent = `${tempo7.ano} ${a}`; } if (i !== frase) { frase = i; t.textContent = tempo7.anos[i][1]; som.estrela(); }
     if (!J.suave) mundo.definirHora(J.hora = J.horaAlvo = 1 - .85 * Math.cos(q * Math.PI * 8 + 1.333)); mundo.estacao(T0 + (.85 - T0) * Math.min(1, q * 1.2), 0); if (parte < 3 && q >= N[parte]) vinteAnos(++parte);
   }); som.tambores(); await espera(J.suave ? 700 : 1800); c.remove();
 }
-const proximaMarca = () => [0, 1, 2].find(i => !J.marcas.includes(i)), NOME_MARCA = ['A obra do mutirão', 'Algo novo', 'A área coletiva'];
-function guiarMarca() { const i = proximaMarca(); if (i === undefined) return; const q = camp.marcas7[i], b = luzDaMarca(q); camp.apontar(b, .8); J.alvo = { ...b, h: q.h, nome: NOME_MARCA[i] }; ui.objetivo(tempo7.objetivo, `${J.marcas.length} de 3 marcas vistas`, m[4]); }
+const proximaMarca = () => [0, 1].find(i => !J.marcas.includes(i)), NOME_MARCA = ['A obra do mutirão', 'Algo novo'];
+function guiarMarca() { const i = proximaMarca(); if (i === undefined) return; const q = camp.marcas7[i], b = luzDaMarca(q); camp.apontar(b, .8); J.alvo = { ...b, h: q.h, nome: NOME_MARCA[i] }; ui.objetivo(tempo7.objetivo, tempo7.nota.replace('{n}', i), m[4]); }
 async function verMarca(i) {
-  const q = camp.marcas7[i], s = S(), c = s.cuidado[J.cuidado][1], txt = [[s.esperada, c], [s.inesperada.texto], [permanece[J.governo]]][i]; controle(false); camp.apontar(null); J.alvo = null; await voar(...mirante({ x: q.x, z: q.z, raio: (q.raio || .8) + .3 }, { D: q.raio ? q.raio + 3.3 : i === 2 ? 3.6 : 3.4, h: 2.1, alto: i === 2 ? 1 : .6, de: jog }), 1.1); lado(true);
-  const e = await insistir({ pergunta: tempo7.pergunta, opcoes: tempo7.respostas, certa: i, dica: tempo7.dicas[i], explicacao: tempo7.explica[i] }, { sobre: `Marca ${J.marcas.length + 1} de 3`, fixa: true, contexto: txt.join(' '), certo: tempo7.certo[i], errado: tempo7.errado }); lado(false); J.marcas.push(i); premiar('memoria', e ? 1 : 2); await voltarAoJogo();
-  if (J.marcas.length < 3) { salvar(); guiarMarca(); } else { entrar('corrente'); ui.aviso('As três marcas foram vistas. Fale com o ancião.', 4200); } await linhaDoOlhar(); controle(true);
+  const q = camp.marcas7[i], s = S(), c = s.cuidado[J.cuidado][1], txt = [[s.esperada, c], [s.inesperada.texto]][i]; controle(false); camp.apontar(null); J.alvo = null; await voar(...mirante({ x: q.x, z: q.z, raio: (q.raio || .8) + .3 }, { D: q.raio ? q.raio + 3.3 : 3.4, h: 2.1, alto: .6, de: jog }), 1.1); lado(true);
+  const e = await insistir({ pergunta: tempo7.pergunta, opcoes: tempo7.respostas, certa: i, dica: tempo7.dicas[i], explicacao: tempo7.explica[i] }, { sobre: `Marca ${i + 1} de 2`, fixa: true, contexto: txt.join(' '), certo: tempo7.certo[i], errado: tempo7.errado }); lado(false); J.marcas.push(i); premiar('memoria', e ? 1 : 2); await voltarAoJogo();
+  if (proximaMarca() !== undefined) { salvar(); guiarMarca(); } else { entrar('corrente'); ui.aviso('As duas marcas foram vistas. Fale com o ancião.', 4200); } await linhaDoOlhar(); controle(true);
 }
 async function ligar() {
-  const antes = J.memoria, e = await ligarCorrente(J); premiar('memoria', e ? 1 : 2); conta(0); achar('itaunas'); if (!J.fotos.depois) tirarFoto('depois'); await concluir(4, 'diario', [['Marcas', 3], ['Memória', J.memoria - antes + 6]], ['transformacoes']); if (J.selos.length >= 20) await ui.retorno(true, 'Os 20 selos são seus!', 'O povo passou pelas 20 dimensões de uma civilização, da cooperação às transformações históricas.'); entrar('diario'); await aproximar(); return escreverDiario();
+  enquadrar('fala'); await dizer([`${falas7.ficou[0]} ${permanece[J.governo]}`, falas7.ficou[1]]); const antes = J.memoria, e = await ligarCorrente(J); premiar('memoria', e ? 1 : 2); conta(0); achar('itaunas'); if (!J.fotos.depois) tirarFoto('depois'); await concluir(4, 'diario', [['Marcas', 2], ['Memória', J.memoria - antes + 6]], ['transformacoes']); if (J.selos.length >= 20) await ui.retorno(true, 'Os 20 selos são seus!', 'O povo passou pelas 20 dimensões de uma civilização, da cooperação às transformações históricas.'); entrar('diario'); await aproximar(); return escreverDiario();
 }
 
 // ---------- etapa 5: o Diário, o código, a visita e a última pergunta
@@ -291,7 +296,7 @@ async function irVisitar(direto) {
   const v = lerVisita(); if (v) return voltou(v); if (direto !== true) { enquadrar('fala'); await dizer([falas7.dicas.visitar]); } const r = await escolherVisita(t => { const s = acharCodigo(t); return s && s !== nossoCodigo() && lerCivilizacao(s) ? s : ''; });
   if (r?.link || r?.vizinho !== undefined) { salvar(); $('#preto').classList.add('on'); await espera(700); return abrirJornada(r.link || codigoDoVizinho(r.vizinho)); } if (viagem) await escuro([], sairDoRio); await afastar(); etapas.visitar(); if (r?.camera) ui.aviso('Depois da visita, volte a esta jornada.', 4000); controle(true);
 }
-async function voltou(v) { J.visitou = { povo: v.povo }; try { localStorage.removeItem(VISITA); } catch {} enquadrar('fala'); await dizer(falas7.voltou); entrar('hoje'); return verHoje(); }
+async function voltou(v) { J.visitou = { povo: v.povo }; try { localStorage.removeItem(VISITA); } catch {} entrar('hoje'); return verHoje(); }
 async function verHoje() {
   enquadrar('fala'); const d = perguntaFinal7; await dizer(d.antes); await aproximar('pergunta'); await insistir(d, { sobre: 'A última pergunta do ancião', conta: 3 }); enquadrar('fala'); await dizer(nomear(falas7.fim)); await afastar(); som.tambores(); entrar('fim'); await escuro(['Fim da Jornada 7: Desafios.', 'Tudo muda. O que vale é saber por quê.'], () => { aAldeia(); aHora(HORA.fim); }); painelFinal();
 }

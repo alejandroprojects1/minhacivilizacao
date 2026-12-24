@@ -2,7 +2,8 @@
 // Os professores podem editar os textos sem mexer no resto do código. As cartas são as mesmas do projeto impresso.
 //
 // Em cada carta:
-//   sinais    três coisas para observar; em "tipo", 0 quer dizer causa, e 1 quer dizer consequência
+//   sinais    três coisas que o desafio deixou na aldeia; em "tipo", 0 quer dizer causa, e 1 quer dizer consequência.
+//             A dupla procura duas. A que tem "livre: true" só faz parte do cenário
 //   causas    cinco frases: três explicam o desafio (true) e duas não explicam (false)
 //   saidas    o que cada pessoa defende. Nenhuma é a certa: toda saída ajuda em alguma coisa e custa alguma coisa
 //   constroi  as duas construções que a saída pede (os nomes estão em "pecas7", no fim do arquivo)
@@ -12,9 +13,9 @@ export const desafios = {
   seca: {
     nome: 'A grande seca', texto: 'O rio baixou e a colheita se perdeu. Os depósitos têm alimento para poucos meses.', conversa: 'Racionar, migrar, trocar ou construir? Quem decide?', carta: 'gordura',
     cena: ['O sol voltou todos os dias. A chuva, não.', 'A água baixou, e a lama rachou.', 'A colheita se perdeu.'],
-    anciao: ['A água baixou, e a colheita se perdeu. Há alimento para poucos meses.', 'Já vi povos inteiros mudarem de vida por causa da chuva.'],
+    anciao: ['Há alimento para poucos meses. Já vi povos inteiros mudarem de vida por causa da chuva.'],
     sinais: [
-      { prop: 'leito', nome: 'A lama rachada', ver: 'A lama rachou onde antes havia água. Há muitas luas não chove na serra.', tipo: 0, explica: 'Sem chuva na serra, a água baixa aqui. O que acontece longe chega até a aldeia.' },
+      { prop: 'leito', livre: true, nome: 'A lama rachada', ver: 'A lama rachou onde antes havia água. Há muitas luas não chove na serra.', tipo: 0, explica: 'Sem chuva na serra, a água baixa aqui. O que acontece longe chega até a aldeia.' },
       { prop: 'tocos', nome: 'A mata cortada', ver: 'Aqui havia árvores. Sem raízes nem sombra, a terra perde a água depressa.', tipo: 0, explica: 'A mata foi cortada antes da seca. Sem ela, a terra guarda menos água.' },
       { prop: 'vazios', nome: 'Os cestos vazios', ver: 'Os cestos estão no fundo. O que sobrou alimenta o povo por poucos meses.', tipo: 1, explica: 'Primeiro faltou a chuva. Depois, a colheita. Só então os cestos ficaram vazios.' }
     ],
@@ -25,28 +26,28 @@ export const desafios = {
     lugar: { pergunta: 'Por que a seca atingiu primeiro estes lugares?', opcoes: ['Porque ficam mais perto do sol', 'Porque dependem da água que vem de longe', 'Porque foram mal desenhados na planta'], certa: 1, dica: 'De onde vem a água da aldeia?', explicacao: 'Um lugar depende de outros lugares. A chuva que não cai na serra faz falta aqui embaixo.' },
     saidas: {
       racionar: {
-        nome: 'Racionar a comida', curto: 'racionar a comida até a próxima chuva', quem: 'Caçador', defesa: ['Eu defendo racionar. Cada pessoa come um pouco menos, e a comida dura mais.', 'Ninguém precisa sair daqui.'],
+        nome: 'Racionar a comida', curto: 'racionar a comida até a próxima chuva', quem: 'Caçador', defesa: ['Eu defendo racionar. Cada pessoa come um pouco menos, e ninguém precisa sair daqui.'],
         pensar: { dica: 'Pensem em como as pessoas ficam quando a comida é pouca.', explica: 'Quando falta, cresce a desconfiança. Racionar só funciona se todos souberem quanto há e quanto cada um recebe.' },
         ganho: 'a comida dura até a próxima chuva', custo: 'todos comem pouco, e alguém precisa controlar a conta',
         cuidado: [['Crianças, idosos e doentes comem primeiro.', 'Quem mais precisava não ficou para trás.'], ['A conta do celeiro fica à vista de todos.', 'Como todos viam a conta, ninguém desconfiou de ninguém.']],
         constroi: ['silo', 'horta'], esperada: 'O segundo celeiro guarda alimento para um ano inteiro. Houve outra seca, e o povo não passou fome.', inesperada: { prop: 'placas', texto: 'De tanto contar medidas, o povo passou a fazer marcas no barro. Hoje, as crianças aprendem a registrar.' }, fio: ['O povo aprendeu a guardar', 'Nasceu um jeito de registrar']
       },
       migrar: {
-        nome: 'Migrar por uma estação', curto: 'levar uma parte do povo e as cabras rio acima até a chuva voltar', quem: 'Jovem', defesa: ['Eu defendo partir. Um grupo leva as cabras para onde ainda há pasto.', 'Quando a chuva voltar, nós voltamos também.'],
-        pensar: { dica: 'Duas opções são vantagens. Qual delas é um problema?', explica: 'Partir alivia a aldeia, mas separa pessoas. Quem viaja se cansa, e quem fica trabalha mais.' },
+        nome: 'Migrar por uma estação', curto: 'levar uma parte do povo e as cabras rio acima até a chuva voltar', quem: 'Jovem', defesa: ['Eu defendo partir. Um grupo leva as cabras para onde há pasto e volta com a chuva.'],
+        pensar: { dica: 'O que acontece quando só uma parte do povo viaja?', explica: 'Partir alivia a aldeia, mas separa pessoas. Quem viaja se cansa, e quem fica trabalha mais.' },
         ganho: 'as cabras acham pasto, e a aldeia gasta menos comida', custo: 'as famílias se separam, e a viagem cansa',
         cuidado: [['Ninguém viaja só.', 'Quem partiu em grupo voltou em grupo.'], ['Quem fica cuida dos idosos e das crianças pequenas.', 'Ninguém ficou sem cuidado, nem na aldeia nem no caminho.']],
         constroi: ['pouso', 'tanque'], esperada: 'Em todo ano seco, um grupo sobe com as cabras e volta com a chuva. O pouso recebe quem chega cansado.', inesperada: { prop: 'plantas', texto: 'Quem viajou trouxe sementes que ninguém conhecia. Hoje, plantas novas crescem aqui.' }, fio: ['Um grupo parte e volta com a chuva', 'Chegaram sementes novas']
       },
       trocar: {
-        nome: 'Trocar com outros povos', curto: 'trocar potes e tecidos por alimento de outros povos', quem: 'Mulher do litoral', defesa: ['No litoral choveu. Meu povo tem grão e peixe seco.', 'Troquem conosco: vocês fazem potes e tecidos muito bons.'],
+        nome: 'Trocar com outros povos', curto: 'trocar potes e tecidos por alimento de outros povos', quem: 'Mulher do litoral', defesa: ['No litoral choveu, e meu povo tem grão e peixe seco. Troquem conosco: vocês fazem bons potes e tecidos.'],
         pensar: { dica: 'Quem tem mais força em uma troca: quem precisa muito ou quem tem de sobra?', explica: 'A troca aproxima povos, mas quem depende de uma única ajuda fica sem escolha.' },
         ganho: 'chega comida de onde choveu', custo: 'dependemos de outro povo, que pode pedir caro',
         cuidado: [['O preço é combinado antes da entrega.', 'Com o preço combinado, não houve briga nas trocas.'], ['Trocar com mais de um povo.', 'Quando um povo não pôde ajudar, outro pôde.']],
         constroi: ['pouso', 'silo'], esperada: 'Os caminhos vivem cheios. Quando falta grão aqui, ele chega de longe.', inesperada: { prop: 'musica', texto: 'Com as trocas, vieram palavras e músicas. As crianças já cantam em duas línguas.' }, fio: ['As trocas trouxeram alimento', 'Vieram línguas e músicas']
       },
       construir: {
-        nome: 'Construir uma reserva', curto: 'construir uma reserva de água e plantar árvores', quem: 'Mãe', defesa: ['Eu trabalho com barro e sei: barro bem batido segura água.', 'Vamos construir uma reserva e plantar árvores. A próxima seca vai nos achar preparados.'],
+        nome: 'Construir uma reserva', curto: 'construir uma reserva de água e plantar árvores', quem: 'Mãe', defesa: ['Eu trabalho com barro: bem batido, ele segura água. Vamos construir uma reserva e plantar árvores.'],
         pensar: { dica: 'Quando a obra fica pronta? E o que o povo come até lá?', explica: 'Obras ajudam no futuro, mas cobram trabalho hoje. É preciso pensar no agora e no depois.' },
         ganho: 'a próxima seca encontra o povo preparado', custo: 'dá muito trabalho agora e só ajuda depois',
         cuidado: [['Quem trabalha na obra recebe uma parte a mais de comida.', 'Bem alimentado, o mutirão terminou a obra a tempo.'], ['As famílias se revezam no trabalho.', 'Com o revezamento, ninguém trabalhou além da conta.']],
@@ -57,10 +58,10 @@ export const desafios = {
   cheia: {
     nome: 'A cheia', texto: 'A água subiu durante a noite e levou casas e plantações da parte baixa.', conversa: 'Reconstruir no mesmo lugar ou mudar a aldeia? O que a cheia deixou de bom?', carta: 'marajo',
     cena: ['Choveu na serra por muitos dias.', 'À noite, a água subiu. Foi a maior cheia de todas.', 'De manhã, a parte baixa da aldeia não estava mais lá.'],
-    anciao: ['Todos saíram a tempo. Mas a água levou casas e plantações.', 'Foi a maior cheia de que me lembro. Ela passou por cima de tudo o que havíamos construído.'],
+    anciao: ['Todos saíram a tempo. Mas a água levou casas e plantações.'],
     sinais: [
       { prop: 'tocos', nome: 'A mata cortada', ver: 'Aqui havia árvores. Sem elas, a chuva não entra na terra: corre toda de uma vez.', tipo: 0, explica: 'A mata foi cortada antes da cheia. Sem raízes para segurar a água, ela desceu mais depressa.' },
-      { prop: 'ruina', nome: 'A casa desfeita', ver: 'A água bateu aqui durante a noite. A parede de barro se desfez.', tipo: 1, explica: 'Primeiro a água subiu. Depois, a parede caiu.' },
+      { prop: 'ruina', livre: true, nome: 'A casa desfeita', ver: 'A água bateu aqui durante a noite. A parede de barro se desfez.', tipo: 1, explica: 'Primeiro a água subiu. Depois, a parede caiu.' },
       { prop: 'lama', nome: 'O barro escuro', ver: 'A água foi embora e deixou um barro escuro. Nele, já nascem folhas novas.', tipo: 1, explica: 'Uma consequência também pode ser boa. Esse barro alimenta as plantas.' }
     ],
     causas: { titulo: 'O que explica tanta perda?', itens: [['Choveu na serra por muitos dias', true], ['Sem a mata, a água desceu mais depressa', true], ['O povo construiu e plantou perto da água', true], ['A parede da casa se desfez', false, 'A parede caiu depois que a água subiu. Isto é uma consequência.'], ['O povo fez barulho na última festa', false, 'Barulho não muda a chuva nem o caminho da água.']] },
@@ -70,21 +71,21 @@ export const desafios = {
     lugar: { pergunta: 'Por que a cheia atingiu estes lugares, e não outros?', opcoes: ['Porque são os maiores', 'Porque foram construídos primeiro', 'Porque ficam mais baixos ou mais perto da água'], certa: 2, dica: 'Olhem onde eles estão na planta. Para onde a água corre?', explicacao: 'A água ocupa as partes baixas. Uma planta bem lida mostra o risco antes que ele aconteça.' },
     saidas: {
       lugar: {
-        nome: 'Reconstruir no mesmo lugar', curto: 'reconstruir no mesmo lugar, com casas sobre estacas', quem: 'Mãe', defesa: ['Este lugar me dá água, barro e peixe. Eu quero ficar.', 'Vamos erguer as casas sobre estacas. A água passa por baixo.'],
-        pensar: { dica: 'Duas opções são vantagens. Qual delas é um perigo?', explica: 'As estacas ajudam, mas nenhuma casa é alta para sempre. Quem fica precisa vigiar a água.' },
+        nome: 'Reconstruir no mesmo lugar', curto: 'reconstruir no mesmo lugar, com casas sobre estacas', quem: 'Mãe', defesa: ['Este lugar me dá água, barro e peixe. Vamos erguer as casas sobre estacas: a água passa por baixo.'],
+        pensar: { dica: 'E na próxima cheia? E de onde vêm as estacas?', explica: 'As estacas ajudam, mas nenhuma casa é alta para sempre. Quem fica precisa vigiar a água.' },
         ganho: 'o povo continua perto da água, do barro e da roça', custo: 'a água vai voltar, e as estacas gastam muita madeira',
         cuidado: [['Alguém vigia a água em noites de chuva.', 'O aviso chegou a tempo em todas as cheias.'], ['As sementes ficam guardadas na parte alta.', 'Mesmo quando a água subiu, as sementes ficaram secas.']],
         constroi: ['palafita', 'palafita'], esperada: 'A água voltou duas vezes e passou por baixo das casas.', inesperada: { prop: 'cestos', texto: 'À sombra, debaixo das casas, o povo montou uma oficina de cestos. É o lugar mais fresco da aldeia.' }, fio: ['A água passa por baixo das casas', 'Nasceu uma oficina na sombra']
       },
       alto: {
-        nome: 'Mudar para o alto', curto: 'mudar as casas para a parte alta', quem: 'Mulher do grupo', defesa: ['Eu não quero acordar com água na porta outra vez.', 'Vamos morar na parte alta. A terra lá é firme.'],
+        nome: 'Mudar para o alto', curto: 'mudar as casas para a parte alta', quem: 'Mulher do grupo', defesa: ['Não quero acordar com água na porta outra vez. Vamos morar na parte alta, onde a terra é firme.'],
         pensar: { dica: 'Pensem em quem carrega água todos os dias.', explica: 'Todo lugar tem vantagens e problemas. Mais segurança pode custar mais caminhada.' },
         ganho: 'as casas ficam a salvo da água', custo: 'todos andam mais até a água e a roça',
         cuidado: [['As famílias se revezam para buscar água.', 'O peso da água não ficou sempre com as mesmas pessoas.'], ['O caminho até a água é cuidado por todos.', 'O caminho limpo facilitou a vida de quem carrega peso.']],
         constroi: ['casa', 'casa'], esperada: 'A água subiu outras vezes. Ninguém mais perdeu a casa.', inesperada: { prop: 'descanso', texto: 'O caminho até a água virou ponto de conversa. Ali se combinam festas e casamentos.' }, fio: ['As casas ficaram a salvo', 'O caminho virou lugar de encontro']
       },
       dividir: {
-        nome: 'Morar no alto e plantar no barro', curto: 'morar na parte alta e plantar no barro que a cheia deixou', quem: 'Caçador', defesa: ['Viram o barro que a água deixou? Nunca vi terra tão boa.', 'Eu defendo morar no alto e plantar embaixo.'],
+        nome: 'Morar no alto e plantar no barro', curto: 'morar na parte alta e plantar no barro que a cheia deixou', quem: 'Caçador', defesa: ['Viram o barro que a água deixou? É terra muito boa. Eu defendo morar no alto e plantar embaixo.'],
         pensar: { dica: 'Quando é que a água sobe? E se for antes da colheita?', explica: 'O barro da cheia alimenta a roça. Mas quem planta ali precisa conhecer bem o tempo da água.' },
         ganho: 'a roça aproveita o barro, e as casas ficam secas', custo: 'a colheita se perde, se a água subir na hora errada',
         cuidado: [['A colheita acaba antes da época das chuvas.', 'Colher cedo salvou o alimento mais de uma vez.'], ['Uma parte das sementes nunca vai para a roça baixa.', 'Quando a água levou uma roça, havia sementes para recomeçar.']],
@@ -95,11 +96,11 @@ export const desafios = {
   recem: {
     nome: 'Os recém-chegados', texto: 'Um grupo com outra língua e outras técnicas pede permissão para viver no território.', conversa: 'Como se comunicar? O que cada povo pode ensinar ao outro?', carta: 'danubio',
     cena: ['Ao entardecer, surgiram luzes no caminho.', 'Era um grupo inteiro: famílias, cestos, cansaço.', 'Falavam uma língua que ninguém daqui conhecia.'],
-    anciao: ['Eles não falam como nós. Mas mostraram as mãos vazias, e todo mundo entende esse gesto.', 'Pedem permissão para viver no território. Lembre-se: nós também já fomos recém-chegados.'],
+    anciao: ['Eles pedem permissão para viver no território. Lembre-se: nós também já fomos recém-chegados.'],
     sinais: [
       { prop: 'desenho', nome: 'O desenho no chão', ver: 'Alguém do grupo desenhou com um graveto: um rio sem água e muitos pés andando.', tipo: 0, explica: 'A água faltou na terra deles. Por isso o grupo partiu.' },
       { prop: 'fila', nome: 'Os potes na fonte', ver: 'Há potes de dois jeitos perto da água. Agora, quem vem buscar água espera a vez.', tipo: 1, explica: 'O grupo chegou, e mais gente passou a usar a mesma água.' },
-      { prop: 'tecnica', nome: 'O cesto que segura água', ver: 'Uma criança do outro povo trança um cesto tão fechado que ele segura água. As crianças daqui já aprenderam.', tipo: 1, explica: 'Quem chega traz saberes. Uma consequência também pode ser boa.' }
+      { prop: 'tecnica', livre: true, nome: 'O cesto que segura água', ver: 'Uma criança do outro povo trança um cesto tão fechado que ele segura água. As crianças daqui já aprenderam.', tipo: 1, explica: 'Quem chega traz saberes. Uma consequência também pode ser boa.' }
     ],
     causas: { titulo: 'O que explica a chegada do grupo?', itens: [['A água faltou na terra deles', true], ['Existem caminhos que ligam os dois lugares', true], ['Aqui há água, roça e trocas', true], ['Agora há espera na fonte', false, 'A espera começou depois que eles chegaram. Isto é uma consequência.'], ['Eles não gostam de trabalhar', false, 'Nenhum sinal mostra isso. Quem julga sem conhecer cria preconceito.']] },
     curta: 'Faltou água na terra deles',
@@ -108,21 +109,21 @@ export const desafios = {
     lugar: { pergunta: 'O que estes lugares têm em comum?', opcoes: ['São os mais antigos da aldeia', 'São os que ficam mais longe', 'São de uso de todos'], certa: 2, dica: 'Quem usa a fonte, a praça e o celeiro?', explicacao: 'Quando a população cresce, os lugares de todos são os primeiros a sentir. Por isso, precisam de novos combinados.' },
     saidas: {
       juntos: {
-        nome: 'Viver na mesma aldeia', curto: 'acolher o grupo na mesma aldeia', quem: 'Mulher do grupo', defesa: ['Aprendi a tecer com gente de fora. Eu defendo viver juntos.', 'Uma casa nova aqui, um lugar de encontro ali, e viramos um povo maior.'],
-        pensar: { dica: 'Duas opções são vantagens. Qual delas pede cuidado?', explica: 'Conviver não é ser igual. Quando os costumes são diferentes, é preciso conversar e combinar.' },
+        nome: 'Viver na mesma aldeia', curto: 'acolher o grupo na mesma aldeia', quem: 'Mulher do grupo', defesa: ['Aprendi a tecer com gente de fora. Eu defendo viver juntos: uma casa nova, um lugar de encontro, um povo maior.'],
+        pensar: { dica: 'O que pode acontecer quando dois jeitos de viver se encontram?', explica: 'Conviver não é ser igual. Quando os costumes são diferentes, é preciso conversar e combinar.' },
         ganho: 'os dois povos aprendem um com o outro todos os dias', custo: 'costumes diferentes podem gerar brigas',
         cuidado: [['Toda decisão tem gente dos dois povos.', 'Como todos decidiam, todos cumpriam os combinados.'], ['As crianças aprendem as duas línguas.', 'As crianças viraram as melhores tradutoras da aldeia.']],
         constroi: ['casa', 'encontro'], esperada: 'No lugar de encontro, os dois povos decidem juntos. Quem vê de fora já não sabe quem chegou depois.', inesperada: { prop: 'potes', texto: 'Os potes misturam os desenhos dos dois povos. Ninguém combinou: foi acontecendo.' }, fio: ['Dois povos decidem juntos', 'Nasceu um desenho novo nos potes']
       },
       vizinhos: {
-        nome: 'Ser vizinhos', curto: 'dividir o território, com uma aldeia ao lado da outra', quem: 'Jovem', defesa: ['Eles têm o jeito deles, e nós temos o nosso.', 'Podem viver ao lado, com casa e roça próprias. Assim, ninguém precisa deixar de ser quem é.'],
+        nome: 'Ser vizinhos', curto: 'dividir o território, com uma aldeia ao lado da outra', quem: 'Jovem', defesa: ['Eles podem viver ao lado, com casa e roça próprias. Assim, ninguém precisa deixar de ser quem é.'],
         pensar: { dica: 'O que os dois povos vão usar ao mesmo tempo?', explica: 'O território é um só. Se dois povos usam a mesma água e a mesma mata, precisam combinar juntos.' },
         ganho: 'cada povo mantém o seu jeito e tem ajuda por perto', custo: 'os dois usam a mesma água e a mesma mata',
         cuidado: [['Os dois povos combinam os dias de usar a fonte.', 'Com dias combinados, a água deu para todos.'], ['Os limites são marcados pelos dois povos juntos.', 'Como marcaram juntos, ninguém moveu as pedras.']],
         constroi: ['novos', 'horta'], esperada: 'As duas aldeias se ajudam na colheita e nos anos ruins.', inesperada: { prop: 'descanso', texto: 'De tanto ir e vir, abriu-se um caminho entre as aldeias. Hoje, muitas famílias têm parentes dos dois lados.' }, fio: ['Duas aldeias se ajudam', 'Surgiram famílias dos dois povos']
       },
       estacao: {
-        nome: 'Ficar por uma estação', curto: 'receber o grupo por uma estação e conversar de novo depois', quem: 'Caçador', defesa: ['Eu conto o que há no celeiro. Dá para receber todos até a próxima colheita.', 'Depois, conversamos de novo. É cedo para decidir para sempre.'],
+        nome: 'Ficar por uma estação', curto: 'receber o grupo por uma estação e conversar de novo depois', quem: 'Caçador', defesa: ['Eu conto o que há no celeiro: dá para receber todos até a próxima colheita. Depois, conversamos de novo.'],
         pensar: { dica: 'Pensem do lado de quem chegou.', explica: 'Para quem está de fora, esperar é prudente. Para quem chegou, a espera dá medo. Olhar pelos dois lados ajuda a decidir.' },
         ganho: 'dá tempo de se conhecer antes de decidir', custo: 'quem chegou vive sem saber se poderá ficar',
         cuidado: [['O dia da nova conversa já fica marcado.', 'A conversa aconteceu no dia certo, e a confiança cresceu.'], ['Até lá, água e comida são garantidas a todos.', 'Ninguém passou necessidade durante a espera.']],
@@ -133,9 +134,9 @@ export const desafios = {
   doenca: {
     nome: 'A doença', texto: 'Muitas pessoas adoeceram ao mesmo tempo, depois que a aldeia cresceu.', conversa: 'O que pode ter causado? Que cuidados e normas precisam mudar?', carta: 'multidao',
     cena: ['A aldeia cresceu. Mais casas, mais cabras, mais restos.', 'Em uma semana, muita gente caiu de cama.', 'As portas ficaram fechadas. A roda ficou vazia.'],
-    anciao: ['Muita gente adoeceu ao mesmo tempo. Alguns ainda não se levantam.', 'Quando éramos poucos e andávamos, isso não acontecia assim. O que mudou?'],
+    anciao: ['Quando éramos poucos e andávamos, isso não acontecia assim. O que mudou?'],
     sinais: [
-      { prop: 'cabras', nome: 'As cabras na água', ver: 'As cabras bebem e sujam a mesma água que enche os potes.', tipo: 0, explica: 'A água suja leva a doença para muitas casas ao mesmo tempo.' },
+      { prop: 'cabras', livre: true, nome: 'As cabras na água', ver: 'As cabras bebem e sujam a mesma água que enche os potes.', tipo: 0, explica: 'A água suja leva a doença para muitas casas ao mesmo tempo.' },
       { prop: 'lixo', nome: 'Os restos entre as casas', ver: 'Restos de comida se juntam aqui. Há moscas por toda parte.', tipo: 0, explica: 'O lixo atrai moscas, e elas pousam na comida. A aldeia cresceu, e o lixo também.' },
       { prop: 'forno', nome: 'O forno apagado', ver: 'Hoje não há potes no forno. Quem ajudava na olaria está de cama.', tipo: 1, explica: 'Primeiro as pessoas adoeceram. Depois, o trabalho parou.' }
     ],
@@ -146,21 +147,21 @@ export const desafios = {
     lugar: { pergunta: 'O que estes lugares mostram?', opcoes: ['Que o lugar onde se vive influencia a saúde', 'Que os animais devem ir embora', 'Que a aldeia nunca deveria ter crescido'], certa: 0, dica: 'De onde vem a água que todos bebem?', explicacao: 'Água limpa, lixo longe e espaço entre as casas protegem todo mundo. Saúde também é uma questão de território.' },
     saidas: {
       cuidar: {
-        nome: 'Cuidar dos doentes', curto: 'cuidar dos doentes em uma casa só para isso', quem: 'Mãe', defesa: ['Primeiro, as pessoas. Quem está de cama precisa de água, comida e descanso.', 'Vamos fazer uma casa de cuidados e plantar ervas que aliviam.'],
+        nome: 'Cuidar dos doentes', curto: 'cuidar dos doentes em uma casa só para isso', quem: 'Mãe', defesa: ['Primeiro, as pessoas. Vamos fazer uma casa de cuidados e plantar ervas que aliviam.'],
         pensar: { dica: 'Pensem em quem passa o dia ao lado dos doentes.', explica: 'Cuidar é trabalho, e tem risco. Além disso, a água continua suja: tratar os doentes não acaba com a causa.' },
         ganho: 'quem adoeceu recebe água, comida e descanso', custo: 'quem cuida pode adoecer, e a causa continua lá',
         cuidado: [['Quem cuida lava as mãos antes e depois.', 'Com as mãos limpas, menos gente que cuidava adoeceu.'], ['As pessoas se revezam no cuidado.', 'O cuidado virou tarefa de todos, e não só de algumas pessoas.']],
         constroi: ['cura', 'ervas'], esperada: 'Quem adoece tem para onde ir. A maioria se recupera em poucos dias.', inesperada: { prop: 'ervas', texto: 'Quem cuidava aprendeu muito e passou a ensinar. Hoje, vem gente de longe aprender sobre plantas.' }, fio: ['Os doentes têm cuidado', 'A aldeia virou lugar de aprender']
       },
       limpar: {
-        nome: 'Limpar a água e a aldeia', curto: 'proteger a água e levar o lixo para longe', quem: 'Jovem', defesa: ['Eu segui o caminho da água. As cabras bebem onde enchemos os potes!', 'Vamos separar a água de beber e levar os restos para longe.'],
+        nome: 'Limpar a água e a aldeia', curto: 'proteger a água e levar o lixo para longe', quem: 'Jovem', defesa: ['As cabras bebem onde enchemos os potes! Vamos separar a água de beber e levar os restos para longe.'],
         pensar: { dica: 'O que acontece se só metade do povo cumprir?', explica: 'Uma obra se faz em poucos dias. Um costume novo depende de cada pessoa, todos os dias.' },
         ganho: 'ataca a causa: a água suja e o lixo', custo: 'só funciona se todos mudarem de costume',
         cuidado: [['Nenhum animal chega perto da água de beber.', 'Vinte anos depois, a água continua limpa.'], ['Cada família leva o próprio lixo até a fossa.', 'Ninguém precisou recolher o lixo dos outros.']],
         constroi: ['fossa', 'tanque'], esperada: 'A água ficou limpa, e as moscas sumiram. O povo adoece bem menos.', inesperada: { prop: 'plantas', texto: 'Ao lado da fossa antiga, as plantas cresceram muito. O povo descobriu que restos viram adubo.' }, fio: ['O povo adoece menos', 'Os restos viraram adubo']
       },
       espalhar: {
-        nome: 'Afastar as casas', curto: 'construir casas mais afastadas umas das outras', quem: 'Homem da montanha', defesa: ['Na montanha, as casas ficam longe umas das outras. Lá, quando alguém adoece, os outros não adoecem juntos.', 'Eu defendo espalhar a aldeia.'],
+        nome: 'Afastar as casas', curto: 'construir casas mais afastadas umas das outras', quem: 'Homem da montanha', defesa: ['Na montanha, as casas ficam longe umas das outras, e a doença se espalha menos. Eu defendo afastar as casas.'],
         pensar: { dica: 'Para que serve ter vizinhos por perto?', explica: 'Mais espaço dificulta a doença, mas também a convivência. E gasta mais terra.' },
         ganho: 'a doença passa menos de uma casa para outra', custo: 'as famílias ficam mais sozinhas, e a aldeia ocupa mais terra',
         cuidado: [['O povo inteiro se reúne a cada lua cheia.', 'A lua cheia virou o dia mais esperado do mês.'], ['Fumaça escura quer dizer: precisamos de ajuda.', 'Sempre que houve fumaça escura, alguém chegou depressa.']],
@@ -171,10 +172,10 @@ export const desafios = {
   excedente: {
     nome: 'O excedente', texto: 'A colheita foi a maior da história. Sobra alimento pela primeira vez.', conversa: 'Guardar, repartir ou trocar? A quem pertence o que sobra?', carta: 'qullqa',
     cena: ['A chuva veio na hora certa.', 'As espigas pesaram até tocar o chão.', 'Pela primeira vez, sobrou.'],
-    anciao: ['Nunca houve uma colheita assim. Sobra alimento, e isso parece só alegria.', 'Mas repare nas conversas. A quem pertence o que sobra?'],
+    anciao: ['Sobra alimento, e isso parece só alegria. Mas repare nas conversas: a quem pertence o que sobra?'],
     sinais: [
       { prop: 'espigas', nome: 'As espigas escolhidas', ver: 'Aqui estão as maiores espigas. Há anos, o povo guarda as melhores sementes para plantar.', tipo: 0, explica: 'A colheita grande começou muito antes, com a escolha das sementes.' },
-      { prop: 'sobra', nome: 'Os cestos do lado de fora', ver: 'O celeiro está cheio. Há grão do lado de fora, e os ratos já descobriram.', tipo: 1, explica: 'Colheu-se mais do que cabia. O excedente também traz problemas.' },
+      { prop: 'sobra', livre: true, nome: 'Os cestos do lado de fora', ver: 'O celeiro está cheio. Há grão do lado de fora, e os ratos já descobriram.', tipo: 1, explica: 'Colheu-se mais do que cabia. O excedente também traz problemas.' },
       { prop: 'vizinhas', nome: 'Duas portas', ver: 'Em uma porta, há cestos até o alto. Na porta vizinha, nenhum.', tipo: 1, explica: 'Quando sobra, pode sobrar mais para uns do que para outros. É a desigualdade.' }
     ],
     causas: { titulo: 'O que explica tanta comida?', itens: [['A chuva veio na hora certa', true], ['O povo guardou as melhores sementes', true], ['Muita gente trabalhou na roça', true], ['O celeiro ficou sem espaço', false, 'O espaço faltou depois da colheita. Isto é uma consequência.'], ['Uma família é melhor do que as outras', false, 'A colheita veio do trabalho de muitos e da chuva, que não é de ninguém.']] },
@@ -184,21 +185,21 @@ export const desafios = {
     lugar: { pergunta: 'O que o território precisa ter quando sobra alimento?', opcoes: ['Menos gente', 'Lugares para guardar, repartir ou trocar', 'Roças menores'], certa: 1, dica: 'Para onde vai o grão depois da colheita?', explicacao: 'Quando a produção muda, o espaço muda junto. Depósitos, cozinhas e caminhos mostram o que um povo faz com o que sobra.' },
     saidas: {
       guardar: {
-        nome: 'Guardar para o futuro', curto: 'guardar o que sobra para os anos ruins', quem: 'Caçador', defesa: ['Já vi este celeiro vazio. Eu defendo guardar.', 'Dois celeiros novos, bem separados. Se um pegar fogo, o outro fica.'],
+        nome: 'Guardar para o futuro', curto: 'guardar o que sobra para os anos ruins', quem: 'Caçador', defesa: ['Já vi este celeiro vazio. Eu defendo guardar em dois celeiros separados: se um pegar fogo, o outro fica.'],
         pensar: { dica: 'Quem fica com a chave? E se essa pessoa disser não?', explica: 'Quem controla o alimento tem poder. Em muitos povos, a desigualdade cresceu ao redor dos depósitos.' },
         ganho: 'um ano ruim não vai trazer fome', custo: 'quem controla o celeiro ganha poder sobre os outros',
         cuidado: [['Duas pessoas conferem o celeiro juntas.', 'Com duas pessoas na conta, ninguém escondeu grão.'], ['Quem guarda o celeiro muda a cada colheita.', 'Como o cargo muda, ninguém virou dono do celeiro.']],
         constroi: ['silo', 'silo'], esperada: 'Veio um ano quase sem chuva. O grão guardado alimentou o povo inteiro.', inesperada: { prop: 'placas', texto: 'Para lembrar o que entra e o que sai, o povo criou marcas no barro. Quem sabe ler as marcas ganhou importância.' }, fio: ['O grão guardado venceu a fome', 'Nasceu um jeito de registrar']
       },
       repartir: {
-        nome: 'Repartir entre todos', curto: 'repartir o que sobra entre todas as famílias', quem: 'Mulher do grupo', defesa: ['Todos plantaram. A chuva caiu para todos. Eu defendo repartir.', 'Uma cozinha coletiva, uma grande refeição, e ninguém fica de fora.'],
+        nome: 'Repartir entre todos', curto: 'repartir o que sobra entre todas as famílias', quem: 'Mulher do grupo', defesa: ['Todos plantaram, e a chuva caiu para todos. Eu defendo repartir: uma cozinha coletiva, e ninguém fica de fora.'],
         pensar: { dica: 'E se a próxima colheita for pequena?', explica: 'Repartir aproxima as pessoas e diminui a desigualdade. Mas o que se come hoje não alimenta amanhã.' },
         ganho: 'ninguém passa aperto, e o povo fica mais unido', custo: 'a reserva acaba, e um ano ruim pode trazer fome',
         cuidado: [['Uma parte é guardada antes da divisão.', 'A parte guardada salvou o povo em um ano fraco.'], ['Família com mais gente recebe mais.', 'A divisão pelo número de pessoas evitou muita briga.']],
         constroi: ['cozinha', 'encontro'], esperada: 'Depois de cada colheita, o povo cozinha e come junto. Ninguém fica de fora.', inesperada: { prop: 'musica', texto: 'A refeição virou festa, e a festa ficou famosa. Vem gente de longe, e alguns acabam ficando.' }, fio: ['O povo come junto', 'A festa atraiu gente nova']
       },
       trocar: {
-        nome: 'Trocar com outros povos', curto: 'trocar o que sobra por coisas de outros lugares', quem: 'Homem da montanha', defesa: ['Na montanha, falta grão e sobra pedra boa.', 'Troquem o que sobra. Assim, ninguém fica com grão estragando.'],
+        nome: 'Trocar com outros povos', curto: 'trocar o que sobra por coisas de outros lugares', quem: 'Homem da montanha', defesa: ['Na montanha, falta grão e sobra pedra boa. Troquem o que sobra, antes que o grão estrague.'],
         pensar: { dica: 'Quem faz a troca? Quem fica com o que chega?', explica: 'O comércio traz coisas novas, mas o ganho nem sempre chega a todos. Depende do que o povo combina.' },
         ganho: 'o que sobra vira sal, pedra e ferramenta', custo: 'o ganho pode ficar só com algumas famílias',
         cuidado: [['Uma parte de cada troca vai para todos.', 'A parte de todos pagou obras que ajudam a aldeia inteira.'], ['As trocas são feitas à vista de todos.', 'Com as trocas à vista, foi mais fácil cobrar justiça.']],
@@ -209,9 +210,9 @@ export const desafios = {
   solo: {
     nome: 'O solo cansado', texto: 'Depois de muitos plantios no mesmo lugar, a terra produz cada vez menos.', conversa: 'Que técnicas podem recuperar o solo? O que muda na paisagem?', carta: 'esterco',
     cena: ['Um ano, outro ano, sempre o mesmo trigo.', 'As espigas foram ficando menores.', 'A terra, que era escura, ficou clara e dura.'],
-    anciao: ['Ninguém percebeu em um dia. A terra foi se cansando aos poucos.', 'Uma mudança lenta também é um desafio. É até mais difícil de enxergar.'],
+    anciao: ['A terra foi se cansando aos poucos. Uma mudança lenta também é um desafio, e é mais difícil de enxergar.'],
     sinais: [
-      { prop: 'cansada', nome: 'O mesmo trigo de sempre', ver: 'Trigo, ano após ano, no mesmo lugar. As espigas estão pequenas e falhadas.', tipo: 0, explica: 'Cada planta tira da terra um tipo de alimento. Sempre a mesma planta, sempre o mesmo gasto.' },
+      { prop: 'cansada', livre: true, nome: 'O mesmo trigo de sempre', ver: 'Trigo, ano após ano, no mesmo lugar. As espigas estão pequenas e falhadas.', tipo: 0, explica: 'Cada planta tira da terra um tipo de alimento. Sempre a mesma planta, sempre o mesmo gasto.' },
       { prop: 'sulco', nome: 'O sulco da chuva', ver: 'A chuva abriu um sulco e levou a terra escura. Não há plantas para segurar o chão.', tipo: 0, explica: 'A camada escura é a mais fértil. Sem raízes, a água leva essa terra embora: é a erosão.' },
       { prop: 'sementes', nome: 'O pote de sementes', ver: 'As sementes do próximo plantio estão indo para a panela.', tipo: 1, explica: 'A colheita diminuiu, e a fome obrigou o povo a comer as sementes.' }
     ],
@@ -222,21 +223,21 @@ export const desafios = {
     lugar: { pergunta: 'Por que o solo se cansou justamente aqui?', opcoes: ['Porque é usado todos os anos para plantar', 'Porque há casas em cima dele', 'Porque fica longe do ancião'], certa: 0, dica: 'O que estes quadrados têm que os outros não têm?', explicacao: 'O uso do lugar deixa marcas. O mesmo trabalho que alimenta o povo pode gastar a terra.' },
     saidas: {
       rodizio: {
-        nome: 'Deixar a terra descansar', curto: 'plantar em rodízio, para a terra descansar', quem: 'Mulher do grupo', defesa: ['Eu também me canso quando faço sempre a mesma coisa.', 'Vamos abrir duas roças novas e plantar em rodízio. Enquanto uma produz, outra descansa.'],
+        nome: 'Deixar a terra descansar', curto: 'plantar em rodízio, para a terra descansar', quem: 'Mulher do grupo', defesa: ['Eu também me canso quando faço sempre o mesmo. Vamos abrir duas roças novas: enquanto uma produz, outra descansa.'],
         pensar: { dica: 'De onde sai o espaço para as roças novas?', explica: 'O rodízio recupera a terra, mas ocupa mais lugar. Se a mata for derrubada, outro problema começa.' },
         ganho: 'a terra descansa e volta a produzir', custo: 'o povo precisa de mais espaço para plantar',
         cuidado: [['Nenhuma árvore é cortada para abrir roça.', 'A mata continua de pé e protege a água.'], ['Uma pedra pintada marca a roça que descansa.', 'Com a pedra à vista, ninguém plantou na hora errada.']],
         constroi: ['horta', 'horta'], esperada: 'As roças se revezam. A terra voltou a dar espigas grandes.', inesperada: { prop: 'cabrasnaroca', texto: 'O povo solta as cabras na roça que descansa. Elas comem as sobras e deixam esterco: a terra agradece.' }, fio: ['A terra voltou a produzir', 'As cabras adubam a roça']
       },
       adubar: {
-        nome: 'Devolver força à terra', curto: 'adubar a terra com esterco e plantar lentilha', quem: 'Mãe', defesa: ['Onde as cabras dormem, o mato cresce mais forte. Já repararam?', 'Vamos levar o esterco para a roça e plantar lentilha, que ajuda a terra.'],
+        nome: 'Devolver força à terra', curto: 'adubar a terra com esterco e plantar lentilha', quem: 'Mãe', defesa: ['Onde as cabras dormem, o mato cresce mais forte. Vamos levar o esterco para a roça e plantar lentilha.'],
         pensar: { dica: 'Para onde a chuva pode levar o esterco?', explica: 'A mesma coisa pode ajudar em um lugar e estragar outro. Adubo é bom na roça, e perigoso na fonte.' },
         ganho: 'esterco e lentilha devolvem força à terra', custo: 'é trabalho pesado, e o esterco pode sujar a água',
         cuidado: [['O adubo fica longe da água.', 'A roça melhorou, e a água continuou limpa.'], ['O monte de adubo fica coberto com palha.', 'Coberto, o adubo não foi levado pela chuva.']],
         constroi: ['composto', 'lentilha'], esperada: 'A terra ficou escura e fofa outra vez. A colheita voltou.', inesperada: { prop: 'panela', texto: 'A lentilha foi plantada para ajudar a terra. Virou o prato preferido da aldeia.' }, fio: ['A terra ficou escura de novo', 'A comida do povo mudou']
       },
       arvores: {
-        nome: 'Plantar árvores na roça', curto: 'misturar árvores com a roça', quem: 'Jovem', defesa: ['Na mata, ninguém aduba, e tudo cresce. As folhas caem e viram terra.', 'Vamos plantar árvores junto da roça. As raízes seguram o chão.'],
+        nome: 'Plantar árvores na roça', curto: 'misturar árvores com a roça', quem: 'Jovem', defesa: ['Na mata, ninguém aduba, e tudo cresce. Vamos plantar árvores junto da roça: as raízes seguram o chão.'],
         pensar: { dica: 'Quanto tempo uma muda leva para virar árvore?', explica: 'Quem planta uma árvore pensa em quem ainda vai nascer. Mas o povo também precisa comer neste ano.' },
         ganho: 'as raízes seguram a terra, e as folhas a alimentam', custo: 'as árvores demoram anos e ocupam lugar do trigo',
         cuidado: [['Cada criança que nasce ganha uma muda para cuidar.', 'As árvores têm a idade das pessoas que cuidam delas.'], ['As mudas ficam cercadas até crescerem.', 'As cabras não comeram nenhuma muda cercada.']],

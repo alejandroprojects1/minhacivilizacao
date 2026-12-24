@@ -64,10 +64,10 @@ O produto final é a civilização virtual: um modo visita, em que outra pessoa 
 
 **Jornada 7, Desafios.** O que acontece quando tudo muda?
 
-1. A carta: a dupla vira uma das seis cartas (seca, cheia, recém-chegados, doença, excedente, solo cansado) ou toca na carta que já foi sorteada na sala. A aldeia muda diante dela. Três sinais mostram o que é causa e o que é consequência, e a dupla junta as causas e diz quem foi mais afetado.
-2. O debate: a câmera vai até cada pessoa, que defende uma saída. Depois, a dupla descobre o que cada saída custa, compara, decide, combina um cuidado e escreve a justificativa. Nenhuma saída é a certa: vale a decisão bem justificada.
-3. A planta muda: a dupla marca o que o desafio atingiu, explica por que aqueles lugares sofreram mais, põe duas construções novas na planta e ajuda a erguê-las em mutirão: o trabalho avança quando a dupla bate no tambor junto com o povo.
-4. Vinte anos depois: os anos passam diante da câmera, e a dupla arrasta uma linha para comparar a mesma paisagem antes, durante e depois do desafio. Três marcas mostram uma mudança esperada, uma que ninguém esperava e algo que permaneceu. A dupla liga as causas, o desafio, a decisão, a mudança e a nova mudança.
+1. A carta: a dupla vira uma das seis cartas (seca, cheia, recém-chegados, doença, excedente, solo cansado) ou toca na carta que já foi sorteada na sala. A aldeia muda diante dela. Dois sinais mostram o que é causa e o que é consequência, e a dupla junta as causas e diz quem foi mais afetado.
+2. O debate: a câmera vai até cada pessoa, que defende uma saída. Nas duas primeiras, a dupla descobre na hora o que a saída custa. Depois, compara todas, decide, combina um cuidado e escreve a justificativa. Nenhuma saída é a certa: vale a decisão bem justificada.
+3. A planta muda: a dupla marca o que o desafio atingiu, explica por que aqueles lugares sofreram mais, põe duas construções novas na planta e ajuda a erguê-las em mutirão: o trabalho avança quando a dupla bate no tambor junto com o povo. A primeira obra sobe em três passos; a segunda, de uma vez só.
+4. Vinte anos depois: os anos passam diante da câmera, e a dupla arrasta uma linha para comparar a mesma paisagem antes, durante e depois do desafio. Duas marcas mostram uma mudança esperada e uma que ninguém esperava, e o ancião conta o que permaneceu. A dupla liga a decisão, a consequência e a nova mudança.
 5. O Diário e a visita: escreve o que mudou, separa o que pode e o que não pode ser compartilhado, gera o código da civilização e vai de canoa até a de outra dupla. No rio, a dupla lê o desenho da água para achar a passagem entre as pedras escondidas.
 
 O produto final é o Diário da Civilização, uma imagem que pode ser salva. As datas dos casos reais são aproximadas, e cada caso é contado de forma simplificada.
@@ -84,7 +84,7 @@ Os produtos finais são o cartaz da Mostra, a versão definitiva em código, a a
 
 **A galeria da turma.** O botão Galeria da turma, na lista das jornadas, abre as civilizações lado a lado, com o mapa de todos os caminhos. Basta colar os links das duplas; os povos visitados entram sozinhos. O botão Copiar o link da galeria junta tudo em um único endereço, que os professores podem mandar para a turma. Ela também abre pelo endereço que termina em `#G`.
 
-**Como uma dupla visita a outra.** O código QR (ou o link) leva a civilização inteira dentro dele: não há servidor nem cadastro. Quem abre o código anda pela aldeia da outra dupla, lê quatro pedras de luz, responde qual foi a decisão e escreve um comentário, que volta em outro código. Os códigos abrem o endereço em que o jogo está publicado. Quem não tem outra dupla por perto visita uma das três civilizações vizinhas que já vêm no jogo.
+**Como uma dupla visita a outra.** O código QR (ou o link) leva a civilização inteira dentro dele: não há servidor nem cadastro. Quem abre o código anda pela aldeia da outra dupla, lê três pedras de luz, responde qual foi a decisão e escreve um comentário, que volta em outro código. Os códigos abrem o endereço em que o jogo está publicado. Quem não tem outra dupla por perto visita uma das três civilizações vizinhas que já vêm no jogo.
 
 O jogo abre a primeira jornada que ainda não terminou. Para abrir uma delas direto, use um número de `#1` a `#8` no fim do endereço ou o botão Jornadas. O nome, o símbolo, os pontos e os selos passam de uma jornada para a seguinte; sem eles, cada jornada também funciona sozinha.
 

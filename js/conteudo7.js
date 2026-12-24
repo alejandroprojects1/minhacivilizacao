@@ -24,20 +24,19 @@ export const abertura7 = ['A aldeia tem caminho, água limpa, celeiro e portal.'
 export const falas7 = {
   semNome: ['Que bom ver você. Me lembre: qual é mesmo o nome do nosso povo?'],
   chegada: [
-    'Lembra do que eu disse? Nada fica parado. Eu guardo seis cartas, e cada uma conta uma mudança que muitos povos já viveram.',
-    'Hoje, uma delas é nossa. Não há resposta certa. Há decisões bem pensadas e decisões apressadas.'
+    'Eu guardo seis cartas. Cada uma conta uma mudança que muitos povos já viveram. Hoje, uma delas é nossa.',
+    'Não há resposta certa. Há decisões bem pensadas e decisões apressadas.'
   ],
-  sinais: ['Antes de decidir, é preciso entender. Há três sinais na aldeia. Em cada um, pergunte: isto causou o problema ou veio depois dele?'],
-  debate: ['O povo quer falar. Cada pessoa vai defender uma saída.', 'Escute todas com atenção. Quem fala conta como a saída ajuda. Você vai descobrir o que ela custa.'],
-  decidir: ['Não procure a saída perfeita: ela não existe. Procure uma que você saiba explicar.'],
+  sinais: ['Antes de decidir, é preciso entender. Há dois sinais na aldeia. Em cada um, pergunte: isto causou o problema ou veio depois dele?'],
+  debate: ['O povo quer falar. Cada pessoa vai defender uma saída. Escute com atenção: toda saída ajuda, e toda saída custa alguma coisa.'],
   planta: ['Decidir é o começo. A decisão precisa aparecer no chão. Primeiro, veja na planta o que mudou.'],
   mutirao: ['Isso ninguém faz sozinho. Quando todos trabalham juntos, chamamos de mutirão.', 'Siga a trilha de luz até a obra. O tambor marca o tempo: bata junto com ele.'],
-  pronto: ['A aldeia já não é a mesma. Será que deu certo? Só o tempo responde. Venha ver os anos passarem.'],
-  tempo: ['Passaram-se vinte anos. As crianças que você conhecia cresceram. Estas que correm por aqui são filhas delas.', 'Agora, veja de perto. Há três marcas da sua decisão na aldeia.'],
+  pronto: ['Será que a decisão deu certo? Só o tempo responde. Venha ver os anos passarem.'],
+  tempo: ['Passaram-se vinte anos. As crianças que correm por aqui são filhas das que você conheceu.', 'Agora, veja de perto. Há duas marcas da sua decisão na aldeia.'],
+  ficou: ['E o que não mudou?', 'Um povo muda e, mesmo assim, guarda o que considera importante. Isso se chama permanência.'],
   diario: ['Uma história que ninguém registra se perde. Vamos terminar o Diário da Civilização.'],
   privacidade: ['Outros povos vão querer ler o Diário. Mas nem tudo se conta a todo mundo. O que pode sair daqui?'],
-  navegar: ['Outra civilização mora longe, na beira do rio. Vá de canoa, entre com respeito e deixe um comentário que ajude.', 'Cuidado: há pedras escondidas. Quem não lê a água só vê espuma.'],
-  voltou: ['Você voltou! O que o outro povo faz diferente de nós?'],
+  navegar: ['Outra civilização mora na beira do rio. Vá de canoa e deixe lá um comentário que ajude.', 'Cuidado: há pedras escondidas. Quem não lê a água só vê espuma.'],
   fim: ['O nosso povo mudou e continua sendo o nosso povo.', 'Prepare a sua voz: em breve, será a hora de contar a nossa história para todos.'],
   dicas: {
     sinais: 'Siga a luz. Olhe cada sinal e pense: ele veio antes ou depois do problema?',
@@ -74,17 +73,18 @@ export const nomesDepois7 = { 'Jovem': 'Guia das trocas' };   // vinte anos depo
 // ---------- etapa 1: a carta, os sinais e as causas
 export const sorteio = { titulo: 'As seis cartas de desafio', guia: 'Virem uma carta. Ela será o desafio do seu povo.', sala: 'Nossa carta já foi sorteada na sala', guiaSala: 'Toquem na carta que a dupla recebeu.', voltar: 'Voltar ao sorteio', botao: 'Este é o nosso desafio' };
 export const sinais = {
-  objetivo: 'Procure os sinais da mudança', acao: 'Observar', pergunta: 'O que é isto na nossa história?',
+  objetivo: 'Procure os sinais da mudança', nota: '{n} de 2 sinais vistos', acao: 'Observar', pergunta: 'O que é isto na nossa história?',
   respostas: ['Uma causa: ajudou a acontecer', 'Uma consequência: veio depois'], certo: ['É uma causa!', 'É uma consequência!'], errado: 'Pensem na ordem.'
 };
 export const causas = { guia: 'Marquem tudo o que ajuda a explicar. São três causas.', conferir: 'Conferir', errou: 'Uma das marcadas não explica. Troquem.', certo: 'Quase nada na história tem uma causa só. A natureza e as escolhas do povo se misturam.' };
 export const afetados = { sobre: 'Uma mudança nunca pesa igual para todos. Aqui, não há resposta errada.' };
 
 // ---------- etapa 2: o debate
+// "perguntas" é de quantas saídas a dupla descobre o custo; o das outras aparece na comparação
 export const debate = {
-  saida: 'Saída {n} de {t}', nota: 'Vocês podem mudar de ideia até decidir.', ajuda: 'Ajuda:', custa: 'Custa:', decidir: 'Decidir assim', custo: 'E o que esta saída custa ao povo?', errado: 'Este é o custo de outra saída.', proxima: 'Próxima saída', escolher: 'Escolher a saída', titulo: 'Qual saída o povo escolhe?',
+  saida: 'Saída {n} de {t}', nota: 'Não procurem a saída perfeita: ela não existe. Procurem uma que vocês saibam explicar.', ajuda: 'Ajuda:', custa: 'Custa:', decidir: 'Decidir assim', custo: 'E o que esta saída custa ao povo?', errado: 'Este é o custo de outra saída.', perguntas: 2, proxima: 'Ouvir a próxima pessoa', titulo: 'Qual saída o povo escolhe?',
   cuidado: 'Toda saída tem um custo. Que cuidado o povo vai tomar?',
-  porque: 'Por que o nosso povo decidiu assim?', notaPorque: 'Justificar é dar os motivos e admitir o que se perde. Assim, até quem discorda entende. O texto vai para o Diário. Não usem nomes de vocês.', modelo: 'Decidimos assim porque… Sabemos que o lado ruim é…', botao: 'Registrar a decisão'
+  porque: 'Por que o nosso povo decidiu assim?', notaPorque: 'Justificar é dar os motivos e admitir o que se perde. O texto vai para o Diário. Não usem nomes de vocês.', modelo: 'Decidimos assim porque… Sabemos que o lado ruim é…', botao: 'Registrar a decisão'
 };
 // como o povo fecha a conversa, conforme a forma de governo
 export const decidiu = { conselho: 'O conselho ouviu todos os lados e chegou a um acordo.', assembleia: 'A assembleia ouviu todos os lados e votou.', lideranca: 'A liderança ouviu todos os lados e decidiu diante do povo.' };
@@ -94,37 +94,36 @@ export const planta7 = {
   titulo: 'O que mudou no território', falta: 'Marcados: {n} de {t}.', marcou: 'Foi atingido.', errou: 'Este lugar não foi atingido. Procurem outro.', pronto: 'Vocês marcaram tudo o que mudou.', botao: 'Continuar',
   construir: 'O que precisa ser construído', cheio: 'Tudo está na planta. Toquem em uma peça para tirar, ou confiram.', conferir: 'Conferir', ok: 'A nova planta funciona!', quase: 'Quase lá!', usar: 'Começar o mutirão', ajustar: 'Ajustar a planta', ocupado: 'Aqui já existe uma construção. Escolham outro quadrado.', caminho: 'O caminho da aldeia passa por aqui. Escolham outro quadrado.', obra: 'Aqui já existe uma obra do povo. Escolham outro quadrado.', ideia: 'Ver uma ideia', verIdeia: 'O brilho mostra um lugar possível para a peça escolhida. Há outros!'
 };
-// "batidas" é quantas batidas certas cada passo pede; "tempos", os milésimos de segundo entre as batidas dos três passos
+// "batidas" é quantas batidas certas cada passo pede; "tempos", os milésimos de segundo entre as batidas dos três passos. A primeira obra sobe em três passos; a segunda, de uma vez só
 export const mutirao = {
-  objetivo: 'Ajude no mutirão', nota: '{n} de {t} obras prontas', acao: 'Ajudar no mutirão', pronta: 'Obra pronta!', ritmo: '{n} de {t} batidas no ritmo.', batidas: 4, tempos: [1150, 1050, 950],
+  objetivo: 'Ajude no mutirão', nota: '{n} de {t} obras prontas', acao: 'Ajudar no mutirão', deUmaVez: '{obra}, de uma vez só', embalo: 'O povo pegou o ritmo. Batam com ele!', pronta: 'Obra pronta!', ritmo: '{n} de {t} batidas no ritmo.', batidas: 4, tempos: [1150, 1050, 950],
   dica: 'Toquem no tambor quando o círculo fechar.', botao: 'Juntos!', rotulo: 'Bater no tambor com o povo', juntos: ['Juntos!', 'Força!', 'Isso!', 'Mais uma!'], fora: 'Escutem o tambor e batam com ele.'
 };
-// o que vigiar depois de construir; as duas respostas erradas são iguais para todas
+// o que o ancião lembra depois da obra: toda construção também muda a paisagem e pede cuidado
 export const manejo = {
-  sobre: 'O ancião pergunta: Geografia', pergunta: 'Esta construção também muda a paisagem. O que é preciso vigiar?',
-  erradas: [['Nada: construir não muda a paisagem', 'Toda construção usa terra, água ou madeira. Pensem de onde veio o material.'], ['Só a aparência: se ficar bonito, está bom', 'A beleza conta, mas não segura a terra nem limpa a água.']],
+  frase: 'Toda obra também muda a paisagem.',
   tipos: {
-    silo: ['A mata, que perde madeira e palha para a obra', 'De onde vieram a madeira e a palha?', 'Manejo é usar sem acabar: cortar pouco, em lugares diferentes, e plantar de novo.'],
-    pouso: ['O caminho muito pisado, que a chuva pode cavar', 'Quantos pés vão passar por ali?', 'Onde passa muita gente, a terra endurece, e a água abre sulcos. Pedras no caminho e plantas nas beiras seguram o chão.'],
-    tanque: ['A água parada, que suja e junta mosquitos', 'O que acontece com a água que ninguém troca?', 'Um tanque guarda vida, mas pede limpeza, sombra e distância dos animais.'],
-    palafita: ['As árvores, cortadas para fazer as estacas', 'Quantos troncos sustentam uma casa?', 'Manejo é usar sem acabar: escolher as árvores, deixar as jovens crescerem e plantar outras.'],
-    casa: ['A terra sem plantas em volta das casas', 'O que segurava o chão antes da obra?', 'Casas novas ocupam o solo. Árvores entre elas seguram a terra e dão sombra.'],
-    novos: ['A mata e a água, usadas por mais gente', 'O que os dois povos usam ao mesmo tempo?', 'Quando mais gente usa o mesmo lugar, é preciso combinar quanto tirar e quando deixar descansar.'],
-    cura: ['A água usada na limpeza, que não pode voltar para a fonte', 'Para onde vai a água suja?', 'O que se joga em um lugar chega a outro. A água usada precisa correr para longe de quem bebe.'],
-    horta: ['A mata, que pode ser derrubada para plantar mais', 'De onde sai o espaço para uma roça nova?', 'Abrir roças alimenta o povo, mas sem árvores a terra seca e a chuva leva o solo. Vale plantar sem derrubar tudo.'],
-    composto: ['A chuva, que pode levar o esterco até a água', 'Para onde corre a água da chuva?', 'O adubo ajuda a roça e estraga a fonte. O lugar certo é longe da água e coberto.'],
-    arvores: ['As mudas, que as cabras podem comer', 'Quem gosta de folhas novas?', 'Plantar é o começo. Uma muda precisa de anos de água, cerca e paciência.'],
-    cozinha: ['A mata, que perde lenha todos os dias', 'O que mantém o fogo aceso?', 'Manejo é usar sem acabar: juntar galhos caídos, usar um fogo só e deixar as árvores crescerem.']
+    silo: 'A madeira e a palha vêm da mata. Manejo é usar sem acabar: cortar pouco, em lugares diferentes, e plantar de novo.',
+    pouso: 'Onde passa muita gente, a terra endurece, e a água abre sulcos. Pedras no caminho e plantas nas beiras seguram o chão.',
+    tanque: 'Um tanque guarda vida, mas pede limpeza, sombra e distância dos animais.',
+    palafita: 'As estacas vêm da mata. Manejo é usar sem acabar: escolher as árvores, deixar as jovens crescerem e plantar outras.',
+    casa: 'Casas novas ocupam o solo. Árvores entre elas seguram a terra e dão sombra.',
+    novos: 'Quando mais gente usa o mesmo lugar, é preciso combinar quanto tirar e quando deixar descansar.',
+    cura: 'O que se joga em um lugar chega a outro. A água usada precisa correr para longe de quem bebe.',
+    horta: 'Abrir roças alimenta o povo, mas sem árvores a terra seca e a chuva leva o solo. Vale plantar sem derrubar tudo.',
+    composto: 'O adubo ajuda a roça e estraga a fonte. O lugar certo é longe da água e coberto.',
+    arvores: 'Plantar é o começo. Uma muda precisa de anos de água, cerca e paciência.',
+    cozinha: 'A lenha vem da mata. Manejo é usar sem acabar: juntar galhos caídos, usar um fogo só e deixar as árvores crescerem.'
   }
 };
 
 // ---------- etapa 4: vinte anos depois
 export const tempo7 = {
   ano: 'Ano', anos: [[1, 'A obra é nova. Todos ainda falam do desafio.'], [6, 'O novo combinado já virou costume.'], [11, 'Há crianças que não viram o desafio.'], [16, 'Algo novo aparece na aldeia. Ninguém tinha previsto.'], [20, 'Vinte anos depois.']],
-  objetivo: 'Procure as marcas da decisão', acao: 'Observar', pergunta: 'O que é isto, vinte anos depois?',
-  respostas: ['Uma mudança que o povo esperava', 'Uma mudança que ninguém esperava', 'Algo que permaneceu'], certo: ['Era o que se esperava!', 'Ninguém previu isto!', 'Isto permaneceu!'], errado: 'Pensem de novo.',
-  dicas: ['Foi para isto que o povo tomou a decisão?', 'Alguém falou disto no dia do debate?', 'Isto já existia antes do desafio?'],
-  explica: ['Uma boa decisão pensa no que vem depois. Aqui, o plano funcionou.', 'Toda mudança traz surpresas. Uma consequência pode dar início a outra história.', 'Mesmo quando muita coisa muda, um povo guarda o que considera importante. Isso se chama permanência.']
+  objetivo: 'Procure as marcas da decisão', nota: '{n} de 2 marcas vistas', acao: 'Observar', pergunta: 'O que é isto, vinte anos depois?',
+  respostas: ['Uma mudança que o povo esperava', 'Uma mudança que ninguém esperava', 'Algo que permaneceu'], certo: ['Era o que se esperava!', 'Ninguém previu isto!'], errado: 'Pensem de novo.',
+  dicas: ['Foi para isto que o povo tomou a decisão?', 'Alguém falou disto no dia do debate?'],
+  explica: ['Uma boa decisão pensa no que vem depois. Aqui, o plano funcionou.', 'Toda mudança traz surpresas. Uma consequência pode dar início a outra história.']
 };
 // a mesma paisagem em dois tempos: a dupla arrasta a linha para comparar
 export const comparar7 = {
@@ -136,7 +135,7 @@ export const permanece = {
   assembleia: 'O povo inteiro ainda se reúne aqui para votar. O símbolo do povo continua no couro.',
   lideranca: 'O povo ainda se reúne aqui para escolher a sua liderança. O símbolo continua no couro.'
 };
-export const corrente = { titulo: 'Do começo à nova mudança', guia: 'Toquem na ordem em que tudo aconteceu.', nomes: ['Causa', 'Desafio', 'Decisão', 'Consequência', 'Nova mudança'], errou: 'Isto veio depois. O que aconteceu antes?', certo: 'A última mudança já é a causa da próxima história. Uma decisão de hoje muda a vida de quem ainda vai nascer.', botao: 'Continuar' };
+export const corrente = { titulo: 'Do começo à nova mudança', guia: 'O começo já está no lugar. O que veio depois? Toquem na ordem.', nomes: ['Causa', 'Desafio', 'Decisão', 'Consequência', 'Nova mudança'], errou: 'Isto veio depois. O que aconteceu antes?', certo: 'A última mudança já é a causa da próxima história. Uma decisão de hoje muda a vida de quem ainda vai nascer.', botao: 'Continuar' };
 
 // ---------- etapa 5: o Diário, o código e a visita
 export const diario = {
@@ -147,7 +146,6 @@ export const privacidade = {
   titulo: 'O que pode ser compartilhado?', guia: 'Decidam para onde vai cada informação.', vai: 'Pode ir', fica: 'Fica com a dupla', certo: 'Tudo no lugar certo!', fim: 'Compartilhem o trabalho, não os dados pessoais, como nome, telefone e endereço. Depois que algo se espalha, é difícil recolher.', botao: 'Criar o código',
   itens: [
     ['O nome completo de vocês', false, 'É um dado pessoal. O trabalho circula sem ele.'],
-    ['A planta da aldeia', true, 'É a criação da dupla, e outras pessoas podem aprender com ela.'],
     ['Uma foto da turma', false, 'Só com autorização de cada família e da escola.'],
     ['A justificativa da decisão', true, 'É o centro do trabalho: mostra como o povo pensou.']
   ]
@@ -159,7 +157,7 @@ export const irVisitar = {
   titulo: 'Visitar outra civilização', guia: 'Escolham como fazer a visita.', camera: 'Usar o código de outra dupla', comoCamera: 'Abram a câmera do celular e apontem para o código da outra dupla. No fim da visita, voltem a esta jornada pela lista de jornadas.', colar: 'Colar um link', rotulo: 'Link da outra civilização', abrir: 'Visitar', ruim: 'Este link não tem uma civilização. Confiram e colem de novo.', vizinho: 'Visitar um povo vizinho', notaVizinho: 'Para quando não há outra dupla por perto', voltar: 'Voltar'
 };
 export const perguntaFinal7 = {
-  antes: ['Outro povo recebeu uma carta e fez outra escolha. E nenhum dos dois errou. Me diga uma última coisa.'],
+  antes: ['Você voltou! Outro povo recebeu uma carta e fez outra escolha. E nenhum dos dois errou.'],
   pergunta: 'Por que um desafio não tem uma única resposta certa?', opcoes: ['Porque tanto faz o que se decide', 'Porque cada saída traz ganhos e perdas, conforme o povo e o lugar', 'Porque só quem manda conhece a resposta'], certa: 1,
   dica: 'A sua decisão serviria para o povo que você visitou?', explicacao: 'O que funciona em um lugar pode falhar em outro. Por isso, quem decide bem conhece o território, escuta as pessoas e explica as escolhas.'
 };
@@ -167,9 +165,9 @@ export const perguntaFinal7 = {
 // ---------- a visita à civilização de outra dupla
 export const visita7 = {
   titulo: 'Visita', cap: 'Visita à civilização do {povo}', inicio: 'Entrar na aldeia', abertura: ['Boas-vindas à civilização do {povo}.', 'Este povo enfrentou um grande desafio.'],
-  objetivo: 'Conheça a aldeia', nota: '{n} de 4 lugares vistos', acao: 'Observar', paradas: ['Quem vive aqui', 'O desafio', 'A decisão', 'O que mudou'], seguir: 'Seguir',
-  chegada: ['Boas-vindas! Nós somos o {povo}.', 'Há quatro pedras de luz na aldeia. Elas contam o que nos aconteceu.', 'Veja todas. Depois, volte aqui e me conte o que você entendeu.'],
-  volta: 'Conte ao ancião o que você entendeu', voltaNota: '4 de 4 lugares vistos', dica: 'Siga a luz. Faltam lugares para ver.',
+  objetivo: 'Conheça a aldeia', nota: '{n} de 3 lugares vistos', acao: 'Observar', paradas: ['O desafio', 'A decisão', 'O que mudou'], seguir: 'Seguir',
+  chegada: ['Boas-vindas! Nós somos o {povo}. {governo}', 'Há três pedras de luz na aldeia. Elas contam o que nos aconteceu. Veja todas e volte para me contar o que você entendeu.'],
+  volta: 'Conte ao ancião o que você entendeu', voltaNota: '3 de 3 lugares vistos', dica: 'Siga a luz. Faltam lugares para ver.',
   teste: { sobre: 'O teste da civilização', pergunta: 'O que este povo decidiu?', dica: 'A resposta está na pedra “A decisão”.', certo: 'A história está clara!', errado: 'Leiam de novo a pedra “A decisão”.', explicacao: 'Se quem visita entende a decisão e o motivo, a civilização cumpriu a sua tarefa.' },
   comentario: { titulo: 'O comentário da dupla', guia: 'Um bom comentário aponta algo que está lá, explica por quê e abre uma conversa. Sem nomes e com respeito.', gostei: 'O que chamou a atenção e por quê?', modeloG: 'Chamou a atenção… porque…', pergunta: 'Que pergunta vocês fariam a este povo?', modeloP: 'Como vocês…?', sugestao: 'Que sugestão pode ajudar? (se quiserem)', modeloS: 'Vocês poderiam…', botao: 'Entregar o comentário' },
   entregue: 'Comentário entregue!', mostrar: 'Mostrem este código à dupla que criou a civilização. O comentário abre no aparelho dela.', vizinho: 'O povo vizinho leu o comentário e agradece.', sair: 'Voltar à Jornada {n}', sairLista: 'Voltar às jornadas', sairGaleria: 'Voltar à galeria da turma', ensina: 'O que este povo ensina', visitarOutra: 'Visitar outra civilização', rever: 'Andar mais um pouco', obrigado: ['Você olhou com atenção. Volte quando quiser!']

@@ -16,13 +16,14 @@ import { estado7, mostrarCodigo, lerRecebido, listaComentarios } from './paineis
 import { doPovo, valores, preencher, linhaDoPovo, escolherMarca, dividirVozes, vozesBoas, ensaiar, imagens8, esquecerImagens, apresentarParte, lanternas, revisarTextos, escolherLicenca, autoavaliar, conversar, lerMarca, avaliacaoNaTela, mostrarCartaz, cartazNaTela, esquecerCartaz, diario8 } from './paineis8.js';
 import { povosDaRoda, mapaDaTurma, acharIguais, abrirGaleria } from './galeria.js';
 import { abrirApresentacao } from './apresentacao.js';
-import { guardarCivilizacao, lerComentario, marcaDe, linkDe, LIMITE, limparTexto } from './codigo.js';
+import { guardarCivilizacao, lerComentario, marcasDe, linkDe, LIMITE, limparTexto } from './codigo.js';
 import { paradas } from './conteudo3.js';
 import { governos } from './conteudo5.js';
 import { pintura, SIMBOLO } from './simbolo.js';
 import { clarao } from './claro.js';
 import { lerSave, recebido, abrirJornada } from './qual.js';
 import { telaInicial } from './inicio.js';
+import { completarMoeda, temMoeda, quadroDePrecos } from './moeda.js';
 
 const { $, el } = ui; ui.etapas = etapas8;
 Object.assign(J, { terra: null, ficar: null, simbolos: {}, pecas: [], material: null, justifica: '', combinados: {}, governo: null, limite: null, oficinas: [], pote: null, cestos: null, regra: null, ensino: null, normas: {}, textos: {}, desenhos: {}, forma: 'roda', rota: [], tracado: [], vigia: null, portal: null, feitoDe: 'madeira', boasVindas: '', consertos: [], carta: null, afetados: null, saida: null, cuidado: null, decisao: '', novas: [], mudou: '', fotos: {}, quantos: null, relacao: null, recebidos: [], estacas: [], virada: null, falas: [], vozes: [], tempoEnsaio: 0, contadas: 0, foto8: '', licao: '', licenca: null, avaliacao: [null, null] });
@@ -43,7 +44,7 @@ acao({ r: 9, prior: true, texto: corda.acao, ativa: () => J.etapa === 'corda' &&
 acao({ r: 2.6, prior: true, texto: () => `${mostra.acao}: ${partes[J.contadas].nome}`, ativa: () => J.etapa === 'mostra' && J.contadas < 5 && !!camp.estacoes, fazer: apresentar }, () => camp.estacoes?.[J.contadas]?.frente.x ?? 999, () => camp.estacoes?.[J.contadas]?.frente.z ?? 999);
 
 // ---------- progresso salvo no aparelho (sem nome de estudante e sem internet)
-const CHAVE = 'minha-civilizacao-jornada-8', DE_ANTES = ['povo', 'memoria', 'territorio', 'codigo', 'album', 'selos', 'simbolo', 'regiao', 'regiaoPorque', 'quantos', 'relacao', 'terra', 'ficar', 'simbolos', 'pecas', 'material', 'justifica', 'combinados', 'governo', 'limite', 'oficinas', 'pote', 'cestos', 'regra', 'ensino', 'normas', 'textos', 'desenhos', 'forma', 'tracado', 'vigia', 'portal', 'feitoDe', 'boasVindas', 'consertos', 'carta', 'afetados', 'saida', 'cuidado', 'decisao', 'novas', 'mudou', 'recebidos'];
+const CHAVE = 'minha-civilizacao-jornada-8', DE_ANTES = ['povo', 'memoria', 'territorio', 'codigo', 'album', 'selos', 'simbolo', 'regiao', 'regiaoPorque', 'quantos', 'relacao', 'terra', 'ficar', 'simbolos', 'pecas', 'material', 'justifica', 'combinados', 'governo', 'limite', 'oficinas', 'pote', 'cestos', 'regra', 'numeros', 'moeda', 'ensino', 'normas', 'textos', 'desenhos', 'forma', 'tracado', 'vigia', 'portal', 'feitoDe', 'boasVindas', 'consertos', 'carta', 'afetados', 'saida', 'cuidado', 'decisao', 'novas', 'mudou', 'recebidos'];
 const GUARDAR = [...DE_ANTES, 'contas', 'estacas', 'virada', 'falas', 'vozes', 'tempoEnsaio', 'contadas', 'foto8', 'licao', 'licenca', 'avaliacao'];
 const ORDEM = ['corda', 'linha', 'roteiro', 'ensaio', 'convidados', 'mostra', 'galeria', 'comparar', 'publicar', 'avaliar', 'legado', 'fim'];   // pontos em que o progresso é salvo
 const lerSalvo = () => { const s = lerSave(8); return s && ORDEM.includes(s.etapa) ? s : null; };
@@ -95,7 +96,7 @@ let entrada = null; const tipos = l => l.map(p => p?.t).sort().join();
 function prepararVila() {
   if (!AREAS[J.terra]) J.terra = 'varzea'; const modelo = doModelo(J.terra), base = Array.isArray(J.pecas) ? J.pecas.slice(0, 8) : []; if (tipos(base) !== tipos(modelo) || !conferir(J.terra, base).every(x => x.ok)) J.pecas = modelo; if (J.pecas.length < 9) J.pecas = [...J.pecas, ...crescer(J.terra, J.pecas)]; J.material ||= J.terra === 'varzea' ? 'barro' : 'pedra';
   if (!Array.isArray(J.oficinas) || J.oficinas.length !== 4 || !conferir5(J.terra, J.pecas, J.oficinas).every(x => x.ok)) J.oficinas = resolver5(J.terra, J.pecas) || J.oficinas; if (!governos[J.governo]) J.governo = 'conselho'; J.limite ??= 0; J.regra ??= 0; J.ensino ??= 0; J.normas = { cabras: 0, agua: 0, casa: 0, ...J.normas }; if (!J.rota?.length || J.rota.some(id => !paradas[id])) J.rota = ['arabia', 'india', 'sudeste', 'china'];
-  camp.erguer(J.terra, J.pecas, J.material, pintar); camp.mudarParaVila(); camp.montarOficinas(J.terra, J.oficinas, pintar).forEach(p => p.erguer(1)); camp.guardarOficinas(J.oficinas); camp.aoTrabalho(); camp.abrirCaminhos(tudo()); camp.marcar(); Object.entries(J.normas).forEach(([k, i]) => camp.combinar(k, i)); camp.acampamento(true); camp.limparObras(); entrada = acharEntrada(J.terra, camp.praca, mundo.obstaculos); camp.entrada = entrada;
+  camp.erguer(J.terra, J.pecas, J.material, pintar); camp.mudarParaVila(); camp.montarOficinas(J.terra, J.oficinas, pintar).forEach(p => p.erguer(1)); completarMoeda(J); if (temMoeda(J)) camp.porPrecos(quadroDePrecos(J)); camp.guardarOficinas(J.oficinas); camp.aoTrabalho(); camp.abrirCaminhos(tudo()); camp.marcar(); Object.entries(J.normas).forEach(([k, i]) => camp.combinar(k, i)); camp.acampamento(true); camp.limparObras(); entrada = acharEntrada(J.terra, camp.praca, mundo.obstaculos); camp.entrada = entrada;
   if (!Array.isArray(J.tracado) || J.tracado.length < 2 || !caminhoBom(avaliar(J.tracado, mundo.obstaculos, entrada))) J.tracado = entrada.boa; camp.abrirCaminho(J.tracado, entrada); camp.construirAgua(J.terra); camp.construirObra(J.terra)(1); const o = mundo.obstaculos.filter(o => o.r > 0 && !camp.todos.some(g => g.userData.ob === o)); if (!J.vigia || podeVigia(J.terra, J.vigia, o, camp.trajeto, tudo())) J.vigia = melhorVigia(J.terra, Array.from({ length: 8 }, (_, i) => camp.noTrajeto(2.5 + (camp.sEntrada - 3) * i / 7)), o, camp.trajeto, tudo());
   camp.construirVigia(J.vigia)(1); if (!J.portal || Object.values(bomPortal(J.portal)).some(x => x !== null)) J.portal = { x: 3, y: 3, z: 2 }; camp.montarPortal(J.portal, J.feitoDe, { placa: J.boasVindas, pintar, degrau: 'rampa' })(1); sombra();
 }
@@ -145,7 +146,7 @@ async function retomar(s) {
 }
 // o comentário que voltou de outra dupla vale para o código da Jornada 7 e para a versão definitiva
 const nossoCodigo = () => guardarCivilizacao({ ...J, afetado: J.afetados ?? 0, cuidado: J.cuidado ?? 0, porque: J.decisao, definitiva: !!J.licenca });
-const marcasNossas = s8 => { const l = [], de = (s, mais = {}) => { try { l.push(marcaDe(guardarCivilizacao({ ...s, rota: lerSave(3)?.rota || [], afetado: s.afetados ?? 0, cuidado: s.cuidado ?? 0, porque: s.decisao, ...mais }))); } catch {} }; const s7 = lerSave(7); if (s7?.saida) de(s7); if (s8?.saida) { de(s8, { definitiva: !!s8.licenca }); de({ ...s8, licao: '', licenca: null }); } return l; };
+const marcasNossas = s8 => { const l = [], de = (s, mais = {}) => { try { l.push(...marcasDe(completarMoeda({ ...s, rota: lerSave(3)?.rota || [], afetado: s.afetados ?? 0, cuidado: s.cuidado ?? 0, porque: s.decisao, ...mais }))); } catch {} }; const s7 = lerSave(7); if (s7?.saida) de(s7); if (s8?.saida) { de(s8, { definitiva: !!s8.licenca }); de({ ...s8, licao: '', licenca: null }); } return l; };
 async function receber() { const c = recebido[0] === 'C' && lerComentario(recebido); if (!c || !marcasNossas(J).includes(c.para)) return; const { para: _, ...x } = c; if (J.recebidos.some(r => JSON.stringify(r) === JSON.stringify(x))) return; controle(false); som.estrela(); await lerRecebido(x); J.recebidos = [...J.recebidos, x].slice(-6); salvar(); controle(true); }
 
 async function falarAnciao() {

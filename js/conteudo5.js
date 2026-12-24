@@ -8,14 +8,14 @@
 export const etapas5 = [
   ['Quem decide', 'História: formas de liderança e de decisão'],
   ['Quem produz', 'Geografia: cada trabalho no seu lugar'],
-  ['Quem reparte', 'Geografia e História: colheita, reserva e trocas'],
+  ['Quem reparte', 'Geografia e História: colheita, números, trocas e moeda'],
   ['Quem ensina', 'História: educação e normas de convivência'],
   ['O dossiê do povo', 'Inclusão Digital: escrever a quatro mãos e criar um infográfico']
 ];
 export const missoes5 = {
   1: { disciplina: 'História', nome: 'Quem decide', resumo: 'Vocês compararam quatro formas de decidir e escolheram a do seu povo.' },
   2: { disciplina: 'Geografia', nome: 'Quem produz', resumo: 'Vocês ouviram quem trabalha e deram a cada ofício o lugar que lhe serve.' },
-  3: { disciplina: 'Geografia e História', nome: 'Quem reparte', resumo: 'Vocês repartiram a colheita, guardaram para o ano ruim e trocaram com outros povos.' },
+  3: { disciplina: 'Geografia e História', nome: 'Quem reparte', resumo: 'Vocês repartiram a colheita, criaram os números do povo e uma moeda para as trocas.' },
   4: { disciplina: 'História', nome: 'Quem ensina', resumo: 'Vocês guardaram a história do povo e criaram normas para viver juntos.' },
   5: { disciplina: 'Inclusão Digital', nome: 'O dossiê do povo' }
 };
@@ -34,15 +34,15 @@ export const falas5 = {
   escolhido: ['Está escolhido. Amanhã, isso começa a valer.'],
   pedidos: ['Dormiu bem? Olhe em volta: hoje sobra comida. Nem todos precisam cuidar da roça.', 'Há quem faça potes, quem teça, quem guarde os grãos e quem troque com outros povos.', 'Cada trabalho pede um lugar. Vá ouvir os quatro pedidos.'],
   oficinas: ['Você ouviu os quatro. Vamos pôr cada trabalho na planta da aldeia.'],
-  prontas: ['Agora, quem olha a nossa aldeia de cima vê o trabalho de cada um.'],
+  prontas: ['Agora, quem olha a nossa aldeia de cima vê o trabalho de cada um.', 'E cada trabalho ficou onde o território oferece o que ele precisa: água, barro, chão seco, caminho.'],
   trabalho: ['A aldeia tem mais ofícios do que no tempo do meu avô. Me explique uma coisa.'],
   pote: ['Um ofício não se aprende só ouvindo. A oleira quer lhe mostrar o dela.'],
   colheita: ['O tempo da colheita chegou, e o celeiro de todos está cheio.', 'O guarda do celeiro precisa de ajuda. Repartir é a parte mais difícil.'],
-  trocas: ['Você deu um pote, e o que chegou foi obsidiana. Três povos se ajudaram.'],
+  trocas: ['Sal do litoral, pedra da montanha, barro daqui: cada território oferece uma coisa. Por isso os povos trocam.', 'Sem a moeda, seriam três trocas e muita volta. Com ela, bastaram duas.'],
   noite: ['Eu estou velho. Um dia, não vou mais estar perto deste fogo.', 'Tudo o que sei está na minha cabeça. Se eu não ensinar, some comigo.', 'A nossa história cabe em cinco batidas. Escute e repita.'],
   ensino: ['Viu? Eu ensinei a você, e você ensinou a ela. É assim que uma história não morre.'],
   conflitos: ['Alguns anos se passaram. A aldeia é grande, e as brigas também cresceram.', 'A luz mostra três marcas. Diante de cada uma, pergunte: quem fez isto, e por quê?'],
-  normas: ['Três brigas, três combinados. É assim que nasce uma norma.'],
+  normas: ['Três brigas, três combinados. É assim que nasce uma norma: para conviver sem violência.', 'Pergunte sempre quem a criou e quem ela protege.'],
   envelhece: ['Mas uma norma também envelhece. Venha ver o que aconteceu um ano depois.'],
   revista: ['Você viu? Mudar um combinado não é fraqueza. É sinal de que o povo escuta.'],
   dossie: ['Você sabe quem decide, quem produz e quem ensina. E quem vier depois de nós?', 'Vamos registrar. As pedras de luz guardam textos que várias mãos podem escrever.', 'Você e sua dupla vão dividir o trabalho. Uma pessoa escreve, a outra lê e ajuda a melhorar.'],
@@ -53,6 +53,7 @@ export const falas5 = {
     pedidos: 'A luz mostra quem ainda não foi ouvido. São quatro pessoas.',
     pote: 'A oleira está perto do forno, onde sai fumaça. Siga a luz.',
     celeiro: 'O celeiro tem pés de pedra e uma escada na porta. Siga a luz.',
+    numeros: 'O guarda do celeiro se perde nos riscos. Ajude-o a contar: siga a luz.',
     feira: 'Fale com quem a luz mostra. Cada pessoa quer uma coisa e tem outra.',
     conflitos: 'Siga a luz. São três marcas: na roça, na água e em uma casa.',
     fim: 'Esta jornada terminou. Descanse. Amanhã, vamos construir um lugar para receber visitantes.'
@@ -81,7 +82,6 @@ export const visoes = {
 };
 export const textosVisao = { objetivo: 'Toque nas pedras de luz', acao: 'Tocar a pedra', pergunta: 'Quem decide aqui?', legenda: 'Em dourado, quem decide.', errado: 'Olhem a forma de novo.' };
 export const perguntasGoverno = [
-  { pergunta: 'Em Atenas, todo mundo podia votar?', opcoes: ['Sim: quem morava lá votava', 'Não: só os homens que eram cidadãos', 'Não: só o rei votava'], certa: 1, dica: 'Quem ficou olhando de longe, sem levantar a mão?', explicacao: 'Atenas criou uma forma de democracia, mas deixou de fora a maior parte das pessoas. Perguntar quem participa é importante até hoje.' },
   { pergunta: 'O que a forma de uma reunião pode mostrar?', opcoes: ['Que todos os povos decidem do mesmo jeito', 'Que as pessoas gostam de ficar em pé', 'Quem tem mais poder e quem fica de fora'], certa: 2, dica: 'Compare o trono com a roda.', explicacao: 'O espaço também fala. Um trono, um muro e uma roda são marcas de como um povo se organiza.' }
 ];
 // a escolha da dupla: aqui não há resposta errada
@@ -112,8 +112,7 @@ export const oficinas = {
   }
 };
 export const perguntasTrabalho = [
-  { disc: 0, pergunta: 'Por que algumas pessoas puderam deixar a roça e fazer só potes ou tecidos?', opcoes: ['Porque não precisavam comer', 'Porque a colheita dava comida para todos, com sobra', 'Porque as roças acabaram'], certa: 1, dica: 'O que há dentro do celeiro?', explicacao: 'Quando sobra alimento, parte do povo se dedica a outros ofícios. Isso se chama divisão do trabalho.' },
-  { disc: 1, pergunta: 'Por que cada trabalho ficou em um lugar diferente?', opcoes: ['Porque cada um precisa de algo que o território oferece', 'Porque as pessoas não queriam se ver', 'Porque foi feito um sorteio'], certa: 0, dica: 'De que a oleira precisava? E a tecelã?', explicacao: 'Água, barro, chão seco, caminho: o território ajuda a decidir onde fica cada trabalho. E o trabalho muda o território.' }
+  { disc: 0, pergunta: 'Por que algumas pessoas puderam deixar a roça e fazer só potes ou tecidos?', opcoes: ['Porque não precisavam comer', 'Porque a colheita dava comida para todos, com sobra', 'Porque as roças acabaram'], certa: 1, dica: 'O que há dentro do celeiro?', explicacao: 'Quando sobra alimento, parte do povo se dedica a outros ofícios. Isso se chama divisão do trabalho.' }
 ];
 // o pote: cada parte vai de 1 (estreita) a 5 (larga)
 export const montagemPote = {
@@ -125,10 +124,7 @@ export const montagemPote = {
 // ---------- etapa 3: repartir, guardar e trocar
 export const partilha = {
   objetivo: 'Vá até o celeiro de todos', acao: 'Ajudar no celeiro', intro: ['A colheita entrou: doze cestos. Não é minha nem sua: é de todos.', 'Como vamos repartir?'],
-  anos: [
-    { titulo: 'Um ano bom', cestos: 12, texto: 'A colheita deu 12 cestos. Repartam todos.' },
-    { titulo: 'Um ano de seca', cestos: 4, texto: 'A colheita deu só 4 cestos. Some a reserva do ano passado.' }
-  ],
+  ano: { titulo: 'Um ano bom', cestos: 12, texto: 'A colheita deu 12 cestos. Repartam todos.' }, colheitaSeca: 4, precisa: 7,
   destinos: {
     comer: { nome: 'Comida de todos', nota: 'Também para idosos e doentes', min: 5, falta: 'Faltou comida: são precisos 5 cestos para todos comerem.' },
     semente: { nome: 'Semente', nota: 'Para plantar no próximo ano', min: 2, falta: 'Faltou semente: sem 2 cestos, parte da roça fica vazia no próximo ano.' },
@@ -136,7 +132,7 @@ export const partilha = {
     troca: { nome: 'Trocas', nota: 'Para conseguir o que falta aqui', min: 0 }
   },
   resta: 'Cestos para repartir', pronto: 'Repartir assim', bom: 'O povo comeu, plantou e guardou.', semReserva: 'O povo comeu e plantou. Mas guardou pouco. E se o próximo ano for ruim?',
-  seca: ['O rio baixou. As chuvas não vieram.', 'No ano passado, vocês guardaram {r}. É a hora de usar.'], vazia: 'No ano passado, vocês não guardaram nenhum cesto.', ajuda: 'Faltavam {n} para passar a seca. Um povo vizinho emprestou, e vocês vão devolver na próxima colheita.', salvou: 'A reserva salvou o ano: ninguém passou fome, e há semente para plantar.', passou: 'Ninguém passou fome, e há semente para plantar. Com a ajuda dos vizinhos, o povo atravessou a seca.'
+  seca: 'O rio baixou. As chuvas não vieram.', pouca: 'A colheita deu só 4 cestos, e o povo precisa de 7.', salvou: 'Mas havia {r} na reserva. Ninguém passou fome, e há semente para plantar.', ajuda: 'Havia só {r} na reserva. Um povo vizinho emprestou {n}, e vamos devolver na próxima colheita.', vazia: 'E não havia reserva. Um povo vizinho emprestou {n}, e vamos devolver na próxima colheita.'
 };
 // a dupla testa as três regras em três casas (12 pessoas, 12 porções) antes de escolher. adulto: foi à roça neste ano
 export const regras = { pergunta: 'Como a comida é dividida entre as famílias?', sobre: 'Doze pessoas, doze porções: testem as três regras', pedir: 'Toquem em cada regra e vejam quem come e quem fica sem.', botao: 'Escolher esta regra',
@@ -147,21 +143,50 @@ export const regras = { pergunta: 'Como a comida é dividida entre as famílias?
     { nome: 'Partes iguais', partes: [4, 4, 4], texto: 'Cada casa recebe o mesmo. É simples de contar. Mas igual é sempre justo?', depois: 'Combinado. E quando faltar na casa cheia, quem tiver sobra divide.', frase: 'em partes iguais para cada família, e quem tem sobra divide com quem precisa' },
     { nome: 'Conforme o trabalho', partes: [4, 6, 2], texto: 'Duas porções para quem foi à roça. Mas cuidar de criança e de idoso não é trabalho também?', depois: 'Combinado. Mas, antes, separo uma parte para crianças, idosos e doentes. Ninguém fica sem.', frase: 'conforme o trabalho, com uma parte garantida para crianças, idosos e doentes' }
   ] };
-// a corrente de trocas: cada pessoa tem uma coisa e quer outra
-export const trocas = {
-  pedido: ['Vocês foram justos. Agora, eu é que preciso de ajuda.', 'Minhas lâminas perderam o corte. Existe uma pedra negra de fio finíssimo: a obsidiana.', 'Ela não existe por aqui. Quem sabe no lugar das trocas?'],
-  objetivo: 'Consiga obsidiana', acao: 'Trocar', entregar: 'Entregar a obsidiana',
-  itens: { pote: 'um pote', tecido: 'um tecido', sal: 'sal', obsidiana: 'obsidiana' },
-  passos: [
-    { quem: 'Homem da montanha', diz: ['Obsidiana? Trago dos vulcões, a muitos dias daqui.', 'Na minha terra não há sal, e sem sal a carne estraga. Troco por sal.'], nota: 'Ele quer sal. Falem com a mulher do litoral' },
-    { quem: 'Mulher do litoral', diz: ['Sal eu tenho. Seco a água do mar em potes, no fogo.', 'Mas as noites no caminho são frias. Troco por um tecido quente.'], nota: 'Ela quer um tecido. Falem com a tecelã' },
-    { quem: 'Mulher do grupo', diz: ['Tenho um tecido pronto, com o símbolo do povo.', 'E preciso de um pote para lavar o pelo das cabras. Troca comigo?'], da: 'pote', ganha: 'tecido', nota: 'Levem o tecido à mulher do litoral' },
-    { quem: 'Mulher do litoral', diz: ['Que trabalho bonito! Leve o sal. Ele guarda carne e peixe por muito tempo.'], da: 'tecido', ganha: 'sal', nota: 'Levem o sal ao homem da montanha' },
-    { quem: 'Homem da montanha', diz: ['Sal do mar! Pegue a pedra. Cuidado: ela corta mais do que qualquer outra.'], da: 'sal', ganha: 'obsidiana', nota: 'Levem a obsidiana ao guarda do celeiro' },
-    { quem: 'Caçador', diz: ['Olhe este fio! Dá para cortar couro, junco e pão.', 'Um pote virou tecido, que virou sal, que virou obsidiana.'], da: 'obsidiana', nota: '' }
-  ]
+// os números do povo: dez sinais desenhados pela dupla. O sistema é o mesmo que usamos: dez algarismos, e o lugar muda o valor
+export const numeros5 = {
+  objetivo: 'Ajude o guarda a contar', nota: 'Ele se perdeu nos riscos', acao: 'Ajudar a contar',
+  intro: ['Eu faço um risco para cada cesto. Mas são tantos riscos que eu me perco.', 'Vocês podem criar um sinal para cada quantidade, do zero ao nove?'],
+  titulo: 'Os sinais do povo', quadro: 'Quadro do sinal', teclas: 'Use as setas e a barra de espaço para ligar os pontos.', sinal: 'Sinal do', feito: 'pronto', falta: 'falta desenhar', limpar: 'Limpar', desfazer: 'Desfazer', proximo: 'Próximo sinal', pronto: 'Estes são os nossos sinais', igual: 'Este desenho já é o sinal do {n}. Como saber qual é qual? Mudem um dos dois.', lista: 'Os dez sinais do povo, de zero a nove',
+  ideias: ['Zero. Como mostrar um cesto vazio? Arrastem o dedo para ligar os pontos.', 'Um. Pode ser um dedo, um risco, uma lança.', 'Dois. Pensem em olhos, pés ou asas.', 'Três. Pensem nas pedras que seguram a panela no fogo.', 'Quatro. Quantas patas tem uma cabra?', 'Cinco. Olhem para a mão. Agora, a outra pessoa da dupla desenha.', 'Seis. Que tal uma mão e mais um dedo?', 'Sete. São os dias de uma semana.', 'Oito. Quantas patas tem uma aranha?', 'Nove. Falta só um para completar dez.'],
+  // para escrever números maiores, os mesmos sinais mudam de lugar
+  rodadas: [
+    { n: 12, tipo: 'cestos', titulo: 'Quantos cestos há aqui?', casas: ['Grupos de dez', 'Soltos'], texto: 'Escrevam com os sinais do povo.', certo: 'São 12 cestos. O mesmo sinal vale mais quando fica na casa dos grupos de dez.' },
+    { n: 105, tipo: 'graos', titulo: 'E quantos grãos?', casas: ['Potes de cem', 'Punhados de dez', 'Soltos'], texto: 'Cada pote guarda cem grãos.', certo: 'São 105 grãos. O zero guarda o lugar vazio: sem ele, alguém leria 15.' }
+  ],
+  casa: 'Casa', vazia: 'vazia', nada: 'nenhum', conferir: 'Conferir', continuar: 'Continuar', falta1: 'Falta um sinal. Contem de novo cada casa.', semZero: 'Com uma casa vazia, parece {n}. Que sinal mostra que ali não há nada?', trocado: 'Assim dá {n}. Os sinais trocaram de casa: o lugar muda o valor.', errado: 'Assim dá {n}. Contem de novo cada casa.',
+  depois: ['Dez sinais, e cabe qualquer número! Nunca mais me perco.']
 };
-export const perguntaTroca = { pergunta: 'Por que povos distantes trocavam coisas?', opcoes: ['Porque cada território oferece recursos diferentes', 'Porque não sabiam fazer nada', 'Porque eram obrigados a passear'], certa: 0, dica: 'O que havia na montanha? E no litoral?', explicacao: 'Sal, obsidiana, barro: ninguém tem tudo. As trocas levavam objetos, palavras, técnicas e ideias de um povo a outro.' };
+// as trocas: de mão em mão dá muita volta, e a dupla cria a moeda do povo
+export const trocas = {
+  pedido: ['Agora, eu é que preciso de uma coisa: minhas lâminas perderam o corte.', 'Existe uma pedra negra de fio finíssimo, a obsidiana. Ela não existe por aqui. Quem sabe no lugar das trocas?'],
+  objetivo: 'Consiga obsidiana', comprar: 'Comprar', entregar: 'Entregar a obsidiana', vendeu: 'Vocês venderam o pote e receberam 25 em moedas.', comprou: 'Vocês pagaram 23 e receberam obsidiana.',
+  passos: [
+    { quem: 'Homem da montanha', leva: 'pote', diz: ['Obsidiana? Trago dos vulcões, a muitos dias daqui.', 'Na minha terra não há sal, e sem sal a carne estraga. Troco por sal.'], nota: 'Ele quer sal. Falem com a mulher do litoral' },
+    { quem: 'Mulher do litoral', leva: 'pote', diz: ['Sal eu tenho. Seco a água do mar em potes, no fogo.', 'Mas as noites no caminho são frias. Troco por um tecido quente.'], nota: 'Ela quer um tecido, e vocês têm um pote. Procurem quem cuida das trocas' },
+    { quem: 'Jovem', leva: 'pote', faz: 'moeda', nota: 'Levem as moedas ao homem da montanha' },
+    { quem: 'Homem da montanha', leva: 'moedas', faz: 'pagar', diz: ['Uma moeda? Se a mulher do litoral também aceita, com ela eu compro o meu sal.', 'Então eu aceito. Leia o preço.'], nota: 'Levem a obsidiana ao guarda do celeiro' },
+    { quem: 'Caçador', leva: 'obsidiana', faz: 'entregar', diz: ['Olhe este fio! Dá para cortar couro, junco e pão.', 'As duas moedas que sobraram ficam aqui, no celeiro de todos.'], nota: '' }
+  ], preco: 23, bolsa: [2, 5]   // o preço da obsidiana; e, na bolsa, moedas de dez e de um
+};
+export const moeda5 = {
+  intro: ['Ele quer sal. Ela quer tecido. A tecelã quer outra coisa. Todo dia é esta volta!', 'E se existisse uma coisa que todos aceitassem em qualquer troca?'],
+  sobreFeita: 'Tudo tem um lado bom e um problema', perguntaFeita: 'De que é feita a nossa moeda?', pedirFeita: 'Toquem em cada material para comparar.', bom: 'O lado bom:', problema: 'O problema:', usar: 'Usar este material',
+  feitas: {
+    barro: { nome: 'Barro', ganho: 'temos bastante, e é fácil de marcar.', custo: 'quebra, e qualquer pessoa pode fazer uma igual.', frase: 'É feita de barro queimado.', pedaco: 'barro' },
+    concha: { nome: 'Concha', ganho: 'é leve, bonita e difícil de imitar.', custo: 'quem mora na praia acha muitas sem trabalhar.', frase: 'É feita de concha.', pedaco: 'concha' },
+    cobre: { nome: 'Cobre', ganho: 'dura muito e não quebra.', custo: 'é raro, e quem acha primeiro fica com mais.', frase: 'É feita de cobre.', pedaco: 'metal' }
+  },
+  titulo: 'Desenhem a moeda', quadro: 'Face da moeda. Use as setas e a barra de espaço para ligar os pontos.', pedir: 'Que marca representa o povo? Arrastem o dedo para desenhar.', formas: { redonda: 'Redonda', furada: 'Com furo', quadrada: 'Quadrada' }, notas: { redonda: 'Redonda: não tem pontas que gastam.', furada: 'Com furo: dá para levar muitas em um cordão.', quadrada: 'Quadrada: fácil de cortar, mas as pontas gastam.' }, espelho: 'Espelho', desfazer: 'Desfazer', simbolo: 'Usar o símbolo', limpar: 'Limpar', pronta: 'A moeda está pronta',
+  duas: 'Uma moeda, dois valores', frente: 'Frente', valor1: 'Vale um', valor10: 'Vale dez', verso: 'No verso, o valor, com os sinais de vocês. Dez pequenas valem uma grande.', perguntaNome: 'Como se chama a moeda do povo?', modeloNome: 'Ex.: sol, onda, grão', combinado: 'Combinado: ela vale', semNome: 'A moeda do povo',
+  valendo: ['Combinado: daqui para a frente, todos aceitam a moeda.', 'O pote eu compro por 25. Todo viajante que chega aqui tem sede!'],
+  preco: 'Preço da obsidiana', pagarPedir: 'Toquem nas moedas para juntar o valor.', mesa: 'Sobre o couro', bolso: 'Na bolsa', pagar: 'Pagar', moedaDe: 'Moeda de', por: 'Pôr sobre o couro', tirar: 'Guardar na bolsa', pouco: 'Aí há {n}. Ainda não chega ao preço: leiam os dois sinais.', muito: 'Aí há {n}. É mais do que o preço: leiam os dois sinais.',
+  // para quem terminou a Jornada 5 antes de a moeda existir no jogo
+  depois: 'Criar os números e a moeda', falta: 'O povo ainda não tem números nem moeda. Vocês podem criar agora.', feito: 'Os números e a moeda do povo', frase: 'Nas trocas, usamos uma moeda: {moeda}.', numeros: 'Os números são escritos com dez sinais nossos.',
+  // o couro dos preços, visto por quem visita
+  verPrecos: 'Ler os preços', precosDe: 'Os preços do {povo}', ler: 'Este povo inventou os próprios números. Usem os sinais abaixo para descobrir os preços.', voltar: 'Voltar à visita', coisas: { sal: 'sal', pote: 'pote', tecido: 'tecido', obsidiana: 'obsidiana' }, linha: 'Moeda: {moeda}'
+};
+export const perguntaMoeda = { pergunta: 'O que faz a moeda valer?', opcoes: ['O acordo: todos combinaram aceitar', 'O desenho: quanto mais bonito, mais vale', 'A fome: dá para comer a moeda'], certa: 0, dica: 'O homem da montanha queria sal. Por que aceitou a moeda?', explicacao: 'O valor não está na peça, está no acordo entre as pessoas. E quem junta muitas moedas também junta poder: por isso, o acordo precisa ser justo.' };
 
 // ---------- etapa 4: ensinar e conviver
 export const ritmo = {
@@ -169,7 +194,6 @@ export const ritmo = {
   sinais: { rio: 'Rio', passos: 'Passos', jangada: 'Jangada', trigo: 'Trigo', casa: 'Casa' },
   versos: [
     { batidas: ['rio', 'passos', 'jangada'], conta: 'Nascemos perto do rio. Caminhamos. E cruzamos o mar.' },
-    { batidas: ['jangada', 'passos', 'trigo', 'casa'], conta: 'Do outro lado do mar, caminhamos até o trigo. E ficamos.' },
     { batidas: ['rio', 'passos', 'jangada', 'passos', 'trigo', 'casa'], conta: 'Rio, caminho, mar, caminho, trigo, casa. É a história inteira.' }
   ]
 };
@@ -208,11 +232,9 @@ export const revisao = {
     { fala: ['A água é de todos, sim. Mas, na seca, quem rega a roça chega cedo e leva quase tudo.', 'Quando eu chego, o pote volta vazio.'], opcoes: [['Na seca, primeiro a sede, depois a roça', 'Na seca, as roças esperaram. E nenhum pote voltou vazio.'], ['Na seca, cada casa enche os mesmos potes', 'Cada casa encheu os mesmos potes. E sobrou água para a noite.']] },
     { fala: ['Nós bebemos primeiro, sim. Mas as cabras descem junto e sujam a água.', 'Meu irmão bebeu e passou mal.'], opcoes: [['Pessoas buscam água rio acima, e as cabras bebem rio abaixo', 'A água suja das cabras desce o rio, para longe dos potes.'], ['As cabras só descem ao rio depois das pessoas', 'De manhã, a água é dos potes. À tarde, é das cabras.']] }
   ],
-  pergunta: { pergunta: 'A norma não deu conta. O que o povo pode fazer?', opcoes: ['Fingir que nada aconteceu', 'Conversar de novo e mudar o combinado', 'Deixar que a pessoa mais forte resolva'], certa: 1, dica: 'Quem fez a norma? Quem pode mudar o que foi feito?', explicacao: 'Normas são feitas por pessoas. Quando a vida muda, elas podem mudar também.' },
   limite: ['O povo tinha combinado: se houver erro, dá para trocar quem decide. Desta vez, bastou conversar.', 'A conversa foi diante de todos, como o povo tinha combinado.', 'O povo tinha combinado: qualquer pessoa pode pedir uma nova conversa. A menina pediu.'],
   sobre: 'A norma da água', escolha: 'O que muda no combinado?', mudou: 'O que mudou', nota: 'Revista um ano depois'
 };
-export const perguntaNormas = { pergunta: 'Para que servem as normas de um povo?', opcoes: ['Para que ninguém possa falar', 'Para conviver e resolver conflitos sem violência', 'Para que uma família mande nas outras'], certa: 1, dica: 'O que mudou na aldeia depois de cada combinado?', explicacao: 'Uma norma justa vale para todos. Pergunte sempre quem a criou e quem ela protege.' };
 
 // ---------- etapa 5: o dossiê, escrito a quatro mãos
 export const secoes5 = { decide: 'Quem decide', produz: 'Quem produz', reparte: 'Como se reparte', ensina: 'Como se ensina', convive: 'Como se convive' };
@@ -229,7 +251,6 @@ export const dossie = {
   historico: { titulo: 'Histórico de versões', texto: 'Qual versão vocês querem de volta?', versoes: [['10h12', 'Pessoa 1 escreveu “Quem decide”.', 'Esta é antiga demais: vocês perderiam o que a Pessoa 2 escreveu depois.'], ['10h31', 'Pessoa 1 e Pessoa 2 revisaram o texto inteiro.', ''], ['10h47', 'Alguém trocou uma frase.', 'Esta já tem a frase errada.']], certa: 1, ok: 'Texto recuperado. O documento guarda quem mudou o quê, e quando.' }
 };
 export const perguntasDossie = [
-  { pergunta: 'Duas pessoas escrevem no mesmo documento. Como não se atrapalhar?', opcoes: ['Cada uma apaga o texto da outra', 'Uma escreve, e a outra não pode ver', 'Dividir as partes e usar comentários para sugerir mudanças'], certa: 2, dica: 'O que vocês fizeram antes de mudar o texto da outra pessoa?', explicacao: 'Combinar as partes, comentar antes de mudar e olhar o histórico: é assim que muitas mãos fazem um texto só.' },
   { pergunta: 'Qual destes textos funciona melhor em um infográfico?', opcoes: ['Guardamos grãos para o ano ruim', 'Grãos e outras coisas', 'Depois da colheita, as pessoas levam os cestos ao celeiro e, após muita conversa, separam uma parte'], certa: 0, dica: 'Qual se entende em um piscar de olhos?', explicacao: 'Infográfico é imagem com pouco texto: frases curtas, claras e perto do desenho certo.' }
 ];
 export const infografico = {
@@ -249,6 +270,9 @@ export const cartas5 = {
   casas: { nome: 'Uma aldeia sem palácio', texto: 'Em Çatalhöyük, há 9 mil anos, muita gente vivia em casas de tamanho parecido. Nenhum palácio foi encontrado. Uma aldeia grande não precisa ter um rei.' },
   grio: { nome: 'Os griôs', texto: 'Na África Ocidental, os griôs guardam na memória a história das famílias e dos reinos. Eles contam, cantam, aconselham e ajudam a fazer as pazes.' },
   mandinga: { nome: 'A Carta de Mandinga', texto: 'No século 13, uma assembleia do Império do Mali anunciou regras sobre a paz, a educação e o alimento. Elas foram passadas de boca em boca até hoje.' },
+  algarismos: { nome: 'De onde vêm os algarismos', texto: 'Os sinais 0, 1, 2… nasceram na Índia. Por volta do ano 825, o matemático al-Khwarizmi, em Bagdá, ajudou a divulgá-los. Do nome dele veio a palavra algarismo.' },
+  moedas: { nome: 'Dinheiro antes do metal', texto: 'Conchas, sal e sementes de cacau já serviram de dinheiro. As primeiras moedas de metal surgiram na Lídia, na atual Turquia, há cerca de 2.600 anos: muito depois das primeiras aldeias.' },
+  zimbo: { nome: 'O zimbo do sul da Bahia', texto: 'No século 18, uma conchinha chamada zimbo era recolhida no litoral de Ilhéus e Porto Seguro. No Congo e em Angola, ela era dinheiro, e pagou até o tráfico de pessoas escravizadas.' },
   fichas: { nome: 'Fichas de barro', texto: 'No Oriente Médio, pequenas fichas de barro serviam para contar grãos e animais. Para muitos pesquisadores, elas ajudaram a dar origem à escrita, há mais de 5 mil anos.' }
 };
 export const agora5 = [

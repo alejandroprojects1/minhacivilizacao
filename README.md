@@ -46,11 +46,13 @@ O produto final é a planta da comunidade, uma imagem com legenda, escala, orien
 
 1. Quem decide: em um círculo de pedras, a dupla observa quatro reuniões do passado (Egito, Roma, Atenas e povo Tupinambá), descobre pela forma de cada uma quem tinha o poder e escolhe como o seu povo decide, com um limite para esse poder.
 2. Quem produz: ouve quatro ofícios, põe a olaria, o tear, o celeiro e o lugar das trocas na planta feita na Jornada 4 e modela um pote que sirva para buscar água.
-3. Quem reparte: divide a colheita de um ano bom, enfrenta um ano de seca com o que guardou, testa três regras de partilha em três casas (quem come e quem fica sem?), escolhe uma e faz uma corrente de trocas até conseguir obsidiana.
+3. Quem reparte: divide a colheita de um ano bom, enfrenta um ano de seca com o que guardou, testa três regras de partilha em três casas (quem come e quem fica sem?) e escolhe uma. Depois, cria duas coisas que passam a fazer parte da aldeia:
+   - **Os números do povo.** O guarda do celeiro se perde ao contar riscos. A dupla desenha dez sinais, de 0 a 9, e escreve 12 e 105 com eles: o mesmo sinal vale mais em outra casa, e o zero guarda o lugar vazio, como no sistema que usamos hoje.
+   - **A moeda do povo.** Cansada de trocar uma coisa por outra, a dupla escolhe o material (cada um tem um lado bom e um problema), a forma, o desenho e o nome da moeda. O valor aparece no verso, com os sinais do povo. Com ela, paga a obsidiana lendo o preço nos próprios números e descobre o que faz uma moeda valer.
 4. Quem ensina: repete a história do povo em batidas de tambor, ajuda uma menina que trocou uma batida, escolhe como as crianças aprendem, lê três marcas de conflito na aldeia, ouve os dois lados de cada briga e combina as normas. Cada combinado muda o lugar. Um ano depois, uma norma falha, e a aldeia se reúne, na forma de governo escolhida pela dupla, para mudar o combinado.
 5. O dossiê: a dupla escreve em um documento de duas pessoas, revisa o texto da outra, acha uma frase que não combina com o resto, usa o histórico de versões e monta o infográfico "Como nossa sociedade funciona".
 
-Os produtos finais são o dossiê da civilização e o infográfico, duas imagens que podem ser salvas. As decisões da dupla aparecem no texto, no infográfico e na aldeia. As datas são aproximadas, e cada povo é mostrado de forma simplificada.
+Os produtos finais são o dossiê da civilização e o infográfico, duas imagens que podem ser salvas. As decisões da dupla aparecem no texto, no infográfico e na aldeia. A moeda e os sinais seguem com o povo: ficam em um couro de preços no lugar das trocas, nos diários, no cartaz da Mostra e no código da visita, em que outra dupla decifra os preços. Quem terminou a Jornada 5 antes de eles existirem pode criá-los no fim dela. As datas são aproximadas, e cada povo é mostrado de forma simplificada.
 
 **Jornada 6, Construção digital.** Como tudo isso vira um lugar?
 
@@ -84,7 +86,7 @@ Os produtos finais são o cartaz da Mostra, a versão definitiva em código, a a
 
 **A galeria da turma.** O botão Galeria da turma, na lista das jornadas, abre as civilizações lado a lado, com o mapa de todos os caminhos. Basta colar os links das duplas; os povos visitados entram sozinhos. O botão Copiar o link da galeria junta tudo em um único endereço, que os professores podem mandar para a turma. Ela também abre pelo endereço que termina em `#G`.
 
-**Como uma dupla visita a outra.** O código QR (ou o link) leva a civilização inteira dentro dele: não há servidor nem cadastro. Quem abre o código anda pela aldeia da outra dupla, lê três pedras de luz, responde qual foi a decisão e escreve um comentário, que volta em outro código. Os códigos abrem o endereço em que o jogo está publicado. Quem não tem outra dupla por perto visita uma das três civilizações vizinhas que já vêm no jogo.
+**Como uma dupla visita a outra.** O código QR (ou o link) leva a civilização inteira dentro dele: não há servidor nem cadastro. Quem abre o código anda pela aldeia da outra dupla, lê três pedras de luz, pode decifrar os preços escritos com os números daquele povo, responde qual foi a decisão e escreve um comentário, que volta em outro código. Os códigos abrem o endereço em que o jogo está publicado. Quem não tem outra dupla por perto visita uma das três civilizações vizinhas que já vêm no jogo.
 
 O jogo abre a primeira jornada que ainda não terminou. Para abrir uma delas direto, use um número de `#1` a `#8` no fim do endereço ou o botão Jornadas. O nome, o símbolo, os pontos e os selos passam de uma jornada para a seguinte; sem eles, cada jornada também funciona sozinha.
 
@@ -110,7 +112,7 @@ python3 -m http.server 8000
 | `js/conteudo2.js` | Jornada 2: falas, marcas, paisagens, perguntas, quadro, legendas e cartas |
 | `js/conteudo3.js` | Jornada 3: falas, sinais, perguntas, trocas, paradas do mapa e cartas |
 | `js/conteudo4.js` | Jornada 4: falas, colheitas, ganhos e custos, lugares, planta, marcas, perguntas e cartas |
-| `js/conteudo5.js` | Jornada 5: reuniões, formas de decidir, ofícios, partilha, trocas, batidas, conflitos, dossiê e cartas |
+| `js/conteudo5.js` | Jornada 5: reuniões, formas de decidir, ofícios, partilha, números, moeda, trocas, batidas, conflitos, dossiê e cartas |
 | `js/conteudo6.js` | Jornada 6: objetos fora de época, caminho, água, celeiro, obra, vigia, portal, paradas, visita, guia e cartas |
 | `js/conteudo7.js` | Jornada 7: falas, sorteio, debate, planta, mutirão, tempo, Diário, privacidade, visita e cartas |
 | `js/desafios7.js` | Jornada 7: os seis desafios, com sinais, causas, saídas, construções e o que muda depois |
@@ -152,6 +154,7 @@ python3 -m http.server 8000
 | `js/paineis3.js` | Corda de nós, trocas, mapa digital e diário da Jornada 3 |
 | `js/paineis4.js` | Colheita, ganhos e custos, balança, comparação, legenda, planta digital, o que mudou em dez anos e diário da Jornada 4 |
 | `js/paineis5.js` | Formas de decidir, pote, partilha, regras testadas em três casas, batidas, os dois lados de cada briga, dossiê, infográfico e diário da Jornada 5 |
+| `js/moeda.js`, `js/sinais.js` | Jornadas 5 a 8: desenho dos dez sinais e da moeda, contagem, pagamento e couro dos preços |
 | `js/paineis6.js` | Linha do tempo, porquês, caminho, canal, celeiro, obra, vigia, portal, ordem das paradas, descrição da planta, capa, guia e diário da Jornada 6 |
 | `js/voz.js` | Leitura em voz alta, com a voz do próprio aparelho: falas, perguntas e paradas |
 | `js/paineis7.js` | Cartas, causas, saídas, planta depois do desafio, corrente do tempo, Diário, código e comentários da Jornada 7 |

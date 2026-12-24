@@ -35,8 +35,10 @@ let pano = null; function texturaDoPano(pintar) {
 const panoDe = (l, a, pintar) => { const m = new T.Mesh(new T.PlaneGeometry(l, a, 8, 8), new T.MeshLambertMaterial({ map: texturaDoPano(pintar), side: T.DoubleSide })); m.castShadow = m.receiveShadow = true; return m; };
 
 // ---------- o que se leva na mão durante as trocas
-export function itemNaMao(id, forma, simbolo, pintura, pintar) {
+export function itemNaMao(id, forma, simbolo, pintura, pintar, face) {
   if (id === 'pote') { const m = potePintado(forma, simbolo, pintura, .42); m.userData.queimar(1); m.userData.enfeitar(); m.castShadow = false; m.position.y = -.1; const g = new T.Group(); g.add(m); return g; }
+  // uma bolsa de couro aberta e três moedas à vista
+  if (id === 'moedas') { const g = new T.Group(), b = malha([peca(new T.SphereGeometry(.13, 16, 12), '#8a5a38', { p: [0, -.05, 0], s: [1, .82, .85] }), peca(new T.TorusGeometry(.075, .02, 8, 18).rotateX(Math.PI / 2), '#5f3b22', { p: [0, .06, 0] })]); b.castShadow = false; g.add(b); [[10, -.1, .12, .06, .075, -.3], [0, .02, .17, .05, .075, .1], [1, .13, .11, .07, .056, .35]].forEach(([v, x, y, z, r, a]) => { const t = new T.CanvasTexture(face(v)); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; for (const f of [0, -.008]) { const m = new T.Mesh(new T.PlaneGeometry(r * 2, r * 2), new T.MeshLambertMaterial({ map: t, alphaTest: .5, side: T.DoubleSide, color: f ? '#6b4630' : '#ffffff' })); m.position.set(x - f * .5, y, z + f); m.rotation.set(-.25, 0, a); g.add(m); } }); return g; }
   const g = new T.Group(); if (id === 'tecido') { const r = new T.Mesh(new T.CylinderGeometry(.075, .075, .34, 18, 1, false), new T.MeshLambertMaterial({ map: texturaDoPano(pintar) })); r.rotation.set(0, .4, Math.PI / 2 - .2); g.add(r); return g; }
   const L = id === 'sal' ? [...cesto([0, -.06, 0], .12, []), peca(new T.ConeGeometry(.105, .13, 14), '#fbf8f0', { p: [0, .1, 0], liso: true, var: .02 })] : [[0, 0, 0, .075], [.06, -.04, .04, .05], [-.07, -.03, .02, .045]].map(([x, y, z, s], i) => peca(new T.OctahedronGeometry(s, 0), ['#1d1a24', '#2b2634', '#15131a'][i], { p: [x, y, z], s: [1, 1.7, .55], r: [i, i * 2, .5 * i] })); const m = malha(L); m.castShadow = false; g.add(m); return g;
 }
@@ -44,7 +46,7 @@ export function itemNaMao(id, forma, simbolo, pintura, pintar) {
 const VISITANTES = { 'Homem da montanha': { pose: 'em pe', tom: 1, roupa: '#6d5a4a', cabelo: 'curto', pintura: 'faixas', brinco: '#1d1a24' }, 'Mulher do litoral': { tom: 3, roupa: '#5f8a8c', cabelo: 'coque', brinco: '#f3ead8', pintura: 'pontos' } };
 
 export function criarAldeia(cena, mundo) {
-  const camp = criarVale(cena, mundo), oficinas = new T.Group(), marcasG = new T.Group(), trilhas = new T.Group(); cena.add(oficinas, marcasG, trilhas); const V = criarVisoes(cena, mundo), antes = camp.atualizar, lugares = {}, solidos = []; camp.visoes = V; camp.lugares = lugares; camp.forno = v => [...brasas, ...fumaca].forEach(b => { b.visible = v; });
+  const camp = criarVale(cena, mundo), oficinas = new T.Group(), marcasG = new T.Group(), trilhas = new T.Group(), precosG = new T.Group(); cena.add(oficinas, marcasG, trilhas, precosG); const V = criarVisoes(cena, mundo), antes = camp.atualizar, lugares = {}, solidos = []; camp.visoes = V; camp.lugares = lugares; camp.forno = v => [...brasas, ...fumaca].forEach(b => { b.visible = v; });
   camp.roca.crescer(0); camp.bravo.crescer(0); camp.covas.forEach(c => c.limpar());
   const solido = (x, z, r) => { const o = { x, z, r }; solidos.push(o); mundo.obstaculos.push(o); return o; }, brasas = [], fumaca = [];
   const visitas = Object.entries(VISITANTES).map(([nome, cfg]) => { const m = pessoa(cfg); Object.assign(m.userData, { nome, ob: { x: 999, z: 999, r: .42 } }); m.visible = false; cena.add(m); mundo.obstaculos.push(m.userData.ob); camp.todos.push(m); return m; });
@@ -81,7 +83,7 @@ export function criarAldeia(cena, mundo) {
       for (const [a, b, r, h] of [[.8, -.75, .16, .3], [1.2, -.85, .13, .24], [1.05, -.42, .14, .26]]) L.push(peca(new T.ConeGeometry(r, h, 16), '#fbf8f0', { p: Q(a, h / 2 + .04, b), liso: true, var: .02 })); for (let i = 0; i < 8; i++) L.push(bola(Q(1.35 + .1 * (i % 3), .09, -.5 + .1 * Math.floor(i / 3)), .042, ['#f3ead8', '#e2b9a0', '#d8cbb0'][i % 3], [1.3, .7, 1], 0));
       L.push(potinho(Q(-.3, .04, .9), PANELA, .5, 1), potinho(Q(.12, .04, 1.1), AGUA, .55, 3), ...cesto(Q(.4, .03, .75), .16, ['#d9b24f', '#e2c163', '#c99f3f']));
       for (const [a, b, i] of [[-1.85, -1.2, 0], [1.85, -1.2, 1]]) { L.push(haste(Q(a, -.2, b), Q(a, 2.7, b), .05, .035, GALHO, 7)); S.ob(a, b, .2); const f = panoDe(.5, .72, pintar); f.position.set(...Q(a + (i ? -.28 : .28), 2.25, b)); f.rotation.y = S.giro; G.add(f); } L.push(haste(Q(-1.9, 2.62, -1.2), Q(1.9, 2.62, -1.2), .02, .018, '#d9c7a0', 5)); G.add(malha(L));
-      lugares.feira = { ...ponto(S, 0, 2.2), foco: ponto(S, 0, -.6), montanha: ponto(S, -1.1, -1.5), litoral: ponto(S, 1.05, -1.5) };
+      lugares.feira = { ...ponto(S, 0, 2.2), foco: ponto(S, 0, -.6), montanha: ponto(S, -1.1, -1.5), litoral: ponto(S, 1.05, -1.5), placa: { ...ponto(S, 0, -1.17), frente: ponto(S, 0, 2), giro: S.giro } };
     }
   };
   const ponto = (S, a, b) => { const [x, z] = S.no(a, b); return { x, z }; };
@@ -101,6 +103,11 @@ export function criarAldeia(cena, mundo) {
     aoTrabalho() {
       const L = lugares, v = (n, p, foco) => camp.mudar(camp.quem(n), p.x, p.z, [foco.x, foco.z]); v('Mãe', L.olaria.mestre, L.olaria); v('Mulher do grupo', L.tear.mestre, L.tear); v('Caçador', L.celeiro.mestre, camp.praca); const j = vaga(L.feira, 1.9, camp.praca); v('Jovem', j, L.feira);
       visitas.forEach((m, i) => { const p = L.feira[i ? 'litoral' : 'montanha']; m.visible = true; m.position.set(...P(p.x, p.z)); m.rotation.y = Math.atan2(L.feira.x - p.x, L.feira.z - p.z); m.userData.olharBase = m.rotation.y; Object.assign(m.userData.ob, { x: p.x, z: p.z }); });
+    },
+    // um couro com os preços, pendurado na corda do lugar das trocas. Dá para ler dos dois lados
+    porPrecos(desenho) {
+      precosG.traverse(m => { m.geometry?.dispose(); m.material?.map?.dispose(); }); precosG.clear(); const P0 = lugares.feira?.placa; if (!P0) return; const t = new T.CanvasTexture(desenho), y = altura(P0.x, P0.z), c = Math.cos(P0.giro), s = Math.sin(P0.giro); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8;
+      const F = new T.PlaneGeometry(1.72, 1.053), K = new T.MeshLambertMaterial({ map: t, alphaTest: .5 }), lado = v => { const m = new T.Mesh(F, K); m.position.set(P0.x, y + 1.9, P0.z); m.rotation.y = P0.giro + v; m.castShadow = true; return m; }; precosG.add(lado(0), lado(Math.PI), malha([-.6, .6].map(a => haste([P0.x + a * c, y + 2.36, P0.z - a * s], [P0.x + a * c, y + 2.66, P0.z - a * s], .012, .012, '#5f3b22', 5))));
     },
     // três marcas que mostram como as pessoas convivem
     marcar() {

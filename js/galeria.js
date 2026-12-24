@@ -11,6 +11,8 @@ import { mundoMapa } from './mapa-mundo.js';
 import { ponto, curva } from './paineis3.js';
 import { codigoDoVizinho, lerCivilizacao, lerGaleria, porNaGaleria, tirarDaGaleria, linkDe } from './codigo.js';
 import { pintura, SIMBOLO } from './simbolo.js';
+import { temMoeda, moedaEm, nomeDaMoeda } from './moeda.js';
+import { moeda5 } from './conteudo5.js';
 
 const { el } = ui, f1 = v => v.toFixed(1), fechar = (b, fim, v) => { b.onclick = () => { som.toque(); ui.fecharPainel(); fim(v); }; }, status = e => { e.setAttribute('role', 'status'); return e; };
 const juntar = l => l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} e ${l.at(-1)}`, minuscula = t => t[0].toLowerCase() + t.slice(1);
@@ -54,7 +56,7 @@ export const acharIguais = (povos, tarefa) => new Promise(fim => ui.livre(c => {
 }));
 
 // ---------- a galeria inteira. Devolve { visitar } com um código, ou null para voltar
-const cartao = (p, ir, tirar) => { const a = el('article', null, 'povo-g ' + p.de), t = el('div'), b = el('button', Q.visitar, 'cheio'); t.append(el('h3', p.povo)); if (p.de !== 'turma') t.append(el('p', p.de === 'nosso' ? Q.nosso : Q.vizinho, 'nota')); t.append(el('p', `${lugares4[p.terra].nome}. ${governos[p.governo].curto}. Desafio: ${minuscula(desafios[p.carta].nome)}.`)); if (p.licao) { const l = el('p', null, 'licao-g'); l.append(el('b', Q.ensina + ': '), p.licao); t.append(l); } b.setAttribute('aria-label', `${Q.visitar}: ${p.povo}`); b.onclick = ir; const bs = el('div', null, 'botoes-g'); bs.append(b); if (tirar) { const x = el('button', Q.tirar, 'vazio'); x.setAttribute('aria-label', `${Q.tirar}: ${p.povo}`); x.onclick = tirar; bs.append(x); } t.append(bs); a.append(marcaDoPovo(p.simbolo), t); return a; };
+const cartao = (p, ir, tirar) => { const a = el('article', null, 'povo-g ' + p.de), t = el('div'), b = el('button', Q.visitar, 'cheio'); t.append(el('h3', p.povo)); if (p.de !== 'turma') t.append(el('p', p.de === 'nosso' ? Q.nosso : Q.vizinho, 'nota')); t.append(el('p', `${lugares4[p.terra].nome}. ${governos[p.governo].curto}. Desafio: ${minuscula(desafios[p.carta].nome)}.`)); if (temMoeda(p)) { const m = el('p', null, 'moeda-g'); m.append(moedaEm(p.moeda, 38, { J: p }), moeda5.linha.replace('{moeda}', nomeDaMoeda(p.moeda))); t.append(m); } if (p.licao) { const l = el('p', null, 'licao-g'); l.append(el('b', Q.ensina + ': '), p.licao); t.append(l); } b.setAttribute('aria-label', `${Q.visitar}: ${p.povo}`); b.onclick = ir; const bs = el('div', null, 'botoes-g'); bs.append(b); if (tirar) { const x = el('button', Q.tirar, 'vazio'); x.setAttribute('aria-label', `${Q.tirar}: ${p.povo}`); x.onclick = tirar; bs.append(x); } t.append(bs); a.append(marcaDoPovo(p.simbolo), t); return a; };
 const copiar = async (texto, b, campo) => { try { await navigator.clipboard.writeText(texto); som.acerto(); b.textContent = Q.copiou; } catch { campo.hidden = false; campo.value = texto; campo.focus(); campo.select(); let foi = false; try { foi = document.execCommand('copy'); } catch {} b.textContent = foi ? Q.copiou : Q.naoCopiou; } };
 export const codigosNoTexto = t => [...new Set(String(t || '').split(/[#.\s,;]+/).filter(s => /^V[0-9A-Z+$/:-]{20,}Z$/.test(s)))];
 export const linkDaGaleria = povos => linkDe('G' + povos.filter(p => p.de !== 'vizinho').map(p => p.codigo).join('.'));

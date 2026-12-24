@@ -12,7 +12,7 @@ import { preparar, conferir7 } from './planta7.js';
 import { acharEntrada, avaliar, caminhoBom, melhorVigia, podeVigia } from './caminho.js';
 import { bomPortal } from './paineis6.js';
 import { doPovo, estado7, sortearCarta, marcarCausas, quemFoiAfetado, descobrirCusto, decidirSaida, escolherCuidado, verEstrago, construirNaPlanta, ligarCorrente, compararPaisagem, mostrarDiario, diarioNaTela, esquecerDiario, separarInformacoes, mostrarCodigo, lerAgua, escolherVisita, lerRecebido, listaComentarios, diario7 } from './paineis7.js';
-import { guardarCivilizacao, lerComentario, acharCodigo, lerCivilizacao, marcaDe, linkDe, codigoDoVizinho, LIMITE, limparTexto } from './codigo.js';
+import { guardarCivilizacao, lerComentario, acharCodigo, lerCivilizacao, marcasDe, linkDe, codigoDoVizinho, LIMITE, limparTexto } from './codigo.js';
 import { paradas } from './conteudo3.js';
 import { governos } from './conteudo5.js';
 import { pintura, SIMBOLO } from './simbolo.js';
@@ -20,6 +20,7 @@ import { lerSave, recebido, abrirJornada } from './qual.js';
 import { telaInicial } from './inicio.js';
 import { noRitmo } from './ritmo.js';
 import { criarViagem } from './navegar.js';
+import { completarMoeda, temMoeda, quadroDePrecos } from './moeda.js';
 
 const { $, el } = ui; ui.etapas = etapas7;
 Object.assign(J, { terra: null, ficar: null, simbolos: {}, pecas: [], material: null, justifica: '', combinados: {}, governo: null, limite: null, oficinas: [], pote: null, cestos: null, regra: null, ensino: null, normas: {}, textos: {}, desenhos: {}, forma: 'roda', rota: [], tracado: [], vigia: null, portal: null, feitoDe: 'madeira', boasVindas: '', consertos: [], carta: null, sinais: [], afetados: null, ouvidas: [], saida: null, cuidado: null, decisao: '', novas: [], passos: 0, marcas: [], mudou: '', fotos: {}, visitou: null, recebidos: [], canoa: null, navegou: null });
@@ -44,7 +45,7 @@ const obraAtual = () => J.etapa === 'mutirao' && J.passos < 6 ? camp.novas?.[Mat
 acao({ r: 2.6, prior: true, texto: mutirao.acao, ativa: () => !!obraAtual(), fazer: ajudar }, () => J.alvo?.x ?? 999, () => J.alvo?.z ?? 999);   // a ação fica na luz, à beira da obra
 
 // ---------- progresso salvo no aparelho (sem nome de estudante e sem internet)
-const CHAVE = 'minha-civilizacao-jornada-7', VISITA = 'minha-civilizacao-visita', DE_ANTES = ['povo', 'memoria', 'territorio', 'codigo', 'album', 'selos', 'simbolo', 'regiao', 'regiaoPorque', 'quantos', 'relacao', 'terra', 'ficar', 'simbolos', 'pecas', 'material', 'justifica', 'combinados', 'governo', 'limite', 'oficinas', 'pote', 'cestos', 'regra', 'ensino', 'normas', 'textos', 'desenhos', 'forma', 'tracado', 'vigia', 'portal', 'feitoDe', 'boasVindas', 'consertos', 'canoa'];
+const CHAVE = 'minha-civilizacao-jornada-7', VISITA = 'minha-civilizacao-visita', DE_ANTES = ['povo', 'memoria', 'territorio', 'codigo', 'album', 'selos', 'simbolo', 'regiao', 'regiaoPorque', 'quantos', 'relacao', 'terra', 'ficar', 'simbolos', 'pecas', 'material', 'justifica', 'combinados', 'governo', 'limite', 'oficinas', 'pote', 'cestos', 'regra', 'numeros', 'moeda', 'ensino', 'normas', 'textos', 'desenhos', 'forma', 'tracado', 'vigia', 'portal', 'feitoDe', 'boasVindas', 'consertos', 'canoa'];
 const GUARDAR = [...DE_ANTES, 'contas', 'carta', 'sinais', 'afetados', 'ouvidas', 'saida', 'cuidado', 'decisao', 'novas', 'passos', 'marcas', 'mudou', 'fotos', 'visitou', 'recebidos', 'navegou'];
 const ORDEM = ['carta', 'sinais', 'porque', 'debate', 'planta', 'mutirao', 'tempo', 'marcas', 'corrente', 'diario', 'compartilhar', 'navegar', 'visitar', 'hoje', 'fim'];   // pontos em que o progresso é salvo
 const lerSalvo = () => { const s = lerSave(7); return s && ORDEM.includes(s.etapa) ? s : null; };
@@ -99,7 +100,7 @@ let entrada = null; const tipos = l => l.map(p => p?.t).sort().join();
 function prepararVila() {
   if (!AREAS[J.terra]) J.terra = 'varzea'; const modelo = doModelo(J.terra), base = Array.isArray(J.pecas) ? J.pecas.slice(0, 8) : []; if (tipos(base) !== tipos(modelo) || !conferir(J.terra, base).every(x => x.ok)) J.pecas = modelo; if (J.pecas.length < 9) J.pecas = [...J.pecas, ...crescer(J.terra, J.pecas)]; J.material ||= J.terra === 'varzea' ? 'barro' : 'pedra';
   if (!Array.isArray(J.oficinas) || J.oficinas.length !== 4 || !conferir5(J.terra, J.pecas, J.oficinas).every(x => x.ok)) J.oficinas = resolver5(J.terra, J.pecas) || J.oficinas; if (!governos[J.governo]) J.governo = 'conselho'; J.limite ??= 0; J.regra ??= 0; J.ensino ??= 0; J.normas = { cabras: 0, agua: 0, casa: 0, ...J.normas }; if (!J.rota?.length || J.rota.some(id => !paradas[id])) J.rota = ['arabia', 'india', 'sudeste', 'china'];
-  camp.erguer(J.terra, J.pecas, J.material, pintar); camp.mudarParaVila(); camp.montarOficinas(J.terra, J.oficinas, pintar).forEach(p => p.erguer(1)); camp.guardarOficinas(J.oficinas); camp.aoTrabalho(); camp.abrirCaminhos(tudo()); camp.marcar(); Object.entries(J.normas).forEach(([k, i]) => camp.combinar(k, i)); camp.acampamento(true); camp.limparObras(); entrada = acharEntrada(J.terra, camp.praca, mundo.obstaculos); camp.entrada = entrada;
+  camp.erguer(J.terra, J.pecas, J.material, pintar); camp.mudarParaVila(); camp.montarOficinas(J.terra, J.oficinas, pintar).forEach(p => p.erguer(1)); completarMoeda(J); if (temMoeda(J)) camp.porPrecos(quadroDePrecos(J)); camp.guardarOficinas(J.oficinas); camp.aoTrabalho(); camp.abrirCaminhos(tudo()); camp.marcar(); Object.entries(J.normas).forEach(([k, i]) => camp.combinar(k, i)); camp.acampamento(true); camp.limparObras(); entrada = acharEntrada(J.terra, camp.praca, mundo.obstaculos); camp.entrada = entrada;
   if (!Array.isArray(J.tracado) || J.tracado.length < 2 || !caminhoBom(avaliar(J.tracado, mundo.obstaculos, entrada))) J.tracado = entrada.boa; camp.abrirCaminho(J.tracado, entrada); camp.construirAgua(J.terra); camp.construirObra(J.terra)(1); const o = mundo.obstaculos.filter(o => o.r > 0 && !camp.todos.some(g => g.userData.ob === o)); if (!J.vigia || podeVigia(J.terra, J.vigia, o, camp.trajeto, tudo())) J.vigia = melhorVigia(J.terra, Array.from({ length: 8 }, (_, i) => camp.noTrajeto(2.5 + (camp.sEntrada - 3) * i / 7)), o, camp.trajeto, tudo());
   camp.construirVigia(J.vigia)(1); if (!J.portal || Object.values(bomPortal(J.portal)).some(x => x !== null)) J.portal = { x: 3, y: 3, z: 2 }; camp.montarPortal(J.portal, J.feitoDe, { placa: J.boasVindas, pintar, degrau: 'rampa' })(1); sombra();
 }
@@ -148,8 +149,8 @@ async function retomar(s) {
   $('#hud').hidden = false; entrar(etapa); controle(true); await receber(); if (etapa === 'fim') { await espera(600); controle(false); painelFinal(); }
 }
 // o comentário que voltou de outra dupla
-async function receber() { const c = recebido[0] === 'C' && lerComentario(recebido); if (!c || !ja('navegar') || c.para !== marcaDe(nossoCodigo())) return; const { para: _, ...x } = c; if (J.recebidos.some(r => JSON.stringify(r) === JSON.stringify(x))) return; controle(false); som.estrela(); await lerRecebido(x); J.recebidos = [...J.recebidos, x].slice(-6); salvar(); controle(true); }
-const nossoCodigo = () => guardarCivilizacao({ ...J, afetado: J.afetados ?? 0, cuidado: J.cuidado ?? 0, porque: J.decisao });
+async function receber() { const c = recebido[0] === 'C' && lerComentario(recebido); if (!c || !ja('navegar') || !marcasDe(nossa()).includes(c.para)) return; const { para: _, ...x } = c; if (J.recebidos.some(r => JSON.stringify(r) === JSON.stringify(x))) return; controle(false); som.estrela(); await lerRecebido(x); J.recebidos = [...J.recebidos, x].slice(-6); salvar(); controle(true); }
+const nossa = () => ({ ...J, afetado: J.afetados ?? 0, cuidado: J.cuidado ?? 0, porque: J.decisao }), nossoCodigo = () => guardarCivilizacao(nossa());
 
 async function falarAnciao() {
   controle(false); camp.apontar(null); await aproximar();
@@ -321,5 +322,5 @@ M.aoTocarObjetivo = async () => { controle(false); if (viagem && !viagem.fim) re
 // a tela inicial já mostra a aldeia da dupla
 clima(.85); definirFogo(true); { const s = lerSalvo() || lerSave(6) || lerSave(5) || lerSave(4); if (s) ['terra', 'pecas', 'material', 'oficinas', 'simbolo', 'tracado', 'vigia', 'portal', 'feitoDe', 'boasVindas', 'governo'].forEach(k => { if (s[k] !== undefined && s[k] !== null) J[k] = s[k]; }); }
 prepararVila(); aAldeia(); aHora(.62); telaInicial({ n: 7, salvo: lerSalvo(), inicio: 'Entrar na aldeia', retomar, comecar }); iniciarLaco(); capa(); addEventListener('resize', () => { if (J.etapa === 'titulo') capa(); });
-if (recebido[0] === 'C') { const c = lerComentario(recebido), s = lerSalvo(); let nosso = false; if (c && s) { const antes = Object.fromEntries(GUARDAR.map(k => [k, J[k]])); GUARDAR.forEach(k => { if (s[k] !== undefined) J[k] = s[k]; }); try { nosso = ORDEM.indexOf(s.etapa) >= ORDEM.indexOf('navegar') && c.para === marcaDe(nossoCodigo()); } catch {} Object.assign(J, antes); } if (nosso) $('#comecar').textContent = 'Ler o comentário recebido'; else ui.livre(c => { const b = el('button', 'Entendi', 'cheio'); b.onclick = () => ui.fecharPainel(); c.append(el('h2', textoRecebido.titulo), el('p', textoRecebido.outro), b); }); }
+if (recebido[0] === 'C') { const c = lerComentario(recebido), s = lerSalvo(); let nosso = false; if (c && s) { const antes = Object.fromEntries(GUARDAR.map(k => [k, J[k]])); GUARDAR.forEach(k => { if (s[k] !== undefined) J[k] = s[k]; }); try { nosso = ORDEM.indexOf(s.etapa) >= ORDEM.indexOf('navegar') && marcasDe(completarMoeda(nossa())).includes(c.para); } catch {} Object.assign(J, antes); } if (nosso) $('#comecar').textContent = 'Ler o comentário recebido'; else ui.livre(c => { const b = el('button', 'Entendi', 'cheio'); b.onclick = () => ui.fecharPainel(); c.append(el('h2', textoRecebido.titulo), el('p', textoRecebido.outro), b); }); }
 window.jogo = { J, jog, ctl, mirar, camp, render, mundo, L, V, cam, cena, lente, altura, fixarCamera, aHora, clima, prepararVila, aAldeia, mirante, VISTA7, vistaDoSinal, temSaida, folga, noMundo, noChao, ocupado, contexto, porDesafio, porObras, vinteAnos, acertarNovas, beira, doAlto, tirarFoto, capa, nossoCodigo, estado7: () => estado7(J), props, reunir, get entrada() { return entrada; }, get viagem() { return viagem; }, remar, sairDoRio, leme(l) { leme = l; }, nivel: fixarNivel };   // para testes

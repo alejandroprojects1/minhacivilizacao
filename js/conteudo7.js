@@ -151,7 +151,7 @@ export const privacidade = {
   ]
 };
 export const codigo = {
-  titulo: 'A sua civilização em um código', guia: 'Outra dupla abre a câmera do celular e aponta para os quadradinhos. A civilização abre no aparelho dela.', dentro: 'Dentro do código vão o nome do povo, o símbolo, a planta, o desafio, a decisão e os textos. Nada fica guardado na internet.', copiar: 'Copiar o link', copiado: 'Link copiado!', naoCopiou: 'Toquem no link e copiem.', botao: 'Continuar', leia: 'Antes de mostrar, leiam os textos mais uma vez.', deNovo: 'Ver o código'
+  titulo: 'A sua civilização em um código', guia: 'Outra dupla abre a câmera do celular e aponta para os quadradinhos. A civilização abre no aparelho dela.', dentro: 'Dentro do código vão o nome do povo, o símbolo, os números, a moeda, a planta, o desafio, a decisão e os textos. Nada fica guardado na internet.', copiar: 'Copiar o link', copiado: 'Link copiado!', naoCopiou: 'Toquem no link e copiem.', botao: 'Continuar', leia: 'Antes de mostrar, leiam os textos mais uma vez.', deNovo: 'Ver o código'
 };
 export const irVisitar = {
   titulo: 'Visitar outra civilização', guia: 'Escolham como fazer a visita.', camera: 'Usar o código de outra dupla', comoCamera: 'Abram a câmera do celular e apontem para o código da outra dupla. No fim da visita, voltem a esta jornada pela lista de jornadas.', colar: 'Colar um link', rotulo: 'Link da outra civilização', abrir: 'Visitar', ruim: 'Este link não tem uma civilização. Confiram e colem de novo.', vizinho: 'Visitar um povo vizinho', notaVizinho: 'Para quando não há outra dupla por perto', voltar: 'Voltar'

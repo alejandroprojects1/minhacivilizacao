@@ -106,7 +106,7 @@ export const partes = [
 // uma frase para cada dimensão. O jogo completa com as escolhas da dupla
 export const frases8 = {
   identidade: 'O nosso símbolo está no portal, nos potes e na porta das casas.',
-  comunicacao: 'Aprendemos a deixar mensagens: primeiro na rocha, hoje em códigos.',
+  comunicacao: 'Aprendemos a deixar mensagens: primeiro na rocha, hoje em códigos.{numeros}',
   religiosidade: 'Temos um mito de origem. {mito}',
   cultura: 'Pintamos a rocha, enfeitamos os potes e temos o nosso ritmo.',
   territorio: 'Ficamos na {terra}. {motivo}.',
@@ -119,7 +119,7 @@ export const frases8 = {
   infraestrutura: 'Abrimos um caminho, trouxemos água limpa e erguemos um celeiro.',
   politica: '{politica}',
   social: 'Cada pessoa tem um trabalho, e todo trabalho tem valor.',
-  economia: 'Repartimos a colheita {regra} e guardamos uma reserva.',
+  economia: 'Repartimos a colheita {regra} e guardamos uma reserva.{moeda}',
   educacao: '{ensino}',
   normas: 'Quando surge um conflito, vale o combinado: {norma}.',
   tecnologia: 'Do fogo ao celeiro, cada invenção nasceu de um problema.',
@@ -186,7 +186,7 @@ export const perguntaComparar = {
 // ---------- etapa 5: revisar, publicar e se avaliar
 export const licao = { titulo: 'O que a nossa civilização ensina?', nota: 'Uma frase para o cartaz e para o fim da apresentação. Não usem nomes de vocês.', modelo: 'A nossa civilização ensina que…', botao: 'Esta é a nossa lição' };
 export const revisar = {
-  titulo: 'Última revisão', guia: 'Leiam cada texto em voz alta. Tem nome de pessoa, telefone ou endereço? Tem letra trocada? Toquem para corrigir.', textos: { povo: 'Nome do povo', porque: 'Por que decidimos assim', mudou: 'O que mudou', licao: 'O que ensinamos' }, corrigir: 'Corrigir', vazio: 'Ainda sem texto', botao: 'Lemos tudo. Está pronto',
+  titulo: 'Última revisão', guia: 'Leiam cada texto em voz alta. Tem nome de pessoa, telefone ou endereço? Tem letra trocada? Toquem para corrigir.', textos: { povo: 'Nome do povo', porque: 'Por que decidimos assim', mudou: 'O que mudou', licao: 'O que ensinamos', moeda: 'Nome da moeda' }, corrigir: 'Corrigir', vazio: 'Ainda sem texto', botao: 'Lemos tudo. Está pronto',
   suspeito: 'Este texto parece ter telefone, e-mail ou endereço. Corrijam antes de publicar.'
 };
 export const licenca = {

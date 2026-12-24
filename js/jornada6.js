@@ -15,6 +15,7 @@ import { governos } from './conteudo5.js';
 import { pintura, SIMBOLO } from './simbolo.js';
 import { lerSave } from './qual.js';
 import { telaInicial } from './inicio.js';
+import { completarMoeda, temMoeda, quadroDePrecos } from './moeda.js';
 
 const { $, el } = ui; ui.etapas = etapas6; const COISAS = Object.keys(intrusos), PARADAS = Object.keys(paradas6), DUVIDAS = Object.keys(teste.duvidas), achou = () => `${J.examinados.length} de ${COISAS.length} coisas examinadas`;
 Object.assign(J, { terra: null, ficar: null, simbolos: {}, pecas: [], material: null, justifica: '', combinados: {}, governo: null, limite: null, oficinas: [], pote: null, cestos: null, regra: null, ensino: null, normas: {}, textos: {}, desenhos: {}, forma: 'roda', rota: [], examinados: [], porques: false, tracado: [], vigia: null, portal: null, feitoDe: 'madeira', boasVindas: '', consertos: [], capa: null, canoa: null });
@@ -34,7 +35,7 @@ acao({ r: 3.4, prior: true, texto: teste.acao, ativa: () => J.etapa === 'teste2'
 [0, 1, 2, 3].forEach(i => acao({ r: 3, prior: true, texto: visita.ler.replace('{n}', i + 1), ativa: () => /visita|fim/.test(J.etapa) && !!camp.paradas, fazer: () => abrirParada(i) }, () => camp.paradas?.[i].x ?? 999, () => camp.paradas?.[i].z ?? 999));
 
 // ---------- progresso salvo no aparelho (sem nome de estudante e sem internet)
-const CHAVE = 'minha-civilizacao-jornada-6', DE_ANTES = ['povo', 'memoria', 'territorio', 'codigo', 'album', 'selos', 'simbolo', 'regiao', 'regiaoPorque', 'quantos', 'relacao', 'terra', 'ficar', 'simbolos', 'pecas', 'material', 'justifica', 'combinados', 'governo', 'limite', 'oficinas', 'pote', 'cestos', 'regra', 'ensino', 'normas', 'textos', 'desenhos', 'forma'];
+const CHAVE = 'minha-civilizacao-jornada-6', DE_ANTES = ['povo', 'memoria', 'territorio', 'codigo', 'album', 'selos', 'simbolo', 'regiao', 'regiaoPorque', 'quantos', 'relacao', 'terra', 'ficar', 'simbolos', 'pecas', 'material', 'justifica', 'combinados', 'governo', 'limite', 'oficinas', 'pote', 'cestos', 'regra', 'numeros', 'moeda', 'ensino', 'normas', 'textos', 'desenhos', 'forma'];
 const GUARDAR = [...DE_ANTES, 'contas', 'examinados', 'ganhou', 'porques', 'tracado', 'vigia', 'portal', 'feitoDe', 'boasVindas', 'consertos', 'capa', 'canoa'];
 const ORDEM = ['intrusos', 'tempo', 'traco', 'andar', 'agua', 'canoa', 'guardar', 'obra', 'vigia', 'portal', 'paradas', 'teste', 'hoje', 'fim'];   // pontos em que o progresso é salvo
 const lerSalvo = () => { const s = lerSave(6); return s && ORDEM.includes(s.etapa) ? s : null; };
@@ -86,7 +87,7 @@ let entrada = null; const tipos = l => l.map(p => p?.t).sort().join();
 function prepararVila() {
   if (!AREAS[J.terra]) J.terra = 'varzea'; const modelo = doModelo(J.terra), base = Array.isArray(J.pecas) ? J.pecas.slice(0, 8) : []; if (tipos(base) !== tipos(modelo) || !conferir(J.terra, base).every(x => x.ok)) J.pecas = modelo; if (J.pecas.length < 9) J.pecas = [...J.pecas, ...crescer(J.terra, J.pecas)]; J.material ||= J.terra === 'varzea' ? 'barro' : 'pedra';
   if (!Array.isArray(J.oficinas) || J.oficinas.length !== 4 || !conferir5(J.terra, J.pecas, J.oficinas).every(x => x.ok)) J.oficinas = resolver5(J.terra, J.pecas) || J.oficinas; if (!governos[J.governo]) J.governo = 'conselho'; J.limite ??= 0; J.regra ??= 0; J.ensino ??= 0; J.normas = { cabras: 0, agua: 0, casa: 0, ...J.normas }; if (!J.rota?.length || J.rota.some(id => !paradas[id])) J.rota = ['arabia', 'india', 'sudeste', 'china'];
-  camp.erguer(J.terra, J.pecas, J.material, pintar); camp.mudarParaVila(); camp.montarOficinas(J.terra, J.oficinas, pintar).forEach(p => p.erguer(1)); camp.guardarOficinas(J.oficinas); camp.aoTrabalho(); camp.abrirCaminhos(tudo()); camp.marcar(); Object.entries(J.normas).forEach(([k, i]) => camp.combinar(k, i)); camp.acampamento(true); camp.limparObras(); entrada = acharEntrada(J.terra, camp.praca, mundo.obstaculos); camp.entrada = entrada; sombra();
+  camp.erguer(J.terra, J.pecas, J.material, pintar); camp.mudarParaVila(); camp.montarOficinas(J.terra, J.oficinas, pintar).forEach(p => p.erguer(1)); completarMoeda(J); if (temMoeda(J)) camp.porPrecos(quadroDePrecos(J)); camp.guardarOficinas(J.oficinas); camp.aoTrabalho(); camp.abrirCaminhos(tudo()); camp.marcar(); Object.entries(J.normas).forEach(([k, i]) => camp.combinar(k, i)); camp.acampamento(true); camp.limparObras(); entrada = acharEntrada(J.terra, camp.praca, mundo.obstaculos); camp.entrada = entrada; sombra();
 }
 // diz se dá para andar deste ponto até fora da área coletiva, sem ficar preso entre casas, pedras e pessoas
 function temSaida(x, z) {

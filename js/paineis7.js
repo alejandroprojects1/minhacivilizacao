@@ -11,6 +11,7 @@ import { tipoDe, desenharPlanta, simbolo } from './planta.js';
 import { atingidos, mancharZona, naZona, conferir7 } from './planta7.js';
 import { desenharCodigo, LIMITE, limparTexto } from './codigo.js';
 import { pintura, SIMBOLO } from './simbolo.js';
+import { nossaMoeda } from './moeda.js';
 const { el } = ui; export { doPovo }; export const CARTAS = { ...ANTES, ...cartas7 };
 const tecla = (g, ir) => { g.onclick = ir; g.onkeydown = e => { if (/^(Enter|Space)$/.test(e.code)) { e.preventDefault(); ir(); } }; }, status = e => { e.setAttribute('role', 'status'); return e; }, fechar = (b, fim, v) => { b.onclick = () => { som.toque(); ui.fecharPainel(); fim(v); }; };
 const guiar = (av, t, cl = '') => { av.textContent = t; av.className = 'guia ' + cl; }, misturar = l => l.map(x => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]), foco = b => b.focus({ preventScroll: true }), minuscula = t => t[0].toLowerCase() + t.slice(1), maiuscula = t => t[0].toUpperCase() + t.slice(1) + '.', F = 'font-family="Texto,Arial,Helvetica,sans-serif"';
@@ -179,6 +180,6 @@ export const listaComentarios = J => { const d = el('div', null, 'recados'); if 
 export const diario7 = J => new Promise(fim => ui.livre(c => {
   const p = (t, cl) => c.append(el('p', t, cl)); c.append(el('h2', 'Diário do povo')); if (J.povo) c.append(ui.ficha({ povo: J.povo, simbolo: J.simbolo, regiao: J.regiao, regiaoPorque: J.regiaoPorque }));
   if (J.carta) { const D = desafios[J.carta], S = D.saidas[J.saida]; c.append(el('h3', `Nosso desafio: ${D.nome}`)); p(D.texto); if (J.sinais.length) { const l = el('ul', null, 'vistos'); J.sinais.forEach(i => { const s = D.sinais[i], li = el('li'); li.append(el('b', s.nome), el('span', s.explica)); l.append(li); }); c.append(l); } if (S) { c.append(el('h3', 'Nossa decisão')); p(`${S.nome}. ${J.decisao ? `“${J.decisao}”` : ''}`); if (J.cuidado !== null) p(`${diario.combinado} ${S.cuidado[J.cuidado][0]}`); } } else p('A carta de desafio ainda não foi virada.', 'nota');
-  if (J.recebidos.length) c.append(el('h3', 'Comentários recebidos'), listaComentarios(J)); if (J.terra) c.append(el('h3', 'Onde moramos'), nossoLugar(J)); if (J.governo) c.append(el('h3', 'Como decidimos'), nossoGoverno(J)); if (Object.keys(J.normas).length) c.append(el('h3', 'Normas do povo'), normasDoPovo(J));
+  if (J.recebidos.length) c.append(el('h3', 'Comentários recebidos'), listaComentarios(J)); if (J.terra) c.append(el('h3', 'Onde moramos'), nossoLugar(J)); if (J.governo) c.append(el('h3', 'Como decidimos'), nossoGoverno(J)); if (Object.keys(J.normas).length) c.append(el('h3', 'Normas do povo'), normasDoPovo(J)); c.append(...nossaMoeda(J));
   c.append(el('h3', 'Colar do conhecimento'), ui.colar(J.contas)); p('Cada conta é um saber que vocês mostraram ao ancião.', 'nota'); c.append(el('h3', `Selos: ${J.selos.length} de 20`)); if (J.selos.length) c.append(ui.selos(J.selos)); c.append(el('h3', 'Descobertas')); if (!J.album.length) p('Ainda não há nenhuma.', 'nota'); [...J.album].reverse().forEach(id => CARTAS[id] && c.append(ui.carta(id, CARTAS[id]))); const b = el('button', 'Voltar ao jogo', 'cheio'); fechar(b, fim); c.append(b);
 }));

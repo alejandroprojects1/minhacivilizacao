@@ -6,15 +6,16 @@ import { CIRCULO, PEDRAS } from './visoes.js';
 import { som, definirFogo, definirChuva } from './som.js';
 import { ui } from './interface.js';
 import { M, espera, toque, render, cena, cam, mundo, lente, jog, J, ctl, acoes, olharPara, enquadrar, aproximar, afastar, dizer, olharPessoa, controle, premiar, guardarCarta, escuro, abrirSom, reagir, voar, fixarCamera, iniciarLaco, fixarNivel } from './motor.js';
-import { etapas5, missoes5, abertura5, falas5, nomes5, opcoesVisao, visoes, textosVisao, perguntasGoverno, governos, limites, pecas5, oficinas, perguntasTrabalho, montagemPote, partilha, regras, trocas, perguntaTroca, ensinos, ritmo, ensinar, conflitos, revisao, perguntaNormas, dossie, perguntasDossie, perguntaFinal5, cartas5, agora5 } from './conteudo5.js';
+import { etapas5, missoes5, abertura5, falas5, nomes5, opcoesVisao, visoes, textosVisao, perguntasGoverno, governos, limites, pecas5, oficinas, perguntasTrabalho, montagemPote, partilha, regras, trocas, numeros5, moeda5, perguntaMoeda, ensinos, ritmo, ensinar, conflitos, revisao, dossie, perguntasDossie, perguntaFinal5, cartas5, agora5 } from './conteudo5.js';
 import { AREAS, doModelo, noMundo, conferir, conferir5, crescer, resolver5, OFICIOS } from './planta.js';
 import { escolherGoverno, montarOficinas, fazerPote, repartir, escolherRegra, ouvirLados, tocarRitmo, acharBatida, normasDoPovo, combinarDupla, escreverParte, revisarParte, acharErro, abrirHistorico, escolherDesenhos, escolherForma, mostrarProdutos, produtos, nossoGoverno, diario5, comporInfografico, comporDossie } from './paineis5.js';
 import { pintura, SIMBOLO } from './simbolo.js';
+import { bonsNumeros, boaMoeda, temMoeda, cunho, desenharSinais, escreverContagem, escolherFeita, cunhar, batizar, pagar, mostrarNumeros, mostrarMoeda, quadroDePrecos } from './moeda.js';
 import { lerSave } from './qual.js';
 import { telaInicial } from './inicio.js';
 
 const { $, el } = ui; ui.etapas = etapas5;
-Object.assign(J, { terra: null, ficar: null, simbolos: {}, pecas: [], material: null, justifica: '', combinados: {}, reunioes: [], governo: null, limite: null, pedidos: [], oficinas: [], pote: null, cestos: null, regra: null, troca: 0, ensino: null, normas: {}, revista: null, textos: {}, desenhos: {}, forma: 'roda' });
+Object.assign(J, { terra: null, ficar: null, simbolos: {}, pecas: [], material: null, justifica: '', combinados: {}, reunioes: [], governo: null, limite: null, pedidos: [], oficinas: [], pote: null, cestos: null, regra: null, numeros: null, moeda: null, troca: 0, ensino: null, normas: {}, revista: null, textos: {}, desenhos: {}, forma: 'roda' });
 const camp = M.camp = criarAldeia(cena, mundo), V = camp.visoes, L = camp.lugares; camp.pes = jog;
 const nomear = l => l.map(t => t.replaceAll('{povo}', J.povo)), quem = camp.quem, ponto = (x, y, z) => new T.Vector3(x, y, z), noChao = (x, z, h = 0) => ponto(x, altura(x, z) + h, z), nomeDe = n => J.oficinas.length === 4 || n in nomes5 ? nomes5[n] || n : n;
 const largo = () => innerWidth >= innerHeight, lado = v => { lente.alvo = 0; lente.ax = v && largo() ? .23 : 0; lente.ay = v && !largo() ? .25 : 0; };   // abre espaço na tela para o painel
@@ -22,11 +23,11 @@ const ancora = () => { const p = camp.anciao.position; return { x: p.x, z: p.z, 
 
 // ---------- conversas e ações no cenário
 const acao = (o, x, z) => { const a = { ...o }; Object.defineProperties(a, { x: { get: x }, z: { get: z } }); acoes.push(a); return a; };
-const OFICIO_DE = Object.fromEntries(OFICIOS.map(t => [pecas5[t].quem, t])), passoTroca = () => trocas.passos[J.troca], esperado = n => J.etapa === 'pedidos' ? n in OFICIO_DE && !J.pedidos.includes(OFICIO_DE[n]) : J.etapa === 'olaria' ? n === 'Mãe' : J.etapa === 'celeiro' ? n === 'Caçador' : J.etapa === 'feira' && passoTroca()?.quem === n;
-const rotulo = n => !esperado(n) ? 'Conversar' : J.etapa === 'pedidos' ? oficinas.acao : J.etapa === 'olaria' ? montagemPote.acao : J.etapa === 'celeiro' ? partilha.acao : passoTroca().da === 'obsidiana' ? trocas.entregar : passoTroca().da ? trocas.acao : 'Conversar';
+const OFICIO_DE = Object.fromEntries(OFICIOS.map(t => [pecas5[t].quem, t])), passoTroca = () => trocas.passos[J.troca], esperado = n => J.etapa === 'pedidos' ? n in OFICIO_DE && !J.pedidos.includes(OFICIO_DE[n]) : J.etapa === 'olaria' ? n === 'Mãe' : /^(celeiro|numeros)$/.test(J.etapa) ? n === 'Caçador' : J.etapa === 'feira' && passoTroca()?.quem === n;
+const rotulo = n => !esperado(n) ? 'Conversar' : J.etapa === 'pedidos' ? oficinas.acao : J.etapa === 'olaria' ? montagemPote.acao : J.etapa === 'celeiro' ? partilha.acao : J.etapa === 'numeros' ? numeros5.acao : { pagar: trocas.comprar, entregar: trocas.entregar }[passoTroca().faz] || 'Conversar';
 camp.todos.forEach(g => {
   if (g === camp.anciao) return acao({ r: 2.9, texto: 'Falar com o ancião', ativa: () => J.etapa !== 'titulo', fazer: falarAnciao }, () => g.position.x, () => g.position.z); const n = g.userData.nome;
-  acao({ r: 2.7, prior: () => esperado(n), texto: () => rotulo(n), ativa: () => g.visible && !/titulo|abrindo|chegada/.test(J.etapa), fazer: async () => { if (esperado(n)) return ({ pedidos: ouvirPedido, olaria: fazerOPote, celeiro: noCeleiro, feira: trocar })[J.etapa](n); controle(false); await olharPessoa(g); await ui.falar(nomeDe(n), [falas5.outros[n]]); controle(true); } }, () => g.position.x, () => g.position.z);
+  acao({ r: 2.7, prior: () => esperado(n), texto: () => rotulo(n), ativa: () => g.visible && !/titulo|abrindo|chegada/.test(J.etapa), fazer: async () => { if (esperado(n)) return ({ pedidos: ouvirPedido, olaria: fazerOPote, celeiro: noCeleiro, numeros: criarNumeros, feira: trocar })[J.etapa](n); controle(false); await olharPessoa(g); await ui.falar(nomeDe(n), [falas5.outros[n]]); controle(true); } }, () => g.position.x, () => g.position.z);
 });
 Object.entries(PEDRAS).forEach(([k, p]) => acoes.push({ x: p.x, z: p.z, r: 2.6, prior: true, texto: textosVisao.acao, ativa: () => J.etapa === 'visoes' && !J.reunioes.includes(k), fazer: () => verReuniao(k) }));
 const CONFLITOS = Object.keys(conflitos), proximo = () => CONFLITOS.find(k => J.normas[k] === undefined);
@@ -34,13 +35,13 @@ CONFLITOS.forEach(k => acao({ r: 3.6, prior: true, texto: 'Ler a marca', ativa: 
 
 // ---------- progresso salvo no aparelho (sem nome de estudante e sem internet)
 const CHAVE = 'minha-civilizacao-jornada-5', DE_ANTES = ['povo', 'memoria', 'territorio', 'codigo', 'album', 'selos', 'simbolo', 'regiao', 'regiaoPorque', 'quantos', 'relacao', 'terra', 'ficar', 'simbolos', 'pecas', 'material', 'justifica', 'combinados'];
-const GUARDAR = [...DE_ANTES, 'contas', 'reunioes', 'governo', 'limite', 'pedidos', 'oficinas', 'pote', 'cestos', 'regra', 'troca', 'ensino', 'normas', 'revista', 'textos', 'desenhos', 'forma'];
-const ORDEM = ['visoes', 'governo', 'pedidos', 'oficinas', 'olaria', 'celeiro', 'feira', 'contaFeira', 'tambor', 'conflitos', 'normas', 'dossie', 'hoje', 'fim'];   // pontos em que o progresso é salvo
+const GUARDAR = [...DE_ANTES, 'contas', 'reunioes', 'governo', 'limite', 'pedidos', 'oficinas', 'pote', 'cestos', 'regra', 'numeros', 'moeda', 'troca', 'ensino', 'normas', 'revista', 'textos', 'desenhos', 'forma'];
+const ORDEM = ['visoes', 'governo', 'pedidos', 'oficinas', 'olaria', 'celeiro', 'numeros', 'feira', 'contaFeira', 'tambor', 'conflitos', 'normas', 'dossie', 'hoje', 'fim'];   // pontos em que o progresso é salvo
 const lerSalvo = () => { const s = lerSave(5); return s && ORDEM.includes(s.etapa) ? s : null; };
 function salvar() { try { localStorage.setItem(CHAVE, JSON.stringify({ v: 1, etapa: J.salva, ...Object.fromEntries(GUARDAR.map(k => [k, J[k]])) })); return true; } catch { return false; } }
 const m = [, 'Etapa 1 de 5: História', 'Etapa 2 de 5: Geografia', 'Etapa 3 de 5: Geografia e História', 'Etapa 4 de 5: História', 'Etapa 5 de 5: Inclusão Digital'];
-const PASSO = { visoes: 1, governo: 1, pedidos: 2, oficinas: 2, olaria: 2, celeiro: 3, feira: 3, contaFeira: 3, tambor: 4, conflitos: 4, normas: 4, dossie: 5, hoje: 5, fim: 6 }, passo = () => PASSO[J.etapa] || 1;
-const HORA = { visoes: 2, governo: 2, pedidos: .7, oficinas: .9, olaria: 1, celeiro: .85, feira: 1, contaFeira: 1.2, tambor: 1.8, conflitos: .85, normas: 1.1, dossie: 1.4, hoje: 1.55, fim: .85 };   // 0 amanhecer, 1 dia claro, 2 noite
+const PASSO = { visoes: 1, governo: 1, pedidos: 2, oficinas: 2, olaria: 2, celeiro: 3, numeros: 3, feira: 3, contaFeira: 3, tambor: 4, conflitos: 4, normas: 4, dossie: 5, hoje: 5, fim: 6 }, passo = () => PASSO[J.etapa] || 1;
+const HORA = { visoes: 2, governo: 2, pedidos: .7, oficinas: .9, olaria: 1, celeiro: .85, numeros: .9, feira: 1, contaFeira: 1.2, tambor: 1.8, conflitos: .85, normas: 1.1, dossie: 1.4, hoje: 1.55, fim: .85 };   // 0 amanhecer, 1 dia claro, 2 noite
 const etapas = {
   visoes() { guiarPedra(); ui.missao(1, missoes5[1]); },
   governo() { J.alvo = ancora(); ui.objetivo('Volte ao ancião', '4 de 4 reuniões observadas', m[1]); },
@@ -48,6 +49,7 @@ const etapas = {
   oficinas() { J.alvo = ancora(); ui.objetivo('Ponha os ofícios na planta com o ancião', J.oficinas.length ? 'A planta já começou' : '4 de 4 pedidos ouvidos', m[2]); },
   olaria() { guiarPessoa('Mãe'); ui.objetivo(montagemPote.objetivo, 'Siga a luz até a olaria', m[2]); },
   celeiro() { guiarPessoa('Caçador'); ui.objetivo(partilha.objetivo, 'O guarda precisa de ajuda', m[3]); ui.missao(3, missoes5[3]); },
+  numeros() { guiarPessoa('Caçador'); ui.objetivo(numeros5.objetivo, numeros5.nota, m[3]); },
   feira() { guiarTroca(); },
   contaFeira() { J.alvo = ancora(); ui.objetivo('Volte ao ancião', 'A obsidiana chegou', m[3]); },
   tambor() { J.alvo = ancora(); ui.objetivo('Sente-se perto do fogo com o ancião', '', m[4]); ui.missao(4, missoes5[4]); },
@@ -82,7 +84,7 @@ function prepararVila() {
   if (!AREAS[J.terra]) J.terra = 'varzea'; const tipos = l => l.map(p => p?.t).sort().join(), base = Array.isArray(J.pecas) ? J.pecas.slice(0, 8) : [], modelo = doModelo(J.terra); if (tipos(base) !== tipos(modelo) || !conferir(J.terra, base).every(x => x.ok)) J.pecas = modelo; if (J.pecas.length < 9) J.pecas = [...J.pecas, ...crescer(J.terra, J.pecas)]; J.material ||= J.terra === 'varzea' ? 'barro' : 'pedra';
   camp.erguer(J.terra, J.pecas, J.material, pintar); camp.mudarParaVila(); camp.abrirCaminhos([...J.pecas, ...J.oficinas]); sombra();
 }
-const erguerOficinas = () => { const l = camp.montarOficinas(J.terra, J.oficinas, pintar); camp.abrirCaminhos([...J.pecas, ...J.oficinas]); return l; };
+const erguerOficinas = () => { const l = camp.montarOficinas(J.terra, J.oficinas, pintar); camp.abrirCaminhos([...J.pecas, ...J.oficinas]); porPrecos(); return l; };
 function aoCirculo() { const { anciao: a, inicio: i, fogo: f } = CIRCULO; camp.mudar(camp.anciao, a.x, a.z, [i.x, i.z]); camp.fogoEm(f.x, f.z); M.fogo = { ...f }; porJog(i.x, i.z, a.x, a.z - 1); camp.cao.position.set(i.x + 1.6, altura(i.x + 1.6, i.z), i.z); sombra(); }
 // diz se dá para andar deste ponto até fora da área coletiva, sem ficar preso entre casas, pedras e pessoas
 function temSaida(x, z) {
@@ -94,8 +96,10 @@ function aAldeia() {
   const p = camp.praca, a = { x: p.x + .15, z: p.z - 1.85 }; camp.mudar(camp.anciao, a.x, a.z, [p.x, p.z]); camp.fogoEm(p.x, p.z); M.fogo = { ...p }; V.apagar(); const l = []; for (const d of [1.86, 2.2, 1.6, 2.6]) for (let i = -9; i < 10; i++) { const g = .63 + i * .2, q = [p.x + Math.sin(g) * d, p.z + Math.cos(g) * d]; l.push([...q, Math.min(.55, folga(...q)) - Math.abs(i) * .02 - Math.abs(d - 1.86) * .1]); } l.sort((q, r) => r[2] - q[2]); const [x, z] = l.find(q => temSaida(q[0], q[1])) || l[0]; porJog(x, z, a.x, a.z); camp.cao.position.set(p.x + .4, altura(p.x + .4, p.z + 2.6), p.z + 2.6); sombra();
 }
 // o objeto que a dupla leva na mão durante as trocas
-let naMao = null; const levar = id => { naMao?.removeFromParent(); naMao = null; if (!id) return; naMao = itemNaMao(id, J.pote || BOM, J.simbolo || SIMBOLO, pintura, pintar); naMao.position.set(largo() ? .26 : .18, -.31, -.78); cam.add(naMao); }, BOM = { base: 3, barriga: 5, boca: 2 };
-const NA_MAO = [null, null, null, 'tecido', 'sal', 'obsidiana'], carga = () => J.etapa === 'feira' ? NA_MAO[J.troca] || 'pote' : null;
+let naMao = null; const levar = id => { naMao?.removeFromParent(); naMao = null; if (!id) return; naMao = itemNaMao(id, J.pote || BOM, J.simbolo || SIMBOLO, pintura, pintar, faceDaMoeda); naMao.position.set(largo() ? .26 : .18, -.31, -.78); cam.add(naMao); }, BOM = { base: 3, barriga: 5, boca: 2 };
+const carga = () => J.etapa === 'feira' ? passoTroca()?.leva || null : null;
+// a moeda da dupla vira a peça que se leva na mão e o quadro de preços do lugar das trocas
+const faceDaMoeda = verso => { const c = document.createElement('canvas'); c.width = c.height = 256; cunho(c.getContext('2d'), J.moeda, 256, { verso, J }); return c; }, porPrecos = () => { if (boaMoeda(J.moeda) && bonsNumeros(J.numeros)) camp.porPrecos(quadroDePrecos(J)); };
 
 // ---------- começo e retomada
 async function comecar() {
@@ -105,7 +109,7 @@ async function comecar() {
   ui.aviso(toque ? 'Polegar esquerdo: andar. Polegar direito: olhar.' : 'W, A, S, D para andar. Arraste o mouse para olhar. E para agir.', 6000); if (toque && !largo()) setTimeout(() => ui.aviso('Vire o celular de lado para enxergar melhor.', 4000), 6600);
 }
 async function retomar(s) {
-  abrirSom(); $('#titulo').classList.add('sai'); GUARDAR.forEach(k => { if (s[k] !== undefined) J[k] = s[k]; }); let etapa = s.etapa; const ja = e => ORDEM.indexOf(etapa) >= ORDEM.indexOf(e); if (ja('pedidos') && !governos[J.governo]) etapa = J.reunioes.length === 4 ? 'governo' : 'visoes'; J.salva = etapa; J.etapa = 'abrindo';
+  abrirSom(); $('#titulo').classList.add('sai'); GUARDAR.forEach(k => { if (s[k] !== undefined) J[k] = s[k]; }); let etapa = s.etapa; const ja = e => ORDEM.indexOf(etapa) >= ORDEM.indexOf(e); if (ja('pedidos') && !governos[J.governo]) etapa = J.reunioes.length === 4 ? 'governo' : 'visoes'; if (J.numeros?.length !== 10) J.numeros = null; if (!boaMoeda(J.moeda)) J.moeda = null; if (/^(feira|contaFeira)$/.test(etapa) && !bonsNumeros(J.numeros)) { etapa = 'numeros'; J.troca = 0; } if (/^(feira|contaFeira)$/.test(etapa) && !J.moeda && (J.troca > 2 || etapa !== 'feira')) { etapa = 'feira'; J.troca = 0; } J.salva = etapa; J.etapa = 'abrindo';
   await escuro([`${J.povo}: a jornada continua.`], () => {
     $('#titulo').hidden = true; J.camera = 'jogador'; V.apagar(); J.reunioes.forEach(V.visto); prepararVila();
     if (ja('olaria')) { if (J.oficinas.length !== 4 || !conferir5(J.terra, J.pecas, J.oficinas).every(x => x.ok)) J.oficinas = resolver5(J.terra, J.pecas) || J.oficinas; erguerOficinas().forEach(p => p.erguer(1)); camp.aoTrabalho(); }
@@ -157,7 +161,7 @@ const doAlto = t => { const A = AREAS[t], x = A.x0 + 14, z = A.z0 - 18, y = altu
 async function desenharOficios() {
   enquadrar('fala'); await dizer(falas5.oficinas); const antes = J.territorio; await montarOficinas(J, salvar); premiar('territorio', 2); salvar(); soltarLente(); ui.objetivo(''); J.alvo = null; const [de, foco] = doAlto(J.terra), P = erguerOficinas();
   await escuro([], () => { fixarCamera(de, foco); lente.ay = .1; aHora(.95); }); for (const p of P) { som.bater(); setTimeout(som.bater, 240); await animar(J.suave ? .2 : .8, p.erguer); sombra(); await espera(160); } som.tambores(); camp.aoTrabalho(); await espera(500); await ui.falar('Ancião', falas5.prontas, true); lente.ay = 0; aAldeia(); await voltarAoJogo(2); await aproximar(); await dizer(falas5.trabalho);
-  await perguntar(perguntasTrabalho[0], 0); await perguntar(perguntasTrabalho[1], 1); guardarCarta('casas'); await ui.descoberta('Muita gente, nenhum palácio', [['casas', cartas5.casas]]); enquadrar('fala'); await dizer(falas5.pote); J.ganhou = J.territorio - antes; await afastar(); entrar('olaria'); await linhaDoOlhar(); controle(true);
+  for (const q of perguntasTrabalho) await perguntar(q, q.disc); guardarCarta('casas'); await ui.descoberta('Muita gente, nenhum palácio', [['casas', cartas5.casas]]); enquadrar('fala'); await dizer(falas5.pote); J.ganhou = J.territorio - antes; await afastar(); entrar('olaria'); await linhaDoOlhar(); controle(true);
 }
 let barro = null;
 async function fazerOPote() {
@@ -173,18 +177,29 @@ function frenteLivre(S) {
   return l.sort((a, b) => b[2] - a[2])[0];
 }
 async function noCeleiro() {
-  const n = 'Caçador', S = L.celeiro, dizerG = l => ui.falar(nomes5[n], l), cesta = v => v === 1 ? '1 cesto' : `${v} cestos`, antes = [jog.x, jog.z]; controle(false); camp.apontar(null); J.alvo = null; await olharPessoa(quem(n)); await dizerG(partilha.intro); const bom = await repartir(0, partilha.anos[0].cestos); J.cestos = bom; const r = bom.reserva; await dizerG([r >= 3 ? partilha.bom : partilha.semReserva]);
-  await escuro(['Um ano depois.', partilha.seca[0]], () => { clima(.12); aHora(1.05); const g = quem(n).position, w = largo() ? .55 : 1, [x, z] = frenteLivre(S); porJog(x, z, S.foco.x + (g.x - S.foco.x) * w, S.foco.z + (g.z - S.foco.z) * w); }); const falta = Math.max(0, 7 - partilha.anos[1].cestos - r); await dizerG([r ? partilha.seca[1].replace('{r}', cesta(r)) : partilha.vazia, ...(falta ? [partilha.ajuda.replace('{n}', cesta(falta)).replace('Faltavam 1', 'Faltava 1')] : [])]); await repartir(1, partilha.anos[1].cestos + r + falta); premiar('territorio', falta ? 1 : 3); await dizerG([falta ? partilha.passou : partilha.salvou]); J.regra = await escolherRegra(); premiar('memoria', 1); await dizerG([regras.opcoes[J.regra].depois]);
-  await escuro(['A chuva voltou, e a terra ficou verde de novo.'], () => { clima(.78); aHora(.9); camp.campos().forEach(f => f.t.crescer(.8)); const g = quem(n).position; porJog(...antes, g.x, g.z); }); guardarCarta('fichas'); await ui.descoberta('Quem anotava tudo isso?', [['fichas', cartas5.fichas]]); await dizerG(trocas.pedido); J.troca = 0; entrar('feira'); levar('pote'); ui.aviso('Vocês levam o pote que fizeram na olaria.', 4200); await linhaDoOlhar(); controle(true);
+  const n = 'Caçador', S = L.celeiro, dizerG = l => ui.falar(nomes5[n], l), cesta = v => v === 1 ? '1 cesto' : `${v} cestos`, antes = [jog.x, jog.z]; controle(false); camp.apontar(null); J.alvo = null; await olharPessoa(quem(n)); await dizerG(partilha.intro); J.cestos = await repartir(); const r = J.cestos.reserva, falta = Math.max(0, partilha.precisa - partilha.colheitaSeca - r); await dizerG([r >= 3 ? partilha.bom : partilha.semReserva]);
+  await escuro(['Um ano depois.', partilha.seca], () => { clima(.12); aHora(1.05); const g = quem(n).position, w = largo() ? .55 : 1, [x, z] = frenteLivre(S); porJog(x, z, S.foco.x + (g.x - S.foco.x) * w, S.foco.z + (g.z - S.foco.z) * w); }); await dizerG([partilha.pouca, (falta ? r ? partilha.ajuda : partilha.vazia : partilha.salvou).replace('{r}', cesta(r)).replace('{n}', cesta(falta))]); premiar('territorio', falta ? 1 : 3); J.regra = await escolherRegra(); premiar('memoria', 1); await dizerG([regras.opcoes[J.regra].depois]);
+  await escuro(['A chuva voltou, e a terra ficou verde de novo.'], () => { clima(.78); aHora(.9); camp.campos().forEach(f => f.t.crescer(.8)); const g = quem(n).position; porJog(...antes, g.x, g.z); }); entrar('numeros'); return criarNumeros();
 }
+// a dupla desenha dez sinais e escreve com eles; o que já foi desenhado fica salvo a cada sinal
+async function criarNumeros() {
+  const n = 'Caçador', dizerG = l => ui.falar(nomes5[n], l); controle(false); camp.apontar(null); J.alvo = null; await olharPessoa(quem(n)); if (!bonsNumeros(J.numeros)) { await dizerG(numeros5.intro); await fazerSinais(); } let e = 0; for (let i = 0; i < numeros5.rodadas.length; i++) e += await escreverContagem(J, i); premiar('codigo', e ? 2 : 4); await dizerG(numeros5.depois);
+  guardarCarta('fichas', 'algarismos'); await ui.descoberta('Quem anotava tudo isso?', ['fichas', 'algarismos'].map(k => [k, cartas5[k]])); await dizerG(trocas.pedido); J.troca = 0; entrar('feira'); levar(carga()); ui.aviso('Vocês levam o pote que fizeram na olaria.', 4200); await linhaDoOlhar(); controle(true);
+}
+const fazerSinais = async () => { J.numeros = await desenharSinais($('#pintura'), J.numeros, l => { J.numeros = l; salvar(); }); salvar(); }, fazerMoeda = async () => { const f = await escolherFeita(J); J.moeda = await batizar(J, await cunhar($('#pintura'), J, f, J.simbolo)); salvar(); };
 function guiarTroca() { const p = passoTroca(); if (!p) return; guiarPessoa(p.quem); ui.objetivo(trocas.objetivo, J.troca ? trocas.passos[J.troca - 1].nota : 'Procurem no lugar das trocas', m[3]); }
+// o que está na mão vai para a outra pessoa, e o que ela dá em troca vem para a mão
+async function entregar(recebe) {
+  const g = naMao, de = g?.position.clone(); som.colher(); if (g) await animar(J.suave ? .1 : .45, k => { g.position.set(de.x * (1 - k), de.y + k * .2, de.z - k * .9); g.scale.setScalar(1 - k * .5); }); levar(recebe); if (!recebe) return; const h = naMao, a = h.position.clone(); som.conta(); await animar(J.suave ? .1 : .5, k => h.position.set(a.x * k, a.y + (1 - k) * .2, a.z - (1 - k) * .9));
+}
 async function trocar(n) {
-  const p = passoTroca(); controle(false); camp.apontar(null); await olharPessoa(quem(n)); await ui.falar(nomes5[n] || n, p.diz);
-  if (p.da) { const g = naMao, de = g?.position.clone(); som.colher(); if (g) await animar(J.suave ? .1 : .45, k => { g.position.set(de.x * (1 - k), de.y + k * .2, de.z - k * .9); g.scale.setScalar(1 - k * .5); }); levar(p.ganha || null); if (p.ganha) { const h = naMao, a = h.position.clone(); som.conta(); await animar(J.suave ? .1 : .5, k => h.position.set(a.x * k, a.y + (1 - k) * .2, a.z - (1 - k) * .9)); ui.aviso(`Vocês deram ${trocas.itens[p.da]} e receberam ${trocas.itens[p.ganha]}.`, 4200); } premiar('territorio', 1); }
-  J.troca++; if (J.troca < trocas.passos.length) { salvar(); guiarTroca(); } else { entrar('contaFeira'); } await linhaDoOlhar(900); controle(true);
+  const p = passoTroca(), dizerN = l => ui.falar(nomes5[n] || n, l); controle(false); camp.apontar(null); await olharPessoa(quem(n));
+  if (p.faz === 'moeda') { if (!J.moeda) { await dizerN(moeda5.intro); await fazerMoeda(); premiar('memoria', 2); } som.tambores(); porPrecos(); sombra(); { const P = L.feira.placa; await voar(...mirante(P, { D: largo() ? 2.3 : 3.7, h: 1.75, alto: 1.85, giro: .9, de: P.frente }), 1.1); } await espera(J.suave ? 200 : 900); await olharPessoa(quem(n)); await dizerN(moeda5.valendo); await entregar('moedas'); ui.aviso(trocas.vendeu, 4200); premiar('territorio', 1); }
+  else { await dizerN(p.diz); if (p.faz === 'pagar') { const e = await pagar(J, trocas.preco, trocas.bolsa); premiar('codigo', e ? 1 : 2); await entregar('obsidiana'); ui.aviso(trocas.comprou, 4200); premiar('territorio', 1); } if (p.faz === 'entregar') { await entregar(null); premiar('territorio', 1); } }
+  J.troca++; if (J.troca < trocas.passos.length) { salvar(); guiarTroca(); } else entrar('contaFeira'); await linhaDoOlhar(900); controle(true);
 }
 async function fecharTrocas() {
-  const antes = J.territorio; enquadrar('fala'); await dizer(falas5.trocas); await perguntar(perguntaTroca, 1); guardarCarta('obsidiana'); await ui.descoberta('Ninguém tem tudo', [['obsidiana', cartas5.obsidiana]]); await concluir(3, 'tambor', [['Trocas', 3], ['Território', J.territorio - antes + 3]], ['economia']);
+  enquadrar('fala'); await dizer(falas5.trocas); await perguntar(perguntaMoeda, 1); guardarCarta('moedas', 'zimbo'); await ui.descoberta('O que já foi dinheiro', ['moedas', 'zimbo'].map(k => [k, cartas5[k]])); await concluir(3, 'tambor', [['Sinais', 10], ['Moeda', 1]], ['economia']);
   soltarLente(); await escuro(['A noite caiu.'], () => { aAldeia(); aHora(HORA.tambor); }); await aproximar(); await dizer(falas5.noite); return baterTambor();
 }
 
@@ -210,7 +225,7 @@ async function lerConflito(k) {
   if (proximo()) { salvar(); guiarConflito(); } else { entrar('normas'); ui.aviso('Três brigas, três combinados. Volte ao ancião.', 4200); } await linhaDoOlhar(); controle(true);
 }
 async function fecharNormas() {
-  const antes = J.memoria; enquadrar('fala'); await dizer(falas5.normas); await perguntar(perguntaNormas, 0); enquadrar('fala'); await dizer(falas5.envelhece); await reverNorma(); guardarCarta('mandinga'); await ui.descoberta('Uma lei guardada na voz', [['mandinga', cartas5.mandinga]]); await concluir(4, 'dossie', [['Normas', 3], ['Memória', J.memoria - antes + 5]], ['educacao', 'normas']);
+  const antes = J.memoria; enquadrar('fala'); await dizer([...falas5.normas, ...falas5.envelhece]); await reverNorma(); guardarCarta('mandinga'); await ui.descoberta('Uma lei guardada na voz', [['mandinga', cartas5.mandinga]]); await concluir(4, 'dossie', [['Normas', 3], ['Memória', J.memoria - antes + 5]], ['educacao', 'normas']);
   soltarLente(); await escuro(['No dia seguinte, no círculo de pedras.'], () => { aoCirculo(); aHora(HORA.dossie); }); await aproximar(); await dizer(falas5.dossie); return montarDossie();
 }
 
@@ -225,7 +240,7 @@ function reunirPovo() {
 }
 async function reverNorma() {
   const R = revisao, C = R.casos[J.normas.agua ?? 0], k = governos[J.governo] ? J.governo : 'conselho', deCima = l => deFrente(.1, l); let voltar; soltarLente(); J.alvo = null; await escuro(R.passou, () => { clima(.2); voltar = reunirPovo(); aHora(1.3); fixarCamera(...deCima(largo() ? .74 : .92)); }); lente.ay = .08; await ui.falar(R.titulo, [R.reuniao[k]]);
-  const g = quem(R.quem); await voar(...pertoDe(g), 1.1); await ui.falar(R.quem, C.fala); J.conversa = null; lente.ay = 0; lado(true); await voar(...deCima(largo() ? .9 : .92), 1.1); const e = await insistir(R.pergunta, { sobre: R.titulo, certo: 'Isso mesmo.', errado: 'Isso resolve?' }); premiar('memoria', e ? 1 : 2);
+  const g = quem(R.quem); await voar(...pertoDe(g), 1.1); await ui.falar(R.quem, C.fala); J.conversa = null; lente.ay = 0; lado(true); await voar(...deCima(largo() ? .9 : .92), 1.1);
   const i = await ui.escolher(R.escolha, C.opcoes.map(o => o[0]), { sobre: R.sobre }); ui.fecharPainel(); lado(false); som.acerto(); J.revista = i; lente.ay = .08; await ui.falar(R.mudou, [C.opcoes[i][1], R.limite[J.limite ?? 0]]); lente.ay = 0; await aproximar(); await dizer(falas5.revista); clima(.78); voltar();
 }
 
@@ -240,7 +255,9 @@ async function verHoje() {
 }
 function painelFinal() {
   ui.livre(c => {
-    c.append(el('p', 'Etapa 5 de 5 concluída', 'nota'), el('h2', 'Jornada 5 concluída!', 'certo'), el('p', 'Vocês mostraram quem decide, quem produz, quem ensina e como o povo resolve os conflitos.'), ui.trilha(6), el('h3', 'O dossiê e o infográfico'), produtos(J));
+    c.append(el('p', 'Etapa 5 de 5 concluída', 'nota'), el('h2', 'Jornada 5 concluída!', 'certo'), el('p', 'Vocês mostraram quem decide, quem produz, quem ensina e como o povo resolve os conflitos.'), ui.trilha(6));
+    if (temMoeda(J)) c.append(el('h3', moeda5.feito), mostrarMoeda(J), mostrarNumeros(J)); else { const b = el('button', moeda5.depois, 'cheio'); b.onclick = async () => { ui.fecharPainel(); await fazerSinais(); for (let i = 0; i < numeros5.rodadas.length; i++) await escreverContagem(J, i); await fazerMoeda(); porPrecos(); guardarCarta('algarismos', 'moedas', 'zimbo'); salvar(); painelFinal(); }; c.append(el('h3', moeda5.feito), el('p', moeda5.falta), b); }
+    c.append(el('h3', 'O dossiê e o infográfico'), produtos(J));
     c.append(el('h3', 'Como decidimos'), nossoGoverno(J), el('h3', 'As normas do povo'), normasDoPovo(J), ui.colar(J.contas), ui.selos(J.selos, true), el('p', `${J.selos.length} de 20 selos do projeto.`, 'nota')); const l = el('ul', null, 'resumo'); [['Memória', J.memoria], ['Território', J.territorio], ['Código', J.codigo]].forEach(([n, v]) => { const i = el('li'); i.append(el('b', v), el('span', n)); l.append(i); }); const q = el('ol', null, 'agora-que'); agora5.forEach(t => q.append(el('li', t))); c.append(l, el('h3', 'E agora?'), q);
     const b = el('button', 'Encerrar por hoje', 'cheio'), a = el('button', 'Passear pela aldeia', 'vazio'); a.onclick = () => { ui.fecharPainel(); controle(true); ui.aviso('A jornada já terminou. Este é um passeio livre.', 4000); }; b.onclick = () => location.reload(); c.append(b, a);
   });

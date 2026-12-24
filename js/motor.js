@@ -56,6 +56,8 @@ let golpe = 0; export const golpear = () => { golpe = 1; };
 function mover(dt) {
   ctl.ler(dt);
   jog.yaw -= ctl.olharX; jog.pit = Math.max(-1.25, Math.min(1.1, jog.pit - ctl.olharY)); ctl.olharX = ctl.olharY = 0;
+  // quem anda enxerga o caminho: se uma cena deixou a câmera parada em outro lugar, ela volta para a dupla
+  if (ctl.ativo && J.camera === 'voo' && voo.t >= 1 && (ctl.x || ctl.z)) J.camera = 'jogador';
   const vel = ctl.correr ? 5 : 3.1, s = Math.sin(jog.yaw), c = Math.cos(jog.yaw), k = 1 - Math.exp(-dt * 11);
   jog.vx += ((ctl.x * c + ctl.z * s) * vel - jog.vx) * k; jog.vz += ((-ctl.x * s + ctl.z * c) * vel - jog.vz) * k;
   let nx = jog.x + jog.vx * dt, nz = jog.z + jog.vz * dt;

@@ -190,6 +190,8 @@ async function criarNumeros() {
   guardarCarta('fichas', 'algarismos'); await ui.descoberta('Quem anotava tudo isso?', ['fichas', 'algarismos'].map(k => [k, cartas5[k]])); await dizerG(trocas.pedido); J.troca = 0; entrar('feira'); levar(carga()); ui.aviso('Vocês levam o pote que fizeram na olaria.', 4200); await linhaDoOlhar(); controle(true);
 }
 const fazerSinais = async () => { J.numeros = await desenharSinais($('#pintura'), J.numeros, l => { J.numeros = l; salvar(); }); salvar(); }, fazerMoeda = async () => { const f = await escolherFeita(J); J.moeda = await batizar(J, await cunhar($('#pintura'), J, f, J.simbolo)); salvar(); };
+// põe a dupla de frente para a pessoa, longe dos beirais, que tapam a vista de quem encosta neles
+const aberto = q => { let m = null, nota = -9; for (let i = 0; i < 24; i++) { const a = i * .2618, x = q.x + Math.sin(a) * 1.9, z = q.z + Math.cos(a) * 1.9, f = Math.min(.6, folga(x, z)) + Math.min(0, ...mundo.obstaculos.filter(o => o.r > 1.3).map(o => Math.hypot(o.x - x, o.z - z) - o.r - 1.2)) - Math.hypot(x - jog.x, z - jog.z) * .05; if (f > nota && folga(x, z) > .05 && temSaida(x, z)) { nota = f; m = [x, z]; } } if (m) porJog(...m, q.x, q.z); };
 function guiarTroca() { const p = passoTroca(); if (!p) return; guiarPessoa(p.quem); ui.objetivo(trocas.objetivo, J.troca ? trocas.passos[J.troca - 1].nota : 'Procurem no lugar das trocas', m[3]); }
 // o que está na mão vai para a outra pessoa, e o que ela dá em troca vem para a mão
 async function entregar(recebe) {
@@ -197,7 +199,7 @@ async function entregar(recebe) {
 }
 async function trocar(n) {
   const p = passoTroca(), dizerN = l => ui.falar(nomes5[n] || n, l); controle(false); camp.apontar(null); await olharPessoa(quem(n));
-  if (p.faz === 'moeda') { if (!J.moeda) { await dizerN(moeda5.intro); await fazerMoeda(); premiar('memoria', 2); } som.tambores(); porPrecos(); sombra(); { const P = L.feira.placa; await voar(...mirante(P, { D: largo() ? 2.3 : 3.7, h: 1.75, alto: 1.85, giro: .9, de: P.frente }), 1.1); } await espera(J.suave ? 200 : 900); await olharPessoa(quem(n)); await dizerN(moeda5.valendo); await entregar('moedas'); ui.aviso(trocas.vendeu, 4200); premiar('territorio', 1); }
+  if (p.faz === 'moeda') { if (!J.moeda) { await dizerN(moeda5.intro); await fazerMoeda(); premiar('memoria', 2); } som.tambores(); porPrecos(); sombra(); { const P = L.feira.placa; await voar(...mirante(P, { D: largo() ? 2.3 : 3.7, h: 1.75, alto: 1.85, giro: .9, de: P.frente }), 1.1); } await espera(J.suave ? 200 : 900); aberto(quem(n).position); await voltarAoJogo(1); await dizerN(moeda5.valendo); await entregar('moedas'); ui.aviso(trocas.vendeu, 4200); premiar('territorio', 1); }
   else { await dizerN(p.diz); if (p.faz === 'pagar') { const e = await pagar(J, trocas.preco, trocas.bolsa); premiar('codigo', e ? 1 : 2); await entregar('obsidiana'); ui.aviso(trocas.comprou, 4200); premiar('territorio', 1); } }
   J.troca++; if (J.troca < trocas.passos.length) { salvar(); guiarTroca(); } else entrar('contaFeira'); await linhaDoOlhar(900); controle(true);
 }

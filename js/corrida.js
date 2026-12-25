@@ -206,9 +206,9 @@ let ultimo = 0, pedindo = false;
 // quem espera na chegada só aparece depois da metade do caminho
 async function chamarGente() {
   if (pedindo) return; pedindo = true; const l = [{ x: -1.35, d: 12.4, g: 2.75, velho: true, tom: '#dcc49a' }, { x: 2.3, d: 18.6, g: 3.5, tom: '#ffd9a0' }, { x: -3.1, d: 20.5, g: 2.7, tom: '#d5d2f0' }].slice(0, toque ? 2 : 3);
-  for (const { x, d, g, ...o } of l) { const q = await criarCorredor({ leve: toque, dobrar: curvar, ...o }); q.corpo.position.set(x, chaoEm(x, CHEGADA + d), -CHEGADA - d); q.corpo.rotation.y = g; q.corpo.scale.setScalar(o.velho ? 1.02 : .97); q.corpo.visible = false; q.corpo.traverse(m => { m.frustumCulled = false; }); q.fixar('parado'); cena.add(q.corpo); gente.push(q); }
+  for (const { x, d, g, ...o } of l) { const q = await criarCorredor({ leve: toque, dobrar: curvar, ...o }); q.corpo.position.set(x, chaoEm(x, CHEGADA + d), -CHEGADA - d); q.corpo.rotation.y = g; q.corpo.scale.setScalar(o.velho ? 1.02 : .97); q.corpo.visible = false; q.corpo.traverse(m => { m.frustumCulled = false; }); q.fixar(o.velho ? 'apoiado' : 'parado'); cena.add(q.corpo); gente.push(q); }
   // o cajado de quem guarda os saberes do grupo
-  const a = gente[0], m = new T.Vector3(); a.corpo.updateMatrixWorld(true); a.osso('RightHand').getWorldPosition(m); a.corpo.worldToLocal(m); const c = new T.Mesh(new T.CylinderGeometry(.014, .019, 1.72, 8), curvar(new T.MeshLambertMaterial({ color: '#5a3b26' }), 'cajado')); c.position.set(m.x - .03, .86, m.z + .035); c.castShadow = true; c.frustumCulled = false; a.corpo.add(c);
+  const a = gente[0], m = new T.Vector3(); a.corpo.updateMatrixWorld(true); a.osso('RightHand').getWorldPosition(m); a.corpo.worldToLocal(m); const c = new T.Mesh(new T.CylinderGeometry(.014, .019, 1.72, 8), curvar(new T.MeshLambertMaterial({ color: '#5a3b26' }), 'cajado')); c.position.set(m.x + .012, .86, m.z + .092); c.castShadow = true; c.frustumCulled = false; a.corpo.add(c);
 }
 
 // ---------- abertura

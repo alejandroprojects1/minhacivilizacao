@@ -44,7 +44,7 @@ export async function criarCorredor({ leve = false, dobrar = m => m, velho = fal
     atualizar(dt, t, vel = 0) {
       const p = E.pose, corre = p === 'correr'; if (corre) { const a = fase; fase = frac(fase + dt * (.72 + vel * .155)); for (const x of [.21, .71]) if (frac(fase - x) < frac(a - x)) E.aoPisar(x < .5 ? 1 : 0); }
       E.alvoDa(t, vel); aplicar(aos(dt, corre ? 28 : p === 'pular' ? 18 : p === 'abaixar' ? 17 : 11)); S.raiz.position.y = base + alto;
-      const f = p === 'cansado' ? 5.2 : p === 'sentado' ? 3.6 : 1.7, fo = p === 'cansado' ? .05 : p === 'sentado' ? .022 : p === 'parado' || p === 'susto' ? .012 : 0, r = Math.sin(t * f); if (fo) { girar('Spine', -fo * r); girar('Spine1', -fo * r); girar('Neck', fo * 1.4 * r); }
+      const f = p === 'cansado' ? 5.2 : p === 'sentado' ? 3.6 : 1.7, fo = p === 'cansado' ? .05 : p === 'sentado' ? .022 : /parado|susto|apoiado/.test(p) ? .012 : 0, r = Math.sin(t * f); if (fo) { girar('Spine', -fo * r); girar('Spine1', -fo * r); girar('Neck', fo * 1.4 * r); }
       if (p === 'abaixar') { girar('Spine', .02 * Math.sin(t * 31)); girar('RightLeg', .03 * Math.sin(t * 37)); }
       giro = mix(giro, E.olhar, aos(dt, 6)); if (Math.abs(giro) > .002) { girar('Spine1', 0, giro * .22); girar('Neck', 0, giro * .30); girar('Head', 0, giro * .48); }
       pisca -= dt; if (pisca < -.16) pisca = 1.6 + 3.4 * frac(t * 7.13); const medo = p === 'susto' || p === 'tropecar' ? 1 : p === 'correr' || p === 'pular' || p === 'abaixar' ? .45 : p === 'sentado' ? .25 : 0, ale = E.humor === 'feliz' ? 1 : 0, w = aos(dt, 9);

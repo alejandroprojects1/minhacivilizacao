@@ -2,10 +2,10 @@
 // A música é montada na hora: ganha camadas e acelera conforme a corrida avança e o leão chega perto.
 import { saida } from './som.js';
 // onde começa e quanto dura cada som dentro de corrida/sons.mp3
-const MAPA = { m0: [0.37, 1.5], m1: [1.94, 1.4], m2: [3.41, 1.5], m3: [4.98, 1.4], m4: [6.45, 1.35], m5: [7.87, 1.3], m6: [9.24, 1.2], m7: [10.51, 1.2], m8: [11.78, 1.1], m9: [12.95, 1], m10: [14.02, 0.9], b0: [14.99, 0.42], b1: [15.48, 0.42], b2: [15.97, 0.42], b3: [16.46, 0.42], fendaA: [16.95, 0.55], fendaG: [17.57, 0.42], tumba1: [18.06, 0.5], tumba2: [18.63, 0.5], conga1: [19.2, 0.36], conga2: [19.63, 0.36], seca: [20.06, 0.32], quinto1: [20.45, 0.34], quinto2: [20.86, 0.34], aro: [21.27, 0.75], bumbo: [22.09, 2.2], rufo: [24.36, 2.6], agogoA: [27.03, 0.34], agogoG: [27.44, 0.7], choca1: [28.21, 0.3], choca2: [28.58, 0.34], palma1: [28.99, 0.28], palma2: [29.34, 0.28], palma3: [29.69, 0.28], rugido: [30.04, 4.045], rugido2: [34.155, 2.695], rosnado: [36.92, 2.4], bufo1: [39.39, 0.36], bufo2: [39.82, 0.33], sopra1: [40.22, 0.3], sopra2: [40.59, 0.28], inspira1: [40.94, 0.27], coracao: [41.28, 0.55], arco1: [41.9, 1.5], arco2: [43.47, 1.5] };
+const MAPA = { m0: [0.37, 1.5], m1: [1.94, 1.4], m2: [3.41, 1.5], m3: [4.98, 1.4], m4: [6.45, 1.35], m5: [7.87, 1.3], m6: [9.24, 1.2], m7: [10.51, 1.2], m8: [11.78, 1.1], m9: [12.95, 1], m10: [14.02, 0.9], b0: [14.99, 0.42], b1: [15.48, 0.42], b2: [15.97, 0.42], b3: [16.46, 0.42], fendaA: [16.95, 0.55], fendaG: [17.57, 0.42], tumba1: [18.06, 0.5], tumba2: [18.63, 0.5], conga1: [19.2, 0.36], conga2: [19.63, 0.36], seca: [20.06, 0.32], quinto1: [20.45, 0.34], quinto2: [20.86, 0.34], aro: [21.27, 0.75], bumbo: [22.09, 2.2], rufo: [24.36, 2.6], agogoA: [27.03, 0.34], agogoG: [27.44, 0.7], choca1: [28.21, 0.3], choca2: [28.58, 0.34], palma1: [28.99, 0.28], palma2: [29.34, 0.28], palma3: [29.69, 0.28], rugido: [30.04, 4.045], rugido2: [34.155, 2.695], rosnado: [36.92, 2.4], bufo1: [39.39, 0.36], bufo2: [39.82, 0.33], sopra1: [40.22, 0.3], sopra2: [40.59, 0.28], inspira1: [40.94, 0.27], coracao: [41.28, 0.55], arco1: [41.9, 1.5], arco2: [43.47, 1.5], tropel: [45.04, 4.24] };
 const ESTALO = .05, lim = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), sorte = v => Math.random() * v, vai = (v, a, b) => lim((v - a) / (b - a));
 const arquivo = fetch('corrida/sons.mp3').then(r => r.ok ? r.arrayBuffer() : null).catch(() => null);
-let ctx, geral, faixa = null, acerto = 0, entrada, veu, musica, sala, rosnado, lugarRosnado, abrindo = false;
+let ctx, geral, faixa = null, acerto = 0, entrada, veu, musica, sala, rosnado, lugarRosnado, tropel, lugarTropel, abrindo = false;
 
 // caminho do som: música (com um véu que abafa na câmera lenta) e efeitos, os dois com um pouco de eco de campo aberto
 export function montarSaida(c, destino) {
@@ -30,7 +30,7 @@ const toque = (nome, v, t, o) => tocar(nome, v * (.88 + sorte(.24)), t + sorte(.
 // ---------- a música
 // linhas da mbira: cada letra é uma lâmina (m0 a m10), cada posição é um dos doze tempos
 const FUGA = ['2.48.72.48.a', '2.48.72.49.a', '0.37.50.37.8', '1.69.61.69.4'], FESTA = ['3.6a.83.6a.9', '3.6a.83.68.a', '0.57.80.57.8', '1.69.61.69.a'];
-const SINO = 'x.g.xx.g.x.g', PALMAS = 'x..x..x.x.x.', E = { cena: 'titulo', prog: 0, medo: 0, lado: 0, lento: 0 }; let prox = 0, n = 0, coracao = 0, bufo = 0, ultimoRufo = -9, medo = 0, festa = 0;
+const SINO = 'x.g.xx.g.x.g', PALMAS = 'x..x..x.x.x.', E = { cena: 'titulo', prog: 0, medo: 0, lado: 0, lento: 0, tropel: 0, ladoTropel: 0 }; let prox = 0, n = 0, coracao = 0, bufo = 0, ultimoRufo = -9, medo = 0, festa = 0;
 function compor(t) {
   const b = n % 12, c = Math.floor(n / 12) % 4, { cena } = E, corre = cena === 'correndo', fim = cena === 'chegada' || cena === 'fim', quieto = !corre && !fim, p = corre ? E.prog : 0, m = medo, x = (s, i) => s[i] !== '.' ? s[i] : null; n++;
   // arco musical: a corda grave que segura a tensão
@@ -53,6 +53,12 @@ function compor(t) {
   if (corre && p > .66 && !b) toque('b0', .16, t, { tom: [.745, .745, .592, .665][c], eco: .4 });
 }
 
+// um som que se repete sem parar: devolve o volume e o lugar dele
+function girar(nome, t) {
+  const [i, d] = MAPA[nome], g = ctx.createGain(), f = ctx.createBufferSource(); g.gain.value = 0; f.buffer = faixa; f.loop = true; f.loopStart = i + acerto + .01; f.loopEnd = i + acerto + d - .03; f.connect(g); let lugar = null;
+  if (ctx.createStereoPanner) { lugar = ctx.createStereoPanner(); g.connect(lugar).connect(entrada); } else g.connect(entrada); f.start(t, i + acerto + .01); return [g, lugar];
+}
+
 // ---------- quadro a quadro: medo (0 a 1) é quanto o leão está perto; lento é a câmera lenta do treino
 export const trilha = {
   get pronta() { return !!faixa; },
@@ -66,8 +72,10 @@ export const trilha = {
     // coração, bufo do galope e rosnado: aparecem com o medo
     const aflito = corre ? vai(medo, .3, .9) : cena === 'abertura' ? .8 : cena === 'refugio' ? .4 : 0; if (aflito > .05 && t > coracao) { coracao = t + 60 / (92 + 62 * aflito); tocar('coracao', .42 * aflito, t); }
     if (corre && medo > .3 && t > bufo) { bufo = t + .40; tocar(Math.random() < .5 ? 'bufo1' : 'bufo2', .34 * vai(medo, .3, 1), t, { tom: .9 + sorte(.2), lado: E.lado * .6, eco: .1 }); }
-    if (!rosnado) { const [i, d] = MAPA.rosnado; rosnado = ctx.createGain(); rosnado.gain.value = 0; const f = ctx.createBufferSource(); f.buffer = faixa; f.loop = true; f.loopStart = i + acerto + .01; f.loopEnd = i + acerto + d - .03; f.connect(rosnado); if (ctx.createStereoPanner) { lugarRosnado = ctx.createStereoPanner(); rosnado.connect(lugarRosnado).connect(entrada); } else rosnado.connect(entrada); f.start(t, i + acerto + .01); }
+    if (!rosnado) { [rosnado, lugarRosnado] = girar('rosnado', t); [tropel, lugarTropel] = girar('tropel', t); }
     rosnado.gain.setTargetAtTime(corre ? .30 * vai(medo, .35, 1) * .85 : cena === 'refugio' ? .11 : cena === 'pego' ? .3 : 0, t, .2); lugarRosnado?.pan.setTargetAtTime(E.lado * .6, t, .2);
+    // os cascos da manada: o chão ronca de longe e cresce até ela passar
+    tropel.gain.setTargetAtTime(corre || cena === 'pego' ? .72 * E.tropel ** 1.6 : 0, t, .12); lugarTropel?.pan.setTargetAtTime(E.ladoTropel * .7, t, .15);
   },
   // respiração de quem corre, no ritmo dos passos
   passo(i, esforco) { if (!faixa) return; const k = i % 8, t = ctx.currentTime; if (k === 0) tocar('sopra1', .05 + .11 * esforco, t); else if (k === 4) tocar('inspira1', .035 + .07 * esforco, t); else if (k === 2 && esforco > .7) tocar('sopra2', .08, t); },

@@ -33,11 +33,13 @@ const DESENHOS = [
   { de: .45, peso: 2, l: ['PEP', 'EPE', 'TTG', 'GTT'] },
   { de: .6, peso: 2, l: ['PPE', 'EPP', 'PGG', 'GGP', 'PTP'] }
 ];
+// ---------- os portais das perguntas: dois em cada paisagem, com o caminho livre antes, para ler, e depois, para descobrir a resposta
+export const PORTAIS = PAISAGENS.flatMap(p => [p.de + 74, p.de + 290]), LEITURA = 34, RESPOSTA = 3.1;
 const TIPO = { T: 'tronco', G: 'galho', R: 'riacho', E: 'espinho' };
 
 // devolve as fileiras em ordem: { d, raias: [tipo|null ×3], via: raia sugerida, como: o que fazer nela }
 export function sortearPercurso(acaso = Math.random, { de = 0, aprender = false } = {}) {
-  const entre = (a, b) => a + (b - a) * acaso(), um = l => l[Math.floor(acaso() * l.length)], filas = []; let d = de + 34, via = 1, antes = '', n = 0; const encontro = PAISAGENS.map((p, k) => p.de + entre(k ? 130 : 185, 255));
+  const entre = (a, b) => a + (b - a) * acaso(), um = l => l[Math.floor(acaso() * l.length)], filas = []; let d = de + 34, via = 1, antes = '', n = 0, portal = 0, livre = 0; const encontro = PAISAGENS.map((p, k) => p.de + entre(k ? 130 : 185, 240));
   const por = (dist, letras, preferida = null) => {
     const raias = [...letras].map(c => c === '.' ? null : c === 'P' ? (acaso() < .5 ? 'pedra' : 'cupim') : TIPO[c]), bons = RAIAS.map((_, i) => i).filter(i => COMO[raias[i]] !== 'desviar');
     // prefere ir para perto e, quando dá, pelo lado livre
@@ -59,6 +61,7 @@ export function sortearPercurso(acaso = Math.random, { de = 0, aprender = false 
     antes = '';
   };
   while (d < CHEGADA - 40) {
+    if (portal < PORTAIS.length && d >= PORTAIS[portal] - LEITURA && d > livre && !(encontro[paisagemEm(d)] < d + 60)) { d += LEITURA + velocidade(d) * .5; filas.push({ d, raias: [null, null, null], via: 1, como: 'desviar', portal: portal++ }); d += velocidade(d) * RESPOSTA; livre = d + 26; antes = ''; via = 1; continue; }
     const m = encontro.findIndex((e, i) => d >= e && d < PAISAGENS[i].de + 330); if (m >= 0) { encontro[m] = Infinity; passarManada(m); continue; }
     const k = d / CHEGADA, areia = paisagemEm(d) === 2, l = DESENHOS.filter(x => x.de <= k && !(areia && x.l[0] === 'RRR')).flatMap(x => Array(x.peso).fill(x.l)); let letras = um(um(l)); while (letras === antes) letras = um(um(l)); antes = letras;
     d = por(d, letras); const v = velocidade(d); n++;
@@ -73,7 +76,7 @@ export function sortearPercurso(acaso = Math.random, { de = 0, aprender = false 
 export function porContas(filas, acaso = Math.random) {
   const contas = []; let via = 1, fim = 8;
   filas.forEach((f, i) => {
-    const v = velocidade(f.d);
+    const v = velocidade(f.d); if (f.portal !== undefined) { fim = f.d + v * 2; return; }   // nada de contas nos portais: elas mostrariam a resposta
     if (f.bichos) for (let k = -4; k <= 1; k++) contas.push({ d: f.d + k * 1.7, raia: f.via, alto: .8 });   // a fila de contas mostra a brecha
     else if (f.como === 'pular') for (let k = -2; k <= 2; k++) contas.push({ d: f.d + k * v * .13, raia: f.via, alto: 1.05 + 1.05 * (1 - (k / 2.6) ** 2) });
     else if (f.como === 'abaixar') for (let k = -1; k <= 1; k++) contas.push({ d: f.d + k * 1.7, raia: f.via, alto: .42 });

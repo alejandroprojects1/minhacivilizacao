@@ -30,12 +30,12 @@ export function curvar(mat, nome) {
 
 // luz de cada paisagem. "az" e "el": lugar do sol (az > 0 é à esquerda); "sh": a claridade do céu e do chão, medida na própria fotografia
 const LUZ = [
-  { az: -1.75, cor: [1, .88, .68], forca: 5.2, el: .62, amb: 1, ar: [0.9, 0.72, 0.48],
-    sh: [[1.833, 1.567, 1.142], [-0.329, 0.016, 0.284], [0.059, 0.064, 0.052], [0.447, 0.399, 0.267], [0.494, 0.452, 0.317], [0.049, 0.057, 0.051], [-0.107, -0.094, -0.07], [0.092, 0.078, 0.047], [0.264, 0.239, 0.148]] },
-  { az: -1.2, cor: [1, .96, .84], forca: 4.6, el: .72, amb: 1.12, ar: [0.84, 0.87, 0.76],
-    sh: [[0.993, 1.207, 1.263], [0.143, 0.189, 0.756], [-0.076, -0.109, -0.173], [0.185, 0.25, 0.371], [0.194, 0.258, 0.387], [-0.079, -0.113, -0.185], [-0.089, -0.102, -0.147], [-0.027, -0.053, -0.104], [0.023, 0.037, 0.036]] },
-  { az: -0.42, cor: [1, .66, .36], forca: 5.4, el: .27, amb: .92, ar: [1.0, 0.55, 0.25],
-    sh: [[1.876, 1.412, 1.229], [-0.358, 0.16, 0.555], [-0.522, -0.298, -0.113], [0.101, 0.068, 0.043], [0.101, 0.082, 0.06], [-0.465, -0.303, -0.152], [0.481, 0.316, 0.162], [-0.123, -0.127, -0.122], [0.21, 0.11, 0.017]] }
+  { az: -1.75, cor: [1, .88, .68], forca: 5.2, el: .62, amb: 1, ar: [0.86, 0.8, 0.68],
+    sh: [[1.637, 1.451, 1.314], [-0.421, -0.012, 0.484], [0.03, 0.037, 0.041], [0.207, 0.281, 0.364], [0.213, 0.287, 0.377], [0.033, 0.038, 0.04], [-0.08, -0.108, -0.147], [0.063, 0.071, 0.074], [0.005, 0.017, 0.032]] },
+  { az: -2.05, cor: [1, .96, .84], forca: 4.6, el: .72, amb: 1.12, ar: [0.78, 0.86, 0.88],
+    sh: [[1.196, 1.395, 1.111], [0.255, 0.283, 0.558], [0.192, 0.194, 0.156], [0.417, 0.393, 0.295], [0.462, 0.446, 0.351], [0.194, 0.201, 0.171], [-0.035, -0.029, -0.028], [0.204, 0.192, 0.141], [0.215, 0.219, 0.163]] },
+  { az: -0.42, cor: [1, .66, .36], forca: 5.4, el: .27, amb: .92, ar: [1.06, 0.66, 0.36],
+    sh: [[1.837, 1.38, 1.182], [-0.357, 0.135, 0.497], [-0.456, -0.285, -0.127], [0.092, 0.066, 0.043], [0.091, 0.079, 0.06], [-0.399, -0.287, -0.161], [0.428, 0.306, 0.178], [-0.128, -0.128, -0.12], [0.17, 0.105, 0.036]] }
 ];
 const suave = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 export const mistura = d => { const a = suave(384, 436, d), b = suave(784, 836, d); return b > 0 ? [1, 2, b] : [0, 1, a]; };
@@ -43,7 +43,7 @@ export const mistura = d => { const a = suave(384, 436, d), b = suave(784, 836, 
 export async function criarCeu(cena, { leve }) {
   const fotos = await Promise.all([0, 1, 2].map(k => textura('ceu' + k, { cor: true, nitidez: 1 }))); for (const t of fotos) { t.wrapS = T.RepeatWrapping; t.generateMipmaps = false; t.minFilter = T.LinearFilter; }
   const U = { uCeuA: { value: fotos[0] }, uCeuB: { value: fotos[1] }, uMist: { value: 0 }, uGiro: { value: 0 }, uSol: { value: new T.Vector3(0, 1, 0) }, uCorSol: { value: new T.Vector3(1, .9, .7) }, uT: vento, uCurva: curva, ...ar };
-  const VER = 'uniform sampler2D uCeuA,uCeuB;uniform float uMist,uGiro;vec3 verCeu(vec3 d){vec2 u=vec2(.5+(atan(d.x,-d.z)+uGiro)/6.2831853,(asin(clamp(d.y,-1.,1.))+.2007)/1.55334);return mix(texture2D(uCeuA,u).rgb,texture2D(uCeuB,u).rgb,uMist);}\n';
+  const VER = 'uniform sampler2D uCeuA,uCeuB;uniform float uMist,uGiro;vec3 verCeu(vec3 d){float e=min(asin(clamp(d.y,-1.,1.))+.0437,1.4);vec2 u=vec2(.5+(atan(d.x,-d.z)+uGiro)/6.2831853,((e>0.?e*(1.-.28*e):e)+.12)/.9712);return mix(texture2D(uCeuA,u).rgb,texture2D(uCeuB,u).rgb,uMist);}\n';
   const ceu = new T.Mesh(new T.SphereGeometry(300, 24, 16), new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, fog: false, uniforms: U, vertexShader: 'varying vec3 vD;void main(){vD=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: VER + `varying vec3 vD;void main(){gl_FragColor=vec4(verCeu(normalize(vD)),1.);
     #include <colorspace_fragment>
   }` })); ceu.renderOrder = -10; ceu.frustumCulled = false; cena.add(ceu); cena.fog = new T.Fog('#e8d8b8', 34, 128);

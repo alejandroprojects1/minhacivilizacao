@@ -37,7 +37,7 @@ export const som = {
   remo: () => { sopro(620 + Math.random() * 160, .42, .13, 'lowpass'); sopro(1500, .1, .035, 'bandpass', .3); },
   bater: () => tambor(170 + Math.random() * 60, .3, 0),
   // corrida: pulo, chegada ao chão, escorregada, tropeço, água e a voz do leão
-  pulo: () => { sopro(900, .18, .12); nota(260, .2, .05, { tipo: 'triangle', ate: 520 }); }, pousar: () => { sopro(420, .13, .26, 'lowpass'); tambor(120, .16, 0); }, raspar: () => { sopro(1300, .5, .16); sopro(700, .55, .14, 'lowpass', .05); },
+  pulo: () => { sopro(900, .18, .12); nota(260, .2, .05, { tipo: 'triangle', ate: 520 }); }, pousar: () => { sopro(420, .13, .26, 'lowpass'); tambor(120, .16, 0); }, agachar: () => { sopro(620, .34, .2, 'lowpass'); sopro(1500, .16, .05); },
   tropeco: () => { tambor(95, .55, 0); sopro(500, .3, .4, 'lowpass', .02); nota(240, .28, .1, { tipo: 'triangle', ate: 120, em: .05 }); }, agua: () => { sopro(1700, .35, .34); sopro(700, .5, .3, 'lowpass', .06); },
   junta: n => nota([523, 587, 659, 784, 880, 1047, 1175, 1319][Math.min(7, n)], .16, .07, { tipo: 'triangle' }), deslize: () => sopro(1100, .12, .1),
   rugido(v = 1) {

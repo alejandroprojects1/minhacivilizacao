@@ -21,7 +21,7 @@ const CHAVE = 'minha-civilizacao-corrida', guardado = (() => { try { const s = J
 // ---------- textos
 const LUGARES = ['Savana', 'Beira do rio', 'Terra de areia'], ATE = ['da savana', 'da beira do rio', 'da terra de areia'];
 const NOME = { pedra: 'Pedra', cupim: 'Cupinzeiro', tronco: 'Tronco caído', espinho: 'Espinhos', riacho: 'Riacho', galho: 'Galho baixo', bicho: 'Manada' }, MANADA = { zebra: 'Manada de zebras', gnu: 'Manada de gnus', orix: 'Manada de órix' };
-let teclado = !toque; const GESTO = { esquerda: ['deslize o dedo para a esquerda', 'aperte a seta para a esquerda'], direita: ['deslize o dedo para a direita', 'aperte a seta para a direita'], lado: ['deslize o dedo para o lado', 'use as setas para os lados'], pular: ['deslize o dedo para cima e pule', 'aperte a seta para cima e pule'], abaixar: ['deslize o dedo para baixo e escorregue', 'aperte a seta para baixo e escorregue'], brecha: ['siga as contas e passe pela brecha', 'siga as contas e passe pela brecha'] }, gesto = g => GESTO[g][teclado ? 1 : 0], maiuscula = s => s[0].toUpperCase() + s.slice(1);
+let teclado = !toque; const GESTO = { esquerda: ['deslize o dedo para a esquerda', 'aperte a seta para a esquerda'], direita: ['deslize o dedo para a direita', 'aperte a seta para a direita'], lado: ['deslize o dedo para o lado', 'use as setas para os lados'], pular: ['deslize o dedo para cima e pule', 'aperte a seta para cima e pule'], abaixar: ['deslize o dedo para baixo e se abaixe', 'aperte a seta para baixo e se abaixe'], brecha: ['siga as contas e passe pela brecha', 'siga as contas e passe pela brecha'] }, gesto = g => GESTO[g][teclado ? 1 : 0], maiuscula = s => s[0].toUpperCase() + s.slice(1);
 const CURTO = { lado: ['deslize para o lado', 'use as setas'], pular: ['deslize para cima', 'seta para cima'], abaixar: ['deslize para baixo', 'seta para baixo'], brecha: ['siga as contas', 'siga as contas'] };   // durante a corrida, só o essencial
 const FATOS = ['O domínio do fogo ajudou os primeiros grupos humanos a afastar animais, a se aquecer e a cozinhar.', 'As manadas mudam de lugar em busca de água e capim novo. Os grupos nômades também viajavam atrás de água e alimento.'];   // na chegada, um de cada vez
 const SETA = { esquerda: 180, direita: 0, pular: -90, abaixar: 90 };
@@ -37,12 +37,12 @@ const sombraP = pista.manchaDe(1.05, 1.05), sombraL = pista.manchaDe(1.3, 2.9);
 const gente = [];   // quem espera no acampamento chega depois, para a corrida abrir mais depressa
 const niveis = toque ? [[1.6, 1], [1.25, 1], [1, 1], [1, 0], [.8, 0], [.65, 0]] : [[2, 1], [1.5, 1], [1.1, 1], [1, 0], [.8, 0]]; let nivel = toque ? 1 : 0, medir = true, soma = 0, quadros = 0, anterior = 0;
 function tamanho() { const w = innerWidth, h = innerHeight; render.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
-function aplicarNivel() { const [px, s] = niveis[nivel]; render.setPixelRatio(Math.min(devicePixelRatio, px)); if (render.shadowMap.enabled !== !!s) { render.shadowMap.enabled = !!s; pista.sol.castShadow = !!s; cena.traverse(o => { if (o.material) o.material.needsUpdate = true; }); } tamanho(); }
+function aplicarNivel() { const [px, s] = niveis[nivel]; render.setPixelRatio(Math.min(devicePixelRatio, px)); pista.relevo.value = nivel < niveis.length - 2 ? 1 : 0; if (render.shadowMap.enabled !== !!s) { render.shadowMap.enabled = !!s; pista.sol.castShadow = !!s; cena.traverse(o => { if (o.material) o.material.needsUpdate = true; }); } tamanho(); }
 aplicarNivel(); addEventListener('resize', tamanho);
 
 // ---------- estado da corrida
 const C = { etapa: 'titulo', t: 0, d: 0, x: 0, y: 0, vy: 0, raia: 1, baixo: 0, querPular: 0, querBaixar: false, inv: 0, tonto: 0, vel: 0, embalo: 0, gap: 12, perto: 0, xLeao: 0, contas: 0, naPassagem: 0, manadas: 0, folga: 0, naManada: 0, tropecos: 0, seguidas: 0, semConta: 0, ritmo: 1, partida: 0, lugar: 0, treino: null, treinar: false, pausa: false, tremer: 0, vezes: 0, suave: matchMedia('(prefers-reduced-motion: reduce)').matches, som: true };
-const GRAVIDADE = 23.4, IMPULSO = 7.95, ALTO = { tronco: .42, espinho: .5, riacho: .06 };
+const ABAIXADO = .76, GRAVIDADE = 23.4, IMPULSO = 7.95, ALTO = { tronco: .42, espinho: .5, riacho: .06 };
 
 // ---------- painel da corrida
 const hud = el('div', null, 'c-hud'); hud.hidden = true; hud.innerHTML = `<div class="c-perigo"></div><div class="c-topo"><div class="c-trilha" role="img" aria-label="Distância até o acampamento"><i class="c-linha"></i><i class="c-linha c-feito"></i><b style="left:41%"></b><b style="left:67%"></b>
@@ -66,8 +66,8 @@ function agir(g) {
   else if (g === 'pular') { if (C.y <= .001) pular(); else C.querPular = .2; }
   else if (C.y > .001) { C.vy = Math.min(C.vy, -13); C.querBaixar = true; } else baixar();
 }
-function pular() { C.vy = IMPULSO; C.y = .002; C.baixo = 0; C.querPular = 0; C.querBaixar = false; som.pulo(); pista.soltar(C.x, .05, -C.d, 3, piso(), C.vel); }
-function baixar() { C.baixo = .76; C.querBaixar = false; som.raspar(); }
+function pular() { C.tonto = 0; C.vy = IMPULSO; C.y = .002; C.baixo = 0; C.querPular = 0; C.querBaixar = false; som.pulo(); pista.soltar(C.x, .05, -C.d, 3, piso(), C.vel); }
+function baixar() { C.tonto = 0; C.baixo = ABAIXADO; C.querBaixar = false; som.agachar(); }
 const piso = () => paisagemEm(C.d) === 2 ? 'areia' : 'terra';
 
 // toque: o gesto vale assim que o dedo anda um pouco, e um só dedo pode fazer vários gestos seguidos
@@ -102,7 +102,7 @@ function passo(dt) {
   const antes = C.d; C.embalo = Math.min(1, C.embalo + dt * .8); C.vel = velocidade(C.d) * (.45 + .55 * suave(0, 1, C.embalo)); C.d += C.vel * dt;
   C.x = mix(C.x, lado(C.raia), aos(dt, 13)); if (Math.abs(C.x - lado(C.raia)) < .01) C.x = lado(C.raia);
   if (C.y > 0 || C.vy > 0) { C.vy -= GRAVIDADE * dt; C.y += C.vy * dt; if (C.y <= 0) { C.y = C.vy = 0; som.pousar(); pista.soltar(C.x, .04, -C.d, 6, piso(), C.vel); if (C.querBaixar) baixar(); else if (C.querPular > 0) pular(); } }
-  C.querPular = Math.max(0, C.querPular - dt); if (C.baixo > 0) { C.baixo -= dt; if (Math.random() < dt * 26) pista.soltar(C.x, .03, -C.d - .3, 1, piso(), C.vel); } C.inv = Math.max(0, C.inv - dt); C.tonto = Math.max(0, C.tonto - dt);
+  C.querPular = Math.max(0, C.querPular - dt); if (C.baixo > 0) { C.baixo -= dt; if (Math.random() < dt * 9) pista.soltar(C.x, .03, -C.d - .3, 1, piso(), C.vel); } C.inv = Math.max(0, C.inv - dt); C.tonto = Math.max(0, C.tonto - dt);
   for (const f of pista.filas) {
     if (f.passou) continue; if (f.primeira && manada && !f.avisou && f.d - C.d < 44) { f.avisou = true; chamarManada(f); } if (f.d - C.d > 6) { if (f.d - C.d > 44) break; continue; } if (C.d > f.d + 1.6) { f.passou = true; if (f.ultima && manada) passouManada(f); continue; } if (f.batida || C.inv > 0) continue;
     if (f.bichos) { if (manada?.bateu(f, C.x, C.d)) { f.batida = true; C.naManada++; tropecar('bicho', f); return; } continue; }
@@ -118,7 +118,7 @@ function passo(dt) {
 }
 const FALTOU = { pedra: 'lado', cupim: 'lado', tronco: 'pular', espinho: 'pular', riacho: 'pular', galho: 'abaixar', bicho: 'brecha' };
 function tropecar(t, f, i) {
-  C.tropecos++; C.inv = 1.35; C.tonto = .6; C.embalo = .18; C.tremer = 1; C.baixo = 0; C.seguidas = 0; if (C.y > 0) C.vy = Math.min(C.vy, 0); som.tropeco(); trilha.tropeco(); navigator.vibrate?.(60);
+  C.tropecos++; C.inv = 1.35; C.tonto = .85; C.embalo = .18; C.tremer = 1; C.baixo = 0; C.seguidas = 0; if (C.y > 0) C.vy = Math.min(C.vy, 0); som.tropeco(); trilha.tropeco(); navigator.vibrate?.(60);
   if (t === 'riacho') { som.agua(); pista.soltar(C.x, 0, -f.d, 16, 'agua', C.vel); } else if (t === 'galho') pista.soltar(C.x, 1.4, -f.d, 12, 'folha', C.vel); else pista.soltar(C.x, .2, -f.d + .4, 10, piso(), 0);
   pista.sacudir(f, i);
   // quem bate em pedra ou cupinzeiro escapa para a raia mais próxima que dá passagem
@@ -129,7 +129,9 @@ function tropecar(t, f, i) {
 
 // ---------- câmera
 const olho = new T.Vector3(), mira = new T.Vector3(), olhoA = new T.Vector3(), miraA = new T.Vector3(); let desvio = 0, desvioA = 0, dCamera = 0;
-function lugarAtras() { const emPe = cam.aspect < 1, alto = emPe ? 3.35 : 2.62, longe = emPe ? 5.7 : 4.75, r = lim((7 - C.gap) / 3.8); olhoA.set(C.x * .72, alto + C.y * .16 + r * .5, -C.d + longe + r * 1.9); miraA.set(C.x * .84, (emPe ? 1.1 : 1.15) + C.y * .22, -C.d - 5.5); return emPe ? 72 : 55; }
+function lugarAtras() { const emPe = cam.aspect < 1, alto = emPe ? 3.2 : 2.45, longe = emPe ? 5.3 : 4.3, r = lim((7 - C.gap) / 3.8); olhoA.set(C.x * .72, alto + C.y * .16 + r * .5, -C.d + longe + r * 1.9); miraA.set(C.x * .84, (emPe ? 1.1 : 1.15) + C.y * .22, -C.d - 5.5); return emPe ? 72 : 55; }
+// de vez em quando, quem corre olha por cima do ombro para ver o leão, mas nunca com um obstáculo perto
+function espiar() { const u = (C.t % 5.2) / .85, f = pista.filas.find(f => f.d > C.d); return u < 1 && C.gap < 12 && C.d > 30 && !C.treino && (!f || f.d - C.d > C.vel * 1.1) ? 1.35 * Math.sin(u * Math.PI) * (C.x > 0 ? 1 : -1) : 0; }
 function porCamera(dt, fov, k = 0) {
   // a câmera anda junto com a pessoa, sem atraso; só os desvios para os lados e para cima são suaves
   const passou = C.d - dCamera; dCamera = C.d; if (/correndo|pego|chegada/.test(C.etapa) && Math.abs(passou) < 3) { olho.z -= passou; mira.z -= passou; }
@@ -193,22 +195,22 @@ function quadro(agora) {
   if (C.pausa) return; C.t += real; if (C.retomar > 0) { C.retomar = Math.max(0, C.retomar - real); C.ritmo = 1 - .94 * C.retomar ** 2; } else if (C.etapa === 'correndo') treinar(); const dt = real * C.ritmo; C.tremer = Math.max(0, C.tremer - real * 2); let fov = 57, k = 0;
   const g = corredor.corpo, e = C.etapa;
   if (e === 'correndo') { const n = dt > .02 ? 2 : 1; for (let i = 0; i < n && C.etapa === 'correndo'; i++) passo(dt / n); fov = lugarAtras(); k = 11; if (C.t - C.t0 < .1 && C.partida) k = 0; }
-  if (e === 'correndo' || e === 'pego') { if (e === 'pego') { C.d += C.vel * .5 * dt; C.gap = mix(C.gap, 1.7, aos(real, 4)); fov = lugarAtras(); k = 8; } corredor.pose = C.tonto > 0 ? 'tropecar' : C.baixo > 0 ? 'abaixar' : C.y > .02 ? 'pular' : 'correr'; corredor.salto = lim((IMPULSO - C.vy) / (2 * IMPULSO)); g.position.set(C.x, C.y, -C.d); g.rotation.set(0, Math.PI, 0); g.rotation.z = (lado(C.raia) - C.x) * .11; g.rotation.y = Math.PI - (lado(C.raia) - C.x) * .16; porLeao(dt, C.d - C.gap); leao.jeito = 'galope'; }
+  if (e === 'correndo' || e === 'pego') { if (e === 'pego') { C.d += C.vel * .5 * dt; C.gap = mix(C.gap, 1.7, aos(real, 4)); fov = lugarAtras(); k = 8; } corredor.pose = C.tonto > 0 ? 'tropecar' : C.baixo > 0 ? 'abaixar' : C.y > .02 ? 'pular' : 'correr'; corredor.salto = lim((IMPULSO - C.vy) / (2 * IMPULSO)); corredor.desce = 1 - C.baixo / ABAIXADO; corredor.olhar = corredor.pose === 'correr' ? espiar() : 0; g.position.set(C.x, C.y, -C.d); g.rotation.set(0, Math.PI, 0); g.rotation.z = (lado(C.raia) - C.x) * .11; g.rotation.y = Math.PI - (lado(C.raia) - C.x) * .16; porLeao(dt, C.d - C.gap); leao.jeito = 'galope'; }
   else if (e === 'titulo') { const p = cam.aspect < 1; g.position.set(0, 0, 0); g.rotation.y = Math.PI - .28; corredor.humor = null; corredor.olhar = .12 * Math.sin(C.t * .5); const u = suave(0, 5.5, C.t), lx = mix(p ? 2.6 : -4.2, p ? 1.25 : -1.95, u), lz = mix(7.5, p ? 4.6 : 3.9, u); leao.jeito = u < .97 ? 'andar' : 'parado'; leao.corpo.position.set(lx, chaoEm(lx, -lz), lz); leao.corpo.rotation.set(0, Math.PI + (p ? .30 : -.42) * (1 + .6 * (1 - u)), 0); leao.olhar = p ? -.18 : .22; fov = p ? 50 : 38; olhoA.set(p ? .5 : .75, 1.3, p ? -4.3 : -4.1); miraA.set(0, p ? 1.55 : 1.08, 0); desvioA = desvio = p ? 0 : cam.aspect < 1.9 ? -.33 : -.27; pista.atualizar(real, C.t, 0, cam, 0, C.suave); }
   else if (e === 'abertura') {
     const s = C.t - C.t0; g.position.set(0, 0, 0); g.rotation.y = Math.PI; leao.corpo.position.set(.5, 0, C.gap); leao.corpo.rotation.set(0, Math.PI, 0); leao.olhar = 0; desvioA = desvio = 0;
     if (s < 1.45) { leao.jeito = 'andar'; C.gap = 12.5 - s * .5; olhoA.set(-1.35, .95, C.gap - 3.1 + s * .25); miraA.set(.35, 1.12, C.gap - .6); fov = cam.aspect < 1 ? 62 : 42; }
-    else if (s < 2.35) { leao.jeito = 'galope'; C.gap = 11.7 - (s - 1.45) * 2.2; olhoA.set(1.15, 1.4, -2.75 - (s - 1.45) * .3); miraA.set(.1, 1.22, .4); fov = cam.aspect < 1 ? 58 : 44; if (s > 1.95) { corredor.pose = 'correr'; corredor.olhar = 0; } }
+    else if (s < 2.35) { leao.jeito = 'galope'; C.gap = 11.7 - (s - 1.45) * 2.2; olhoA.set(1.15, 1.4, -2.75 - (s - 1.45) * .3); miraA.set(.1, 1.22, .4); fov = cam.aspect < 1 ? 58 : 44; if (s > 1.75) { corredor.pose = 'arrancar'; corredor.olhar = 0; } }
     else { corredor.olhar = 0; C.gap = 11; C.d = 0; pista.iluminarRostos(false); olho.set(3.1, 1.7, -1.2); mira.set(0, 1.1, -.6); cam.fov = 56; largar(); fov = lugarAtras(); }
   } else if (e === 'refugio') {
     C.voltaLeao += real; const a = C.voltaLeao * .42 + (C.refX < 0 ? .5 : 2.2), x = C.refX + Math.cos(a) * 2.5, z = -C.refD + Math.sin(a) * 2.5; leao.corpo.position.set(x, chaoEm(x, -z), z); leao.corpo.rotation.y = Math.atan2(-Math.sin(a), Math.cos(a)); leao.olhar = .55; leao.olharAlto = .38; const s = C.refX < 0 ? 1 : -1, p = cam.aspect < 1; olhoA.set(C.refX + s * (p ? 9 : 6.6), 2.7, -C.refD + (p ? 7.5 : 5.4)); miraA.set(C.refX + s * .3, C.refY + (p ? 2.5 : 2.3), -C.refD); fov = p ? 56 : 45;
   } else if (e === 'chegada' || e === 'fim') {
     const s = C.t - C.t0, alvoD = CHEGADA + 13; C.vel = Math.min(C.vel, Math.max(0, (alvoD - C.d) * 1.5)); if (C.vel < .5) C.vel = 0; C.d += C.vel * real; if (C.y > 0 || C.vy) { C.vy -= GRAVIDADE * real; C.y += C.vy * real; if (C.y <= 0) C.y = C.vy = 0; } C.x = mix(C.x, 0, aos(real, 4)); C.baixo = 0;
-    g.position.set(C.x, C.y, -C.d); g.rotation.set(0, Math.PI, 0); corredor.humor = 'feliz'; corredor.pose = C.vel > 1.4 ? 'correr' : s < 5.2 ? 'cansado' : 'comemorar'; const dl = Math.min(C.d - mix(C.gap, 6, suave(0, 1.5, s)), CHEGADA - 5), parou = dl > CHEGADA - 5.4; C.fuga = parou && s > 6 ? (C.fuga || 0) + real : 0;
+    g.position.set(C.x, C.y, -C.d); g.rotation.set(0, Math.PI, 0); corredor.humor = 'feliz'; corredor.olhar = 0; corredor.pose = C.vel > 3.4 ? 'correr' : C.vel > .7 ? 'parar' : s < 6 ? 'cansado' : 'comemorar'; const dl = Math.min(C.d - mix(C.gap, 6, suave(0, 1.5, s)), CHEGADA - 5), parou = dl > CHEGADA - 5.4; C.fuga = parou && s > 6 ? (C.fuga || 0) + real : 0;
     const p = cam.aspect < 1; if (C.fuga) { const u = suave(0, 1.3, C.fuga); leao.jeito = 'andar'; leao.olhar = 0; C.andou = (C.andou || 0) + real * 1.1 * u; leao.corpo.rotation.y = Math.PI * (1 + u * .82); leao.corpo.position.set(C.xLeao + C.andou * .5, 0, -dl + C.andou * .85); } else { C.andou = 0; C.xLeao = mix(C.xLeao, p ? -3.3 : -1.7, aos(real, 2)); leao.corpo.position.set(C.xLeao, 0, -dl); leao.corpo.rotation.set(0, Math.PI, 0); leao.jeito = parou ? 'parado' : 'galope'; }
     const u = suave(.7, 2.9, s), a = u * 2.85, r = mix(p ? 6.7 : 5.7, p ? 5.2 : 4.4, u); if (u > 0) { olhoA.set(C.x * .72 + Math.sin(a) * r, mix(p ? 3.75 : 2.95, 1.55, u), -C.d + Math.cos(a) * r); miraA.set(0, mix(1.15, p ? 1.4 : 1.25, u), -C.d - 5.5 * (1 - u) + .6 * u); fov = mix(p ? 74 : 57, p ? 52 : 44, u); } else fov = lugarAtras(); k = 9;
   }
-  if (gente.length) for (const [i, q] of gente.entries()) { q.corpo.visible = C.d > CHEGADA - 90; if (q.corpo.visible) { q.humor = C.d > CHEGADA ? 'feliz' : null; if (i) q.pose = C.d > CHEGADA - 25 && e !== 'pego' ? 'comemorar' : 'parado'; q.olhar = i ? 0 : .25 * Math.sin(C.t * .7); q.atualizar(real, C.t + i * 1.7, 0); } } else if (C.d > 500 && e === 'correndo') chamarGente();
+  if (gente.length) for (const [i, q] of gente.entries()) { q.corpo.visible = C.d > CHEGADA - 90; if (q.corpo.visible) { q.humor = C.d > CHEGADA ? 'feliz' : null; if (i) { q.pose = C.d > CHEGADA - 25 && e !== 'pego' ? 'comemorar' : 'parado'; q.ritmo = i === 1 ? 1.12 : .94; q.atraso = i * 1.9; } q.olhar = i ? 0 : .25 * Math.sin(C.t * .7); q.atualizar(real, C.t + i * 1.7, 0); } } else if (C.d > 500 && e === 'correndo') chamarGente();
   porCamera(real, fov, k); corredor.atualizar(dt, C.t, C.vel || (e === 'abertura' ? 6 : 0)); leao.atualizar(dt, C.t, leao.jeito === 'andar' ? 1.1 : Math.max(8, C.vel)); if (e !== 'titulo') pista.atualizar(real, C.t, e === 'refugio' ? C.refD : C.d, cam, C.vel * C.ritmo, C.suave);
   // a manada: enquanto a corrida anda, o passo dos animais acompanha o da pessoa; fora dela, eles seguem viagem; o chão treme quando estão perto
   if (manada) { tropel = manada.atualizar(e === 'correndo' ? dt : real, C.t, C.d, C.vel, e === 'correndo' || e === 'abertura' || e === 'titulo'); if (tropel.perto > .3 && e === 'correndo') C.tremer = Math.max(C.tremer, .46 * tropel.perto * C.ritmo); }
@@ -223,13 +225,13 @@ async function chamarGente() {
   if (pedindo) return; pedindo = true; const l = [{ x: -1.35, d: 12.4, g: 2.75, velho: true, tom: '#dcc49a' }, { x: 2.3, d: 18.6, g: 3.5, tom: '#ffd9a0' }, { x: -3.1, d: 20.5, g: 2.7, tom: '#d5d2f0' }].slice(0, toque ? 2 : 3);
   for (const { x, d, g, ...o } of l) { const q = await criarCorredor({ leve: toque, dobrar: curvar, ...o }); q.corpo.position.set(x, chaoEm(x, CHEGADA + d), -CHEGADA - d); q.corpo.rotation.y = g; q.corpo.scale.setScalar(o.velho ? 1.02 : .97); q.corpo.visible = false; q.corpo.traverse(m => { m.frustumCulled = false; }); q.fixar(o.velho ? 'apoiado' : 'parado'); cena.add(q.corpo); gente.push(q); }
   // o cajado de quem guarda os saberes do grupo
-  const a = gente[0], m = new T.Vector3(); a.corpo.updateMatrixWorld(true); a.osso('RightHand').getWorldPosition(m); a.corpo.worldToLocal(m); const c = new T.Mesh(new T.CylinderGeometry(.014, .019, 1.72, 8), curvar(new T.MeshLambertMaterial({ color: '#5a3b26' }), 'cajado')); c.position.set(m.x + .012, .86, m.z + .092); c.castShadow = true; c.frustumCulled = false; a.corpo.add(c);
+  const a = gente[0], m = new T.Vector3(); a.corpo.updateMatrixWorld(true); a.osso('RightHandDedos1').getWorldPosition(m); a.corpo.worldToLocal(m); const c = new T.Mesh(new T.CylinderGeometry(.014, .019, 1.72, 8), curvar(new T.MeshLambertMaterial({ color: '#5a3b26' }), 'cajado')); c.position.set(m.x + .030, .86, m.z - .008); c.castShadow = true; c.frustumCulled = false; a.corpo.add(c);
 }
 
 // ---------- abertura
 novoPercurso(); porEm(0); chamarManadas(); corredor.fixar('parado'); C.etapa = 'titulo'; pista.iluminarRostos(true); pista.luz(0);
 $('#titulo h1').innerHTML = 'Corrida do<br>Conhecimento'; $('#titulo .cap').textContent = 'Fuja do leão, desvie dos obstáculos e chegue ao acampamento.';
-$('#titulo .pe p').textContent = toque ? 'Deslize o dedo: para os lados, muda de caminho; para cima, pula; para baixo, escorrega.' : 'Use as setas: para os lados, muda de caminho; para cima, pula; para baixo, escorrega.';
+$('#titulo .pe p').textContent = toque ? 'Deslize o dedo: para os lados, muda de caminho; para cima, pula; para baixo, se abaixa.' : 'Use as setas: para os lados, muda de caminho; para cima, pula; para baixo, se abaixa.';
 { const b = $('#comecar'), j = $('#ver-jornadas'); $('#nova').hidden = true; j.textContent = 'Ir para as jornadas'; j.onclick = sair; b.disabled = false; b.textContent = 'Correr'; b.onclick = () => { b.disabled = j.disabled = true; iniciarSom(); abrirTrilha(); if (toque) document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }).catch(() => {}); comecar(); }; }
 window.jogo = { C, get manada() { return manada; }, pista, corredor, leao, cam, render, cena, agir, comecar, porEm, voltar, pausar, continuar, largar, guardado, nivel: () => nivel, CHEGADA };
 requestAnimationFrame(quadro);

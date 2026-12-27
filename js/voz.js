@@ -86,6 +86,8 @@ export function ouvinte(b, { boca = () => {}, curto = false } = {}) {
   b.onclick = e => { e.stopPropagation(); if (lendo) return ligarVoz(false), pintar(); som.toque(); ligarVoz(true); comecar(); };
   return { lendo: () => lendo, nova(t, deAnciao, espera = 0) { calar(); texto = t; anciao = deAnciao; lido = false; if (ligada) return comecar(espera); pintar(); return false; } };
 }
+// lê uma legenda enquanto a dupla joga; devolve falso quando a voz está desligada ou não existe
+export const narrar = (texto, { anciao = false, fim = () => {} } = {}) => ligada && ler(texto, { anciao, ritmo: anciao ? .9 : .97, fim });
 // botão que lê só o texto dele, escrito pela dupla: aqui só serve a voz do aparelho; sem ela, devolve null
 export function botaoOuvir(texto, nome = 'Ouvir') {
   if (!voz()) return null; const b = document.createElement('button'); b.className = 'ouvir vazio'; let lendo = false; const pintar = () => { b.textContent = lendo ? 'Parar' : nome; b.setAttribute('aria-pressed', lendo); }; pintar();

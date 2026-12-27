@@ -1,6 +1,6 @@
 // Painéis: conversa, perguntas, cartas, objetivo e avisos
 import { som } from './som.js';
-import { ouvinte, calar as calarVoz, adiantar } from './voz.js';
+import { ouvinte, calar as calarVoz, adiantar, narrar } from './voz.js';
 import { mapa } from './mapa-africa.js';
 import { regioes, selos, observar } from './conteudo.js';
 import { pintura } from './simbolo.js';
@@ -11,6 +11,7 @@ export const ui = { $, el, etapas: [] };   // etapas: os cinco passos da jornada
 // conversa: mostra as falas uma a uma
 ui.aoFalar = () => {};   // avisa o cenário quando alguém começa e termina de falar
 ui.falar = (nome, linhas, voz = false) => new Promise(fim => {
+  ui.calarLegenda();
   const cx = $('#conversa'), tx = $('#fala'), bt = $('#seguir'); $('#quem').textContent = nome; cx.hidden = false; let i = 0, n = 0, rel; const o = ouvinte($('#ouvir'), { boca: ui.aoFalar }), deAnciao = nome === 'Ancião';
   const calar = () => { clearInterval(rel); if (!o.lendo()) ui.aoFalar(false); };
   const mostrar = () => { n = 0; clearInterval(rel); o.nova(linhas[i], deAnciao); adiantar([linhas[i + 1]]); ui.aoFalar(true); let q = 0; rel = setInterval(() => { n += 2; tx.textContent = linhas[i].slice(0, n); if (voz && !o.lendo() && q++ % 5 === 0) som.voz(); if (n >= linhas[i].length) calar(); }, 26); };
@@ -19,7 +20,23 @@ ui.falar = (nome, linhas, voz = false) => new Promise(fim => {
   cx.onclick = avancar; setTimeout(() => addEventListener('keydown', tecla), 60); mostrar(); bt.focus({ preventScroll: true });
 });
 
-const abrirPainel = (largo = false) => { const p = $('#painel'), c = $('#painel .corpo'); c.className = largo ? 'corpo largo' : 'corpo'; p.classList.remove('ronda'); c.replaceChildren(); p.hidden = false; c.scrollTop = 0; return c; };
+// legenda: alguém fala enquanto a dupla continua jogando. Ela passa sozinha, no tempo da voz ou da leitura; uma nova apaga a anterior
+let legenda = null;
+ui.calarLegenda = () => { const L = legenda; if (!L) return; legenda = null; clearTimeout(L.t); $('#legenda').classList.remove('on'); calarVoz(); ui.aoFalar(false); L.fim(false); };
+ui.legenda = (nome, linhas) => new Promise(fim => {
+  ui.calarLegenda(); const L = legenda = { fim, t: 0 }, cx = $('#legenda'), lista = [].concat(linhas); let i = -1; $('#legenda b').textContent = nome; cx.onclick = () => seguir();
+  const seguir = () => { if (legenda !== L) return; clearTimeout(L.t); if (++i >= lista.length) { legenda = null; cx.classList.remove('on'); ui.aoFalar(false); return fim(true); } const n = i, t = lista[i], passa = ms => { clearTimeout(L.t); L.t = setTimeout(() => { if (i === n) seguir(); }, ms); }; $('#legenda p').textContent = t; cx.classList.add('on'); ui.aoFalar(true); passa(narrar(t, { anciao: nome === 'Ancião', fim: () => { if (legenda === L && i === n) { ui.aoFalar(false); passa(320); } } }) ? 9000 : 1000 + t.length * 62); };
+  seguir();
+});
+// barra curta no alto da tela: o vigor do fogo, por exemplo; v vai de 0 a 1, e sem nome ela some
+ui.medidor = (nome, v = 0, classe = '') => { const m = $('#vigor'); m.hidden = !nome; if (!nome) return; m.className = classe; $('#vigor b').textContent = nome; $('#vigor i').style.width = Math.round(Math.max(0, Math.min(1, v)) * 100) + '%'; };
+// fim de uma etapa sem parar o jogo: o nome dela, o colar com a conta nova e os selos. Um toque adianta
+ui.etapaFeita = (n, nome, { contas = [], selos = [], salvo = false } = {}) => new Promise(fim => {
+  ui.calarLegenda(); const c = $('#feita'), acabar = () => { clearTimeout(t); c.classList.remove('on'); c.onclick = null; setTimeout(() => { if (!c.classList.contains('on')) c.hidden = true; }, 350); fim(); }, t = setTimeout(acabar, selos.length ? 3800 : 3000);
+  $('#missao').classList.remove('on'); $('#aviso').classList.remove('on'); c.replaceChildren(el('span', `Etapa ${n} de 5 concluída`), el('b', nome), ui.colar(contas, true)); if (selos.length) c.append(fileiraSelos(selos, true)); if (salvo) c.append(el('small', 'Progresso salvo')); c.hidden = false; void c.offsetWidth; c.classList.add('on'); c.onclick = acabar; som.acerto();
+});
+
+const abrirPainel = (largo = false) => { ui.calarLegenda(); const p = $('#painel'), c = $('#painel .corpo'); c.className = largo ? 'corpo largo' : 'corpo'; p.classList.remove('ronda'); c.replaceChildren(); p.hidden = false; c.scrollTop = 0; return c; };
 ui.fecharPainel = () => { calarVoz(); $('#painel').hidden = true; ui.aoFalar(false); };
 
 ui.pedirNome = () => new Promise(fim => {
@@ -48,7 +65,7 @@ ui.colar = (contas, nova = false) => {
 // passos e contexto servem ao olhar geográfico: [lista de passos, qual está aceso] e o que se vê na paisagem.
 // na tela deitada, o contexto some, porque alguém já o contou em voz alta; "sempre" o mantém quando ele só aparece aqui
 ui.perguntar = ({ sobre, pergunta, opcoes, fora = [], dica = '', contas = null, passos = null, contexto = '', sempre = false }, julgar) => new Promise(fim => {
-  const c = abrirPainel(); $('#painel').classList.add('ronda'); const topo = el('div', null, 'topo-r'), h = el('h2', pergunta), g = el('div', null, 'opcoes'), pista = el('p', null, 'pista'), baixa = innerHeight <= 430, bp = el('button', baixa ? 'Pista' : 'Pedir uma pista', 'vazio'); let colar = contas ? ui.colar(contas()) : null; topo.append(el('p', sobre, 'nota')); if (colar) topo.append(colar); pista.hidden = true; pista.setAttribute('role', 'status');
+  const c = abrirPainel(); $('#painel').classList.add('ronda'); const topo = el('div', null, 'topo-r'), h = el('h2', pergunta), g = el('div', null, opcoes.length > 3 && opcoes.every(o => o.length < 20) ? 'opcoes curtas' : 'opcoes'), pista = el('p', null, 'pista'), baixa = innerHeight <= 430, bp = el('button', baixa ? 'Pista' : 'Pedir uma pista', 'vazio'); let colar = contas ? ui.colar(contas()) : null; topo.append(el('p', sobre, 'nota')); if (colar) topo.append(colar); pista.hidden = true; pista.setAttribute('role', 'status');
   const [q, voz] = comOuvir(h), falar = (t, inteira = t) => { if (voz.nova(inteira, true)) return; ui.aoFalar(true); let n = Math.min(18, Math.ceil(t.length / 8)); const id = setInterval(() => { if (voz.lendo()) return clearInterval(id); if (c.contains(h) && n-- > 0) som.voz(); else { clearInterval(id); ui.aoFalar(false); } }, 150); };
   opcoes.forEach((o, i) => { const b = el('button', o); if (fora.includes(i)) b.disabled = true; b.onclick = () => {
     const r = julgar(i); [...g.children].forEach(x => { if (x !== b) x.remove(); }); b.disabled = true; b.classList.add(r.certo ? 'sim' : 'nao'); bp.remove(); pista.remove(); c.classList.add('respondida'); if (r.certo) { if (colar) { const novo = ui.colar(contas(), true); colar.replaceWith(novo); colar = novo; som.conta(); } som.acerto(); } else som.erro();
@@ -64,6 +81,9 @@ ui.retorno = (certo, titulo, texto, botao = 'Continuar') => new Promise(fim => {
 });
 
 const DES = {
+  camadas: '<path d="M10 18q25-9 50 0t50 0v20H10z" fill="#d6a878"/><path d="M10 38q25-7 50 0t50 0v24H10z" fill="#94603a"/><path d="M10 62q25-7 50 0t50 0v26H10z" fill="#4a2b1d"/><path d="M10 38q25-7 50 0t50 0M10 62q25-7 50 0t50 0" fill="none" stroke="#fff1cf" stroke-width="2.5"/><ellipse cx="36" cy="29" rx="9" ry="5" fill="#231512"/><path d="M66 58l7-14 8 14q-7 5-15 0z" fill="#b9ab9a"/><path d="M40 76q0-10 12-10 11 0 11 9l2 6h-8l-1 4H46z" fill="#f1ddb4"/><circle cx="57" cy="76" r="2.6" fill="#4a2b1d"/>',
+  leao: '<path d="M60 92c-26 0-42-18-42-42S36 8 60 8s42 18 42 42-16 42-42 42z" fill="#8a4a1e"/><path d="M60 82c-17 0-26-13-26-30s10-26 26-26 26 9 26 26-9 30-26 30z" fill="#e0a552"/><circle cx="37" cy="30" r="8" fill="#d69645"/><circle cx="83" cy="30" r="8" fill="#d69645"/><path d="M44 48q6-5 11 0M65 48q5-5 11 0" stroke="#3a1a10" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M53 60h14l-7 8z" fill="#3a1a10"/><path d="M60 68v5m0 0q-7 5-12 0m12 0q7 5 12 0" stroke="#3a1a10" stroke-width="3" fill="none" stroke-linecap="round"/>',
+  pixel: '<g fill="#f1ddb4"><path d="M52 10h16v16H52zM36 42h16v16H36zM52 26h16v16H52zM68 42h16v16H68zM36 58h16v16H36zM52 74h16v16H52zM68 58h16v16H68z"/></g><g fill="#f3b65c"><path d="M52 42h16v16H52zM52 58h16v16H52z"/></g><path d="M20 10h80v80H20zM36 10v80M52 10v80M68 10v80M84 10v80M20 26h80M20 42h80M20 58h80M20 74h80" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.5"/>',
   fossil: '<path d="M18 62C8 44 18 20 46 16c26-3 42 10 44 26 8 2 9 10 4 15 4 6 10 14 11 24-9 4-20 4-28 1-3-7-10-8-15-6-8 4-14 3-18 1-10 0-20-4-26-15z" fill="#e6cf9f"/><path d="M76 44c5-6 13-4 14 2 0 8-5 13-10 12-5-2-7-8-4-14z" fill="#2c140b"/><path d="M44 18l4 12-5 9 7 11" fill="none" stroke="#7a4f2d" stroke-width="2"/>',
   biface: '<path d="M62 8c18 20 32 44 28 62-3 16-18 24-32 21-17-3-25-17-21-35C41 38 50 20 62 8z" fill="#8d8279"/><path d="M62 8L48 40l13 9zM48 40L37 58l16 5zM61 49l14-8-6 23zM53 63l16 1-12 27z" fill="#b0a497"/><path d="M62 8l13 33-14 8zM75 41l15 25-21-2zM69 64l21 2-33 25z" fill="#5f544e"/>',
   ocre: '<path d="M20 74c2-22 18-34 40-34s42 14 42 34c0 10-20 16-42 16S18 84 20 74z" fill="#a5341a"/><path d="M34 62c8-10 20-14 32-12" fill="none" stroke="#d8674a" stroke-width="5" stroke-linecap="round"/><path d="M74 14l14 34M84 10l10 32" stroke="#e6cf9f" stroke-width="6" stroke-linecap="round"/>',
@@ -159,9 +179,9 @@ ui.ficha = J => {
 ui.diario = (J, cartas) => new Promise(fim => {
   const c = abrirPainel(); c.append(el('h2', 'Diário do povo')); if (J.povo) c.append(ui.ficha(J));
   c.append(el('h3', `Selos: ${J.selos.length} de 20`)); if (J.selos.length) c.append(fileiraSelos(J.selos)); else c.append(el('p', 'Os selos chegam na etapa 3.', 'nota'));
-  c.append(el('h3', 'Colar do conhecimento'), ui.colar(J.contas), el('p', 'Cada conta é uma pergunta do ancião que vocês acertaram.', 'nota'));
+  c.append(el('h3', 'Colar do conhecimento'), ui.colar(J.contas), el('p', 'Cada conta é um saber que vocês conquistaram.', 'nota'));
   c.append(el('h3', 'Descobertas')); if (!J.album.length) c.append(el('p', 'Ainda não há nenhuma. Explore o lugar e converse com as pessoas.', 'nota')); J.album.forEach(id => c.append(carta(id, cartas[id])));
-  const tot = Object.keys(observar).length; c.append(el('h3', `Olhar atento: ${J.vistos.length} de ${tot}`)); if (!J.vistos.length) c.append(el('p', 'Na etapa 4, o ancião vai pedir que vocês observem sete detalhes.', 'nota'));
+  const tot = Object.keys(observar).length; c.append(el('h3', `Olhar atento: ${J.vistos.length} de ${tot}`)); if (!J.vistos.length) c.append(el('p', 'Na etapa 4, vocês vão seguir pegadas e observar o lugar.', 'nota'));
   const lv = el('ul', null, 'vistos'); J.vistos.forEach(i => { const li = el('li'); li.append(el('b', observar[i].nome), el('span', observar[i].saber)); lv.append(li); }); if (J.vistos.length) c.append(lv);
   const b = el('button', 'Voltar ao jogo', 'cheio'); b.onclick = () => { ui.fecharPainel(); fim(); }; c.append(b);
 });

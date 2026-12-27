@@ -4,11 +4,21 @@ Jogo educativo em 3D, em primeira pessoa, para o 6º ano. Integra História, Geo
 
 **Ouvir as falas.** O ancião e as outras pessoas da história falam em voz alta, com vozes gravadas para o jogo em português do Brasil, e a boca de cada pessoa acompanha a fala. O jogo já começa com a voz ligada. O botão ao lado do nome de quem fala e das perguntas para a leitura ou repete o trecho; na pausa, em Voz nas falas, dá para desligar tudo. As gravações ficam em pedaços pequenos: o aparelho baixa só o que vai ouvir. Se faltar uma gravação ou a internet cair, o jogo usa a voz do próprio aparelho, quando ele tem uma em português. As vozes foram criadas por computador. Os textos que a dupla escreve são lidos no próprio aparelho.
 
-**Paisagem e pessoas.** As jornadas usam céus fotografados, chãos, cascas e plantas feitos a partir de fotografias, água com ondas e reflexo do céu e pessoas com corpo, rosto e movimentos humanos. A luz muda com a hora do dia, e a paisagem, com as chuvas e a seca. Em um aparelho lento, o jogo diminui os detalhes sozinho. Na primeira vez, uma jornada baixa cerca de 8 MB, fora as falas; depois, o navegador reaproveita os arquivos guardados.
+**Paisagem e pessoas.** As jornadas usam céus fotografados, chãos, cascas e plantas feitos a partir de fotografias, água com ondas e reflexo do céu e pessoas com corpo, rosto e movimentos humanos. A luz muda com a hora do dia, e a paisagem, com as chuvas e a seca. Em um aparelho lento, o jogo diminui os detalhes sozinho. Na primeira vez, uma jornada baixa cerca de 8 MB, fora as falas (a primeira, 1 MB a mais, por causa do leão); depois, o navegador reaproveita os arquivos guardados.
 
 **Tela inicial.** Cada jornada abre com um retrato de quem vive nela: na primeira, o ancião e uma menina; na oitava, o povo inteiro, com os vizinhos do litoral e da montanha. O cordão de oito contas mostra as jornadas concluídas e a de agora.
 
-**Jornada 1, Origem.** São três missões, uma por disciplina; o Olhar atento, em que uma luz guia a dupla por sete detalhes do lugar; e a noite do mito, que encerra a jornada. O ancião é o guardião do conhecimento: é ele quem faz as perguntas, dá pistas e entrega uma conta do colar a cada acerto. O produto final é a ficha de identidade do povo.
+**Jornada 1, Origem.** De onde viemos? A dupla age primeiro e conversa depois. O ancião fala uma frase curta por vez, em voz alta, enquanto ela joga. As explicações ficam no Diário, para ler depois ou em aula.
+
+No começo, chove, e a fogueira está apagando. Antes de qualquer conversa, a dupla corre para buscar lenha e palha secas e sopra a brasa no ritmo. O fogo enfraquece, mas nunca se apaga de vez.
+
+1. O que o chão guarda: a dupla desenterra três objetos, um em cada camada do solo, e os coloca em ordem, do mais antigo ao mais novo. Depois, bate uma pedra na outra, no ângulo e na força certos, até fazer uma ferramenta que corta dos dois lados.
+2. Ler a paisagem: do alto da colina, acha quatro pistas e descobre no mapa em que região está. Junta material para o abrigo sem ser vista por um leão: quando ele olha, é preciso parar. No fim, o leão ataca, e a dupla corre até o fogo, pulando troncos e desviando de pedras. Quem tropeça continua: o grupo afasta o leão, e ninguém perde. Depois, escolhe o lugar do abrigo e explica por quê.
+3. A mensagem na pedra: transforma números em imagem, quadradinho por quadradinho, e cria o símbolo do povo.
+4. Pegadas na savana: a menina sumiu. A dupla segue as pegadas dela e observa três detalhes do lugar até achá-la. Outros quatro ficam para quem quiser explorar.
+5. A noite do mito: a dupla escolhe, sob as estrelas, como o seu povo explica a própria origem.
+
+São quatro perguntas do ancião na jornada, sempre sobre o que a dupla acabou de fazer. O produto final é a ficha de identidade do povo.
 
 **Jornada 2, Nomadismo.** A ideia central é a de paisagem em Milton Santos: olhar as formas é só o começo; o olhar geográfico procura compreender como e por que elas foram construídas.
 
@@ -137,7 +147,7 @@ python3 -m http.server 8000
 | `js/ceu.js` | Corrida: céu, sol, luz do ambiente, névoa e aves de cada paisagem |
 | `js/pecas.js` | Corrida: abre os modelos e as texturas da pasta `corrida/` |
 | `js/trilha.js` | Corrida: a música, o rugido, o tropel, a respiração e as batidas do coração |
-| `js/corredor.js`, `js/leao.js` | Corrida: os movimentos de quem corre e do leão |
+| `js/corredor.js`, `js/leao.js` | Os movimentos de quem corre (Corrida) e do leão (Corrida e Jornada 1) |
 | `js/manada.js` | Corrida: o galope e a travessia das manadas de zebras, gnus e órix |
 | `js/mundo.js` | Terreno, rio, árvores, capim e animais |
 | `js/ambiente.js` | Céu fotografado, luz, névoa e água; abre os arquivos da pasta `cenario/` |
@@ -157,7 +167,7 @@ python3 -m http.server 8000
 | `js/aldeia.js` | Jornada 5: oficinas, pote, visitantes e marcas dos conflitos na aldeia da Jornada 4 |
 | `js/visita.js` | Jornada 6: caminho, água, obra, posto de vigia, portal, paradas e visitantes na aldeia |
 | `js/mudancas.js` | Jornada 7: o que cada desafio muda na aldeia, as construções novas e as marcas do tempo |
-| `js/ritmo.js` | Jornada 7: o tambor do mutirão |
+| `js/ritmo.js` | Jornadas 1 e 7: o sopro na brasa e o tambor do mutirão, no ritmo |
 | `js/canoa.js` | Jornadas 6 e 7: a canoa, o trabalho na beira do rio e a pintura da proa |
 | `js/navegar.js` | Jornada 7: a viagem pelo rio, as passagens e a aldeia vizinha |
 | `js/mostra.js` | Jornada 8: corda, estacas, painéis e lanternas da Mostra, vaga-lumes e bastão |
@@ -166,7 +176,11 @@ python3 -m http.server 8000
 | `js/planta.js` | Jornadas 4 a 8: quadrados dos dois territórios, regras da planta, símbolos e desenho |
 | `js/planta7.js` | Jornada 7: o que o desafio atinge e as regras das construções novas |
 | `js/codigo.js` | Jornadas 7 e 8: guarda a civilização e o comentário em um texto curto e desenha o código QR |
-| `js/escavacao.js` | Minijogo do fóssil |
+| `js/chuva.js` | Jornada 1: a chuva, a lenha e a palha secas, o sopro na brasa e a fumaça |
+| `js/escavacao.js` | Jornada 1: escavação em três camadas e ordem dos objetos |
+| `js/lascar.js` | Jornada 1: a pedra lascada, com o ângulo e a força de cada batida |
+| `js/espreita.js`, `js/fuga.js` | Jornada 1: o leão à espreita na colheita e a corrida até o fogo |
+| `js/pegadas.js` | Jornada 1: as pegadas da menina |
 | `js/oficios.js` | Minijogos da pesca, do fogo e da mão na pedra |
 | `js/paisagens.js` | Desenhos das paisagens e dos rastros |
 | `js/paineis2.js` | Quadro das estações, foto com legendas e diário da Jornada 2 |

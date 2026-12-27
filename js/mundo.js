@@ -242,6 +242,8 @@ export function criarMundo(cena, { leve }) {
       vestir(k);
       if (!MAR) rio.position.y = NIVEL_AGUA - .62 + .78 * k; caindo = forca; chuva.visible = forca > .02; chuva.material.uniforms.uA.value = forca; if (hora >= 0) estado.definirHora(hora);
     },
+    // só a chuva, sem mudar as cores nem o rio
+    chover(f) { caindo = f; chuva.visible = f > .02; chuva.material.uniforms.uA.value = f; if (hora >= 0) estado.definirHora(hora); },
     // clima de outro lugar: cores do céu, luz e névoa; k mistura dois climas
     clima(a, b = a, k = 0) { climaAgora = a && { a, b, k }; if (hora >= 0) estado.definirHora(hora); },
     // veste o mesmo terreno com a paisagem de outro lugar; sem nada, volta ao lugar de sempre
@@ -270,6 +272,8 @@ export function criarMundo(cena, { leve }) {
     // tira o capim de um círculo, para o abrigo ficar limpo por dentro
     arbustos, podar(x, z, r) { const m = new T.Matrix4().makeScale(0, 0, 0); juncos.forEach((p, i) => { if (Math.hypot(p.x - x, p.z - z) < r) { mJuncos.setMatrixAt(i, m); mJuncos.instanceMatrix.needsUpdate = true; } }); arbustos.forEach((p, i) => { if (Math.hypot(p.x - x, p.z - z) < r) { p.fora = true; moitas.forEach(o => { o.setMatrixAt(i, m); o.instanceMatrix.needsUpdate = true; }); } }); },
     capinar(x, z, r) { const m = new T.Matrix4().makeScale(0, 0, 0); tufos.forEach((t, i) => { if (Math.hypot(t.x - x, t.z - z) < r) capim.setMatrixAt(i, m); }); capim.instanceMatrix.needsUpdate = true; },
+    // abre uma trilha no capim e nas moitas; pts são os pontos do caminho, e r, a meia largura
+    abrirTrilha(pts, r) { const perto = (x, z) => pts.some(p => Math.abs(p.x - x) < r && Math.abs(p.z - z) < r && Math.hypot(p.x - x, p.z - z) < r), m = new T.Matrix4().makeScale(0, 0, 0); tufos.forEach((t, i) => { if (perto(t.x, t.z)) capim.setMatrixAt(i, m); }); capim.instanceMatrix.needsUpdate = true; arbustos.forEach((p, i) => { if (perto(p.x, p.z)) { p.fora = true; moitas.forEach(o => { o.setMatrixAt(i, m); o.instanceMatrix.needsUpdate = true; }); } }); },
     // corta uma das árvores fixas do lugar; o número é a posição dela na lista
     cortar(i, some = true) { const f = LUGAR.fixas[i], v = f[3], q = { x: f[0], z: f[1], s: f[2] }; if (!some) return q; const k = LUGAR.fixas.slice(0, i).filter(q => q[3] === v).length, m = new T.Matrix4().makeScale(0, 0, 0); arvMalhas[v].forEach(o => { o.setMatrixAt(k, m); o.instanceMatrix.needsUpdate = true; }); const o = obstaculos.find(o => o.arvore && o.x === f[0] && o.z === f[1]); if (o) o.r = 0; return q; },
     atualizar(dt, tempo, cam, render) {

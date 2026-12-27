@@ -46,6 +46,10 @@ export const som = {
     for (const [q, w] of [[1, .5], [1.51, .28], [2.02, .2]]) { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(66 * q, t); o.frequency.linearRampToValueAtTime(104 * q, t + .28); o.frequency.exponentialRampToValueAtTime(43 * q, t + d); g.gain.value = w; o.connect(g).connect(tr); o.start(t); o.stop(t + d); }
     const n = ctx.createBufferSource(), ng = ctx.createGain(); n.buffer = R; ng.gain.value = .9; n.connect(ng).connect(tr); n.start(t, Math.random()); n.stop(t + d);
   },
+  // pedra que lasca, pedra que só bate, coração de quem se esconde, sopro na brasa e lenha no fogo
+  lasca: () => { sopro(5200, .05, .5, 'highpass'); [2350, 3480, 5100].forEach((f, i) => nota(f, .11 - i * .02, .09 - i * .02, { tipo: 'triangle', ate: f * .93, ataque: .002 })); sopro(1800, .3, .06, 'bandpass', .09); }, choque: () => { tambor(230, .3, 0); sopro(900, .07, .3); },
+  coracao: () => { tambor(58, .55, 0); tambor(52, .4, .17); }, assoprar: () => sopro(760, .5, .34), lenha: () => { tambor(150, .3, 0); for (let i = 0; i < 9; i++) sopro(1800 + Math.random() * 2600, .05, .34, 'bandpass', .05 + i * .045); },
+  alerta: () => { nota(185, .5, .12, { tipo: 'triangle', ate: 175 }); nota(196, .5, .1, { tipo: 'triangle', ate: 188, em: .04 }); },
   batida: i => tambor([82, 104, 131, 165, 208][i], .75, 0)   // cinco tambores, do mais grave ao mais agudo
 };
 export function ambiente(dt, tempo, distFogo, distRio, hora) {

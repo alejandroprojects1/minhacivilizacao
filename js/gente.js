@@ -30,9 +30,9 @@ function criarFogo(cena, y0) {
   const halo = new T.Sprite(new T.SpriteMaterial({ map: mancha('255,140,50'), color: '#ff9a48', transparent: true, opacity: .3, depthWrite: false, depthTest: false, blending: T.AdditiveBlending, fog: false })); halo.position.set(0, y0 + .55, 0); halo.scale.setScalar(3.4); halo.renderOrder = 3; cena.add(halo);
   // fumaça: manchas que sobem, crescem e somem
   const tf = mancha('120,104,100'), fumos = Array.from({ length: 9 }, (_, i) => { const s = new T.Sprite(new T.SpriteMaterial({ map: tf, transparent: true, depthWrite: false, opacity: 0 })); s.renderOrder = 2; s.userData = { v: i / 9, a: entre(0, 6.28) }; cena.add(s); return s; });
-  return { mostrar(v) { chamas.forEach(m => m.visible = v); fumos.forEach(m => m.visible = v); halo.visible = v; }, atualizar(dt, t, cam, brilho) {
-    for (const m of chamas) { m.material.uniforms.uT.value = t; m.rotation.y = Math.atan2(cam.x - m.position.x, cam.z - m.position.z); const e = brilho > 1 ? 1.14 : 1; m.scale.set(e, e, 1); }
-    halo.material.opacity = (.2 + .03 * Math.sin(t * 9)) * brilho; halo.scale.setScalar(3 + brilho * .7);
+  return { mostrar(v) { chamas.forEach(m => m.visible = v); fumos.forEach(m => m.visible = v); halo.visible = v; }, atualizar(dt, t, cam, brilho, vigor = 1) {
+    for (const m of chamas) { m.material.uniforms.uT.value = t; m.rotation.y = Math.atan2(cam.x - m.position.x, cam.z - m.position.z); const e = (brilho > 1 ? 1.14 : 1) * vigor; m.scale.set(e * (.55 + .45 * vigor) / vigor ** .4, e, 1); }
+    halo.material.opacity = (.2 + .03 * Math.sin(t * 9)) * brilho * vigor; halo.scale.setScalar(3 + brilho * .7);
     for (const s of fumos) { const u = s.userData; u.v = (u.v + dt * .085) % 1; const v = u.v; s.position.set(Math.sin(u.a + v * 2) * .2 + v * v * 1.5, y0 + 1 + v * 5, Math.cos(u.a + v * 3) * .2 - v * .5); s.scale.setScalar(.5 + v * 2.1); s.material.rotation = u.a + v; s.material.opacity = .26 * Math.sin(Math.min(1, v * 5) * 1.57) * (1 - v); }
   } };
 }
@@ -51,12 +51,13 @@ export function criarFogueira(cena, mundo, acesa = true) {
   const luz = new T.PointLight('#ffa45e', 9, 13, 1.5); luz.position.set(0, y0 + .9, 0); cena.add(luz);
   mundo.obstaculos.push({ x: 0, z: 0, r: .95 });
   const f = {
-    luz, acesa, mostrar(v) { f.acesa = v; brasa.visible = fag.visible = v; if (!v) luz.intensity = 0; fogo.mostrar(v); },
+    // vigor: 1 é o fogo de sempre; perto de 0, só resta a brasa
+    luz, acesa, vigor: 1, mostrar(v) { f.acesa = v; brasa.visible = fag.visible = v; if (!v) luz.intensity = 0; fogo.mostrar(v); },
     // a claridade vai para onde estão as tochas; sem lugar, ela volta para a fogueira
     emprestar(p = null) { if (p) luz.position.copy(luz.parent.worldToLocal(p.clone())); else luz.position.set(0, y0 + .9, 0); },
     atualizar(dt, t, cam, brilho) {
-      if (!f.acesa) return; fogo.atualizar(dt, t, cam.position, brilho); brasa.material.opacity = .75 + .2 * Math.sin(t * 5);
-      luz.intensity = (7 + Math.sin(t * 11) * .8 + Math.sin(t * 27) * .6) * brilho;
+      if (!f.acesa) return; fogo.atualizar(dt, t, cam.position, brilho, f.vigor); brasa.material.opacity = .75 + .2 * Math.sin(t * 5);
+      luz.intensity = (7 + Math.sin(t * 11) * .8 + Math.sin(t * 27) * .6) * brilho * (.12 + .88 * f.vigor);
       fv.forEach((f, i) => { f.v = (f.v + dt * .38 * f.k) % 1; fp.set([Math.cos(f.a + f.v * 3) * .22 * (1 + f.v), y0 + .3 + f.v * 2.5, Math.sin(f.a + f.v * 3) * .22 * (1 + f.v)], i * 3); }); fag.geometry.attributes.position.needsUpdate = true;
     }
   }; if (!acesa) f.mostrar(false); return f;

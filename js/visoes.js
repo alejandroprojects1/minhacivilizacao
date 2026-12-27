@@ -67,15 +67,16 @@ export function criarVisoes(cena, mundo) {
   const grupo = new T.Group(), M = Object.fromEntries(['pe', 'braco', 'sentado'].map(k => { const m = new T.InstancedMesh(figura(k), luz('#fff'), N); m.frustumCulled = false; m.renderOrder = 5; for (let i = 0; i < N; i++) m.setColorAt(i, IGUAL); grupo.add(m); return [k, m]; })), base = new T.Group(); grupo.add(base); cena.add(grupo); grupo.visible = false;
   const pes = Array.from({ length: N }, (_, i) => ({ x: Math.sin(i * 2.4) * 4, z: CENTRO.z + Math.cos(i * 2.4) * 4, h: 0, g: 0, de: null, ate: null, postura: 'pe', papel: 1, cor: IGUAL.clone() })), o = new T.Object3D(), zero = new T.Matrix4().makeScale(0, 0, 0), mats = [...Object.values(M).map(m => m.material)];
   // pedras em pé, com o sinal voltado para dentro do círculo e para quem chega
-  const L = [], sinais = {}; for (const [k, p] of Object.entries(PEDRAS)) {
+  const L = [], sinais = {}, brasoes = []; for (const [k, p] of Object.entries(PEDRAS)) {
     L.push(rocha(P(p.x, p.z, .78), [.5, 1.12, .34], '#8f8478', 7 + Object.keys(sinais).length * 3, { r: [0, p.a, 0] })); for (let i = 0; i < 5; i++) L.push(rocha(P(p.x + Math.cos(i * 1.3) * .62, p.z + Math.sin(i * 1.3) * .62, .04), [.18, .13, .15], ['#a39a8c', '#7f766b'][i % 2], i + 4)); mundo.obstaculos.push({ x: p.x, z: p.z, r: .6 }); mundo.capinar(p.x, p.z, 1.3);
-    const m = new T.MeshBasicMaterial({ map: sinal(k), color: '#ffd27a', transparent: true, depthWrite: false, blending: T.AdditiveBlending }), D = new T.Group(); D.position.set(...P(p.x, p.z, .98)); D.rotation.y = p.a; for (const l of [1, -1]) { const q = new T.Mesh(new T.PlaneGeometry(.78, .78), m); q.position.z = l * .4; if (l < 0) q.rotation.y = Math.PI; q.renderOrder = 4; D.add(q); } cena.add(D); sinais[k] = m;
+    const m = new T.MeshBasicMaterial({ map: sinal(k), color: '#ffd27a', transparent: true, depthWrite: false, blending: T.AdditiveBlending }), D = new T.Group(); D.position.set(...P(p.x, p.z, .98)); D.rotation.y = p.a; for (const l of [1, -1]) { const q = new T.Mesh(new T.PlaneGeometry(.78, .78), m); q.position.z = l * .4; if (l < 0) q.rotation.y = Math.PI; q.renderOrder = 4; D.add(q); } cena.add(D); brasoes.push(D); sinais[k] = m;
   }
   for (let i = 0; i < 22; i++) { const a = i / 22 * TAU; if (Object.values(PEDRAS).some(p => Math.hypot(CENTRO.x + Math.sin(a) * RAIO - p.x, CENTRO.z + Math.cos(a) * RAIO - p.z) < 1.1) || Math.cos(a) > .9) continue; L.push(rocha(P(CENTRO.x + Math.sin(a) * RAIO, CENTRO.z + Math.cos(a) * RAIO, .08), [.26, .2, .22], ['#a39a8c', '#7f766b', '#b5aa9a'][i % 3], i + 1)); }
   const A = CIRCULO.anciao; L.push(rocha(P(A.x - .04, A.z - .13, .16), [.44, .3, .36], '#a08a78', 12), couroNoChao(P(A.x - .03, A.z - .09, .47), .24, '#8a5630', 3)); const pedras = malha(L); cena.add(pedras); mundo.capinar(CENTRO.x, CENTRO.z, 5.4);
   const aro = new T.Mesh(new T.RingGeometry(5.1, 5.2, 72).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: '#ffd98a', transparent: true, opacity: 0, depthWrite: false })); aro.position.set(CENTRO.x, altura(CENTRO.x, CENTRO.z) + .1, CENTRO.z); aro.renderOrder = 3; cena.add(aro);
   let k = 1, brilho = 0, alvo = 0, forma = null, giro = 0;
   const v = {
+    luzes: [grupo, ...brasoes],
     pedras, vistas: new Set(),
     // reúne as figuras na forma pedida, voltada para o ângulo "a"
     formar(id, a) {

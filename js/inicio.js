@@ -1,17 +1,21 @@
 // Tela inicial e lista das jornadas, iguais para todas
 import { ui } from './interface.js';
 import { jornadas } from './conteudo.js';
+import { retratar } from './abertura.js';
 import { lerSave, PRONTAS, abrirJornada, voltarPara } from './qual.js';
 const { $, el } = ui;
 
 export function telaInicial({ n, salvo, inicio, retomar, comecar }) {
   const cb = $('#comecar'), nova = $('#nova'), lista = $('#ver-jornadas'), so = f => () => { [cb, nova, lista].forEach(b => b.disabled = true); f(); };
   $('#titulo .cap').textContent = `Jornada ${n}: ${jornadas[n - 1][0]}`;
+  // o cordão de contas: uma para cada jornada; as concluídas brilham e a de agora é a maior
+  $('#titulo .cordao').replaceChildren(...jornadas.map((_, i) => el('i', null, i + 1 === n ? 'aqui' : i < PRONTAS && lerSave(i + 1)?.etapa === 'fim' ? 'feita' : '')));
   cb.disabled = false; cb.textContent = !salvo ? inicio : salvo.etapa === 'fim' ? 'Ver o fim da jornada' : 'Continuar a jornada'; cb.onclick = so(() => salvo ? retomar(salvo) : comecar());
-  nova.hidden = !salvo; nova.onclick = () => ui.livre(c => {
+  $('#titulo').classList.toggle('volta', !!salvo); nova.hidden = !salvo; nova.onclick = () => ui.livre(c => {
     const a = el('button', 'Começar de novo', 'cheio'), b = el('button', 'Voltar', 'vazio'); c.append(el('h2', `Começar a Jornada ${n} de novo?`), el('p', n === 1 ? `O progresso de ${salvo.povo} será apagado deste aparelho quando vocês derem nome ao novo povo.` : `O que ${salvo.povo} fez nesta jornada será apagado deste aparelho. As outras jornadas continuam guardadas.`), a, b);
     a.onclick = () => { ui.fecharPainel(); so(comecar)(); }; b.onclick = ui.fecharPainel;
   });
+  retratar(n);
   lista.onclick = () => ui.livre(c => {
     c.append(el('h2', 'As oito jornadas')); const l = el('ol', null, 'jornadas');
     jornadas.forEach(([nome, q], i) => {

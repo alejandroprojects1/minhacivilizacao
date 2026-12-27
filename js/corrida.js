@@ -34,7 +34,7 @@ const CHAMADA = `Fuja do leão e escolha a porta certa. Tema: ${TEMA}.`, PREMIO 
 // ---------- gráficos
 let render; try { render = new T.WebGLRenderer({ canvas: $('#cena'), antialias: true, powerPreference: 'high-performance' }); render.shadowMap.type = T.PCFShadowMap; render.toneMapping = T.ACESFilmicToneMapping; render.toneMappingExposure = 1; } catch { $('#titulo').hidden = true; $('#sem3d').hidden = false; throw new Error('WebGL indisponível'); }
 $('#cena').setAttribute('aria-label', 'Cenário 3D da corrida'); render.shadowMap.enabled = true;
-{ const b = $('#comecar'); $('#titulo .cap').textContent = CHAMADA; b.disabled = true; carga.aviso = v => { b.textContent = `Preparando a savana: ${Math.min(99, Math.round(v * 100))}%`; }; carga.aviso(0); }
+{ const b = $('#comecar'), m = $('#titulo h1 img'); m.src = 'imagens/marca-corrida.webp'; m.height = 237; m.alt = 'Corrida do Conhecimento'; $('#titulo .cap').textContent = CHAMADA; b.disabled = true; carga.aviso = v => { b.textContent = `Preparando a savana: ${Math.min(99, Math.round(v * 100))}%`; }; carga.aviso(0); }
 const cena = new T.Scene(), cam = new T.PerspectiveCamera(58, 1, .1, 420);
 for (const n of ['0', '1', '2', '_gente', '_leao']) new Image().src = `corrida/trajeto${n}.webp`;   // as figuras da barra do trajeto
 const [pista, corredor, leao] = await Promise.all([criarPista(cena, { leve: toque }), criarCorredor({ leve: toque, dobrar: curvar }), criarLeao({ leve: toque, dobrar: curvar }), prepararVoz()]); carga.aviso = null; pista.sol.castShadow = true;
@@ -278,7 +278,6 @@ async function chamarGente() {
 
 // ---------- abertura
 novoPercurso(); porEm(0); chamarManadas(); corredor.fixar('parado'); C.etapa = 'titulo'; pista.iluminarRostos(true); pista.luz(0);
-$('#titulo h1').innerHTML = 'Corrida do<br>Conhecimento'; $('#titulo .cap').textContent = CHAMADA;
 $('#titulo .pe p').textContent = toque ? 'Deslize o dedo: para os lados, muda de caminho; para cima, pula; para baixo, se abaixa.' : 'Use as setas: para os lados, muda de caminho; para cima, pula; para baixo, se abaixa.';
 { const b = $('#comecar'), j = $('#ver-jornadas'); $('#nova').hidden = true; j.textContent = 'Ir para as jornadas'; j.onclick = sair; b.disabled = false; b.textContent = 'Correr'; b.onclick = () => { b.disabled = j.disabled = true; iniciarSom(); abrirTrilha(); if (toque) document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }).catch(() => {}); comecar(); }; }
 window.jogo = { C, portal, irPara, get rodada() { return rodada; }, get manada() { return manada; }, pista, corredor, leao, cam, render, cena, agir, comecar, porEm, voltar, pausar, continuar, largar, guardado, nivel: () => nivel, CHEGADA };

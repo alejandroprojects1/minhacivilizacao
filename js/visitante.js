@@ -7,6 +7,7 @@ import { criarMudancas } from './mudancas.js';
 import { som, definirFogo, definirChuva } from './som.js';
 import { ui } from './interface.js';
 import { M, espera, toque, render, cena, cam, mundo, lente, jog, J, ctl, acoes, olharPara, enquadrar, aproximar, afastar, dizer, olharPessoa, controle, escuro, abrirSom, voar, fixarCamera, fotografar, iniciarLaco, fixarNivel } from './motor.js';
+import { retratar } from './abertura.js';
 import { visita7, falas7, nomes7, nomesDepois7, etapas7, irVisitar } from './conteudo7.js';
 import { desafios } from './desafios7.js';
 import { noMundo } from './planta.js';
@@ -39,7 +40,7 @@ function montar() {
 }
 // procura um ponto de vista livre de casas e copas
 function mirante(foco, { longe = 5, h = 2.4, alto = .6, raio = .7 } = {}) { const c = camp.praca, u = Math.atan2(c.x - foco.x, c.z - foco.z), G = mundo.obstaculos.filter(o => (o.r >= .9 || o.arvore && o.r > 0) && Math.hypot(o.x - foco.x, o.z - foco.z) > raio); let q = null, nota = -99; for (const k of [1, .84, 1.2]) for (let i = 0; i < 25; i++) { const g = (i % 2 ? 1 : -1) * Math.ceil(i / 2) * .22, x = foco.x + Math.sin(u + g) * longe * k, z = foco.z + Math.cos(u + g) * longe * k; let f = .7; for (const o of G) { const t = Math.max(.12, Math.min(1, ((o.x - foco.x) * (x - foco.x) + (o.z - foco.z) * (z - foco.z)) / (longe * k) ** 2)); f = Math.min(f, Math.hypot(foco.x + (x - foco.x) * t - o.x, foco.z + (z - foco.z) * t - o.z) - (o.arvore ? 2.4 : o.r + .9)); } f -= Math.abs(g) * .2; if (f > nota) { nota = f; q = [x, z]; } } return [noChao(...q, h), noChao(foco.x, foco.z, alto)]; }
-const folga = (x, z) => Math.min(...mundo.obstaculos.filter(o => o.r > 0).map(o => Math.hypot(o.x - x, o.z - z) - o.r - .32)), capa = () => { const p = camp.praca, v = D.terra === 'varzea', k = largo() ? 1 : 1.25; fixarCamera(ponto(p.x - 11 * k, altura(p.x, p.z) + (v ? 8.5 : 7) * k, p.z + (v ? 7 : 6) * k), noChao(p.x + (v ? 3 : 2), p.z - (v ? 1.5 : 1), .3)); };
+const folga = (x, z) => Math.min(...mundo.obstaculos.filter(o => o.r > 0).map(o => Math.hypot(o.x - x, o.z - z) - o.r - .32));
 function porNaPraca() { const p = camp.praca, a = { x: p.x + .15, z: p.z - 1.85 }; camp.sentar(a.x, a.z, [p.x, p.z]); camp.fogoEm(p.x, p.z); M.fogo = { x: p.x, z: p.z }; const l = []; for (const d of [1.86, 2.2, 1.6, 2.6]) for (let i = -9; i < 10; i++) { const g = .63 + i * .2, x = p.x + Math.sin(g) * d, z = p.z + Math.cos(g) * d; l.push([x, z, Math.min(.55, folga(x, z)) - Math.abs(i) * .02 - Math.abs(d - 1.86) * .1]); } const [x, z] = l.sort((q, r) => r[2] - q[2])[0]; Object.assign(jog, { x, z, vx: 0, vz: 0, pit: -.06, yaw: Math.atan2(x - a.x, z - a.z), olhos: 1.56 }); camp.cao.position.set(p.x + .4, altura(p.x + .4, p.z + 2.6), p.z + 2.6); sombra(); }
 
 // ---------- as ações: ler as pedras e conversar
@@ -73,6 +74,6 @@ async function comecar() {
   abrirSom(); $('#titulo').classList.add('sai'); J.etapa = 'abrindo'; await escuro(nomear(Q.abertura), () => { $('#titulo').hidden = true; porNaPraca(); J.camera = 'jogador'; aHora(.8); $('#povo').textContent = D.povo; }); J.etapa = 'chegada'; $('#hud').hidden = false; ui.passo(0); guiar(); controle(true); ui.aviso(toque ? 'Polegar esquerdo: andar. Polegar direito: olhar.' : 'W, A, S, D para andar. Arraste o mouse para olhar. E para agir.', 6000);
 }
 const cb = $('#comecar'), lista = $('#ver-jornadas'); $('#nova').hidden = true; cb.disabled = false; lista.textContent = daGaleria ? 'Voltar à galeria' : 'Ir para as jornadas'; lista.onclick = sair;
-if (D) { montar(); porAcoes(); definirFogo(true); porNaPraca(); aHora(.62); $('#titulo .cap').textContent = nomear([Q.cap])[0]; cb.textContent = Q.inicio; cb.onclick = () => { cb.disabled = lista.disabled = true; comecar(); }; iniciarLaco(); capa(); addEventListener('resize', () => { if (J.etapa === 'titulo') capa(); }); }
+if (D) { montar(); porAcoes(); definirFogo(true); porNaPraca(); aHora(.62); $('#titulo .cap').textContent = nomear([Q.cap])[0]; cb.textContent = Q.inicio; cb.onclick = () => { cb.disabled = lista.disabled = true; comecar(); }; retratar('visita'); iniciarLaco(); }
 else { $('#titulo .cap').textContent = Q.titulo; cb.textContent = 'Abrir as jornadas'; cb.onclick = sair; lista.hidden = true; camp.erguer('varzea', [], 'barro', () => {}); aHora(.62); iniciarLaco(); ui.livre(c => { const b = el('button', 'Entendi', 'cheio'); b.onclick = () => ui.fecharPainel(); c.append(el('h2', 'O código não abriu', 'tente'), el('p', irVisitar.ruim), b); }); }
-window.jogo = { J, jog, ctl, camp, render, mundo, cam, cena, lente, altura, D, vistas, fixarCamera, aHora, capa, mirante, folga, noChao, get pedras() { return pedras; }, quem, espera, voar, nivel: fixarNivel };   // para testes
+window.jogo = { J, jog, ctl, camp, render, mundo, cam, cena, lente, altura, D, vistas, fixarCamera, aHora, mirante, folga, noChao, get pedras() { return pedras; }, quem, espera, voar, nivel: fixarNivel };   // para testes

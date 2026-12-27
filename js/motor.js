@@ -13,8 +13,8 @@ import { falas } from './conteudo.js';
 
 const { $, el } = ui; export const espera = ms => new Promise(r => setTimeout(r, ms));
 // o que cada jornada informa ao motor: as pessoas do lugar e o que acontece a cada quadro
-// "mover" e "camera" trocam, por um tempo, o jeito de andar e de olhar
-export const M = { fogo: { x: 0, z: 0 }, mover: null, camera: null, camp: null, som: null, aoQuadro: () => {}, aoTocarObjetivo: () => {}, aoAbrirDiario: () => {}, aposDesenhar: () => {} };
+// "mover" e "camera" trocam, por um tempo, o jeito de andar e de olhar; "retrato" cuida da câmera na tela de abertura
+export const M = { fogo: { x: 0, z: 0 }, mover: null, camera: null, retrato: null, camp: null, som: null, aoQuadro: () => {}, aoTocarObjetivo: () => {}, aoAbrirDiario: () => {}, aposDesenhar: () => {} };
 
 // ---------- motor gráfico
 export const toque = matchMedia('(pointer: coarse)').matches; document.body.classList.toggle('toque', toque);
@@ -173,8 +173,10 @@ function quadro(agora) {
   requestAnimationFrame(quadro); if (document.hidden) { antes = agora; return; }
   const bruto = Math.max(0, agora - antes) / 1000, dt = Math.min(.05, bruto); antes = agora; tempo += dt;
   if (Math.abs(J.horaAlvo - J.hora) > .0005) { const passo = dt * .022; J.hora += Math.sign(J.horaAlvo - J.hora) * Math.min(passo, Math.abs(J.horaAlvo - J.hora)); mundo.definirHora(J.hora); }
+  if (M.retrato && J.camera !== 'titulo') { M.retrato.fim(); M.retrato = null; }
   M.mover ? (ctl.ler(dt), M.mover(dt)) : mover(dt); focar(dt);
-  if (J.camera === 'titulo') { cam.position.set(3.2 + Math.sin(tempo * .09) * .5, altura(3, 7) + 1.75, 7.2); cam.rotation.set(-.035, .3 + Math.sin(tempo * .07) * .05, 0); }
+  if (M.retrato) M.retrato(dt, tempo);
+  else if (J.camera === 'titulo') { cam.position.set(3.2 + Math.sin(tempo * .09) * .5, altura(3, 7) + 1.75, 7.2); cam.rotation.set(-.035, .3 + Math.sin(tempo * .07) * .05, 0); }
   else if (J.camera === 'jogador') { const b = J.suave ? 0 : Math.min(1, Math.hypot(jog.vx, jog.vz) / 3); cam.position.set(jog.x, jog.y + Math.sin(jog.passo * 6.283) * .022 * b, jog.z); cam.rotation.set(jog.pit, jog.yaw, 0); mao.position.y = -.27 + Math.sin(jog.passo * 6.283) * .008 * b; if (golpe > 0) { golpe = Math.max(0, golpe - dt * 3); mao.rotation.x = -Math.sin(golpe * 3.14) * .7; } }
   else if (J.camera === 'livre') M.camera?.(dt, tempo);
   else { voo.t = Math.min(1, voo.t + dt / voo.dur); const k = voo.t < .5 ? 4 * voo.t ** 3 : 1 - (-2 * voo.t + 2) ** 3 / 2; cam.position.lerpVectors(voo.de.p, voo.ate.p, k); cam.quaternion.copy(voo.de.q).slerp(voo.ate.q, k); }

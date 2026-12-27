@@ -71,11 +71,11 @@ export function criarFarol(cena) {
 export function animarGente(gente, dt, t, jog, atento, cam, estado) {
   for (const g of gente) {
       const u = g.userData, dx = jog.x - g.position.x, dz = jog.z - g.position.z, d = Math.hypot(dx, dz), perto = Math.hypot(cam.position.x - g.position.x, cam.position.z - g.position.z) < 16, falando = atento === g && estado.fala, humor = atento === g ? estado.humor : null; if (!perto) continue;
-      let yaw = Math.sin(t * .35 + u.fase) * .3, pit = .04;
-      if (d < 5.5 || atento === g) { yaw = Math.atan2(dx, dz) - g.rotation.y; yaw = Math.atan2(Math.sin(yaw), Math.cos(yaw)); yaw = Math.max(-1.1, Math.min(1.1, yaw)); pit = -Math.atan2(jog.y - (g.position.y + u.alturaOlhos), Math.max(.8, d)); }
+      const mira = d < 5.5 || atento === g; let yaw = Math.sin(t * .35 + u.fase) * .3, pit = .04;
+      if (mira) { yaw = Math.atan2(dx, dz) - g.rotation.y; yaw = Math.atan2(Math.sin(yaw), Math.cos(yaw)); yaw = Math.max(-1.1, Math.min(1.1, yaw)); pit = -Math.atan2(jog.y - (g.position.y + u.alturaOlhos), Math.max(.8, d)); }
       if (falando) { pit += Math.sin(t * 4.1) * .045; yaw += Math.sin(t * 1.7) * .06; } let rol = humor === 'nao' ? .13 : Math.sin(t * .6 + u.fase) * .02; if (humor === 'feliz') pit += Math.sin(t * 7) * .05; if (humor === 'nao') yaw += Math.sin(t * 6) * .06;
       const k = 1 - Math.exp(-dt * 5), c = u.cabeca.rotation; c.y += (yaw - c.y) * k; c.x += (Math.max(-.5, Math.min(.35, pit)) - c.x) * k; c.z += (rol - c.z) * k;
-      u.corpo.scale.y = 1 + Math.sin(t * 1.5 + u.fase) * .005; u.expressao(dt, t + u.fase, { fala: falando, humor, nivel: falando ? forcaDaVoz() : null });
+      u.corpo.scale.y = 1 + Math.sin(t * 1.5 + u.fase) * .005; u.expressao(dt, t + u.fase, { fala: falando, humor, mira, sorriso: estado.sorriso, nivel: falando ? forcaDaVoz() : null });
       if (u.solto) { const s = u.solto.rotation, a = falando ? -.35 - .22 * Math.sin(t * 2.3) : humor === 'feliz' ? -.75 : 0, b = falando ? .18 * Math.sin(t * 1.7) : 0; s.x += (a - s.x) * k * .7; s.y += (b - s.y) * k * .7; }
     }
 }
@@ -151,7 +151,7 @@ export function criarAcampamento(cena, mundo) {
 
   return {
     apontar(o) { farol.userData.apontar(o, { baoba: 3, cupinzeiro: 1.5, fogo: 1.2 }[o?.id] || 1); },
-    gente, anciao, luz, obs, farol, brilho: 1, humor: null, fala: false,
+    gente, anciao, luz, fogueira, obs, farol, brilho: 1, humor: null, fala: false,
     // humor: 'feliz', 'nao' ou nulo; fala: quem está de boca aberta agora
     atualizar(dt, t, jog, atento, cam) {
       fogueira.atualizar(dt, t, cam, this.brilho);

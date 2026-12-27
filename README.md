@@ -6,6 +6,8 @@ Jogo educativo em 3D, em primeira pessoa, para o 6º ano. Integra História, Geo
 
 **Paisagem e pessoas.** As jornadas usam céus fotografados, chãos, cascas e plantas feitos a partir de fotografias, água com ondas e reflexo do céu e pessoas com corpo, rosto e movimentos humanos. A luz muda com a hora do dia, e a paisagem, com as chuvas e a seca. Em um aparelho lento, o jogo diminui os detalhes sozinho. Na primeira vez, uma jornada baixa cerca de 8 MB, fora as falas; depois, o navegador reaproveita os arquivos guardados.
 
+**Tela inicial.** Cada jornada abre com um retrato de quem vive nela: na primeira, o ancião e uma menina; na oitava, o povo inteiro, com os vizinhos do litoral e da montanha. O cordão de oito contas mostra as jornadas concluídas e a de agora.
+
 **Jornada 1, Origem.** São três missões, uma por disciplina; o Olhar atento, em que uma luz guia a dupla por sete detalhes do lugar; e a noite do mito, que encerra a jornada. O ancião é o guardião do conhecimento: é ele quem faz as perguntas, dá pistas e entrega uma conta do colar a cada acerto. O produto final é a ficha de identidade do povo.
 
 **Jornada 2, Nomadismo.** A ideia central é a de paisagem em Milton Santos: olhar as formas é só o começo; o olhar geográfico procura compreender como e por que elas foram construídas.
@@ -122,6 +124,7 @@ python3 -m http.server 8000
 | `js/desafios7.js` | Jornada 7: os seis desafios, com sinais, causas, saídas, construções e o que muda depois |
 | `js/conteudo8.js` | Jornada 8: corda do tempo, partes da fala, perguntas dos convidados, galeria, revisão, autoavaliação e cartas |
 | `js/principal.js`, `js/qual.js`, `js/inicio.js` | Escolha da jornada e tela inicial |
+| `js/abertura.js` | Retrato da tela inicial: quem vive cada jornada, de perto, com mais gente a cada etapa |
 | `js/motor.js` | Base comum: câmera, movimento, conversas e perguntas do ancião |
 | `js/jornada1.js` a `js/jornada8.js` | Roteiro de cada jornada |
 | `js/visitante.js` | A visita à civilização de outra dupla |
@@ -183,10 +186,11 @@ python3 -m http.server 8000
 | `js/interface.js` | Conversas e painéis |
 | `js/som.js` | Sons das jornadas, todos gerados por código |
 | `cenario/` | Céus, texturas, plantas, bichos e pessoas das jornadas |
+| `imagens/` | Nome do jogo e da corrida, com textura de pigmento |
 | `voz/` | As falas gravadas, em 121 pacotes, e o índice que diz onde está cada uma |
 | `corrida/` | Modelos, texturas, céus e sons da corrida |
 
-O 3D usa Three.js 0.188.0 (licença MIT, em `vendor/`). As fontes são Bricolage Grotesque e Source Sans 3 (licença OFL).
+O 3D usa Three.js 0.188.0 (licença MIT, em `vendor/`). As fontes são Bricolage Grotesque, Source Sans 3 e Chelsea Market, usada no nome do jogo (licença OFL, em `fontes/`).
 
 ### Créditos
 

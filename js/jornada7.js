@@ -313,7 +313,6 @@ function painelFinal() {
 // no rio, tocar no objetivo para a canoa e deixa chegar logo
 const pausaNoRio = () => ui.livre(c => { const Q = navegar7.pular, a = el('button', Q.seguir, 'cheio'), b = el('button', Q.chegar, 'vazio'); a.onclick = () => { som.toque(); ui.fecharPainel(); controle(true); }; b.onclick = () => { som.toque(); ui.fecharPainel(); viagem.fim = true; viagem.aoChegar(); }; c.append(el('h2', Q.titulo), el('p', Q.texto), a, b); });
 // a vista da tela inicial: a aldeia do alto
-const capa = () => fixarCamera(...doAlto());
 // ---------- a cada quadro
 M.aoQuadro = (dt, t) => { viagem?.atualizar(dt, t, J.suave); if (!ctl.ativo || Math.floor(t * 2) === Math.floor((t - dt) * 2)) return; if (J.etapa === 'sinais') guiarSinal(); };
 M.aoAbrirDiario = async () => { controle(false); await diario7(J); controle(true); };
@@ -321,6 +320,6 @@ M.aoTocarObjetivo = async () => { controle(false); if (viagem && !viagem.fim) re
 
 // a tela inicial já mostra a aldeia da dupla
 clima(.85); definirFogo(true); { const s = lerSalvo() || lerSave(6) || lerSave(5) || lerSave(4); if (s) ['terra', 'pecas', 'material', 'oficinas', 'simbolo', 'tracado', 'vigia', 'portal', 'feitoDe', 'boasVindas', 'governo'].forEach(k => { if (s[k] !== undefined && s[k] !== null) J[k] = s[k]; }); }
-prepararVila(); aAldeia(); aHora(.62); telaInicial({ n: 7, salvo: lerSalvo(), inicio: 'Entrar na aldeia', retomar, comecar }); iniciarLaco(); capa(); addEventListener('resize', () => { if (J.etapa === 'titulo') capa(); });
+prepararVila(); aAldeia(); aHora(.62); telaInicial({ n: 7, salvo: lerSalvo(), inicio: 'Entrar na aldeia', retomar, comecar }); iniciarLaco();
 if (recebido[0] === 'C') { const c = lerComentario(recebido), s = lerSalvo(); let nosso = false; if (c && s) { const antes = Object.fromEntries(GUARDAR.map(k => [k, J[k]])); GUARDAR.forEach(k => { if (s[k] !== undefined) J[k] = s[k]; }); try { nosso = ORDEM.indexOf(s.etapa) >= ORDEM.indexOf('navegar') && marcasDe(completarMoeda(nossa())).includes(c.para); } catch {} Object.assign(J, antes); } if (nosso) $('#comecar').textContent = 'Ler o comentário recebido'; else ui.livre(c => { const b = el('button', 'Entendi', 'cheio'); b.onclick = () => ui.fecharPainel(); c.append(el('h2', textoRecebido.titulo), el('p', textoRecebido.outro), b); }); }
-window.jogo = { J, jog, ctl, mirar, camp, render, mundo, L, V, cam, cena, lente, altura, fixarCamera, aHora, clima, prepararVila, aAldeia, mirante, VISTA7, vistaDoSinal, temSaida, folga, noMundo, noChao, ocupado, contexto, porDesafio, porObras, vinteAnos, acertarNovas, beira, doAlto, tirarFoto, capa, nossoCodigo, estado7: () => estado7(J), props, reunir, get entrada() { return entrada; }, get viagem() { return viagem; }, remar, sairDoRio, leme(l) { leme = l; }, nivel: fixarNivel };   // para testes
+window.jogo = { J, jog, ctl, mirar, camp, render, mundo, L, V, cam, cena, lente, altura, fixarCamera, aHora, clima, prepararVila, aAldeia, mirante, VISTA7, vistaDoSinal, temSaida, folga, noMundo, noChao, ocupado, contexto, porDesafio, porObras, vinteAnos, acertarNovas, beira, doAlto, tirarFoto, nossoCodigo, estado7: () => estado7(J), props, reunir, get entrada() { return entrada; }, get viagem() { return viagem; }, remar, sairDoRio, leme(l) { leme = l; }, nivel: fixarNivel };   // para testes

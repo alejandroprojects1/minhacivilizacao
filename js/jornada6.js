@@ -146,8 +146,6 @@ async function falarAnciao() {
 
 // ---------- etapa 1: quatro coisas estranhas, a linha do tempo e os porquês
 function guiarIntruso() { const k = perto(COISAS.filter(k => !J.examinados.includes(k) && camp.intrusos[k]), k => camp.intrusos[k]); if (!k) return; const q = camp.intrusos[k]; camp.apontar(q.frente, .8); J.alvo = { x: q.x, z: q.z, h: q.h, nome: intrusos[k].alvo }; ui.objetivo(textosTempo.objetivo, achou(), m[1]); }
-// a aldeia da dupla na tela inicial; na várzea, a vista parte da praça
-const capa = () => { const c = camp.praca, l = largo(), v = J.terra === 'varzea' ? l ? [[c.x + 14, 4.6, c.z - 2], [c.x - 2, 1, c.z + 6]] : [[c.x + 12, 5, c.z - 10], [c.x, 1.5, c.z + 1]] : l ? [[13.4, 4.6, 1], [28.3, 2.6, 2.4]] : [[9, 5.4, -2], [28.6, 4, 1.9]]; fixarCamera(...v.map(([x, h, z]) => noChao(x, z, h))); };
 const VISTA = { lampada: { D: 3.1, h: 1.7, alto: 1.15 }, espelho: { D: 2.1, h: 1.35, alto: .75 }, milho: { D: 1.9, h: 1.35, alto: .35 }, roda: { D: 3, h: 1.6, alto: .45 } };
 async function examinar(k) {
   const q = intrusos[k], o = camp.intrusos[k]; controle(false); camp.apontar(null); J.alvo = null; await voar(...mirante(o, { ...VISTA[k], de: k === 'espelho' ? o.frente : jog, giro: k === 'espelho' ? .7 : 2.4 }), 1); lado(true);
@@ -312,5 +310,5 @@ M.aoAbrirDiario = async () => { controle(false); await diario6(J); controle(true
 M.aoTocarObjetivo = async () => { controle(false); if (J.etapa === 'fim') return painelFinal(); if (J.etapa === 'visita') { J.etapa = 'fim'; etapas.fim(); return painelFinal(); } await ui.caminho(passo(), 'O caminho da Jornada 6', `Agora: ${$('#obj-t').textContent}.`, 'Voltar ao jogo'); controle(true); };
 
 // a tela inicial já mostra a aldeia da dupla, com o caminho e o portal de exemplo
-clima(.85); definirFogo(true); { const s = lerSalvo() || lerSave(5) || lerSave(4); if (s) ['terra', 'pecas', 'material', 'oficinas', 'simbolo'].forEach(k => { if (s[k] !== undefined && s[k] !== null) J[k] = s[k]; }); } prepararVila(); acender('aldeia'); aHora(.62); telaInicial({ n: 6, salvo: lerSalvo(), inicio: 'Entrar na aldeia', retomar, comecar }); iniciarLaco(); capa(); addEventListener('resize', () => { if (J.etapa === 'titulo') capa(); });
+clima(.85); definirFogo(true); { const s = lerSalvo() || lerSave(5) || lerSave(4); if (s) ['terra', 'pecas', 'material', 'oficinas', 'simbolo'].forEach(k => { if (s[k] !== undefined && s[k] !== null) J[k] = s[k]; }); } prepararVila(); acender('aldeia'); aHora(.62); telaInicial({ n: 6, salvo: lerSalvo(), inicio: 'Entrar na aldeia', retomar, comecar }); iniciarLaco();
 window.jogo = { J, jog, ctl, mirar, vistaDaChegada, vistaDoPortal, porPortal, porParadas, camp, render, mundo, L, V, V6, cam, cena, lente, altura, fixarCamera, aHora, clima, prepararVila, aAldeia, aoAcampamento, mirante, VISTA, temSaida, folga, noMundo, noChao, acender, alvosDaVigia, casasSolidas, fotografarCampo, prepararImagens, comporGuia, guiaPronto, fotoDaCapa, visitar, falta, estaleiro, NO_RIO, porCanoa, get entrada() { return entrada; }, nivel: fixarNivel };   // para testes

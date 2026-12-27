@@ -292,7 +292,6 @@ function painelFinal() {
 }
 
 // a vista da tela inicial: a aldeia do alto
-const capa = () => fixarCamera(...doAlto());
 // ---------- a cada quadro
 M.aoQuadro = () => {
   if (J.etapa !== 'corda' || !ctl.ativo) return; onde = camp.ondeNaCorda(jog); const k = proximaEstaca(); if (!k) return; const t = onde.longe > 2.2 ? corda.longe : porExtenso(onde.anos); if (contador.textContent !== t) contador.textContent = t; contador.classList.toggle('longe', onde.longe > 2.2); if (!J.alvo && performance.now() - desdeE > 60000) mostrarLugar(k);
@@ -302,6 +301,6 @@ M.aoTocarObjetivo = async () => { controle(false); if (J.etapa === 'fim') return
 
 // a tela inicial já mostra a aldeia da dupla
 clima(.85); definirFogo(true); { const s = lerSalvo(); if (s) GUARDAR.forEach(k => { if (s[k] !== undefined && s[k] !== null) J[k] = s[k]; }); else herdar(); lembrar(); }
-montar(); aAldeia(); aHora(.62); telaInicial({ n: 8, salvo: lerSalvo(), inicio: 'Entrar na aldeia', retomar, comecar }); iniciarLaco(); capa(); addEventListener('resize', () => { if (J.etapa === 'titulo') capa(); else if (vistaH) fixarCamera(...vistaH(largo())); });
+montar(); aAldeia(); aHora(.62); telaInicial({ n: 8, salvo: lerSalvo(), inicio: 'Entrar na aldeia', retomar, comecar }); iniciarLaco(); addEventListener('resize', () => { if (vistaH) fixarCamera(...vistaH(largo())); });
 if (recebido[0] === 'C') { const c = lerComentario(recebido), s = lerSalvo(); if (c && s && marcasNossas(s).includes(c.para)) $('#comecar').textContent = 'Ler o comentário recebido'; else ui.livre(c => { const b = el('button', 'Entendi', 'cheio'); b.onclick = () => ui.fecharPainel(); c.append(el('h2', textoRecebido.titulo), el('p', textoRecebido.outro), b); }); }
-window.jogo = { J, jog, ctl, mirar, camp, render, mundo, L, V, cam, cena, lente, altura, fixarCamera, aHora, clima, montar, prepararVila, aAldeia, mirante, temSaida, folga, noMundo, noChao, doAlto, daCorda, rotular, nomesDaCorda, verHoje, desenharNoCeu, pintar, verEstacao, porMostra, esperarNa, sentarNaRoda, visitas8: visitas, quem8: quem, porNoite, darBastao, tirarFoto, capa, nossoCodigo, roda, publico, sombra, get onde() { return onde; }, get entrada() { return entrada; }, nivel: fixarNivel };   // para testes
+window.jogo = { J, jog, ctl, mirar, camp, render, mundo, L, V, cam, cena, lente, altura, fixarCamera, aHora, clima, montar, prepararVila, aAldeia, mirante, temSaida, folga, noMundo, noChao, doAlto, daCorda, rotular, nomesDaCorda, verHoje, desenharNoCeu, pintar, verEstacao, porMostra, esperarNa, sentarNaRoda, visitas8: visitas, quem8: quem, porNoite, darBastao, tirarFoto, nossoCodigo, roda, publico, sombra, get onde() { return onde; }, get entrada() { return entrada; }, nivel: fixarNivel };   // para testes

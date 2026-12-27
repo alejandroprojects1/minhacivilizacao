@@ -13,7 +13,7 @@ Jogo educativo em 3D, em primeira pessoa, para o 6º ano. Integra História, Geo
 No começo, chove, e a fogueira está apagando. Antes de qualquer conversa, a dupla corre para buscar lenha e palha secas e sopra a brasa no ritmo. O fogo enfraquece, mas nunca se apaga de vez.
 
 1. O que o chão guarda: a dupla desenterra três objetos, um em cada camada do solo, e os coloca em ordem, do mais antigo ao mais novo. Depois, bate uma pedra na outra, no ângulo e na força certos, até fazer uma ferramenta que corta dos dois lados.
-2. Ler a paisagem: do alto da colina, acha quatro pistas e descobre no mapa em que região está. Junta material para o abrigo sem ser vista por um leão: quando ele olha, é preciso parar. No fim, o leão ataca, e a dupla corre até o fogo, pulando troncos e desviando de pedras. Quem tropeça continua: o grupo afasta o leão, e ninguém perde. Depois, escolhe o lugar do abrigo e explica por quê.
+2. Ler a paisagem: do alto da colina, o ancião guia o olhar da dupla, uma pista por vez: o rio, a acácia, o monte e as zebras. Uma seta mostra para que lado virar, um círculo marca o alvo, e a imagem se aproxima enquanto ele conta o que aquela marca revela. Quem se perde recebe ajuda: o jogo vira devagar para o lado certo. Com as quatro pistas acesas, a dupla compara as paisagens no mapa e descobre em que região está. Junta material para o abrigo sem ser vista por um leão: quando ele olha, é preciso parar. No fim, o leão ataca, e a dupla corre até o fogo por uma trilha de três faixas: marcas douradas no chão mostram a faixa livre e a hora de pular. Três vezes, o leão passa à frente e salta sobre a faixa em que a dupla está. Na primeira vez de cada gesto, o tempo quase para e o jogo ensina o movimento. Quem tropeça continua: o grupo afasta o leão, e ninguém perde. Depois, escolhe o lugar do abrigo e explica por quê.
 3. A mensagem na pedra: transforma números em imagem, quadradinho por quadradinho, e cria o símbolo do povo.
 4. Pegadas na savana: a menina sumiu. A dupla segue as pegadas dela e observa três detalhes do lugar até achá-la. Outros quatro ficam para quem quiser explorar.
 5. A noite do mito: a dupla escolhe, sob as estrelas, como o seu povo explica a própria origem.
@@ -179,6 +179,7 @@ python3 -m http.server 8000
 | `js/chuva.js` | Jornada 1: a chuva, a lenha e a palha secas, o sopro na brasa e a fumaça |
 | `js/escavacao.js` | Jornada 1: escavação em três camadas e ordem dos objetos |
 | `js/lascar.js` | Jornada 1: a pedra lascada, com o ângulo e a força de cada batida |
+| `js/mirante.js`, `js/pistas.js` | Jornada 1: a observação guiada no alto da colina, o monte, as zebras e os desenhos das pistas e das regiões |
 | `js/espreita.js`, `js/fuga.js` | Jornada 1: o leão à espreita na colheita e a corrida até o fogo |
 | `js/pegadas.js` | Jornada 1: as pegadas da menina |
 | `js/oficios.js` | Minijogos da pesca, do fogo e da mão na pedra |

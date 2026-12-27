@@ -79,7 +79,8 @@ export const espreita = {
   anda: 'Podem andar', atento: 'Atenção…', parado: 'Parados!', visto: 'Ele viu vocês! Um galho caiu no susto.', vistoSem: 'Ele viu vocês! Fiquem parados.', objetivo: 'Juntem material sem o leão ver'
 };
 export const corrida1 = {
-  ate: 'Até o fogo', pular: 'Pulem o tronco!', lado: 'Para o lado!', tropeco: 'Cuidado!', recuo: 'O caçador gritou, e o leão recuou!', perto: 'Ele está chegando!', chegando: 'O fogo está logo ali!'
+  ate: 'Até o fogo', pular: 'Deslizem para cima!', pularTecla: 'Pulem: seta para cima!', lado: 'Deslizem para o lado!', ladoTecla: 'Desviem: seta para o lado!',
+  perto: 'O leão está ao lado!', fugir: 'Saiam da frente dele!', escapou: 'Escaparam!', pego: 'Ele quase pegou vocês!', tropeco: 'Cuidado!', recuo: 'O caçador gritou, e o leão recuou!', chegando: 'O fogo está logo ali!'
 };
 
 // Perguntas do ancião: só uma por etapa, sobre o que a dupla acabou de fazer.
@@ -194,16 +195,16 @@ export const jornadas = [
 ];
 
 // ---------- missão 2: observar a paisagem e ler o mapa
+// "chama" diz o que procurar; "conta", o que aquela marca da paisagem revela. As duas são faladas pelo ancião.
 export const pistas = {
-  rio: { nome: 'rio', texto: 'Rio: água e peixes.' },
-  arvores: { nome: 'árvores', texto: 'Acácias: chove só em parte do ano.' },
-  montes: { nome: 'montes', texto: 'Montes: servem de guia no caminho.' },
-  animais: { nome: 'animais', texto: 'Gazelas: há capim por perto.' }
+  rio: { nome: 'o rio', chama: 'Sigam a seta e achem o rio.', conta: 'Perto da água, tudo fica verde. Por isso, os animais vêm beber aqui.' },
+  arvores: { nome: 'a acácia', chama: 'Agora, a acácia: a árvore de copa larga.', conta: 'A chuva aqui demora meses. Por isso, a raiz dela busca água lá no fundo.' },
+  montes: { nome: 'o monte', chama: 'Olhem bem longe. O que aparece lá?', conta: 'Aquele monte não muda de lugar. Quem viaja se guia por ele.' },
+  animais: { nome: 'as zebras', chama: 'E ali, quem está comendo?', conta: 'Zebras! Onde há capim, há caça. E onde há caça, há leão.' }
 };
 
 export const textosMapa = {
   comparar: 'Qual região tem tudo isso?',
-  compararSobre: 'Rio, acácias, montes e gazelas',
   partida: 'De onde vieram os avós do nosso povo?',
   partidaSobre: 'Escolha livre da dupla',
   acerto: 'É aqui, no Vale do Rift, no leste da África.'

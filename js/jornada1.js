@@ -7,11 +7,12 @@ import { escavar } from './escavacao.js';
 import { lascar } from './lascar.js';
 import { criarEspreita, porLeao } from './espreita.js';
 import { tracar, fugir } from './fuga.js';
+import { criarMonte, criarZebras, observarPaisagem, fileira } from './mirante.js';
 import { criarPegadas } from './pegadas.js';
 import { pintar, pintura } from './simbolo.js';
 import { som } from './som.js';
 import { ui } from './interface.js';
-import { M, espera, toque, render, cena, cam, mundo, lente, jog, J, ctl, v3, acoes, golpear, olharPara, enquadrar, aproximar, afastar, controle, premiar, guardarCarta, escuro, abrirSom, desafio, reagir, voar, iniciarLaco, fixarNivel, fixarCamera } from './motor.js';
+import { M, espera, toque, render, cena, cam, mundo, lente, jog, J, ctl, acoes, golpear, olharPara, enquadrar, aproximar, afastar, controle, premiar, guardarCarta, escuro, abrirSom, desafio, reagir, voar, iniciarLaco, fixarNivel, fixarCamera } from './motor.js';
 import { abertura, falas, perguntas, cartas, porques, avisosDeLugar, missoes, pistas, textosMapa, regioes, mensagem, perguntasDigital, mito, perguntasMito, observar as detalhes, dicaPorque, etapasDaJornada, acaoFogo, escavacao, lascas, espreita, corrida1, trilhaDaMenina } from './conteudo.js';
 import { lerSave, abrirJornada } from './qual.js';
 import { telaInicial } from './inicio.js';
@@ -42,12 +43,12 @@ function salvar() { try { localStorage.setItem(CHAVE, JSON.stringify({ v: 1, eta
 // ---------- etapas: cada uma arruma o mundo, o objetivo e a hora
 const ORDEM = ['rio', 'lascar', 'mirante', 'colher', 'abrigo', 'simbolo', 'conta3', 'olhar', 'noite', 'fim'];   // pontos em que o progresso é salvo
 const m1 = 'Etapa 1 de 5: História', m2 = 'Etapa 2 de 5: Geografia', m3 = 'Etapa 3 de 5: Inclusão Digital', m4 = 'Etapa 4 de 5: Observação', m5 = 'Etapa 5 de 5: A noite do mito';
-const PASSO = { rio: 1, lascar: 1, mirante: 2, colher: 2, fuga: 2, abrigo: 2, simbolo: 3, conta3: 3, olhar: 4, noite: 5, fim: 6 }, passo = () => PASSO[J.etapa] || 1;
+const PASSO = { rio: 1, lascar: 1, mirante: 2, paisagem: 2, mapa: 2, colher: 2, fuga: 2, abrigo: 2, simbolo: 3, conta3: 3, olhar: 4, noite: 5, fim: 6 }, passo = () => PASSO[J.etapa] || 1;
 const HORA = { rio: .3, lascar: .42, mirante: .48, colher: .6, abrigo: .74, simbolo: .85, conta3: .9, olhar: 1, noite: 1.45, fim: 2 };
 const etapas = {
   rio() { J.horaAlvo = .34; J.alvo = { ...DIG, h: 1 }; ui.objetivo('Vá até a margem do rio', '', m1); anunciar(1); },
   lascar() { J.horaAlvo = .44; J.alvo = { ...OFICINA, h: .8 }; ui.objetivo('Vá até a oficina de pedra', '', m1); },
-  mirante() { J.horaAlvo = .5; J.mao = true; J.vistas = {}; J.alvo = { ...COLINA, h: 1.4 }; ui.objetivo('Suba a colina', '', m2); anunciar(2); trazerLeao(); },
+  mirante() { J.horaAlvo = .5; J.mao = true; J.vistas = {}; J.alvo = { ...COLINA, h: 1.4 }; ui.objetivo('Suba a colina', '', m2); anunciar(2); trazerLeao(); trazerZebras(); },
   colher() { J.horaAlvo = .62; J.mao = true; prepararColheita(); },
   abrigo() { J.horaAlvo = .76; J.mao = true; J.alvo = { x: 0, z: 0, h: 1.2 }; ui.objetivo('Erga o abrigo, perto do fogo', '', m2); },
   simbolo() { J.horaAlvo = .9; J.alvo = { x: pedra.x, z: pedra.z, h: 2.7 }; ui.objetivo('Leia o recado na pedra', '', m3); anunciar(3); },
@@ -58,7 +59,7 @@ const etapas = {
 };
 // o nome da etapa aparece depois da comemoração da anterior; então o ancião fala
 let festa = Promise.resolve();
-const anunciar = n => festa.then(() => espera(150)).then(() => { if (passo() === n) ui.missao(n, missoes[n]); });
+const anunciar = n => festa.then(() => espera(150)).then(() => { if (passo() === n && J.etapa !== 'paisagem') ui.missao(n, missoes[n]); });
 const depois = (etapa, f) => festa.then(() => espera(900)).then(() => { if (J.etapa === etapa && ctl.ativo) f(); });
 function entrar(nome) { J.etapa = nome; let ok = false; if (ORDEM.includes(nome)) { J.salva = nome; ok = salvar(); } etapas[nome](); ui.passo(passo()); return ok; }
 // avança e salva antes de comemorar, para nada se perder se a página for fechada
@@ -102,19 +103,15 @@ async function fazerFerramenta() {
   await contar(falas.lascou); await desafio(perguntas, 1, 1, 0); await afastar(); concluir(1, 'mirante'); entrar('mirante'); controle(true); depois('mirante', () => contar(falas.subir));
 }
 
-// ---------- etapa 2: Geografia. Do alto da colina, olhar para cada pista por um instante e achar o lugar no mapa
-const VISTAS = { rio: [[-10, -.6, -33], [-24, -.6, -32], [6, -.6, -31]], arvores: [[-27, 5, 1], [-19, 4, -9], [10, 4, 15]], montes: [[-230, 14, -60], [-230, 14, 60], [230, 14, 40], [60, 14, 230], [-90, 14, 220]], animais: [[-23.5, .6, 34.5], [-38, .6, -12], [-41, .6, -9]] };
-const frente = new T.Vector3(); let mirando = null, tMira = 0;
-function observar(dt) {
-  const mira = $('#mira'); if (J.etapa !== 'mirante' || !ctl.ativo) { mira.classList.remove('foco'); tMira = 0; return; }
-  if (Math.hypot(jog.x - COLINA.x, jog.z - COLINA.z) > 4.2) { mira.classList.remove('foco'); if (J.noAlto) { J.noAlto = false; J.alvo = { ...COLINA, h: 1.4 }; ui.objetivo('Suba a colina'); } return; }
-  if (!J.noAlto) { J.noAlto = true; J.alvo = null; listarPistas(); if (!Object.keys(J.vistas).length) ui.aviso('Aponte o olhar para cada pista e espere o círculo completar.', 5500); }
-  cam.getWorldDirection(frente); let m = null, ma = .13;
-  for (const [id, l] of Object.entries(VISTAS)) if (!J.vistas[id]) for (const p of l) { const a = frente.angleTo(v3.set(...p).sub(cam.position)); if (a < ma) { ma = a; m = id; } }
-  if (m !== mirando) { mirando = m; tMira = 0; } if (m) tMira += dt; mira.classList.toggle('foco', !!m); mira.style.setProperty('--p', Math.min(1, tMira / .9));
-  if (m && tMira > .9) { J.vistas[m] = true; tMira = 0; mirando = null; som.colher(); ui.aviso(pistas[m].texto, 4200); listarPistas(); if (Object.keys(J.vistas).length === 4) { mira.classList.remove('foco'); J.noAlto = false; J.etapa = 'mapa'; controle(false); espera(1500).then(lerMapa); } }
+// ---------- etapa 2: Geografia. Do alto da colina, uma pista de cada vez; depois, achar o lugar no mapa
+const VISTAS = { rio: [-4.5, -.4, -32, 1.25], arvores: [-19, 4, -9, .75], montes: [-196, 25, 52, 1], animais: [-24.6, .9, 14.6, 1.3] };
+criarMonte(-205, 54); let zebras = null, vemZebras = null;
+// as zebras chegam enquanto a dupla sobe. Sem elas, ficam três pistas
+function trazerZebras() { return vemZebras ||= criarZebras([[-24.8, 14.4, 2.2], [-26.6, 16.8, -.7, .96], [-22.6, 17.4, 1.2, 1.04], [-28.6, 13.2, 2.9, .74], [-29.6, 18.6, .5]]).then(z => { zebras = z; }).catch(() => {}); }
+async function verPaisagem() {
+  J.etapa = 'paisagem'; J.alvo = null; J.mao = false; controle(false); await Promise.race([trazerZebras(), espera(4000)]); const { animais, ...resto } = VISTAS;
+  await observarPaisagem({ lugar: COLINA, pistas, alvos: zebras ? { ...resto, animais } : resto, titulo: 'Leiam a paisagem', contar, aoVer: id => { J.vistas[id] = true; } }); zebras?.alertar(true); J.mao = true; controle(false); J.etapa = 'mapa'; lerMapa();
 }
-function listarPistas() { const f = Object.keys(pistas).filter(i => !J.vistas[i]); ui.objetivo('Observe a paisagem', f.length ? `Procure: ${f.map(i => pistas[i].nome).join(', ')}` : ''); }
 // a câmera vai até o capim, perto do leão, e volta: a dupla vê de quem precisa se esconder
 async function mostrarLeao() {
   const px = leao.x() + 3.4, pz = leao.z() - 4.4, p = new T.Vector3(px, altura(px, pz) + .9, pz), mira = new T.Vector3(), acha = () => mira.set(leao.x(), altura(leao.x(), leao.z()) + .85, leao.z()); let segue = true; som.rugido(.3);
@@ -123,7 +120,7 @@ async function mostrarLeao() {
 }
 async function lerMapa() {
   const fora = []; ui.objetivo('');
-  for (;;) { const r = await ui.mapa(textosMapa.comparar, textosMapa.compararSobre, 'É esta região', fora); if (r === 'rift') { premiar('territorio', fora.length ? 1 : 2); ganhar(1); await ui.retorno(true, 'Isso mesmo!', textosMapa.acerto); break; } fora.push(r); await ui.retorno(false, 'Olhem de novo.', regioes[r].comparar, 'Voltar ao mapa'); }
+  for (;;) { const r = await ui.mapa(textosMapa.comparar, fileira(pistas, Object.keys(J.vistas)), 'É esta região', fora); if (r === 'rift') { premiar('territorio', fora.length ? 1 : 2); ganhar(1); await ui.retorno(true, 'Isso mesmo!', textosMapa.acerto); break; } fora.push(r); await ui.retorno(false, 'Olhem de novo.', regioes[r].comparar, 'Voltar ao mapa'); }
   J.regiao = await ui.mapa(textosMapa.partida, textosMapa.partidaSobre, 'Partimos daqui'); J.regiaoPorque = regioes[J.regiao].motivo; ui.fecharPainel(); await trazerLeao(); entrar('colher');
   await espera(60); if (espia) await mostrarLeao(); contar(falas.juntar);
   controle(true);
@@ -242,7 +239,7 @@ function painelFinal() {
 
 // ---------- a cada quadro
 M.aoQuadro = (dt, tempo) => {
-  quadroDaChuva(dt); observar(dt); espia?.quadro(dt, tempo); fumaca.userData.quadro(tempo); pegadas.quadro(dt, tempo, jog);
+  quadroDaChuva(dt); zebras?.quadro(dt, tempo); if (J.etapa === 'mirante' && ctl.ativo && Math.hypot(jog.x - COLINA.x, jog.z - COLINA.z) < 3) verPaisagem(); espia?.quadro(dt, tempo); fumaca.userData.quadro(tempo); pegadas.quadro(dt, tempo, jog);
   itens.forEach(i => { if (i.vivo) { const s = 1 + Math.sin(tempo * 3) * .06; i.o.userData.anel.scale.set(s, 1, s); i.o.userData.anel.material.opacity = .55 + .3 * Math.sin(tempo * 3); } });
   if (J.etapa === 'colher' && Math.floor(tempo * 2) !== Math.floor((tempo - dt) * 2)) proximo();
   // a seta só aparece quando a dupla fica longe das pegadas ou para por um tempo

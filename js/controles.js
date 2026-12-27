@@ -1,6 +1,6 @@
 // Controles: toque (direcional à esquerda, visão à direita) e teclado com mouse
 export function criarControles(tela, manche, pino) {
-  const c = { x: 0, z: 0, olharX: 0, olharY: 0, correr: false, toque: matchMedia('(pointer: coarse)').matches, ativo: false, sens: 1, aoAgir: null, aoTocar: null };
+  const c = { x: 0, z: 0, olharX: 0, olharY: 0, correr: false, toque: matchMedia('(pointer: coarse)').matches, ativo: false, soOlhar: false, sens: 1, aoAgir: null, aoTocar: null };
   const teclas = new Set(); let mv = null, vi = null;
   const RAIO = 52;
   const digitando = e => /INPUT|TEXTAREA/.test(e.target.tagName);
@@ -16,7 +16,7 @@ export function criarControles(tela, manche, pino) {
     if (e.pointerType === 'touch') { if (!c.toque) { c.toque = true; document.body.classList.add('toque'); } }
     try { tela.setPointerCapture(e.pointerId); } catch {}
     c.aoTocar?.('inicio', e); if (!c.ativo) return;
-    if (e.pointerType === 'touch' && e.clientX < innerWidth * .45 && !mv) { mv = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, dy: 0 }; manche.style.left = e.clientX + 'px'; manche.style.top = e.clientY + 'px'; manche.classList.add('on'); pino.style.transform = ''; }
+    if (e.pointerType === 'touch' && e.clientX < innerWidth * .45 && !mv && !c.soOlhar) { mv = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, dy: 0 }; manche.style.left = e.clientX + 'px'; manche.style.top = e.clientY + 'px'; manche.classList.add('on'); pino.style.transform = ''; }
     else if (!vi) vi = { id: e.pointerId, x: e.clientX, y: e.clientY };
   });
   tela.addEventListener('pointermove', e => {

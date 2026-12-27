@@ -13,7 +13,7 @@ import { criarManada } from './manada.js';
 import { carga } from './pecas.js';
 import { criarRodada, TEMA } from './perguntas.js';
 import { criarPortal, CORES } from './portal.js';
-import { ouvinte, calar as calarVoz } from './voz.js';
+import { ouvinte, calar as calarVoz, prepararVoz } from './voz.js';
 
 const { $, el } = ui, toque = matchMedia('(pointer: coarse)').matches; document.body.classList.toggle('toque', toque); document.body.classList.add('corrida'); document.title = 'Corrida do Conhecimento: Minha Civilização';
 const mix = (a, b, t) => a + (b - a) * t, lim = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), suave = (a, b, x) => { const t = lim((x - a) / (b - a)); return t * t * (3 - 2 * t); }, aos = (dt, k) => 1 - Math.exp(-dt * k);
@@ -37,7 +37,7 @@ $('#cena').setAttribute('aria-label', 'Cenário 3D da corrida'); render.shadowMa
 { const b = $('#comecar'); $('#titulo .cap').textContent = CHAMADA; b.disabled = true; carga.aviso = v => { b.textContent = `Preparando a savana: ${Math.min(99, Math.round(v * 100))}%`; }; carga.aviso(0); }
 const cena = new T.Scene(), cam = new T.PerspectiveCamera(58, 1, .1, 420);
 for (const n of ['0', '1', '2', '_gente', '_leao']) new Image().src = `corrida/trajeto${n}.webp`;   // as figuras da barra do trajeto
-const [pista, corredor, leao] = await Promise.all([criarPista(cena, { leve: toque }), criarCorredor({ leve: toque, dobrar: curvar }), criarLeao({ leve: toque, dobrar: curvar })]); carga.aviso = null; pista.sol.castShadow = true;
+const [pista, corredor, leao] = await Promise.all([criarPista(cena, { leve: toque }), criarCorredor({ leve: toque, dobrar: curvar }), criarLeao({ leve: toque, dobrar: curvar }), prepararVoz()]); carga.aviso = null; pista.sol.castShadow = true;
 leao.corpo.scale.setScalar(1.12); cena.add(corredor.corpo, leao.corpo); for (const o of [corredor.corpo, leao.corpo]) o.traverse(m => { m.frustumCulled = false; });
 const sombraP = pista.manchaDe(1.05, 1.05), sombraL = pista.manchaDe(1.3, 2.9);
 const portal = criarPortal(cena);
@@ -119,7 +119,7 @@ function perguntar(f, real) {
 }
 function abrirPergunta(f) {
   const q = C.pergunta = f.q; C.pressa = C.lida = 0; dica(null); calar(); H.lugar.classList.remove('on'); C.treino = null; H.per.className = 'c-pergunta'; H.texto.textContent = q.p; H.portas.forEach((b, i) => { b.textContent = q.portas[i]; b.className = ''; b.disabled = false; });
-  H.guia.textContent = q.denovo ? 'Esta pergunta voltou: agora você já sabe um pouco mais.' : !guardado.perguntou ? `Cada caminho é uma resposta. ${teclado ? 'Use as setas' : 'Deslize ou toque'} para escolher a porta.` : ''; H.guia.hidden = !H.guia.textContent; H.per.hidden = false; hud.classList.add('pergunta'); marcar(); som.toque(); orelha.nova(`${q.p} ${q.portas.slice(0, 2).join(', ')} ou ${q.portas[2]}?`, false, 250);
+  H.guia.textContent = q.denovo ? 'Esta pergunta voltou: agora você já sabe um pouco mais.' : !guardado.perguntou ? `Cada caminho é uma resposta. ${teclado ? 'Use as setas' : 'Deslize ou toque'} para escolher a porta.` : ''; H.guia.hidden = !H.guia.textContent; H.per.hidden = false; hud.classList.add('pergunta'); marcar(); som.toque(); orelha.nova([q.p, ...q.portas], false, 250);
 }
 const marcar = () => { H.portas.forEach((b, i) => { b.classList.toggle('aqui', i === C.raia); b.setAttribute('aria-pressed', i === C.raia); }); portal.escolher(C.raia); };
 // ir para uma porta: tocar na resposta (ou deslizar para cima) também devolve o ritmo da corrida
@@ -131,7 +131,7 @@ function responder(f) {
   H.per.className = `c-pergunta contou ${certo ? 'certa' : 'quase'}`; H.texto.textContent = ''; H.texto.append(el('b', certo ? 'Isso mesmo!' : `Resposta certa: ${q.r[0]}.`), ` ${q.porque}`); H.portas.forEach((b, k) => { b.disabled = true; b.className = k === q.certa ? 'boa' : k === i ? 'outra' : ''; });
   // quem acerta ganha contas e distância; quem erra aprende a resposta e vê o leão mais perto, mas não é alcançado por isso
   if (certo) { C.contas += PREMIO; som.acerto(); C.folga = 6; C.perto = 0; for (let k = 0; k < 3; k++) pista.soltar(C.x + (k - 1) * .5, 1 + k * .5, -C.d - 2, 8, 'brilho', C.vel); } else { som.erro(); C.susto = 3.4; setTimeout(rugir, 350, .7, true); }
-  f.feita = true; orelha.nova(H.texto.textContent, false, 300);
+  f.feita = true; orelha.nova([certo ? 'Isso mesmo!' : `Resposta certa: ${q.r[0]}.`, q.porque], false, 300);
 }
 // logo depois do portal o caminho está livre: dá tempo de ler a descoberta
 function contar(real) { C.contando -= real; if (orelha.lendo() && C.contando < 1 && C.d < C.noPortal.d + C.vel * 2.2) C.contando = 1; C.ritmo = mix(C.ritmo, C.contando > 2.2 || orelha.lendo() ? .5 : 1, aos(real, 5)); if (C.contando < .5) H.per.classList.add('vai'); if (C.contando <= 0) fecharPergunta(); }

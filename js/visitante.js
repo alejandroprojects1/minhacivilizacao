@@ -18,9 +18,10 @@ import { temMoeda, quadroDePrecos, lerPrecos, mostrarMoeda } from './moeda.js';
 import { moeda5 } from './conteudo5.js';
 import { lerSave, recebido, abrirJornada, voltarPara } from './qual.js';
 import { licenca } from './conteudo8.js';
+import { nomear as nomearVoz } from './voz.js';
 
 const { $, el } = ui, D = lerCivilizacao(recebido), Q = visita7; ui.etapas = etapas7;
-const camp = M.camp = criarMudancas(cena, mundo), quem = camp.quem, nomeDe = n => nomesDepois7[n] || nomes7[n] || n, nomear = l => l.map(t => t.replaceAll('{povo}', D ? doPovo(D) : 'povo').replace('{governo}', D ? governoCurto(D) : '')); camp.pes = jog; document.body.classList.add('na-visita');
+const camp = M.camp = criarMudancas(cena, mundo), quem = camp.quem, nomeDe = n => nomesDepois7[n] || nomes7[n] || n, nomear = l => l.map(t => t.replaceAll('{povo}', D ? doPovo(D) : 'povo').replace('{governo}', D ? governoCurto(D) : '')); camp.pes = jog; document.body.classList.add('na-visita'); nomearVoz(() => D ? doPovo(D) : '');
 const ponto = (x, y, z) => new T.Vector3(x, y, z), noChao = (x, z, h = 0) => ponto(x, altura(x, z) + h, z), ancora = () => { const p = camp.anciao.position; return { x: p.x, z: p.z, h: 1.35 }; }, sombra = () => { render.shadowMap.needsUpdate = true; }, largo = () => innerWidth >= innerHeight, aHora = v => { camp.vento = 1; mundo.definirHora(J.hora = J.horaAlvo = v); };
 // no fim, volta para a galeria ou para a jornada em que a dupla estava
 const minha = () => { const s = lerSave(7); return lerSave(8) && !(s && s.etapa !== 'fim' && s.saida) ? 8 : s ? 7 : 0; }, daGaleria = voltarPara.ler() === 'G', sair = () => { voltarPara.guardar(null); if (daGaleria) return abrirJornada('G'); if (minha()) return abrirJornada(minha()); try { history.replaceState(null, '', location.pathname + location.search); } catch {} abrirJornada(''); };

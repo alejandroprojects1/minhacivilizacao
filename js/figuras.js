@@ -1,12 +1,14 @@
-// Pessoas do grupo: corpo, rosto, roupa de couro, cabelo e expressões
+// Pessoas das jornadas. Os corpos partem da malha livre do MakeHuman, em cinco idades; roupa, contas, cabelo e pintura foram feitos para este jogo.
+// Ficar de pé e andar vêm de capturas de movimento de pessoas de verdade (CMU); sentar, segurar e contar história são poses feitas à mão. A figura olha para +z.
 import * as T from '../vendor/three.min.js';
-import { peca, juntar, bola, pedraGeo, entre, sorte, suave } from './mundo.js';
-import { detalhar } from './texturas.js';
+import { peca, juntar, pedraGeo, entre, suave } from './mundo.js';
+import { detalhar, camada } from './texturas.js';
+import { modelo, textura, esqueleto } from './pecas.js';
 
 export const matGente = detalhar(new T.MeshStandardMaterial({ vertexColors: true, roughness: .74, side: T.DoubleSide }));
 const LEVE = matchMedia('(pointer: coarse)').matches;   // no celular, as malhas têm menos triângulos
 const PELE = ['#6e4029', '#5a3321', '#7e4d32', '#64391f'];
-const V = (x, y, z) => new T.Vector3(x, y, z), mix = (a, b, t) => a + (b - a) * t, sino = (x, s) => Math.exp(-x * x / (2 * s * s));
+const V = (x, y, z) => new T.Vector3(x, y, z), CIMA = V(0, 1, 0), mix = (a, b, t) => a + (b - a) * t, lim = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), aos = (dt, k) => 1 - Math.exp(-dt * k);
 const interpola = (l, t) => { const p = Math.min(.9999, Math.max(0, t)) * (l.length - 1), i = Math.floor(p); return mix(l[i], l[i + 1], suave(0, 1, p - i)); };
 
 // superfície a partir de uma função (u dá a volta, v percorre)
@@ -24,188 +26,211 @@ export function tubo(pts, raios, lados = 9, aneis = 0) {
   return malha(lados, n + 2, (u, v) => { const j = Math.round(v * (n + 2)), t = Math.min(1, Math.max(0, (j - 1) / n)), p = c.getPointAt(t), r = (j === 0 || j === n + 2) ? .0004 : interpola(raios, t), a = -u * 6.2832, N = q.normals[j], B = q.binormals[j], k = Math.cos(a) * r, l = Math.sin(a) * r; return [p.x + N.x * k + B.x * l, p.y + N.y * k + B.y * l, p.z + N.z * k + B.z * l]; });
 }
 const T0 = { liso: true };
-
-// ---------- cabeça
-const EX = .112, EY = .15, EZ = .128;
-const relevoRosto = (x, y, z, k) => {
-  const f = suave(0, .05, z), e = Math.abs(x); let d = 0;
-  d += .009 * sino(y - .036, .013) * (1 - suave(.06, .09, e)); d -= .017 * sino(e - .043, .019) * sino(y - .01, .015);
-  d += (.012 + .022 * suave(.02, -.03, y)) * sino(x, .0125) * suave(-.05, -.034, y) * (1 - suave(.012, .05, y)); d += .013 * sino(e - .0185, .0085) * sino(y + .035, .0095);
-  d += .008 * sino(e - .062, .02) * sino(y + .022, .02); d -= .004 * sino(e - .055, .02) * sino(y + .068, .02) * (k.velho ? 2.2 : 1);
-  d += .013 * sino(x, .027) * (sino(y + .0655, .0055) + 1.1 * sino(y + .0835, .0062)); d -= .01 * sino(x, .03) * sino(y + .0745, .0028); d += .009 * sino(x, .024) * sino(y + .12, .014); return d * f;
-};
-function geoRosto(k) {
-  const g = new T.SphereGeometry(1, LEVE ? 46 : 60, LEVE ? 44 : 54), p = g.attributes.position, abre = new Float32Array(p.count * 3), sorri = new Float32Array(p.count * 3);
-  for (let i = 0; i < p.count; i++) {
-    let x = p.getX(i) * EX, y = p.getY(i) * EY, z = p.getZ(i) * EZ; const d = relevoRosto(x, y, z, k), f = suave(0, .05, z), x0 = x, y0 = y;
-    x *= 1 - .26 * suave(-.02, -.15, y) + .03 * sino(y - .02, .05); if (z < 0) z *= 1.06; else z *= 1 - .06 * suave(-.02, -.12, y); if (z < 0 && y < 0) z *= 1 - .3 * suave(0, -.12, y);
-    p.setXYZ(i, x, y, z + d);
-    const w = f * suave(-.0735, -.078, y0) * sino(x0, .045); abre[i * 3 + 1] = -.019 * w; abre[i * 3 + 2] = -.003 * w;
-    const s = f * sino(Math.abs(x0) - .036, .014) * sino(y0 + .072, .016), b = f * sino(Math.abs(x0) - .058, .018) * sino(y0 + .03, .018); sorri[i * 3] = Math.sign(x0) * .006 * s; sorri[i * 3 + 1] = .0105 * s + .005 * b; sorri[i * 3 + 2] = .004 * b - .001 * s;
-  }
-  g.computeVertexNormals(); g.morphAttributes.position = [new T.BufferAttribute(abre, 3), new T.BufferAttribute(sorri, 3)]; g.morphTargetsRelative = true; return g;
-}
-// pintura do rosto em um quadro que envolve a cabeça
-function pintarRosto(k) {
-  const W = 1024, H = 512, cor = document.createElement('canvas'), rel = document.createElement('canvas'); cor.width = rel.width = W; cor.height = rel.height = H; const c = cor.getContext('2d'), r = rel.getContext('2d');
-  const P = (x, y) => { const t = Math.acos(Math.max(-1, Math.min(1, y / EY))), s = Math.max(.05, Math.sin(t)); return [(.25 + Math.asin(Math.max(-1, Math.min(1, x / (EX * s)))) / 6.2832) * W, t / Math.PI * H]; }, esc = W / 6.2832 / EX;
-  c.fillStyle = PELE[k.tom]; c.fillRect(0, 0, W, H); r.fillStyle = '#808080'; r.fillRect(0, 0, W, H);
-  for (let i = 0; i < 900; i++) { const x = sorte() * W, y = sorte() * H, q = 3 + sorte() * 16; c.globalAlpha = .035; c.fillStyle = sorte() < .5 ? '#2c130a' : '#c98458'; c.beginPath(); c.arc(x, y, q, 0, 7); c.fill(); } c.globalAlpha = 1;
-  for (let i = 0; i < 5000; i++) { r.fillStyle = sorte() < .5 ? 'rgba(60,60,60,.18)' : 'rgba(190,190,190,.16)'; r.fillRect(sorte() * W, sorte() * H, 1.6, 1.6); }
-  const nev = (x, y, ra, co, a, sy = 1) => { const [X, Y] = P(x, y), q = ra * esc; c.save(); c.translate(X, Y); c.scale(1, sy); const g = c.createRadialGradient(0, 0, 0, 0, 0, q); g.addColorStop(0, co); g.addColorStop(1, co.replace(/[\d.]+\)$/, '0)')); c.globalAlpha = a; c.fillStyle = g; c.fillRect(-q, -q, 2 * q, 2 * q); c.restore(); };
-  for (const l of [-1, 1]) { nev(l * .043, .008, .034, 'rgba(30,12,6,1)', .5, .75); nev(l * .06, -.03, .03, 'rgba(178,88,58,1)', .3); nev(l * .02, -.045, .012, 'rgba(25,10,5,1)', .5); nev(l * .009, -.0425, .006, 'rgba(12,4,2,1)', .95, .7); }
-  nev(0, -.012, .014, 'rgba(206,138,98,1)', .35, 2.2); nev(0, .075, .05, 'rgba(196,124,86,1)', .25, .6); nev(0, -.12, .03, 'rgba(190,118,82,1)', .2);
-  const traco = (l, w, co, ctx = c) => { ctx.strokeStyle = co; ctx.lineWidth = w; ctx.lineCap = 'round'; ctx.beginPath(); l.forEach((q, i) => { const [x, y] = P(...q); if (!i) ctx.moveTo(x, y); else { const [a, b] = P(...l[i - 1]); ctx.quadraticCurveTo(a, b, (a + x) / 2, (b + y) / 2); if (i === l.length - 1) ctx.lineTo(x, y); } }); ctx.stroke(); };
-  // lábios
-  const labio = (l, co) => { c.fillStyle = co; c.beginPath(); l.forEach((q, i) => { const [x, y] = P(...q); c[i ? 'lineTo' : 'moveTo'](x, y); }); c.closePath(); c.fill(); };
-  c.filter = 'blur(1.2px)'; labio([[-.037, -.0745], [-.02, -.0635], [-.006, -.0595], [0, -.062], [.006, -.0595], [.02, -.0635], [.037, -.0745], [0, -.0755]], k.velho ? '#54281d' : '#5f2a22'); labio([[-.037, -.0745], [0, -.0745], [.037, -.0745], [.022, -.0885], [0, -.0925], [-.022, -.0885]], k.velho ? '#6b3a2b' : '#7d4034'); c.filter = 'none';
-  traco([[-.038, -.0742], [-.015, -.0752], [0, -.0744], [.015, -.0752], [.038, -.0742]], 3.4, '#1a0805');
-  const ruga = (l, w = 2.2, a = .34) => { traco(l, w, `rgba(24,9,4,${a})`); traco(l, w + 1.6, 'rgba(30,30,30,.75)', r); traco(l.map(([x, y]) => [x, y + .0032]), 1.8, 'rgba(226,160,120,.16)'); };
-  if (k.velho) {
-    for (const [y, w] of [[.06, .055], [.073, .06], [.087, .052]]) ruga([[-w, y - .004], [-w * .5, y + .002], [0, y - .002], [w * .5, y + .002], [w, y - .004]]);
-    for (const l of [-1, 1]) { ruga([[l * .024, -.034], [l * .04, -.052], [l * .047, -.074]], 3, .42); for (const d of [-.007, 0, .007]) ruga([[l * .068, .01 + d * .4], [l * .078, .01 + d], [l * .086, .009 + d * 1.7]], 1.8, .3); ruga([[l * .028, -.012], [l * .044, -.018], [l * .06, -.011]], 2, .32); ruga([[l * .007, .03], [l * .008, .04], [l * .006, .05]], 2, .32); ruga([[l * .066, -.05], [l * .07, -.07], [l * .064, -.09]], 1.6, .2); }
-  } else for (const l of [-1, 1]) traco([[l * .026, -.012], [l * .043, -.0165], [l * .058, -.011]], 1.6, 'rgba(24,9,4,.22)');
-  // pintura com ocre e argila
-  const ponto = (x, y, q, co) => { const [X, Y] = P(x, y); c.fillStyle = co; c.beginPath(); c.ellipse(X, Y, q * (.9 + sorte() * .2), q * (.9 + sorte() * .2), sorte(), 0, 7); c.fill(); };
-  if (k.pintura === 'pontos') for (const l of [-1, 1]) { for (let i = 0; i < 6; i++) ponto(l * (.022 + i * .0105), .0465 + Math.sin(i / 5 * 2.6) * .009, 3.5, '#f1e4c8'); for (let i = 0; i < 4; i++) ponto(l * (.05 + i * .01), -.03 - i * .004, 3.7, '#d98a34'); }
-  if (k.pintura === 'faixas') for (const l of [-1, 1]) for (const d of [0, .0115]) traco([[l * .042, -.026 - d], [l * .062, -.024 - d], [l * .08, -.019 - d]], 5, '#c8792e');
-  if (k.pintura === 'testa') { for (let i = -3; i <= 3; i++) ponto(i * .012, .072 - Math.abs(i) * .003, 3.4, '#f1e4c8'); traco([[0, -.105], [0, -.128]], 5, '#c8792e'); }
-  const mapa = new T.CanvasTexture(cor); mapa.colorSpace = T.SRGBColorSpace; mapa.anisotropy = 4; return new T.MeshStandardMaterial({ map: mapa, bumpMap: new T.CanvasTexture(rel), bumpScale: k.velho ? 3.2 : 1.6, roughness: .6 });
-}
-const matOlho = new T.MeshStandardMaterial({ vertexColors: true, roughness: .16 }), matBrilho = new T.MeshBasicMaterial({ color: '#fff6e4' });
-
-function criarCabeca(k) {
-  const g = new T.Group(), alma = new T.Group(); alma.position.y = .13; g.add(alma);
-  const rosto = new T.Mesh(geoRosto(k), pintarRosto(k)); rosto.castShadow = true; rosto.morphTargetInfluences = [0, 0]; alma.add(rosto);
-  const pele = PELE[k.tom], corCab = k.cabeloCor || '#1b110d', E = k.crianca ? 1.14 : 1, olhos = [], palp = [];
-  for (const l of [-1, 1]) {
-    const o = new T.Group(), R = .0235 * E; o.position.set(l * .0425, .009, .0945 - (E - 1) * .02); alma.add(o); const gira = new T.Group(); o.add(gira);
-    const cap = (r, a, c) => peca(new T.SphereGeometry(r, 18, 10, 0, 6.2832, 0, a).rotateX(Math.PI / 2), c, { ...T0, var: 0 });
-    gira.add(new T.Mesh(juntar([peca(new T.SphereGeometry(R, 20, 14), k.velho ? '#e4d6bf' : '#efe5d3', { ...T0, var: 0 }), cap(R * 1.012, .6, '#3c1c0d'), cap(R * 1.02, .5, '#5b2f16'), cap(R * 1.03, .27, '#0b0504')]), matOlho));
-    const br = new T.Mesh(new T.SphereGeometry(R * .13, 6, 5), matBrilho); br.position.set(R * .3, R * .38, R * .92); o.add(br); olhos.push(gira);
-    const lid = (a, b) => { const m = new T.Mesh(juntar([peca(new T.SphereGeometry(R * 1.1, 20, 8, 0, 6.2832, a, b), pele, { ...T0, var: 0, tex: 'pele' })]), matGente); o.add(m); return m; };
-    const cima = lid(0, Math.PI * .5), baixo = lid(Math.PI * .5, Math.PI * .5); baixo.rotation.x = k.velho ? .4 : .5; cima.userData.aberta = k.velho ? -.3 : k.crianca ? -.6 : -.46; cima.rotation.set(cima.userData.aberta, 0, l * (k.velho ? -.12 : -.05)); palp.push(cima);
-  }
-  const L = [], add = (geo, c, x = {}) => L.push(peca(geo, c, { ...T0, var: .03, ...x }));
-  for (const l of [-1, 1]) { add(new T.SphereGeometry(.03, 12, 10), pele, { p: [l * .108, -.004, -.012], s: [.42, 1.15, .75], r: [0, l * .35, l * -.12], tex: 'pele' }); add(new T.TorusGeometry(.02, .0055, 6, 14), pele, { p: [l * .117, .001, -.008], s: [.7, 1.25, 1], r: [0, l * 1.25, 0], tex: 'pele' }); if (k.brinco) add(new T.TorusGeometry(.012, .003, 6, 12), k.brinco, { p: [l * .114, -.05, -.006], r: [0, l * 1.3, 0] }); }
-  // cabelo: a mesma forma da cabeça, um pouco maior, com linha na testa
-  const vol = { curto: .05, cheio: .34, coque: .05, trancas: .045, ralo: .035 }[k.cabelo], testa = k.cabelo === 'ralo' ? .112 : .086;
-  const hc = new T.SphereGeometry(1, LEVE ? 30 : 46, LEVE ? 26 : 38), hp = hc.attributes.position; for (let i = 0; i < hp.count; i++) { const dx = hp.getX(i), dy = hp.getY(i), dz = hp.getZ(i), y = dy * EY, z = dz * EZ, linha = z > 0 ? mix(.012, testa, suave(.015, .1, z)) : mix(.012, -.075, suave(0, -.09, z)), e = suave(-.009, .012, y - linha), n = 1 + .02 * Math.sin(dx * 23) * Math.sin(dy * 19 + dz * 21), f = mix(.9, (1 + vol * (.6 + .4 * suave(-.5, .5, dy))) * n, e); hp.setXYZ(i, dx * EX * f * (k.cabelo === 'cheio' ? 1.06 : 1.01), y * f, z * f * 1.04 - (k.cabelo === 'cheio' ? .012 * e : 0)); } hc.computeVertexNormals(); add(hc, corCab, { tex: 'cabelo', var: 0 });
-  if (k.cabelo === 'coque') { add(new T.SphereGeometry(.066, 18, 14), corCab, { p: [0, .16, -.06], s: [1, .85, 1], tex: 'cabelo' }); add(new T.TorusGeometry(.05, .01, 8, 20), '#c8792e', { p: [0, .128, -.05], r: [1.25, 0, 0], tex: 'couro' }); }
-  if (k.cabelo === 'trancas') for (let i = 0; i < 13; i++) { const a = mix(1.95, 4.33, i / 12), x = Math.sin(a) * .108, z = Math.cos(a) * .125, c = .1 + .05 * Math.sin(i * 2.1); add(tubo([[x, .02, z], [x * 1.16, -.04, z * 1.14], [x * 1.17, -.06 - c, z * 1.15]], [.012, .013, .008], 6, 7), corCab, { tex: 'cabelo' }); add(new T.SphereGeometry(.0125, 8, 6), ['#f1e4c8', '#c8792e', '#a5341a'][i % 3], { p: [x * 1.17, -.066 - c, z * 1.15] }); }
-  const barba = new T.Group(); alma.add(barba); const sob = [];
-  if (k.velho) {
-    const B = [], bb = (pts, r, c = '#d8d0c4') => B.push(peca(tubo(pts, r, 6, 7), c, { ...T0, tex: 'fios', var: .06 }));
-    for (let f = 0; f < 3; f++) for (let i = 0; i < 15; i++) { const a = mix(-1.36, 1.36, i / 14) + (f % 2) * .09, m = Math.cos(a), x = Math.sin(a) * .092, y = -.052 - .062 * m + f * .007, z = .022 + m * (.092 - f * .012), c = (.045 + .062 * m) * (1 - f * .16); bb([[x, y + .012, z], [x * 1.06, y - c * .5, z + .02 * m], [x * .84, y - c, z + .013 * m]], [.012, .0155, .0025], ['#d8d0c4', '#c9c0b3', '#e6dfd4'][(i + f) % 3]); }
-    for (const l of [-1, 1]) for (const d of [0, .006]) bb([[l * .003, -.0515 - d, .142 - d], [l * .022, -.056 - d, .136 - d], [l * .042, -.078 - d, .116]], [.006, .0085, .003], '#e2dace'); const bm = new T.Mesh(juntar(B), matGente); bm.castShadow = true; barba.add(bm);
-  }
-  for (const l of [-1, 1]) { const S = [], w = k.velho ? .0062 : .0042, n = k.velho ? 7 : 1; if (k.velho) for (let i = 0; i < n; i++) { const x = .02 + i * .0068; S.push(peca(tubo([[l * x, .0315 + Math.sin(i / 6 * 2.6) * .006, .123 - i * .0033], [l * (x + .012), .038 + Math.sin(i / 6 * 2.6) * .006, .127 - i * .005]], [w, .0018], 5, 4), ['#e6dfd4', '#cfc6ba'][i % 2], { ...T0, tex: 'fios' })); } else S.push(peca(tubo([[l * .021, .0325, .1235], [l * .042, .0395, .1175], [l * .066, .032, .1005]], [w * .8, w, .0014], 6, 8), corCab, { ...T0, tex: 'cabelo' })); const m = new T.Mesh(juntar(S), matGente); alma.add(m); m.userData.l = l; sob.push(m); }
-  if (k.velho) { // faixa de couro com conchas
-    add(malha(40, 3, (u, v) => { const a = u * 6.2832, y = .083 + .013 * Math.cos(a) * -1 + (v - .5) * .021; const s = Math.sqrt(Math.max(.05, 1 - (y / EY) ** 2)) * 1.105; return [Math.sin(a) * EX * s * 1.02, y, Math.cos(a) * EZ * s * 1.05]; }), '#8a4b26', { tex: 'couro' });
-    for (let i = -4; i <= 4; i++) { const a = i * .21, y = .083 - .013 * Math.cos(a), s = Math.sqrt(1 - (y / EY) ** 2) * 1.13; add(new T.SphereGeometry(.009, 10, 8), '#f3ead8', { p: [Math.sin(a) * EX * s * 1.02, y, Math.cos(a) * EZ * s * 1.05], s: [.75, 1.15, .6], r: [0, a, 0] }); }
-  }
-  if (k.agasalho) { // capuz de pele, com a borda de pelo em volta do rosto
-    add(new T.SphereGeometry(1, 30, 18, Math.PI / 2 + .86, Math.PI * 2 - 1.72, 0, 2.5), k.agasalho, { p: [0, .004, -.012], s: [.158, .2, .172], tex: 'couro' });
-    for (let i = 0; i < 30; i++) { const a = i / 30 * 6.2832, x = Math.sin(a) * .122, y = .006 + Math.cos(a) * .17; add(new T.SphereGeometry(.027, 7, 5), ['#d9c7a8', '#c9b38f', '#e8dcc4'][i % 3], { p: [x, y, .098 - .5 * Math.abs(y) * .3], s: [1, 1.1, 1.25], tex: 'fios' }); }
-  }
-  const mm = new T.Mesh(juntar(L), matGente); mm.castShadow = true; alma.add(mm); if (k.crianca) g.scale.setScalar(1.16);
-  let pisca = entre(1, 4), boca = 0, riso = 0;
-  g.userData.expressao = (dt, t, { fala = false, humor = null, olhar = 0 }) => {
-    pisca -= dt; if (pisca < -.16) pisca = entre(1.8, 5); const f = pisca < 0 ? Math.sin(Math.min(1, -pisca / .16) * 3.1416) : 0; palp.forEach(p => { const a = p.userData.aberta + (humor === 'feliz' ? .14 : 0); p.rotation.x = mix(a, .34, f); });
-    const alvo = fala ? Math.max(0, .35 + .5 * Math.sin(t * 13) * Math.sin(t * 7.3 + 1) + .3 * Math.sin(t * 19)) : 0, q = 1 - Math.exp(-dt * 16); boca += (alvo - boca) * q; riso += ((humor === 'feliz' ? 1 : fala ? .12 : .22) - riso) * (1 - Math.exp(-dt * 5)); rosto.morphTargetInfluences[0] = boca; rosto.morphTargetInfluences[1] = riso; barba.position.y = -.012 * boca; barba.rotation.x = .05 * boca;
-    olhos.forEach(o => { o.rotation.y = olhar + .04 * Math.sin(t * .9); }); const sb = humor === 'feliz' ? .006 : humor === 'nao' ? -.002 : fala ? .003 * Math.sin(t * 2.1) : 0; sob.forEach(s => { s.position.y += (sb - s.position.y) * q; s.rotation.z = s.userData.l * (humor === 'nao' ? .1 : 0); });
-  };
-  return g;
-}
-
-// ---------- corpo
-const TORSO = [[-.08, .125, .1], [0, .163, .122], [.09, .15, .112], [.19, .138, .1], [.3, .162, .113], [.4, .184, .116], [.47, .172, .1], [.515, .108, .08], [.555, .062, .062], [.68, .054, .056]];
-const raioTorso = y => { let i = 0; while (i < TORSO.length - 2 && y > TORSO[i + 1][0]) i++; const [a, b, c] = TORSO[i], [d, e, f] = TORSO[i + 1], t = suave(0, 1, Math.max(0, Math.min(1, (y - a) / (d - a)))); return [mix(b, e, t), mix(c, f, t)]; };
-function mao(p, dir, cor, fechada) {
-  const q = new T.Quaternion().setFromUnitVectors(V(0, 1, 0), V(...dir).normalize()), L = [], add = (g, x = {}) => { const h = peca(g, cor, { ...T0, var: .02, tex: 'pele', ...x }); h.applyMatrix4(new T.Matrix4().compose(V(...p), q, V(1, 1, 1))); L.push(h); };
-  add(new T.SphereGeometry(.036, 14, 10), { p: [0, .035, 0], s: [.95, 1.25, .5] });
-  for (let i = 0; i < 4; i++) { const x = (i - 1.5) * .0165, c = [.052, .06, .057, .045][i]; add(tubo(fechada ? [[x, .07, 0], [x, .092, .022], [x, .066, .045]] : [[x, .07, 0], [x * 1.12, .07 + c * .55, .006], [x * 1.18, .07 + c, .016]], [.0095, .009, .0072], 7, 6)); }
-  add(tubo(fechada ? [[-.028, .03, .004], [-.032, .055, .03], [-.004, .068, .048]] : [[-.028, .026, .002], [-.05, .05, .012], [-.053, .074, .02]], [.012, .0105, .008], 7, 6)); return L;
-}
-const braco = (a, b, c, cor, fechada, manga = null) => { const d = V(...c).sub(V(...b)).normalize(); return [peca(tubo([a, [mix(a[0], b[0], .45), mix(a[1], b[1], .45), mix(a[2], b[2], .45) + .005], b, [mix(b[0], c[0], .4), mix(b[1], c[1], .4), mix(b[2], c[2], .4)], c], manga ? [.082, .076, .067, .068, .066] : [.058, .051, .041, .043, .027], 11, 20), manga || cor, { ...T0, tex: manga ? 'couro' : 'pele', var: .02 }), ...mao(V(...c).addScaledVector(d, -.012).toArray(), d.toArray(), cor, fechada)]; };
-const bota = c => [peca(tubo([[c[0], .3, c[2] - .005], [c[0], .16, c[2]], [c[0], .06, c[2] + .01]], [.062, .06, .064], 11, 10), '#4f3423', { ...T0, tex: 'couro', var: .02 }), peca(new T.SphereGeometry(1, 16, 12), '#4f3423', { ...T0, p: [c[0], .05, c[2] + .06], s: [.062, .052, .135], tex: 'couro' }), peca(new T.TorusGeometry(.064, .017, 7, 16).rotateX(Math.PI / 2), '#d9c7a8', { ...T0, p: [c[0], .3, c[2] - .005], tex: 'fios' })];
-const perna = (a, b, c, cor, pe) => [peca(tubo([a, [mix(a[0], b[0], .5), mix(a[1], b[1], .5), mix(a[2], b[2], .5) + .01], b, [mix(b[0], c[0], .35), mix(b[1], c[1], .35), mix(b[2], c[2], .35) - .012], c], [.09, .078, .054, .056, .034], 12, 22), cor, { ...T0, tex: 'pele', var: .02 }), peca(new T.SphereGeometry(1, 16, 12), cor, { ...T0, p: [c[0], .036, c[2] + .055], s: [.045, .036, .115], r: [0, pe * .12, 0], tex: 'pele' }), ...[-2, -1, 0, 1, 2].map(i => peca(new T.SphereGeometry(i === -2 * pe ? .017 : .0125, 8, 6), cor, { ...T0, p: [c[0] + i * .0165 + pe * .012, .021, c[2] + .163 - Math.abs(i + 2 * pe) * .0075], var: .02 }))];
-// couro ajustado ao corpo; "topo" e "barra" são alturas em função do ângulo
-const veste = (cor, topo, barra, { folga = .014, abre = .3, frente = 0 } = {}) => peca(malha(44, 14, (u, v) => { const a = u * 6.2832, y = mix(barra(a), topo(a), v), [rx, rz] = raioTorso(Math.max(-.02, y)), s = Math.max(0, .02 - y), d = 1 + s * abre * (1 + .16 * Math.sin(a * 7) + .1 * Math.sin(a * 11 + 1)), k = folga + .005 * Math.sin(a * 9 + y * 14); return [Math.sin(a) * (rx * d + k), y, Math.cos(a) * (rz * d + k) + frente * s * (Math.cos(a) > 0 ? 1 : .2)]; }), cor, { ...T0, tex: 'couro', var: 0 });
-const contas = (n, f, cores, r = .009) => Array.from({ length: n }, (_, i) => peca(new T.SphereGeometry(r, 8, 6), cores[i % cores.length], { ...T0, p: f(i / n * 6.2832), var: .04 }));
 export const DISC = ['#c2512a', '#2f8f7f', '#4c6cb8'];
 
-// pose: 'banco', 'sentado' ou 'em pe'. A figura olha para +z. Com "anda", pernas e braços ficam soltos, para caminhar.
-export function pessoa({ pose = 'sentado', tom = 0, roupa = '#b0713a', cabelo = 'curto', velho = false, crianca = false, escala = 1, objeto = null, bebe = false, pintura = null, brinco = null, anda = false, cabeloCor = null, agasalho = null, corre = false }) {
-  const cor = PELE[tom], corP = agasalho ? '#6b4a32' : cor, g = new T.Group(), L = [], pe = pose === 'em pe', banco = pose === 'banco', q = pe ? .9 : banco ? .47 : .19, y = h => q + h, sobe = l => l.forEach(x => L.push(x)), P = (x, h, z) => [x, y(h), z];
-  const tr = new T.Group(); g.add(tr);
-  L.push(peca(malha(26, 26, (u, v) => { const a = u * 6.2832, h = mix(-.08, .68, v), [rx, rz] = raioTorso(h), c = Math.cos(a), f = c > 0 ? 1 + .05 * sino(h - .37, .05) - .03 * sino(Math.sin(a), .15) * suave(.25, .45, h) : 1; return P(Math.sin(a) * rx, h, c * rz * f); }), cor, { ...T0, tex: 'pele', var: 0 }));
-  const sobeY = m => { m.translate(0, q, 0); return m; }, diag = a => .3 + .16 * Math.sin(a + .5), jag = (c, n) => a => -c - .02 * Math.abs(Math.sin(a * n)) - .012 * Math.sin(a * 5 + 1);
-  if (velho) L.push(sobeY(veste(roupa, a => .33 + .1 * Math.sin(a - .4), jag(.12, 9), { folga: .016, abre: 1.6, frente: .9 })));
-  else L.push(sobeY(veste(roupa, cabelo === 'curto' && !crianca ? diag : a => .4 + .04 * Math.sin(a + .5), jag(corre ? .06 : pe ? .34 : .1, 8), { abre: corre ? 1.2 : pe ? 1.15 : 1.8, frente: pe ? 0 : 1 })));
-  L.push(peca(tubo([P(.12, .4, .1), P(.15, .5, .035), P(.12, .5, -.05), P(.08, .38, -.105)], [.03, .034, .034, .028], 7, 12), roupa, { ...T0, tex: 'couro' }), sobeY(peca(malha(36, 2, (u, v) => { const a = u * 6.2832, [rx, rz] = raioTorso(.05); return [Math.sin(a) * (rx + .026), .045 + v * .028, Math.cos(a) * (rz + .026)]; }), '#5b3018', { ...T0, tex: 'couro' })));
-  if (agasalho) L.push(sobeY(veste(agasalho, () => .53, jag(pe ? .5 : .14, 7), { folga: .034, abre: pe ? .8 : 1.7, frente: pe ? 0 : 1 })));   // casaco costurado, do pescoço ao joelho
-  if (corre) return corredor({ g, L, tom, cor, roupa, cabelo, cabeloCor, crianca, pintura, brinco, escala });
-  // pernas
-  const membros = [], soltar = (l, [x, h, z], fase) => { const g = juntar(l); g.translate(-x, -h, -z); const m = new T.Mesh(g, matGente); m.castShadow = true; m.position.set(x, h, z); m.userData.f = fase; tr.add(m); membros.push(m); };
-  for (const l of [-1, 1]) if (anda && pe) soltar(perna(P(l * .085, .01, 0), [l * .1, .48, .035], [l * .1, .07, -.02], corP, l), P(l * .085, .01, 0), l); else sobe(pe ? perna(P(l * .085, .01, 0), [l * .1, .48, .035], [l * .1, .07, -.02], corP, l) : banco ? perna(P(l * .09, -.02, .02), [l * .15, q + .03, .4], [l * .13, .07, .43], corP, l) : perna(P(l * .09, -.02, .02), [l * .19, q + .27, .36], [l * .15, .07, .5], corP, l));
-  if (agasalho) for (const l of [-1, 1]) sobe(bota(pe ? [l * .1, .07, -.02] : banco ? [l * .13, .07, .43] : [l * .15, .07, .5]));
-  // braços: o esquerdo do ancião fica solto, para os gestos
-  const om = l => P(l * .172, .455, -.005); let solto = null;
-  for (const l of [-1, 1]) {
-    if (velho && l === -1) { solto = new T.Group(); const a = om(-1); const m = new T.Mesh(juntar(braco([0, 0, 0], [-.075, -.25, .1], [.015, -.27, .33], cor, false, agasalho)), matGente); m.castShadow = true; solto.position.set(...a); solto.add(m); tr.add(solto); continue; }
-    if ((objeto === 'cajado' || objeto === 'lanca') && l === 1) sobe(braco(om(1), P(.29, .21, .1), P(.3, .33, .33), cor, true, agasalho));
-    else if (bebe) sobe(braco(om(l), P(l * .255, .2, .07), P(-l * .04, .2 + (l > 0 ? .05 : 0), .225), cor, true, agasalho));
-    else if (pe && anda) soltar(braco(om(l), P(l * .235, .19, -.02), P(l * .235, -.07, .07), cor, false, agasalho), om(l), -l * .6);
-    else if (pe) sobe(braco(om(l), P(l * .235, .19, -.02), P(l * .235, -.07, .07), cor, false, agasalho));
-    else sobe(braco(om(l), P(l * .25, .22, .12), P(l * .16, .3, .35), cor, false, agasalho));
+// ---------- o que vem dos arquivos
+let M = null, OSSO = {}, JUNTAS = {}, NB = 0; const TX = {};
+export async function prepararGente() {
+  const [m, ...t] = await Promise.all([modelo('cenario/gente'), ...[['cenario/rosto', 1], ['cenario/rosto_ocre', 1], ['cenario/rosto_velho', 1], ['cenario/rosto_n'], ['cenario/rosto_velho_n'], ['gente_pele', 1], ['gente_pele_n'], ['cenario/pano', 1], ['cenario/pano_n'], ['gente_olho', 1]].map(([n, cor]) => textura(n, { cor: !!cor, nitidez: 8 }))]);
+  ['novo', 'ocre', 'velho', 'novo_n', 'velho_n', 'pele', 'pele_n', 'pano', 'pano_n', 'olho'].forEach((n, i) => TX[n] = t[i]); M = m; JUNTAS = m.H.juntas; NB = m.ossos.length; m.ossos.forEach(([n], i) => OSSO[n] = i);
+}
+const FORCA = 3, _k = new T.Color(), linear = c => { _k.set(c); return [_k.r, _k.g, _k.b]; };
+// a cor de cada ponto traz a sombra dos cantos e a cor da peça, na mesma conta
+const SOMBRA = `#include <color_vertex>
+  vColor.a = 1.0; vColor.rgb = pow(vColor.rgb, vec3(2.2)) * ${FORCA.toFixed(1)};`;
+const guardados = new Map(), so = (nome, fazer) => { if (!guardados.has(nome)) guardados.set(nome, fazer()); return guardados.get(nome); };
+// luz de rebatedor: quem está perto da câmera recebe de frente um pouco da claridade do céu, e o rosto não some na contraluz
+const REBATE = '{ outgoingLight += diffuseColor.rgb * uSH[0] * .3 * saturate(dot(normalize(normal), normalize(vViewPosition))) * (1.0 - smoothstep(1.6, 5.5, length(vViewPosition))); }\n#include <opaque_fragment>';
+// pele: a luz entra um pouco e volta quente na passagem da luz para a sombra
+const matPele = (tom, rosto = null) => so(`pele${tom}${rosto}`, () => {
+  const m = new T.MeshStandardMaterial({ map: rosto ? TX[rosto] : TX.pele, normalMap: rosto ? TX[rosto === 'velho' ? 'velho_n' : 'novo_n'] : TX.pele_n, roughness: .56, vertexColors: true, side: T.DoubleSide, shadowSide: T.BackSide }), a = linear(PELE[tom]), b = linear('#643d2b'); const cinza = (a[0] + a[1] + a[2]) / (b[0] + b[1] + b[2]); m.color.setRGB(...a.map((x, i) => mix(x / b[i], cinza, .3) * [.90, 1.06, 1.12][i])); if (rosto) m.normalScale.setScalar(1.25);
+  m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <color_vertex>', SOMBRA); s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n  reflectedLight.directSpecular*=.42;').replace('#include <opaque_fragment>', `{ float b = pow(1.0 - saturate(dot(normalize(normal), normalize(vViewPosition))), 3.5); vec3 L = reflectedLight.directDiffuse / max(diffuseColor.rgb, vec3(.02)); float q = saturate(max(L.r, L.g)); outgoingLight += diffuseColor.rgb * vec3(.55, .16, .08) * q * (1.0 - q) * .9 + reflectedLight.indirectDiffuse * vec3(1.1, .85, .7) * b; }\n${REBATE}`); }; m.customProgramCacheKey = () => 'povo-pele'; return m;
+});
+const matPano = () => so('pano', () => { const m = new T.MeshStandardMaterial({ map: TX.pano, normalMap: TX.pano_n, roughness: .82, vertexColors: true, side: T.DoubleSide, alphaTest: .45 }); m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <color_vertex>', SOMBRA); s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', REBATE); }; m.customProgramCacheKey = () => 'povo-pano'; return m; });
+const matOlho = () => so('olho', () => new T.MeshStandardMaterial({ map: TX.olho, roughness: .14, color: '#cfc8c0' }));
+// cabelo e barba: várias cascas finas, uma sobre a outra; em cada uma só aparece o corte dos fios, que afinam até a ponta
+const matCabelo = () => so('cabelo', () => { const m = new T.MeshStandardMaterial({ vertexColors: true, roughness: .66, side: T.DoubleSide }); m.onBeforeCompile = s => {
+  s.vertexShader = 'attribute vec3 aRaiz;attribute vec4 aFio;varying vec3 vRaiz;varying vec4 vFio;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vRaiz=aRaiz;vFio=aFio;');
+  s.fragmentShader = 'varying vec3 vRaiz;varying vec4 vFio;\n' + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+  { float t=vFio.x,L=vFio.y;vec3 p=vRaiz*vFio.z+.8*sin(vRaiz.yzx*230.);p+=vFio.w*t*vec3(sin(t*7.+vRaiz.y*90.),cos(t*6.+vRaiz.x*80.),sin(t*8.+vRaiz.z*85.));
+    vec3 c=floor(p);float h=fract(sin(dot(c,vec3(127.1,311.7,74.7)))*43758.5453);vec3 f=fract(p)-.5-.3*(fract(h*vec3(17.3,91.7,43.1))-.5);float alto=L*(.55+.45*h),px=max(length(dFdx(p)),length(dFdy(p))),r=.66*(1.-.5*t/max(alto,.01));
+    float a=t<.01?step(.08+.7*h,L):step(t,alto)*smoothstep(r,r-.16,length(f));a=mix(a,t<.01?step(.4,L):step(t,L*.82),smoothstep(.7,1.7,px));if(a<.5)discard;
+    diffuseColor.rgb*=mix(.38,1.12,clamp(t/max(L,.01),0.,1.))*(.72+.5*h); }`).replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n  reflectedLight.directSpecular*=.3;reflectedLight.indirectSpecular*=.25;').replace('#include <opaque_fragment>', REBATE); }; m.customProgramCacheKey = () => 'povo-cabelo'; return m; });
+
+// ---------- montagem: junta as peças de um corpo numa malha só para cada material
+const lerPeca = (n, corpo, chave = `${n}_${corpo}`) => ({ g: M.malhas[n].g, p: M.dados[chave], n: M.dados[chave + '_n'] });
+function compor(corpo, partes, couro = false) {
+  const L = partes.map(q => ({ ...q, ...lerPeca(q.n, corpo, q.chave) })), nv = L.reduce((t, q) => t + q.p.length / 3, 0), ni = L.reduce((t, q) => t + q.g.index.count, 0), E = M.H.escala, pos = new Float32Array(nv * 3), nor = new Int8Array(nv * 4), uv = new Uint16Array(nv * 2), cor = couro ? new Float32Array(nv * 3) : new Uint8Array(nv * 4), j = new Uint8Array(nv * 4), w = new Uint8Array(nv * 4), ix = new (nv > 65535 ? Uint32Array : Uint16Array)(ni), tx = couro && new Float32Array(nv); let o = 0, k = 0;
+  for (const q of L) {
+    const a = q.g.attributes, n = q.p.length / 3, c = a.color.array, tinta = linear(q.cor || '#fff').map(x => x * (q.claro || 1)), v = V(0, 0, 0), m = V(0, 0, 0);
+    nor.set(q.n, o * 4); uv.set(a.uv.array, o * 2); j.set(a.skinIndex.array, o * 4); w.set(a.skinWeight.array, o * 4); if (tx) tx.fill(camada(q.tex || 'couro'), o, o + n);
+    for (let i = 0; i < n; i++) {
+      v.set(q.p[i * 3], q.p[i * 3 + 1], q.p[i * 3 + 2]).multiplyScalar(1 / E); if (q.onde) { q.onde(v); m.set(q.n[i * 4], q.n[i * 4 + 1], q.n[i * 4 + 2]); q.gira(m); nor.set([m.x, m.y, m.z], (o + i) * 4); } q.mexe?.(v); pos.set([v.x, v.y, v.z], (o + i) * 3);
+      if (couro) for (let z = 0; z < 3; z++) cor[(o + i) * 3 + z] = (c[i * 4 + z] / 255) ** 2.2 * tinta[z]; else { for (let z = 0; z < 3; z++) cor[(o + i) * 4 + z] = 255 * Math.min(1, c[i * 4 + z] / 255 * (tinta[z] / FORCA) ** (1 / 2.2)); cor[(o + i) * 4 + 3] = 255; }
+    }
+    const I = q.g.index.array; for (let i = 0; i < I.length; i++) ix[k++] = I[i] + o; o += n;
   }
-  // adornos
-  const colar = (r, queda, cores, n, tam) => sobe(contas(n, a => { const f = Math.cos(a), h = .52 - queda * (.5 + .5 * f), [rx, rz] = raioTorso(Math.min(.5, h)); return P(Math.sin(a) * Math.min(r, rx + .012), h, f * (Math.min(r, rz + .016))); }, cores, tam));
-  if (velho) { colar(.1, .06, ['#f3ead8', '#c8792e'], 26, .0095); colar(.2, .16, DISC, 36, .0115); colar(.22, .25, ['#e9dcc0', '#7a4526', '#e9dcc0'], 44, .009); }
-  else if (cabelo !== 'curto' && !agasalho) colar(.1, .07, ['#f3ead8', '#a5341a', '#d98a34'], 24, .009);
-  if (!crianca && !velho && !anda && !agasalho) sobe(contas(16, a => { const p = pe ? P(.235, -.045, .062) : P(.17, .3, .33); return [p[0] + Math.cos(a) * .034, p[1] + Math.sin(a) * .034 * (pe ? .3 : 1), p[2] + (pe ? Math.sin(a) * .034 : 0)]; }, ['#d98a34', '#f3ead8'], .0065));
-  if (velho) { // manto de couro nas costas
-    L.push(peca(malha(34, 16, (u, v) => { const a = mix(1.25, 5.03, u), h = mix(.485, -.4, v), [rx, rz] = raioTorso(Math.max(.05, h)), k = 1.16 + v * .85 + .05 * Math.sin(a * 8) * v, bx = Math.sin(a) * (rx + .02) * k, bz = Math.cos(a) * (rz + .03) * k; return P(bx, h - .05 * Math.abs(Math.sin(a * 6)) * (v > .95 ? 1 : 0), bz - .02 * v); }, false), '#7c4a28', { ...T0, tex: 'couro', var: 0 }));
-    sobe(contas(15, a => { const t = mix(1.4, 4.9, a / 6.2832); return P(Math.sin(t) * .19, .47, Math.cos(t) * .135); }, ['#f3ead8', '#7a4526'], .009));
+  const g = new T.BufferGeometry(), por = (n, a, t, norm) => g.setAttribute(n, new T.BufferAttribute(a, t, norm)); por('position', pos, 3); por('normal', nor, 4, true); por('color', cor, couro ? 3 : 4, !couro); if (!couro) por('uv', uv, 2, true); else por('aTex', tx, 1); por('skinIndex', j, 4); por('skinWeight', w, 4, true); g.setIndex(new T.BufferAttribute(ix, 1)); return g;
+}
+// fios sobre um pedaço da malha: { p, n, comp, j, w, i }; "rumo" diz para onde eles crescem
+function fios(R, { cascas, alto, cor, grao = 330, onda = .8, oco = 0, rumo = (n) => n }) {
+  const nv = R.p.length / 3, N = nv * (cascas + 1), pos = new Float32Array(N * 3), raiz = new Float32Array(N * 3), fio = new Float32Array(N * 4), nor = new Float32Array(N * 3), co = new Float32Array(N * 3), j = new Uint8Array(N * 4), w = new Uint8Array(N * 4), ix = [], c = linear(cor), d = V(0, 0, 0);
+  for (let k = 0; k <= cascas; k++) { const t = k / cascas, o = k * nv, longe = oco + (1 - oco) * t; for (let i = 0; i < nv; i++) { const L = R.comp[i], x = R.p[i * 3], y = R.p[i * 3 + 1], z = R.p[i * 3 + 2]; d.set(R.n[i * 3], R.n[i * 3 + 1], R.n[i * 3 + 2]); nor.set([d.x, d.y, d.z], (o + i) * 3); rumo(d, x, y, z, longe); d.multiplyScalar(.0012 + alto * longe * Math.min(1, L * 1.15) * (oco ? 1 + .13 * Math.sin(x * 95 + z * 40) * Math.sin(y * 88 + x * 30) + .08 * Math.sin(z * 120 + y * 60) : 1)); pos.set([x + d.x, y + d.y, z + d.z], (o + i) * 3); raiz.set([x, y, z], (o + i) * 3); fio.set([t, L, grao, onda], (o + i) * 4); co.set(R.cor ? R.cor[i] : c, (o + i) * 3); for (let q = 0; q < 4; q++) { j[(o + i) * 4 + q] = R.j[i * 4 + q]; w[(o + i) * 4 + q] = R.w[i * 4 + q]; } } for (const v of R.i) ix.push(v + o); }
+  const g = new T.BufferGeometry(); [['position', pos, 3], ['normal', nor, 3], ['color', co, 3], ['aRaiz', raiz, 3], ['aFio', fio, 4], ['skinIndex', j, 4]].forEach(([n, a, t]) => g.setAttribute(n, new T.BufferAttribute(a, t))); g.setAttribute('skinWeight', new T.BufferAttribute(w, 4, true)); g.setIndex(ix); return g;
+}
+const retalho = (n, corpo, chave) => { const q = lerPeca(n, corpo, chave), a = q.g.attributes, nv = q.p.length / 3, r = { p: new Float32Array(nv * 3), n: new Float32Array(nv * 3), comp: new Float32Array(nv), j: a.skinIndex.array, w: a.skinWeight.array, i: q.g.index.array }; for (let i = 0; i < nv; i++) { for (let k = 0; k < 3; k++) { r.p[i * 3 + k] = q.p[i * 3 + k] / M.H.escala; r.n[i * 3 + k] = q.n[i * 4 + k] / 127; } r.comp[i] = a.uv.array[i * 2] / 65535; } return r; };
+// alisa uma malha; os pontos da borda só acompanham os vizinhos da própria borda
+function alisa(q, voltas, forca = .5) {
+  const n = q.p.length / 3, lados = new Map(), viz = Array.from({ length: n }, () => new Set()), beira = Array.from({ length: n }, () => new Set());
+  for (let i = 0; i < q.i.length; i += 3) for (let k = 0; k < 3; k++) { const a = q.i[i + k], b = q.i[i + (k + 1) % 3], c = a < b ? a * n + b : b * n + a; lados.set(c, (lados.get(c) || 0) + 1); viz[a].add(b); viz[b].add(a); }
+  for (const [c, v] of lados) if (v === 1) { const a = Math.floor(c / n), b = c % n; beira[a].add(b); beira[b].add(a); }
+  for (let r = 0; r < voltas; r++) { const a = q.p.slice(); for (let i = 0; i < n; i++) { const V = beira[i].size ? beira[i] : viz[i]; if (V.size > 1) for (let k = 0; k < 3; k++) { let m = 0; for (const j of V) m += a[j * 3 + k]; q.p[i * 3 + k] = mix(a[i * 3 + k], m / V.size, forca); } } } return q;
+}
+// calça e botas de pele: tubos em volta dos ossos da perna; cada ponto segue o pedaço de corpo mais próximo
+function pernas(corpo, partes, sentada) {
+  const J = JUNTAS[corpo], b = lerPeca('pele', corpo), E = M.H.escala, bj = b.g.attributes.skinIndex.array, bw = b.g.attributes.skinWeight.array, nb = b.p.length / 3, G = 16;
+  for (const [lado, sx] of [['Left', 1], ['Right', -1]]) {
+    const q = V(...J[OSSO[lado + 'UpLeg']]), jo = V(...J[OSSO[lado + 'Leg']]), t = V(...J[OSSO[lado + 'Foot']]), d = V(...J[OSSO[lado + 'ToeBase']]).sub(t).setY(0), pe = d.length() + .088, meio = y => y > jo.y ? q.clone().lerp(jo, (q.y - y) / (q.y - jo.y)) : jo.clone().lerp(t, Math.min(1, (jo.y - y) / (jo.y - t.y))); d.normalize(); const l = V(d.z, 0, -d.x), boca = mix(t.y, jo.y, .72);
+    const tubo = (y0, y1, raio, aneis, qual, fim) => { const P = [], I = [], U = []; for (let i = 0; i <= aneis; i++) { const y = mix(y0, y1, i / aneis), c = meio(y), r = raio(i / aneis); for (let k = 0; k < G; k++) { const a = k / G * 6.28319; P.push(c.x + Math.sin(a) * r, y, c.z + Math.cos(a) * r * 1.06); U.push(qual(i / aneis)); if (i < aneis) { const o = i * G; I.push(o + k, o + k + G, o + (k + 1) % G, o + (k + 1) % G, o + k + G, o + (k + 1) % G + G); } } } if (fim) { const o = aneis * G; for (let k = 1; k < G - 1; k++) I.push(o, o + k + 1, o + k); } partes.push([P, I, U]); };
+    tubo(sentada ? jo.y + .02 : q.y - .02, boca - .03, u => mix(sentada ? .072 : .104, .070, u ** .8) * (1 + .03 * Math.sin(u * 21)), sentada ? 5 : 12, () => 2);
+    tubo(boca + .012, boca - .055, u => .084 - .004 * u, 3, () => 1); tubo(boca - .03, .05, u => mix(.078, .060, suave(0, .85, u)) + .010 * suave(.8, 1, u), 8, () => 3, true);
+    // o pé: do calcanhar à ponta, com a sola chata
+    const P = [], I = [], U = [], S = 14, a0 = -.078; for (let i = 0; i <= S; i++) { const u = i / S, s = mix(a0, pe, u), f = Math.sqrt(Math.max(0, 1 - Math.abs(2 * u - 1) ** 3.2)), w = (.046 + .012 * Math.sin(u * 2.6 - .3)) * f + .002, h = mix(.118, .062, suave(.25, .8, u)) * (f * .8 + .2 * (f > 0)); for (let k = 0; k < G; k++) { const a = k / G * 6.28319, y = Math.sin(a); P.push(t.x + d.x * s + l.x * Math.cos(a) * w * (y < 0 ? 1.04 : 1), y > 0 ? .014 + h * y ** .9 : .014 * (1 + Math.max(-1, y * 3)), t.z + d.z * s + l.z * Math.cos(a) * w * (y < 0 ? 1.04 : 1)); U.push(3); if (i < S) { const o = i * G; I.push(o + k, o + (k + 1) % G, o + k + G, o + (k + 1) % G, o + (k + 1) % G + G, o + k + G); } } } partes.push([P, I, U]);
   }
-  if (objeto === 'cajado') {
-    L.push(peca(tubo([[.31, 0, .4], [.335, .5, .385], [.305, .95, .365], [.325, 1.5, .35], [.29, 1.66, .35]], [.021, .023, .02, .022, .012], 9, 26), '#7b5534', { ...T0, tex: 'casca' }), peca(tubo([[.322, 1.44, .352], [.38, 1.55, .35], [.385, 1.64, .35]], [.016, .013, .006], 7, 8), '#7b5534', { ...T0, tex: 'casca' }), peca(new T.CylinderGeometry(.027, .027, .07, 10), '#a5341a', { ...T0, p: [.322, 1.36, .352], tex: 'couro' }));
-    for (const [x, c] of [[.29, .17], [.38, .13]]) { for (let i = 0; i < c * 70; i++) L.push(peca(new T.SphereGeometry(.0085, 7, 5), DISC[i % 3], { ...T0, p: [x + .012 * Math.sin(i), 1.6 - i * .0165, .35] })); L.push(peca(new T.SphereGeometry(.018, 9, 7), '#f3ead8', { ...T0, p: [x, 1.585 - c * 70 * .0165, .35], s: [.55, 1.3, .4] })); }
+  return partes.map(([P, I, U]) => { const n = P.length / 3, j = new Uint8Array(n * 4), w = new Uint8Array(n * 4), g = new T.BufferGeometry(); for (let i = 0; i < n; i++) { let m = 9, k = 0; for (let v = 0; v < nb; v++) { const x = b.p[v * 3] / E - P[i * 3], y = b.p[v * 3 + 1] / E - P[i * 3 + 1], z = b.p[v * 3 + 2] / E - P[i * 3 + 2], e = x * x + y * y * 4 + z * z; if (e < m) { m = e; k = v; } } for (let z = 0; z < 4; z++) { j[i * 4 + z] = bj[k * 4 + z]; w[i * 4 + z] = bw[k * 4 + z]; } } g.setAttribute('position', new T.BufferAttribute(new Float32Array(P), 3)); g.setIndex(I); g.computeVertexNormals(); return { p: g.attributes.position.array, n: g.attributes.normal.array, j, w, i: I, U }; });
+}
+// casaco de pele com o pelo para fora: cai reto dos ombros, esconde o corpo e tem punho, barra e capuz claros
+function casacao(corpo, cor, saia, onde, gira) {
+  const c = retalho('casaco', corpo), n = c.p.length / 3, braco = new Float32Array(n), J = JUNTAS[corpo], sovaco = J[OSSO.LeftArm][1] - .07, v = V(0, 0, 0);
+  for (let i = 0; i < n; i++) for (let k = 0; k < 4; k++) { const b = c.j[i * 4 + k]; if ((b >= OSSO.LeftArm && b <= OSSO.LeftHandPolegar) || (b >= OSSO.RightArm && b <= OSSO.RightHandPolegar)) braco[i] += c.w[i * 4 + k] / 255; }
+  let rx = 0, z0 = 9, z1 = -9, y0 = 9; for (let i = 0; i < n; i++) { const y = c.p[i * 3 + 1]; y0 = Math.min(y0, y); if (braco[i] < .2 && y < sovaco) { rx = Math.max(rx, Math.abs(c.p[i * 3])); z0 = Math.min(z0, c.p[i * 3 + 2]); z1 = Math.max(z1, c.p[i * 3 + 2]); } }
+  const zc = (z0 + z1) / 2, rz = (z1 - z0) / 2 + .012, abre = y => 1 + .10 * lim((sovaco - y) / (sovaco - y0));
+  for (let i = 0; i < n; i++) {
+    const x = c.p[i * 3], y = c.p[i * 3 + 1], z = c.p[i * 3 + 2] - zc, b = suave(.15, .7, braco[i]), t = (1 - b) * (1 - suave(sovaco, sovaco + .16, y)), q = Math.hypot(x, z) || 1e-6, a = abre(y), alvo = (Math.abs(x / q / (rx * a)) ** 2.5 + Math.abs(z / q / (rz * a)) ** 2.5) ** (-1 / 2.5), k = mix(1, Math.max(1, alvo / q), t), f = .010 + .014 * b;
+    c.p[i * 3] = x * k + c.n[i * 3] * f; c.p[i * 3 + 1] = y + c.n[i * 3 + 1] * f; c.p[i * 3 + 2] = zc + z * k + c.n[i * 3 + 2] * f;
   }
-  if (objeto === 'lanca') L.push(peca(tubo([[.3, 0, .35], [.31, 1, .34], [.3, 2, .33]], [.014, .016, .012], 7, 16), '#7b5534', { ...T0, tex: 'casca' }), peca(new T.ConeGeometry(.036, .18, 5), '#8c8078', { p: [.3, 2.08, .33], s: [1, 1, .4], tex: 'rocha' }), peca(new T.CylinderGeometry(.018, .018, .07, 8), '#5b3018', { ...T0, p: [.3, 1.98, .33], tex: 'couro' }));
-  if (bebe) L.push(bola(P(0, .27, .2), .11, '#c08a55', [1.55, .95, .9], 2, { tex: 'couro' }), bola(P(.13, .35, .2), .068, PELE[2], [1, 1, 1], 2, { tex: 'pele' }), bola(P(.135, .375, .19), .066, '#1b110d', [1, .8, 1], 2, { tex: 'cabelo' }));
-  const corpo = new T.Mesh(juntar(L), matGente); corpo.castShadow = corpo.receiveShadow = true; tr.add(corpo);
-  const cab = criarCabeca({ tom, cabelo: velho ? 'ralo' : cabelo, cabeloCor: velho ? '#d8d0c4' : cabeloCor, velho, crianca, pintura, brinco, agasalho }); cab.position.set(0, y(.6), .012); tr.add(cab);
-  g.scale.setScalar(escala); g.userData = { cabeca: cab, corpo: tr, solto, velho, membros, fase: entre(0, 6), alturaOlhos: (y(.6) + .139 * (crianca ? 1.16 : 1)) * escala, expressao: cab.userData.expressao }; return g;
+  alisa(c, 5);
+  const s = retalho(saia[0], corpo, saia[1]), us = lerPeca(saia[0], corpo, saia[1]).g.attributes.uv.array, ns = s.p.length / 3; let u0 = 65535, u1 = 0; for (let i = 0; i < ns; i++) { u0 = Math.min(u0, us[i * 2 + 1]); u1 = Math.max(u1, us[i * 2 + 1]); }
+  if (onde) for (let i = 0; i < ns; i++) { onde(v.set(...s.p.subarray(i * 3, i * 3 + 3))); s.p.set([v.x, v.y, v.z], i * 3); gira(v.set(...s.n.subarray(i * 3, i * 3 + 3))); s.n.set([v.x, v.y, v.z], i * 3); }
+  const h = retalho('capuz', corpo), pulso = ['LeftHand', 'RightHand'].map(k => V(...J[OSSO[k]])), escura = linear(cor), media = escura.map(x => x * 1.35), clara = linear('#cdbd9f'), sola = linear('#3d2a1c'), perna = linear('#5f4530'), R = { p: [], n: [], comp: [], j: [], w: [], i: [], cor: [] };
+  // a saia é mais baixa onde a figura do tecido termina: é ali que fica a barra clara
+  const barra = i => { const u = (us[i * 2 + 1] - u0) / (u1 - u0); return u; }, desce = (() => { let a = 0, b = 0, na = 0, nb = 0; for (let i = 0; i < ns; i++) { const y = s.p[i * 3 + 1]; if (barra(i) > .8) { a += y; na++; } else if (barra(i) < .2) { b += y; nb++; } } return a / na < b / nb; })();
+  for (const [q, pinta] of [[c, (x, y, z) => pulso.some(k => k.distanceTo(v.set(x, y, z)) < .085) ? 1 : 0], [s, (x, y, z, i) => (desce ? barra(i) : 1 - barra(i)) > .86 ? 1 : 0], [h, () => 0], ...pernas(corpo, [], !!onde).map(q => [q, (x, y, z, i) => q.U[i]])]) {
+    const o = R.p.length / 3, m = q.p.length / 3; for (const k of ['p', 'n', 'j', 'w']) for (const x of q[k]) R[k].push(x); for (const x of q.i) R.i.push(x + o);
+    for (let i = 0; i < m; i++) { const [x, y, z] = q.p.subarray(i * 3, i * 3 + 3), p = pinta(x, y, z, i), w = .5 + .5 * Math.sin(x * 23 + y * 9) * Math.sin(y * 17 + z * 21); R.comp.push(p === 1 ? 1 : p === 2 ? .42 : p ? .2 : .72 + .14 * w); R.cor.push(p === 1 ? clara : p === 2 ? perna : p === 3 ? sola : escura.map((e, k) => mix(e, media[k], w))); }
+  }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(R.p), 3)); g.setIndex(R.i); g.computeVertexNormals(); const N = g.attributes.normal.array; for (let i = 0; i < R.n.length; i += 3) { const d = N[i] * R.n[i] + N[i + 1] * R.n[i + 1] + N[i + 2] * R.n[i + 2] < 0 ? -1 : 1; for (let k = 0; k < 3; k++) R.n[i + k] = N[i + k] * d; }
+  // por baixo do pelo fica o couro, que também faz a sombra
+  const nv = R.p.length / 3, por = (k, a, t, norm) => g.setAttribute(k, new T.BufferAttribute(a, t, norm)); por('normal', new Float32Array(R.n), 3); por('color', new Float32Array(R.cor.flat().map(x => x * .6)), 3); por('aTex', new Float32Array(nv).fill(camada('pelo')), 1); por('skinIndex', new Uint8Array(R.j), 4); por('skinWeight', new Uint8Array(R.w), 4, true);
+  return { couro: g, pelo: fios(R, { cascas: LEVE ? 5 : 9, alto: .036, cor, grao: 210, onda: 1.1, rumo: (d, x, y, z, t) => { const b = Math.abs(x) > .25 ? 1 : 0; d.x += Math.sign(x) * .55 * b * t; d.y -= (.75 - .2 * b) * t; return d.normalize(); } }) };
+}
+// uma forma qualquer presa a um osso, para o coque e a borda de pelo do capuz
+const preso = (g, osso) => { const nv = g.attributes.position.count, j = new Uint8Array(nv * 4), w = new Uint8Array(nv * 4); for (let i = 0; i < nv; i++) { j[i * 4] = osso; w[i * 4] = 255; } return { p: g.attributes.position.array, n: g.attributes.normal.array, comp: new Float32Array(nv).fill(1), j, w, i: g.index.array }; };
+
+// ---------- poses e movimentos
+const _q = new T.Quaternion(), _r = new T.Quaternion(), _e = new T.Euler(), ESQ = [7, 16], DIR = [16, 25];
+// lê um quadro (com fração) para dentro de "alvo", só nos ossos de a até b; peso 1 troca, menos que 1 mistura
+function ler(alvo, onde, nome, f, peso = 1, a = 0, b = NB) {
+  const [ini, n, , volta] = M.H.movs[nome], Q = M.dados.mov, u = f - Math.floor(f), A = ini + (volta ? ((Math.floor(f) % n) + n) % n : 0), B = ini + (volta ? (((Math.floor(f) + 1) % n) + n) % n : 0);
+  for (let i = a; i < b; i++) { const p = (A * NB + i) * 4, s = (B * NB + i) * 4; _q.set(Q[p], Q[p + 1], Q[p + 2], Q[p + 3]).normalize(); if (u) _q.slerp(_r.set(Q[s], Q[s + 1], Q[s + 2], Q[s + 3]).normalize(), u); if (peso >= 1) alvo[i].copy(_q); else alvo[i].slerp(_q, peso); }
+  if (onde) { const L = M.dados.lugar, k = JUNTAS_Y(onde); for (let c = 0; c < 3; c++) onde.v[c] = mix(onde.v[c], mix(L[A * 3 + c], L[B * 3 + c], u) * 1e-4 * k, peso); }
+}
+const JUNTAS_Y = o => o.J[0][1] / M.H.quadril;
+const PASSO = 1.486;   // metros que uma pessoa adulta avança em cada passada completa
+export const passada = 2 * Math.PI / PASSO;
+
+// pose: 'banco', 'sentado' ou 'em pe'. "anda" fica por compatibilidade: toda pessoa em pé sabe caminhar
+export function pessoa({ pose = 'sentado', tom = 0, roupa = '#b0713a', cabelo = 'curto', velho = false, crianca = false, escala = 1, objeto = null, bebe = false, pintura = null, brinco = null, cabeloCor = null, agasalho = null, mulher = null }) {
+  const corpo = velho ? 'velho' : crianca ? 'crianca' : (mulher ?? (bebe || cabelo !== 'curto')) ? 'mulher' : 'homem', J = JUNTAS[corpo], pe = pose === 'em pe', banco = pose === 'banco', g = new T.Group(), tr = new T.Group(); g.add(tr);
+  // como a pessoa fica: a pose do corpo e o que cada braço faz
+  const base = pe ? 'parado' : banco ? (objeto === 'cajado' ? 'banco_cajado' : 'banco') : corpo === 'homem' || crianca ? 'chao' : 'joelhos', segura = pe ? (objeto ? 'lanca' : bebe ? 'bebe' : null) : null, solta = `solta_${base}_${corpo}`;
+  const S = esqueleto(M.ossos.map(([n, pai], i) => [n, pai, J[i]])), o = S.por, alvo = Array.from({ length: NB }, () => new T.Quaternion()), onde = { v: [0, 0, 0], J }; tr.add(S.raiz);
+  const por = (t = 0) => { ler(alvo, onde, base, pe ? t * M.H.movs.parado[2] : 0); if (segura) { ler(alvo, null, segura, 0, 1, ...ESQ); if (bebe) ler(alvo, null, segura, 0, 1, ...DIR); } }, aplicar = () => { alvo.forEach((q, i) => S.B[i].quaternion.copy(q)); S.raiz.position.set(J[0][0] + onde.v[0], J[0][1] + onde.v[1], J[0][2] + onde.v[2]); };
+  por(); aplicar(); tr.updateMatrixWorld(true);
+  const vestido = (geo, mat, sombra = true) => { const m = new T.SkinnedMesh(geo, mat); m.bind(S.esq, new T.Matrix4()); m.boundingSphere = new T.Sphere(V(0, J[0][1] * (pe ? 1 : .6), 0), J[0][1] * 1.35); m.castShadow = sombra; m.receiveShadow = true; tr.add(m); return m; };
+
+  // corpo e rosto
+  vestido(so(`g-pele-${corpo}${agasalho ? '-maos' : ''}`, () => { const q = compor(corpo, [{ n: 'pele' }]); if (agasalho) { const j = q.attributes.skinIndex.array, w = q.attributes.skinWeight.array, m = i => { let t = 0; for (let k = 0; k < 4; k++) { const b = j[i * 4 + k]; if ((b >= OSSO.LeftHand && b <= OSSO.LeftHandPolegar) || (b >= OSSO.RightHand && b <= OSSO.RightHandPolegar)) t += w[i * 4 + k]; } return t > 20; }, a = q.index.array, l = []; for (let i = 0; i < a.length; i += 3) if (m(a[i]) || m(a[i + 1]) || m(a[i + 2])) l.push(a[i], a[i + 1], a[i + 2]); q.setIndex(l); } return q; }), matPele(tom));
+  const gr = so(`g-cabeca-${corpo}`, () => { const q = compor(corpo, [{ n: 'cabeca' }]), R = M.dados.rostos, nv = q.attributes.position.count; q.morphAttributes.position = M.H.rostos.map((_, k) => { const a = new Float32Array(nv * 3); for (let i = 0; i < a.length; i++) a[i] = R[k * nv * 3 + i] * 1e-5; return new T.BufferAttribute(a, 3); }); q.morphTargetsRelative = true; return q; });
+  const rosto = vestido(gr, matPele(tom, velho ? 'velho' : pintura ? 'ocre' : 'novo')); rosto.updateMorphTargets(); vestido(so(`g-olho-${corpo}`, () => compor(corpo, [{ n: 'olho' }])), matOlho(), false);
+
+  // roupa de couro, contas e tranças
+  const P = [], conta = (n, claro = 1) => P.push({ n, claro }), couro = linear(roupa), claro = 1 / .33, clara = Math.max(...couro) * claro > FORCA ? FORCA / Math.max(...couro) : claro;
+  if (!agasalho) {
+    P.push({ n: 'tunica', cor: roupa, claro: clara });
+    if (pe) P.push({ n: 'saia', cor: roupa, claro: clara * .92 }, { n: 'short', claro: .3 });
+    else { const h = S.B[0], inv = new T.Matrix4().copy(h.matrixWorld).invert(), r = h.getWorldQuaternion(new T.Quaternion()).invert(), j0 = V(...J[0]); P.push({ n: 'saia_solta', chave: solta, cor: roupa, claro: clara * .92, onde: v => v.applyMatrix4(inv).add(j0), gira: v => v.applyQuaternion(r) }); }
+    conta(pe ? 'cinto' : 'cinto_alto'); if (velho || cabelo !== 'curto') conta('colar'); if (!crianca) { conta('pulseira'); if (cabelo !== 'curto') conta('pulseira2'); if (pe) conta('tornozelo'); }
+  }
+  if (velho || pintura === 'testa' || (cabelo === 'trancas' && !crianca)) if (!agasalho) conta('testeira'); if (cabelo === 'trancas') P.push({ n: 'trancas', cor: cabeloCor || '#fff', claro: cabeloCor ? 3 : 1 });
+  if (P.length) vestido(compor(corpo, P), matPano());
+  // peles grossas: a capa de quem é idoso e a roupa de frio
+  const C = velho && !agasalho ? [{ n: 'manto', cor: '#8a5a38' }] : []; let casaco = null;
+  if (agasalho) { const h = S.B[0], inv = new T.Matrix4().copy(h.matrixWorld).invert(), r = h.getWorldQuaternion(new T.Quaternion()).invert(), j0 = V(...J[0]); casaco = so(`casaco-${corpo}-${agasalho}-${base}`, () => pe ? casacao(corpo, agasalho, ['barra']) : casacao(corpo, agasalho, ['saia_solta', solta], v => v.applyMatrix4(inv).add(j0), v => v.applyQuaternion(r))); vestido(casaco.couro, matGente); }
+  if (C.length) vestido(compor(corpo, C, true), matGente);
+
+  // cabelo, barba e pelo
+  const n = LEVE ? 7 : 12, tinta = velho ? '#cfc8bd' : cabeloCor || '#1d130e', olho = M.H.olhos[corpo], topo = M.H.alturas[corpo], ho = OSSO.Head, H = [];
+  if (!agasalho) {
+    const estilo = velho ? 'ralo' : cabelo, r = so(`r-couro-${corpo}`, () => retalho('couro', corpo)), alto = { curto: .011, ralo: .006, coque: .008, trancas: .004, cheio: .06 }[estilo];
+    H.push(so(`h-${corpo}-${estilo}-${tinta}`, () => fios(r, { cascas: estilo === 'cheio' ? n + 3 : estilo === 'trancas' ? 3 : n, alto, cor: tinta, grao: estilo === 'cheio' ? 250 : 340, onda: estilo === 'cheio' ? 1.3 : .7, oco: estilo === 'cheio' ? .66 : 0 })));
+    if (estilo === 'coque') H.push(so(`h-bola-${corpo}-${tinta}`, () => fios(preso(new T.SphereGeometry(.047, 20, 14).scale(1, .86, 1).translate(0, topo + .012, J[ho][2] - .045), ho), { cascas: n, alto: .017, cor: tinta, grao: 260, onda: 1.2 })));
+  } else H.push(so(`h-capuz-${corpo}`, () => { const q = lerPeca('capuz', corpo), pts = []; for (let i = 0; i < 34; i++) pts.push(V(...[0, 1, 2].map(k => q.p[i * 3 + k] / M.H.escala))); const c = new T.CatmullRomCurve3(pts, true); return fios(preso(new T.TubeGeometry(c, 60, .013, 7, true), ho), { cascas: n, alto: .034, cor: '#cdbb9c', grao: 230, onda: 1.1, rumo: (d, x, y, z) => { d.z += .5; return d.normalize(); } }); }));
+  if (velho) H.push(so('h-barba', () => fios(retalho('barba', corpo), { cascas: LEVE ? 11 : 18, alto: .034, cor: '#d9d3c8', grao: 300, onda: 1.3, rumo: (d, x, y, z, t) => { d.y -= .55 + .35 * t; d.z += .12; return d.normalize(); } })));
+  if (casaco) H.push(casaco.pelo); const pelos = H.map(h => vestido(h, matCabelo(), false));
+  if (cabelo === 'coque' && !agasalho && !velho) { const a = new T.Mesh(juntar([peca(new T.TorusGeometry(.034, .008, 7, 20).rotateX(Math.PI / 2), '#c8792e', { ...T0, tex: 'couro' })]), matGente); a.position.set(0, topo - .024 - J[ho][1], -.043); o.Head.add(a); }
+  if (brinco && !agasalho) { const x = so(`x-${corpo}`, () => { const q = lerPeca('cabeca', corpo).p, m = Math.max(...q.filter((_, i) => i % 3 === 0)); let y = 9, z = 0, k = 0; for (let i = 0; i < q.length; i += 3) if (q[i] > m * .9) { y = Math.min(y, q[i + 1] / M.H.escala); z += q[i + 2] / M.H.escala; k++; } return [m / M.H.escala * .94, y, z / k]; }); const L = []; for (const l of [-1, 1]) for (let i = 0; i < 3; i++) L.push(peca(new T.SphereGeometry(i === 1 ? .0072 : .005, 10, 8), i === 1 ? brinco : '#8a4b26', { ...T0, p: [l * x[0], x[1] + .004 - i * .0105, x[2]], var: .02 })); const m = new T.Mesh(juntar(L), matGente); m.position.set(...J[ho].map(v => -v)); o.Head.add(m); }
+
+  // o que a pessoa segura
+  const punho = lado => { const a = o[lado + 'HandDedos1'].getWorldPosition(V(0, 0, 0)), b = o[lado + 'HandDedos2'].getWorldPosition(V(0, 0, 0)), c = o[lado + 'Hand'].getWorldPosition(V(0, 0, 0)); return c.multiplyScalar(.1).addScaledVector(a, .25).addScaledVector(b, .65); }, solto = (L, x = 0, y = 0, z = 0) => { const m = new T.Mesh(juntar(L), matGente); m.castShadow = true; m.position.set(x, y, z); tr.add(m); return m; };
+  // cajado e lança: o pé fica no chão e a haste acompanha a mão enquanto o corpo balança
+  let cabo = null;
+  if (objeto) { const k = V(0, 0, 0), voltas = pe ? 8 : 1; for (let i = 0; i < voltas; i++) { if (pe) { por(i / voltas * M.H.movs.parado[1] / M.H.movs.parado[2]); aplicar(); } k.addScaledVector(punho('Left'), 1 / voltas); } if (pe) { por(); aplicar(); } const x = k.x - .012, z = k.z - .008, L = [], pau = (pts, r, cor = '#7b5534', n = 26) => L.push(peca(tubo(pts, r, 9, n), cor, { ...T0, tex: 'casca' })), dx = h => (h - k.y) * .02;
+    if (objeto === 'cajado') { pau([[dx(0), 0, .02], [dx(.5) + .012, .5, .008], [0, k.y, 0], [.012, 1.42, -.012], [-.02, 1.62, -.012]], [.021, .022, .0185, .021, .012]); pau([[.008, 1.36, -.01], [.062, 1.47, -.012], [.068, 1.57, -.012]], [.016, .013, .006], undefined, 8); L.push(peca(new T.CylinderGeometry(.026, .026, .07, 10), '#a5341a', { ...T0, p: [.01, 1.29, -.01], tex: 'couro' }));
+      for (const [a, c] of [[-.022, .17], [.062, .13]]) { for (let i = 0; i < c * 70; i++) L.push(peca(new T.SphereGeometry(.0085, 7, 5), DISC[i % 3], { ...T0, p: [a + .008 * Math.sin(i), 1.54 - i * .0165, .004] })); L.push(peca(new T.SphereGeometry(.018, 9, 7), '#f3ead8', { ...T0, p: [a, 1.525 - c * 70 * .0165, .004], s: [.55, 1.3, .4] })); } }
+    else { pau([[dx(0), 0, .01], [0, k.y, 0], [.004, 2.02, -.01]], [.013, .0155, .0115]); L.push(peca(new T.ConeGeometry(.034, .19, 5, 1), '#8c8078', { p: [.004, 2.1, -.01], s: [1, 1, .38], tex: 'rocha' }), peca(new T.CylinderGeometry(.0175, .0175, .08, 8), '#5b3018', { ...T0, p: [.004, 1.98, -.01], tex: 'couro' })); }
+    cabo = { m: solto(L, x, 0, z), x, z }; }
+  if (bebe) { const y = J[OSSO.Spine1][1] - .105, z = .200, cor = '#c08a55', L = [peca(malha(22, 18, (u, v) => { const a = u * 6.2832, x = mix(.175, -.20, v), r = .082 * Math.sin(Math.min(1, v * 1.25 + .16) * 1.75) ** .6 * (v > .86 ? Math.sqrt(Math.max(.02, (1 - v) / .14)) : 1) * (1 + .05 * Math.sin(a * 3 + v * 9) + .03 * Math.sin(v * 34 + a * 2)); return [x, y - .015 + .055 * v * -1 + Math.sin(a) * r * .92, z + Math.cos(a) * r]; }), cor, { ...T0, tex: 'couro', var: 0 })]; solto(L);
+    const c = new T.Group(), gb = so('g-bebe', () => compor('bebe', [{ n: 'cabeca', mexe: v => v.sub(V(...JUNTAS.bebe[ho])) }])), go = so('o-bebe', () => compor('bebe', [{ n: 'olho', mexe: v => v.sub(V(...JUNTAS.bebe[ho])) }])), m = new T.Mesh(gb, matPele(2, 'novo')); m.castShadow = true; c.add(m, new T.Mesh(go, matOlho())); c.position.set(.150, y + .022, z + .012); c.rotation.set(-.35, .25, -.78, 'YZX'); c.scale.setScalar(1.12); tr.add(c); }
+
+  // ---------- vida: respirar, olhar, falar, gesticular e andar
+  const cab = new T.Object3D(); cab.position.set(...J[ho]); tr.add(cab); const alta = escala * (crianca ? 1.79 : { homem: 1.78, mulher: 1.70, velho: 1.72 }[corpo]) / topo; g.scale.setScalar(alta);
+  const olhos = V((olho[0][0] + olho[1][0]) / 2 - J[ho][0], olho[0][1] - J[ho][1], olho[0][2] - J[ho][2]); o.Head.localToWorld(olhos);
+  const fase = entre(0, 6), cara = [0, 0, 0, 0, 0, 0], gira = (n, x, y = 0, z = 0) => o[n].quaternion.premultiply(_q.setFromEuler(_e.set(x, y, z))); let pisca = entre(1, 4), gesto = 0, boca = 0, passo = 0, anda = 0, visto = -1;
+  function mover(dt, t, { fala = false, humor = null, nivel = null } = {}) {
+    visto = t; por(pe ? t + fase * 3 : 0); if (anda > .01) { ler(alvo, onde, 'andar', passo / 6.28319 * M.H.movs.andar[1], anda, 0, NB); if (segura) { ler(alvo, null, segura, 0, 1, ...ESQ); if (bebe) ler(alvo, null, segura, 0, 1, ...DIR); } }
+    // a mão direita se abre para contar; na alegria ela sobe junto
+    const livre = !bebe && !(pe && anda > .3) && (pe || banco), q = livre ? (fala ? .62 + .38 * Math.sin(t * .9 + fase) * Math.sin(t * .53) : humor === 'feliz' ? .8 : 0) : 0; gesto += (q - gesto) * aos(dt, 2.6); if (gesto > .01) ler(alvo, null, pe ? 'gesto' : 'banco_gesto', 0, gesto, ...DIR); aplicar();
+    if (gesto > .01) { gira('RightForeArm', -.16 * gesto * Math.sin(t * 2.3), .22 * gesto * Math.sin(t * 1.7)); gira('RightHand', .16 * gesto * Math.sin(t * 3.1), 0, .12 * gesto * Math.sin(t * 2.6)); }
+    const r = Math.sin(t * 1.5 + fase); gira('Spine', -.008 * r); gira('Spine1', -.012 * r); gira('LeftShoulder', 0, 0, .012 * r); gira('RightShoulder', 0, 0, -.012 * r);
+    const c = cab.rotation; gira('Spine1', 0, c.y * .16); gira('Neck', c.x * .3, c.y * .30, c.z * .3); gira('Head', c.x * .7 + .012 * r, c.y * .54, c.z * .7);
+    if (cabo) { o.LeftHand.updateWorldMatrix(true, true); const p = tr.worldToLocal(punho('Left')); p.x -= .012; p.z -= .008; const m = cabo.m.position; m.set(mix(cabo.x, p.x, anda), 0, mix(cabo.z, p.z, anda)); cabo.m.quaternion.setFromUnitVectors(CIMA, p.sub(m).normalize()); }
+    // rosto: piscar, falar, sorrir e franzir
+    pisca -= dt; if (pisca < -.16) pisca = entre(1.8, 5); const w = aos(dt, 18), l = aos(dt, 5), abre = fala ? nivel ?? Math.max(0, .35 + .5 * Math.sin(t * 13) * Math.sin(t * 7.3 + 1) + .3 * Math.sin(t * 19)) : 0; boca += (abre - boca) * w;
+    cara[0] = pisca < 0 ? Math.sin(-pisca / .16 * Math.PI) : 0; cara[1] = boca * .8; cara[2] += ((fala ? .4 * Math.max(0, Math.sin(t * 5.3)) : 0) - cara[2]) * w; cara[3] += ((humor === 'feliz' ? 1 : humor === 'nao' ? 0 : fala ? .15 : .14) - cara[3]) * l; cara[4] += ((humor === 'nao' ? .55 : 0) - cara[4]) * l; cara[5] += ((humor === 'feliz' ? .6 : fala ? .25 + .3 * Math.sin(t * 1.3) : 0) - cara[5]) * l; for (let i = 0; i < 6; i++) rosto.morphTargetInfluences[i] = cara[i];
+  }
+  g.userData = { cabeca: cab, corpo: tr, solto: null, velho, membros: [], fase, alturaOlhos: olhos.y * alta, passada: passada / alta, pelos, expressao: mover,
+    // "volta" é o ponto da passada, em radianos; "quanto" vai de 0, parado, a 1, andando
+    andar(volta, quanto, dt, t) { passo = volta; anda = lim(quanto); if (visto !== t) mover(dt, t); } };
+  mover(0, 0); return g;
 }
 
-// quem corre: a mesma pessoa, com quadril, ombros, joelhos e cotovelos que dobram. Usada na Corrida do Conhecimento
-const QUADRIL = .92;
-function corredor({ g, L, tom, cor, roupa, cabelo, cabeloCor, crianca, pintura, brinco, escala }) {
-  const P = (x, h, z) => [x, .9 + h, z], peso = { ...T0, tex: 'pele', var: .02 }, raiz = new T.Group(), tronco = new T.Group(); g.clear(); g.add(raiz); raiz.add(tronco); raiz.position.y = QUADRIL;
-  const parte = (l, pai, onde) => { const m = new T.Mesh(juntar(l), matGente), j = new T.Group(); m.castShadow = true; j.position.set(...onde); j.add(m); pai.add(j); return j; };
-  // dois colares: um de contas, junto ao pescoço, e as tornozeleiras, que mostram bem o passo de quem é visto de costas
-  L.push(...contas(24, a => { const f = Math.cos(a), h = .52 - .07 * (.5 + .5 * f), [rx, rz] = raioTorso(Math.min(.5, h)); return P(Math.sin(a) * Math.min(.1, rx + .012), h, f * (Math.min(.1, rz + .016))); }, ['#f3ead8', '#a5341a', '#d98a34'], .0095));
-  const corpo = new T.Mesh(juntar(L), matGente); corpo.castShadow = true; corpo.position.y = -QUADRIL; tronco.add(corpo);
-  // a saia fica presa ao quadril, e não ao tronco: cobre bem quem se inclina, pula ou escorrega
-  const saia = new T.Mesh(juntar([veste(roupa, () => .07, a => -.19 - .02 * Math.abs(Math.sin(a * 8)) - .012 * Math.sin(a * 5 + 1), { folga: .02, abre: 2 })]), matGente); saia.castShadow = true; saia.position.y = .9 - QUADRIL; raiz.add(saia);
-  const lados = [-1, 1].map(l => {
-    const coxa = parte([peca(tubo([[0, .03, 0], [l * .004, -.2, .018], [l * .008, -.43, .012]], [.092, .08, .055], 12, 14), cor, peso), peca(tubo([[0, .05, 0], [l * .002, -.07, .008], [l * .004, -.17, .016]], [.1, .1, .094], 12, 8), roupa, { ...T0, tex: 'couro', var: .02 })], raiz, [l * .088, -.02, 0]);
-    const joelho = parte([peca(new T.SphereGeometry(.055, 12, 10), cor, { ...peso, p: [0, 0, .004] }), peca(tubo([[0, .01, 0], [0, -.13, -.014], [0, -.4, -.01]], [.052, .058, .033], 12, 12), cor, peso), ...contas(12, a => [Math.sin(a) * .044, -.355, -.01 + Math.cos(a) * .044], ['#f3ead8', '#a5341a'], .0095)], coxa, [l * .008, -.43, .012]);
-    const pe = parte([peca(new T.SphereGeometry(1, 16, 12), cor, { ...peso, p: [0, -.026, .052], s: [.045, .036, .118], r: [0, l * .1, 0] }), ...[-2, -1, 0, 1, 2].map(i => peca(new T.SphereGeometry(i === -2 * l ? .017 : .0125, 8, 6), cor, { ...peso, p: [i * .0165 + l * .012, -.04, .162 - Math.abs(i + 2 * l) * .0075] }))], joelho, [0, -.41, -.01]);
-    const ombro = parte([peca(new T.SphereGeometry(.057, 12, 10), cor, peso), peca(tubo([[0, .01, 0], [l * .022, -.13, 0], [l * .034, -.265, -.004]], [.058, .05, .041], 11, 12), cor, peso)], tronco, [l * .176, .9 + .455 - QUADRIL, -.005]);
-    const cotovelo = parte([peca(new T.SphereGeometry(.041, 10, 8), cor, peso), peca(tubo([[0, .005, 0], [0, -.12, .004], [0, -.25, .006]], [.041, .042, .028], 10, 10), cor, peso), ...mao([0, -.24, .006], [0, -1, .05], cor, false), ...contas(12, a => [Math.sin(a) * .033, -.215, .006 + Math.cos(a) * .033], ['#d98a34', '#f3ead8'], .0075)], ombro, [l * .034, -.265, -.004]);
-    return { coxa, joelho, pe, ombro, cotovelo };
-  });
-  const cab = criarCabeca({ tom, cabelo, cabeloCor, crianca, pintura, brinco }); cab.position.set(0, .9 + .6 - QUADRIL, .012); tronco.add(cab);
-  g.scale.setScalar(escala); g.userData = { raiz, tronco, cabeca: cab, lados, quadril: QUADRIL, expressao: cab.userData.expressao }; return g;
+// a figura parada, numa malha só: serve para os vultos de luz da memória
+export function estatua(g) {
+  if (g.userData.estatua) return g.userData.estatua; g.updateMatrixWorld(true); const inv = new T.Matrix4().copy(g.matrixWorld).invert(), P = [], I = [], v = V(0, 0, 0); let o = 0;
+  g.userData.corpo.traverse(m => { if (!m.isMesh || m.material === matOlho()) return; const a = m.geometry.attributes.position, ix = m.geometry.index, k = m.isSkinnedMesh; let n = a.count, ni = ix.count; if (g.userData.pelos.includes(m)) return; for (let i = 0; i < n; i++) { v.fromBufferAttribute(a, i); if (k) m.applyBoneTransform(i, v); v.applyMatrix4(m.matrixWorld).applyMatrix4(inv); P.push(v.x, v.y, v.z); } for (let i = 0; i < ni; i++) I.push(ix.getX(i) + o); o += n; });
+  const q = new T.BufferGeometry(); q.setAttribute('position', new T.BufferAttribute(new Float32Array(P), 3)); q.setIndex(I); q.computeVertexNormals(); return g.userData.estatua = q;
 }
 
-// antebraço e mão de quem joga, segurando a pedra lascada
+// braço e mão de quem joga, segurando a pedra lascada: a mesma mão das outras pessoas, fechada
 export function maoComPedra() {
-  const cor = PELE[0], d = V(-.3, .42, -.75).normalize(), g = new T.Group(), em = k => d.toArray().map(v => v * k);
-  const M = new T.Mesh(juntar([peca(tubo([em(-.62), em(-.32), em(-.06), em(.045)], [.06, .054, .031, .029], 14, 18), cor, { ...T0, tex: 'pele', var: 0 }), ...mao([0, 0, 0], d.toArray(), cor, true)]), matGente);
-  const pd = pedraGeo(4, 2), p = pd.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i), k = 1.05 - .55 * Math.max(0, y); p.setXYZ(i, p.getX(i) * .05 * k, y * .088, p.getZ(i) * .024 * k); }
-  const P = new T.Mesh(juntar([peca(pd, ['#b3a698', '#9c8f83', '#c4b7a8'], { tex: 'rocha', var: .07 })]), matGente); P.position.set(-.045, .095, -.06); P.rotation.set(-.35, .35, .35); g.add(M, P); return g;
+  const J = JUNTAS.homem, S = esqueleto(M.ossos.map(([n, pai], i) => [n, pai, J[i]])), [k] = M.H.movs.lanca, Q = M.dados.mov, sinal = [1, -1, -1, 1]; S.raiz.updateMatrixWorld(true);
+  for (const n of ['HandDedos1', 'HandDedos2', 'HandPolegar']) { const p = (k * NB + OSSO['Left' + n]) * 4; S.por['Right' + n].quaternion.set(...sinal.map((s, i) => Q[p + i] * s)).normalize(); } S.raiz.updateMatrixWorld(true);
+  const q = lerPeca('pele', 'homem'), a = q.g.attributes, no = i => { let t = 0; for (let c = 0; c < 4; c++) { const b = a.skinIndex.array[i * 4 + c]; if (b > OSSO.RightArm && b < 25) t += a.skinWeight.array[i * 4 + c]; } return t > 150; }, I = q.g.index.array, usa = new Map(), ix = []; for (let i = 0; i < I.length; i += 3) if (no(I[i]) && no(I[i + 1]) && no(I[i + 2])) for (let c = 0; c < 3; c++) { if (!usa.has(I[i + c])) usa.set(I[i + c], usa.size); ix.push(usa.get(I[i + c])); }
+  const h = V(...J[OSSO.RightHand]), eixo = h.clone().sub(V(...J[OSSO.RightForeArm])).normalize(), d = V(-.3, .42, -.75).normalize(), gira = new T.Quaternion().setFromUnitVectors(eixo, d); gira.premultiply(new T.Quaternion().setFromAxisAngle(d, GIRO)); const pos = new Float32Array(usa.size * 3), nor = new Float32Array(usa.size * 3), uv = new Float32Array(usa.size * 2), cor = new Float32Array(usa.size * 4), v = V(0, 0, 0), m = new T.Matrix4(), s = V(0, 0, 0), t = V(0, 0, 0);
+  for (const [i, k] of usa) { const p = V(q.p[i * 3], q.p[i * 3 + 1], q.p[i * 3 + 2]).multiplyScalar(1 / M.H.escala), n = V(q.n[i * 4], q.n[i * 4 + 1], q.n[i * 4 + 2]); s.set(0, 0, 0); t.set(0, 0, 0); for (let c = 0; c < 4; c++) { const b = a.skinIndex.array[i * 4 + c], w = a.skinWeight.array[i * 4 + c] / 255; if (!w) continue; m.multiplyMatrices(S.B[b].matrixWorld, S.esq.boneInverses[b]); s.addScaledVector(v.copy(p).applyMatrix4(m), w); t.addScaledVector(v.copy(n).transformDirection(m), w); } s.sub(h).applyQuaternion(gira); t.normalize().applyQuaternion(gira); pos.set([s.x, s.y, s.z], k * 3); nor.set([t.x, t.y, t.z], k * 3); uv.set([a.uv.array[i * 2] / 65535, a.uv.array[i * 2 + 1] / 65535], k * 2); cor.set([.607, .607, .607, 1], k * 4); }
+  const geo = new T.BufferGeometry(); [['position', pos, 3], ['normal', nor, 3], ['uv', uv, 2], ['color', cor, 4]].forEach(([n, a, t]) => geo.setAttribute(n, new T.BufferAttribute(a, t))); geo.setIndex(ix);
+  const g = new T.Group(), braco = new T.Mesh(geo, matPele(0)), pd = pedraGeo(4, 2), p = pd.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i), k = 1.05 - .55 * Math.max(0, y); p.setXYZ(i, p.getX(i) * .05 * k, y * .088, p.getZ(i) * .024 * k); }
+  const P = new T.Mesh(juntar([peca(pd, ['#b3a698', '#9c8f83', '#c4b7a8'], { tex: 'rocha', var: .07 })]), matGente); P.position.set(-.045, .095, -.06); P.rotation.set(-.35, .35, .35); g.add(braco, P); return g;
 }
+const GIRO = 0;

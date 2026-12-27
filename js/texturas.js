@@ -1,86 +1,98 @@
-// Texturas geradas por código: não há imagens para baixar.
-// Cada camada guarda a variação de cor (vermelho), a altura (verde) e a inclinação do relevo (azul e alfa).
+// Texturas das jornadas: materiais fotografados (couro, casca, rocha, palha, barro, madeira, pano e solos), guardados em duas folhas de 20 quadros.
+// Uma folha tem a cor, que multiplica a cor escolhida para cada peça; a outra tem a inclinação e a altura do relevo.
 import * as T from '../vendor/three.min.js';
 
-const TAM = matchMedia('(pointer: coarse)').matches ? 256 : 512;
-const hash = (x, y, s) => { let h = (x * 374761393 + y * 668265263 + s * 1274126177) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967295; };
-const mod = (a, n) => ((a % n) + n) % n;
-// ruído que se repete sem emendas: px e py são os períodos
-function ruido(x, y, px, py, s = 0) {
-  const xi = Math.floor(x), yi = Math.floor(y), u = x - xi, v = y - yi, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v), h = (i, j) => hash(mod(xi + i, px), mod(yi + j, py), s);
-  return (h(0, 0) * (1 - a) + h(1, 0) * a) * (1 - b) + (h(0, 1) * (1 - a) + h(1, 1) * a) * b;
-}
-const camadas = (u, v, px, py, n, s) => { let r = 0, w = .5, t = 0; for (let i = 0; i < n; i++) { r += w * ruido(u * px, v * py, px, py, s + i); t += w; w *= .5; px *= 2; py *= 2; } return r / t; };
-// distância às células mais próximas (pedrinhas, cachos, manchas)
-function celulas(u, v, n, s) {
-  const x = u * n, y = v * n, xi = Math.floor(x), yi = Math.floor(y); let a = 9, b = 9, id = 0;
-  for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const cx = mod(xi + i, n), cy = mod(yi + j, n), d = Math.hypot(xi + i + .15 + .7 * hash(cx, cy, s) - x, yi + j + .15 + .7 * hash(cx, cy, s + 9) - y); if (d < a) { b = a; a = d; id = hash(cx, cy, s + 5); } else if (d < b) b = d; }
-  return [a, b, id];
-}
-const lim = x => Math.max(0, Math.min(1, x)), deg = (a, b, x) => { const t = lim((x - a) / (b - a)); return t * t * (3 - 2 * t); };
-
-// nome: [repetições por metro, função que devolve [cor, altura], relevo em metros]
+const TAM = 512, TR = matchMedia('(pointer: coarse)').matches ? 256 : 512;
+// nome: [repetições por metro, força do relevo], na ordem dos quadros da folha
 const TIPOS = {
-  liso: [1, () => [.5, .5], 0],
-  pele: [2.2, (u, v) => { const m = camadas(u, v, 5, 5, 3, 1), p = camadas(u, v, 40, 40, 2, 2); return [.43 + m * .14 + (p - .5) * .05, p]; }, .0007],
-  couro: [1.5, (u, v) => { const f = ruido(u * 44 + 2 * camadas(u, v, 4, 4, 2, 4), v * 11, 44, 11, 3), m = camadas(u, v, 4, 4, 4, 5), t = camadas(u, v, 9, 9, 2, 6); return [.2 + f * .1 + m * .36 + t * .14, f * .5 + t * .5]; }, .005],
-  casca: [.75, (u, v) => { const d = camadas(u, v, 5, 3, 3, 7) * 1.3, a = Math.abs(ruido(u * 16 + d, v * 3, 16, 3, 8) - .5) * 2, b = camadas(u, v, 30, 12, 3, 9), k = deg(.02, .5, a); return [.24 + k * .24 + b * .16, k * .7 + b * .3]; }, .02],
-  rocha: [.6, (u, v) => { const a = camadas(u, v, 4, 4, 5, 11), g = camadas(u, v, 44, 44, 2, 12), [p, q] = celulas(u + a * .12, v + g * .01, 3, 13), r = 1 - (1 - deg(0, .05, q - p)) * deg(.5, .62, camadas(u, v, 3, 3, 2, 14)); return [.22 + a * .42 + g * .14 - (1 - r) * .12, a * .65 + g * .15 + r * .2]; }, .05],
-  palha: [1.1, (u, v) => { const f = ruido(u * 80, v * 6, 80, 6, 14), g = ruido(u * 38, v * 4, 38, 4, 15), h = ruido(u * 120, v * 12, 120, 12, 16); return [.2 + f * .26 + g * .24 + h * .08, f * .6 + g * .4]; }, .006],
-  terra: [.42, (u, v) => { const a = camadas(u, v, 6, 6, 5, 17), g = camadas(u, v, 64, 64, 2, 18), [p, , id] = celulas(u + g * .012, v + a * .02, 24, 19), t = .1 + (id - .84) * 1.2, s = id > .87 ? 1 - deg(t * .6, t + .08, p) : 0; return [.17 + a * .48 + g * .2 + s * .13 * (id * 6 - 5.2), a * .5 + g * .22 + s * .28]; }, .05],
-  folhas: [.9, (u, v) => { const [p, q, id] = celulas(u, v, 30, 20); return [.24 + id * .28 + deg(0, .5, q - p) * .22, 1 - p]; }, .01],
-  cabelo: [5, (u, v) => { const [p, q] = celulas(u, v, 13, 21), f = camadas(u, v, 30, 30, 2, 22); return [.24 + deg(0, .5, q - p) * .3 + f * .14, 1 - p]; }, .004],
-  fios: [4, (u, v) => { const w = .5 * camadas(u, v, 4, 3, 2, 30), f = ruido(u * 34 + w * 6, v * 3, 34, 3, 31), g = ruido(u * 64 + w * 9, v * 5, 64, 5, 32); return [.26 + f * .3 + g * .16, f * .6 + g * .4]; }, .003],
-  girafa: [.62, (u, v) => { const w = camadas(u, v, 8, 8, 2, 23) * .035, [p, q] = celulas(u + w, v + w, 5, 24), k = deg(.06, .12, q - p), f = ruido(u * 60, v * 20, 60, 20, 25); return [.68 - k * .4 + f * .06, .5]; }, 0],
-  relva: [.5, (u, v) => { const w = camadas(u, v, 6, 6, 2, 25) * 1.6, a = ruido(u * 72 + v * 24 + w, v * 20, 72, 20, 26), b = ruido(u * 18, v * 68 + u * 36 + w, 18, 68, 27), c = ruido(u * 54 + v * 54 + w, v * 18, 54, 18, 28), m = camadas(u, v, 5, 5, 5, 29), k = camadas(u, v, 7, 7, 2, 33), h = Math.max(a * (.6 + .6 * k), b * (1.2 - .6 * k), c * .85); return [.13 + h * .26 + m * .34, h]; }, .016]
+  liso: [1, 0],
+  pele: [2.2, 0.1971],
+  couro: [1.6, 0.159],
+  casca: [1.0, 1.522],
+  rocha: [0.55, 1.047],
+  palha: [1.45, 2.005],
+  terra: [0.62, 0.063],
+  folhas: [0.8, 1.517],
+  pelo: [3.2, 1.3926],
+  fios: [4, 1.536],
+  trama: [4, 3.072],
+  relva: [0.42, 1.077],
+  solo: [0.4, 0.94],
+  areia: [0.5, 1.715],
+  lama: [0.55, 1.786],
+  neve: [0.42, 0.624],
+  madeira: [1.6, 1.03],
+  tecido: [3.4, 0.27],
+  seixo: [0.42, 2.049],
+  mato: [0.5, 0.818]
 };
 export const NOMES = Object.keys(TIPOS);
-const indice = Object.fromEntries(NOMES.map((n, i) => [n, i]));
+const indice = Object.fromEntries(NOMES.map((n, i) => [n, i])), Q = NOMES.length;
 export const camada = n => { if (!(n in indice)) throw new Error('textura desconhecida: ' + n); return indice[n]; };
 
-const dados = new Uint8Array(TAM * TAM * 4 * NOMES.length);
-NOMES.forEach((n, k) => {
-  const f = TIPOS[n][1], o = k * TAM * TAM * 4, h = new Float32Array(TAM * TAM), em = (x, y) => h[((y + TAM) % TAM) * TAM + (x + TAM) % TAM];
-  for (let y = 0; y < TAM; y++) for (let x = 0; x < TAM; x++) { const [c, r] = f(x / TAM, y / TAM), i = y * TAM + x; h[i] = r; dados[o + i * 4] = lim(c) * 255; dados[o + i * 4 + 1] = lim(r) * 255; }
-  for (let y = 0; y < TAM; y++) for (let x = 0; x < TAM; x++) { const i = o + (y * TAM + x) * 4; dados[i + 2] = Math.round(lim(.5 + em(x + 1, y) - em(x - 1, y)) * 254); dados[i + 3] = Math.round(lim(.5 + em(x, y + 1) - em(x, y - 1)) * 254); }
-});
-const pilha = new T.DataArrayTexture(dados, TAM, TAM, NOMES.length);
-Object.assign(pilha, { wrapS: T.RepeatWrapping, wrapT: T.RepeatWrapping, minFilter: T.LinearMipmapLinearFilter, magFilter: T.LinearFilter, generateMipmaps: true, anisotropy: 4, needsUpdate: true });
+// antes de as folhas chegarem, tudo é liso
+const pilha = (dados, lado, formato) => Object.assign(new T.DataArrayTexture(dados, lado, lado, Q), { format: formato, wrapS: T.RepeatWrapping, wrapT: T.RepeatWrapping, minFilter: T.LinearMipmapLinearFilter, magFilter: T.LinearFilter, generateMipmaps: true, anisotropy: 4, unpackAlignment: 1, needsUpdate: true });
+const uCor = { value: pilha(new Uint8Array(4 * Q).fill(128), 1, T.RGBAFormat) }, uRelevo = { value: pilha(new Uint8Array(2 * Q).fill(128), 1, T.RGFormat) };
+export async function montarPilha(contar = p => p) {
+  const abrir = async n => { const im = new Image(); im.src = new URL(`../cenario/${n}.webp`, import.meta.url); await im.decode(); return im; }, [cor, rel] = await Promise.all([contar(abrir('cor')), contar(abrir('relevo'))]);
+  const c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true }), A = new Uint8Array(TAM * TAM * 4 * Q), B = new Uint8Array(TR * TR * 2 * Q), quadro = (im, k, n) => { c.width = c.height = n; g.drawImage(im, k % 5 * 512, Math.floor(k / 5) * 512, 512, 512, 0, 0, n, n); return g.getImageData(0, 0, n, n).data; };
+  for (let k = 0; k < Q; k++) {
+    const o = k * TAM * TAM * 4, p = k * TR * TR * 2; A.set(quadro(cor, k, TAM), o); const alto = quadro(rel, k, TAM); for (let i = 0; i < TAM * TAM; i++) A[o + i * 4 + 3] = alto[i * 4 + 2];   // a altura vai junto com a cor
+    const r = TR === TAM ? alto : quadro(rel, k, TR); for (let i = 0; i < TR * TR; i++) { B[p + i * 2] = r[i * 4]; B[p + i * 2 + 1] = r[i * 4 + 1]; }
+    if (k % 5 === 4) await new Promise(ok => setTimeout(ok));   // deixa a página respirar
+  }
+  uCor.value.dispose(); uRelevo.value.dispose(); uCor.value = pilha(A, TAM, T.RGBAFormat); uRelevo.value = pilha(B, TR, T.RGFormat);
+}
+
+const GLSL = `uniform mediump sampler2DArray uCor,uRelevo;
+// cor em relação à média (rgb) e altura (a); a folha guarda a metade da raiz, para não perder os tons escuros
+vec4 lerCor(vec3 q,vec2 a,vec2 b){vec4 c=textureGrad(uCor,q,a,b);return vec4(c.rgb*c.rgb*4.,c.a);}
+vec2 lerRel(vec3 q,vec2 a,vec2 b){return (textureGrad(uRelevo,q,a,b).rg-.502)*2.;}
+`;
+// solos do chão: a terra seca é a base; "aPeso" diz quanto há de relva, areia, lama e folhas
+const SOLOS = ['solo', 'relva', 'areia', 'lama', 'folhas'];
+const CHAO = `
+      vec2 q=vPd.xz;float longe=length(vViewPosition);vec4 g1=lerCor(vec3(q.yx*.047,${indice.solo}.),dFdx(q.yx*.047),dFdy(q.yx*.047)),g2=lerCor(vec3(q*.013+.3,${indice.lama}.),dFdx(q*.013),dFdy(q*.013));
+      float man=g2.a*.7+g1.a*.5,perto=smoothstep(60.,22.,longe),giro=clamp((g2.a-.5)*3.+.5,0.,1.);vec4 pp=clamp(vPeso+(man-.6)*vPeso*(1.-vPeso)*3.2,0.,1.);diffuseColor.rgb*=mix(vec3(1.),uRelva,pp.x);float sobra=max(0.,1.-dot(pp,vec4(1.)));vec3 cs=vec3(0.);vec2 dd=vec2(0.);float tt=0.;
+      ${SOLOS.map((n, i) => `solo(${indice[n]},${i ? 'pp.' + 'xyzw'[i - 1] : 'sobra'},q,giro,perto,cs,dd,tt);`).join('')}
+      cs/=max(tt,1e-4);dd/=max(tt,1e-4);cs=mix(cs,cs*(.72+.56*g1.rgb),.55)*(.80+.40*man);
+      // a neve cobre primeiro os lugares altos do relevo
+      float na=min(1.,uNeve*4.)*smoothstep(1.02-uNeve*1.1,1.22-uNeve*1.1,man*.75+.25*g1.a);if(na>.01){vec2 u=q*.42,a=dFdx(u),b=dFdy(u);vec4 n=lerCor(vec3(u,${indice.neve}.),a,b);cs=mix(cs*diffuseColor.rgb,vec3(.86,.90,.96)*mix(vec3(1.),n.rgb,.6),na);dd=mix(dd,lerRel(vec3(u,${indice.neve}.),a,b)*.62,na);diffuseColor.rgb=cs;}else diffuseColor.rgb*=cs;
+      vec3 incl=vec3(dd.x,0.,dd.y)*perto;`;
+const GLSL_SOLO = `
+// cada solo é lido de dois lugares da mesma imagem, conforme a mancha: assim o desenho não se repete
+void solo(int k,float w,vec2 p,float g,float perto,inout vec3 c,inout vec2 d,inout float t){if(w<.03)return;vec2 u=p*uEsc[k],a=dFdx(u),b=dFdy(u);float z=float(k),f=smoothstep(.35,.65,g);vec4 x=vec4(0.);vec2 r=vec2(0.);
+  if(f<.99){x+=lerCor(vec3(u,z),a,b)*(1.-f);if(perto>.01)r+=lerRel(vec3(u,z),a,b)*(1.-f);}
+  if(f>.01){vec2 v=u*mat2(.8,.6,-.6,.8)+.37;vec2 a2=a*mat2(.8,.6,-.6,.8),b2=b*mat2(.8,.6,-.6,.8);x+=lerCor(vec3(v,z),a2,b2)*f;if(perto>.01)r+=mat2(.8,.6,-.6,.8)*lerRel(vec3(v,z),a2,b2)*f;}
+  float h=w*(.25+x.a);h*=h*w;c+=x.rgb*h;d+=r*uRel[k]*h;t+=h;}
+`;
+// cada peça lembra quanto foi girada, para os veios seguirem o comprimento dos troncos e das palhas
+const GLSL_GIRO = 'vec3 girar(vec4 q,vec3 v){return v+2.*cross(q.xyz,cross(q.xyz,v)+q.w*v);}\n';
+const PECA = `
+      int tl=int(vTx+.5);float cm=float(tl);vec3 pw=abs(vNd)+.001;pw*=pw;pw*=pw;pw*=pw;pw/=pw.x+pw.y+pw.z;vec3 qd=vPd*uEsc[tl],qa=dFdx(qd),qb=dFdy(qd),ct=vec3(0.),incl=vec3(0.);float alt=.5;
+      if(pw.x>.03){ct+=lerCor(vec3(qd.zy,cm),qa.zy,qb.zy).rgb*pw.x;vec2 e=lerRel(vec3(qd.zy,cm),qa.zy,qb.zy);incl+=vec3(0.,e.y,e.x)*pw.x;}
+      if(pw.y>.03){vec4 y=lerCor(vec3(qd.xz,cm),qa.xz,qb.xz);alt=y.a;ct+=y.rgb*pw.y;vec2 e=lerRel(vec3(qd.xz,cm),qa.xz,qb.xz);incl+=vec3(e.x,0.,e.y)*pw.y;}
+      if(pw.z>.03){ct+=lerCor(vec3(qd.xy,cm),qa.xy,qb.xy).rgb*pw.z;vec2 e=lerRel(vec3(qd.xy,cm),qa.xy,qb.xy);incl+=vec3(e.x,e.y,0.)*pw.z;}
+      incl*=uRel[tl];diffuseColor.rgb*=ct;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.88,.92,.98),uNeve*smoothstep(.3,.72,normalize(girar(vec4(-vGi.xyz,vGi.w),vNd)).y+(alt-.5)*.5));`;
 
 // acrescenta textura e relevo a um material; a camada vem do atributo aTex de cada peça
 export function detalhar(mat, { chao = false } = {}) {
+  if (chao) mat.userData.relva = { value: new T.Color(1, 1, 1) };   // cor da relva, que muda com a estação
   mat.userData.neve = { value: 0 };   // 1 cobre de neve o que está virado para cima
   mat.customProgramCacheKey = () => chao ? 'chao' : 'peca';   // o chão tem um shader próprio
   mat.onBeforeCompile = s => {
-    s.uniforms.uNeve = mat.userData.neve; s.uniforms.uPilha = { value: pilha }; s.uniforms.uEsc = { value: NOMES.map(n => TIPOS[n][0]) }; s.uniforms.uRel = { value: NOMES.map(n => TIPOS[n][2] * TIPOS[n][0] * TAM / 2) };
-    s.vertexShader = 'attribute float aTex;varying float vTx;varying vec3 vPd;varying vec3 vNd;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
-      vTx=aTex;vPd=position;vNd=normal;
+    Object.assign(s.uniforms, { uNeve: mat.userData.neve, ...chao && { uRelva: mat.userData.relva }, uCor, uRelevo, uEsc: { value: NOMES.map(n => TIPOS[n][0]) }, uRel: { value: NOMES.map(n => TIPOS[n][1]) } });
+    s.vertexShader = (chao ? 'attribute vec4 aPeso;varying vec4 vPeso;' : 'attribute float aTex;attribute vec4 aGiro;varying float vTx;flat varying vec4 vGi;') + 'varying vec3 vPd;varying vec3 vNd;\n' + GLSL_GIRO + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+      ${chao ? 'vPeso=aPeso;vPd=position;vNd=normal;' : 'vTx=aTex;vGi=abs(dot(aGiro,aGiro)-1.)<.2?vec4(-aGiro.xyz,aGiro.w):vec4(0.,0.,0.,1.);vPd=girar(vGi,position);vNd=girar(vGi,normal);'}
       #ifdef USE_INSTANCING
         vPd+=instanceMatrix[3].xyz*.37;
       #endif`);
-    s.fragmentShader = `uniform float uNeve;uniform mediump sampler2DArray uPilha;uniform float uEsc[${NOMES.length}];uniform float uRel[${NOMES.length}];uniform mat3 normalMatrix;varying float vTx;varying vec3 vPd;varying vec3 vNd;\n` + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n' + (chao ? `
-      vec2 q=vPd.xz;vec4 t1=texture(uPilha,vec3(q*uEsc[${indice.terra}],${indice.terra}.)),t2=texture(uPilha,vec3(q*uEsc[${indice.relva}],${indice.relva}.));
-      vec4 g1=texture(uPilha,vec3(q.yx*.071,${indice.terra}.)),g2=texture(uPilha,vec3(q*.023,${indice.terra}.));
-      float m=smoothstep(.3,.7,vTx+(t2.g-t1.g)*.6+(g1.r-.5)*.5);float cr=mix(t1.r,t2.r,m);float na=min(1.,uNeve*4.)*smoothstep(.95-uNeve*.95,1.25-uNeve*.95,g1.r*.6+g2.r*.6);diffuseColor.rgb*=cr*2.*mix(1.,g1.r*2.,.5)*mix(1.,g2.r*2.,.5);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.9,.94,1.)*(.9+.12*g1.r+.1*t2.r),na);
-      vec2 dd=mix((t1.ba-.498)*uRel[${indice.terra}],(t2.ba-.498)*uRel[${indice.relva}],m);vec3 incl=vec3(dd.x,0.,dd.y)*(1.-.75*na);` : `
-      int tl=int(vTx+.5);vec3 pw=abs(vNd)+.001;pw=pw*pw*pw*pw;pw/=pw.x+pw.y+pw.z;vec3 qd=vPd*uEsc[tl];float cm=float(tl);
-      vec4 tx=texture(uPilha,vec3(qd.zy,cm)),ty=texture(uPilha,vec3(qd.xz,cm)),tz=texture(uPilha,vec3(qd.xy,cm));diffuseColor.rgb*=(tx.r*pw.x+ty.r*pw.y+tz.r*pw.z)*2.;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.92,.95,1.),uNeve*smoothstep(.3,.72,normalize(vNd).y+(ty.r-.5)*.5));
-      vec2 ex=tx.ba-.498,ey=ty.ba-.498,ez=tz.ba-.498;vec3 incl=(vec3(0.,ex.y,ex.x)*pw.x+vec3(ey.x,0.,ey.y)*pw.y+vec3(ez.x,ez.y,0.)*pw.z)*uRel[tl];`)).replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-      {vec3 no=normalize(vNd);incl-=no*dot(incl,no);normal=normalize(normal-normalMatrix*incl*faceDirection);}`);
+    s.fragmentShader = `uniform float uNeve;uniform float uEsc[${Q}];uniform float uRel[${Q}];uniform mat3 normalMatrix;varying vec3 vPd;varying vec3 vNd;${chao ? 'uniform vec3 uRelva;varying vec4 vPeso;' : 'varying float vTx;flat varying vec4 vGi;'}\n` + GLSL_GIRO + GLSL + (chao ? GLSL_SOLO : '') + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n' + (chao ? CHAO : PECA)).replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+      {vec3 no=normalize(vNd);incl-=no*dot(incl,no);${chao ? '' : 'incl=girar(vec4(-vGi.xyz,vGi.w),incl);'}normal=normalize(normal-normalMatrix*incl*faceDirection);}`);
   };
   return mat;
 }
 
-// folhagem recortada, para as copas das árvores
-export function texturaFolhas() {
-  const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); let s = 5; const r = () => (s = s * 16807 % 2147483647) / 2147483647;
-  g.fillStyle = 'rgba(90,100,45,0)'; g.fillRect(0, 0, 256, 256);
-  for (let i = 0; i < 26; i++) {
-    const a = r() * 6.28, d = Math.sqrt(r()) * 78, x = 128 + Math.cos(a) * d, y = 128 + Math.sin(a) * d, dir = a + (r() - .5) * 1.6, n = 9; g.strokeStyle = '#6b5a3a'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(dir) * n * 5, y + Math.sin(dir) * n * 5); g.stroke();
-    for (let k = 1; k < n; k++) for (const l of [-1, 1]) { const X = x + Math.cos(dir) * k * 5, Y = y + Math.sin(dir) * k * 5, v = 150 + r() * 105; g.fillStyle = `rgb(${v},${v},${v * .9})`; g.save(); g.translate(X, Y); g.rotate(dir + l * 1.15); g.beginPath(); g.ellipse(8, 0, 8.5, 3.6, 0, 0, 7); g.fill(); g.restore(); }
-  }
-  const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t;
-}
 // mancha suave, usada em sombras de contato, brilhos e fumaça
 export function mancha(cor = '255,255,255', miolo = 0) {
   const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), d = g.createRadialGradient(64, 64, 64 * miolo, 64, 64, 64); d.addColorStop(0, `rgba(${cor},1)`); d.addColorStop(.45, `rgba(${cor},.42)`); d.addColorStop(1, `rgba(${cor},0)`); g.fillStyle = d; g.fillRect(0, 0, 128, 128); return new T.CanvasTexture(c);

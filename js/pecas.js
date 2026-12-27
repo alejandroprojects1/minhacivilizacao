@@ -1,19 +1,20 @@
-// Lê os modelos da pasta corrida/: um cabeçalho com nomes e tamanhos e, depois, os números das malhas, dos ossos e dos movimentos.
+// Lê os modelos das pastas corrida/ e cenario/: um cabeçalho com nomes e tamanhos e, depois, os números das malhas, dos ossos e dos movimentos.
 import * as T from '../vendor/three.min.js';
 
-const RAIZ = new URL('../corrida/', import.meta.url).href, TIPO = { f4: Float32Array, i1: Int8Array, u1: Uint8Array, u2: Uint16Array, u4: Uint32Array, i2: Int16Array };
+// sem pasta no nome, o arquivo é da corrida
+const lugar = nome => new URL('../' + (nome.includes('/') ? nome : 'corrida/' + nome), import.meta.url).href, TIPO = { f4: Float32Array, i1: Int8Array, u1: Uint8Array, u2: Uint16Array, u4: Uint32Array, i2: Int16Array };
 const carregador = new T.TextureLoader(), guardadas = new Map(), modelos = new Map();
 // quanto do material já chegou, para mostrar a espera a quem vai correr
-export const carga = { pedidos: 0, prontos: 0, aviso: null }; const contar = p => { carga.pedidos++; return p.then(x => { carga.prontos++; carga.aviso?.(carga.prontos / carga.pedidos); return x; }); };
+export const carga = { pedidos: 0, prontos: 0, aviso: null }; export const contar = p => { carga.pedidos++; return p.then(x => { carga.prontos++; carga.aviso?.(carga.prontos / carga.pedidos); return x; }); };
 
 // uma textura só é baixada uma vez; "cor" separa as imagens de cor das de relevo
 export function textura(nome, { cor = false, repete = false, nitidez = 4 } = {}) {
-  if (guardadas.has(nome)) return guardadas.get(nome); const p = contar(carregador.loadAsync(RAIZ + nome + '.webp')).then(t => { if (cor) t.colorSpace = T.SRGBColorSpace; if (repete) t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = nitidez; return t; }); guardadas.set(nome, p); return p;
+  if (guardadas.has(nome)) return guardadas.get(nome); const p = contar(carregador.loadAsync(lugar(nome + '.webp'))).then(t => { if (cor) t.colorSpace = T.SRGBColorSpace; if (repete) t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = nitidez; return t; }); guardadas.set(nome, p); return p;
 }
 
 export function modelo(nome) { if (!modelos.has(nome)) modelos.set(nome, contar(ler(nome))); return modelos.get(nome); }
 async function ler(nome) {
-  const r = await fetch(RAIZ + nome + '.bin'); if (!r.ok) throw new Error(`${nome}: ${r.status}`); const b = await r.arrayBuffer(), n = new DataView(b).getUint32(0, true), H = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))), ini = 4 + n;
+  const r = await fetch(lugar(nome + '.bin')); if (!r.ok) throw new Error(`${nome}: ${r.status}`); const b = await r.arrayBuffer(), n = new DataView(b).getUint32(0, true), H = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))), ini = 4 + n;
   const parte = ([p, q, t]) => new TIPO[t](b, ini + p, q), malhas = {};
   for (const m of H.malhas) {
     const g = new T.BufferGeometry(), por = (k, nome, tam, norm) => { if (m[k]) g.setAttribute(nome, new T.BufferAttribute(parte(m[k]), tam, norm)); };

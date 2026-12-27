@@ -1,10 +1,13 @@
 // Motor comum das jornadas: gráficos, movimento, câmera, conversas, perguntas e laço principal
 import * as T from '../vendor/three.min.js';
+import { prepararCenario } from './ambiente.js';
+import { carga } from './pecas.js';
+import { jornada } from './qual.js';
 import { criarMundo, altura, distRio, NIVEL_AGUA, MAR } from './mundo.js';
-import { maoComPedra } from './figuras.js';
+import { maoComPedra, prepararGente } from './figuras.js';
 import { criarControles } from './controles.js';
 import { iniciarSom, pausarSom, ligarSom, som, ambiente } from './som.js';
-import { temVoz, vozLigada, ligarVoz } from './voz.js';
+import { temVoz, vozLigada, ligarVoz, prepararVoz, nomear } from './voz.js';
 import { ui } from './interface.js';
 import { falas } from './conteudo.js';
 
@@ -20,7 +23,9 @@ export let render;
 try { render = new T.WebGLRenderer({ canvas: $('#cena'), antialias: !toque || devicePixelRatio < 2, powerPreference: 'high-performance' }); }
 catch { $('#titulo').hidden = true; $('#sem3d').hidden = false; throw new Error('WebGL indisponível'); }
 export const cena = new T.Scene(), cam = new T.PerspectiveCamera(70, 1, .08, 520); cam.rotation.order = 'YXZ'; cena.add(cam);
-render.shadowMap.enabled = true; render.shadowMap.autoUpdate = false;
+render.shadowMap.enabled = true; render.shadowMap.autoUpdate = false; render.toneMapping = T.ACESFilmicToneMapping;
+// céus, texturas e plantas chegam antes de a cena aparecer
+{ const b = $('#comecar'); carga.aviso = k => { if (b.disabled) b.textContent = `Carregando… ${Math.round(k * 100)}%`; }; await Promise.all([prepararCenario({ frio: jornada === 3, bichos: jornada > 3 }), prepararGente(), prepararVoz()]); carga.aviso = null; }
 export const mundo = criarMundo(cena, { leve: toque });
 mundo.sol.castShadow = true;
 
@@ -86,7 +91,7 @@ export async function afastar() {
   await voar(p, p.clone().add(new T.Vector3(-Math.sin(jog.yaw) * Math.cos(jog.pit), Math.sin(jog.pit), -Math.cos(jog.yaw) * Math.cos(jog.pit))), .6); J.camera = 'jogador';
 }
 export const dizer = linhas => ui.falar('Ancião', linhas, true);
-ui.aoFalar = v => { if (M.camp) M.camp.fala = v; };
+ui.aoFalar = v => { if (M.camp) M.camp.fala = v; }; nomear(() => J.povo || '');
 export const olharPessoa = g => { J.conversa = g; return olharPara(g.position.x, g.position.y + g.userData.alturaOlhos - .12, g.position.z); };
 
 // ---------- marcador do objetivo e botão de ação

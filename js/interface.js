@@ -1,6 +1,6 @@
 // Painéis: conversa, perguntas, cartas, objetivo e avisos
 import { som } from './som.js';
-import { ouvinte, calar as calarVoz } from './voz.js';
+import { ouvinte, calar as calarVoz, adiantar } from './voz.js';
 import { mapa } from './mapa-africa.js';
 import { regioes, selos, observar } from './conteudo.js';
 import { pintura } from './simbolo.js';
@@ -13,7 +13,7 @@ ui.aoFalar = () => {};   // avisa o cenário quando alguém começa e termina de
 ui.falar = (nome, linhas, voz = false) => new Promise(fim => {
   const cx = $('#conversa'), tx = $('#fala'), bt = $('#seguir'); $('#quem').textContent = nome; cx.hidden = false; let i = 0, n = 0, rel; const o = ouvinte($('#ouvir'), { boca: ui.aoFalar }), deAnciao = nome === 'Ancião';
   const calar = () => { clearInterval(rel); if (!o.lendo()) ui.aoFalar(false); };
-  const mostrar = () => { n = 0; clearInterval(rel); o.nova(linhas[i], deAnciao); ui.aoFalar(true); let q = 0; rel = setInterval(() => { n += 2; tx.textContent = linhas[i].slice(0, n); if (voz && !o.lendo() && q++ % 5 === 0) som.voz(); if (n >= linhas[i].length) calar(); }, 26); };
+  const mostrar = () => { n = 0; clearInterval(rel); o.nova(linhas[i], deAnciao); adiantar([linhas[i + 1]]); ui.aoFalar(true); let q = 0; rel = setInterval(() => { n += 2; tx.textContent = linhas[i].slice(0, n); if (voz && !o.lendo() && q++ % 5 === 0) som.voz(); if (n >= linhas[i].length) calar(); }, 26); };
   const avancar = () => { if (n < linhas[i].length) { n = 999; calar(); tx.textContent = linhas[i]; return; } som.toque(); if (++i >= linhas.length) { calarVoz(); cx.hidden = true; cx.onclick = null; removeEventListener('keydown', tecla); fim(); } else mostrar(); };
   const tecla = e => { if (e.repeat || (e.code !== 'KeyE' && e.target.tagName === 'BUTTON')) return; if (/^(KeyE|Enter|Space)$/.test(e.code)) { e.preventDefault(); avancar(); } };
   cx.onclick = avancar; setTimeout(() => addEventListener('keydown', tecla), 60); mostrar(); bt.focus({ preventScroll: true });
@@ -30,7 +30,7 @@ ui.pedirNome = () => new Promise(fim => {
 
 // a pergunta e, ao lado dela, o botão que a lê em voz alta
 const comOuvir = h => { const d = el('div', null, 'fala-q'), b = el('button', null, 'ouvir vazio'), o = ouvinte(b, { boca: ui.aoFalar, curto: true }); d.append(h, b); return [d, o]; }, ORDINAIS = ['Primeira', 'Segunda', 'Terceira', 'Quarta', 'Quinta', 'Sexta'];
-const ponto = t => /[.!?…]$/.test(t) ? t : t + '.', emVoz = (pergunta, opcoes) => [pergunta, ...opcoes.map((o, i) => `${ORDINAIS[i]}: ${ponto(o)}`)].join(' ');
+const emVoz = (pergunta, opcoes) => [pergunta, ...opcoes.flatMap((o, i) => [ORDINAIS[i] + ':', o])];   // cada trecho tem a sua gravação
 // uma escolha; devolve o índice
 ui.escolher = (titulo, opcoes, { sobre = null, fora = [] } = {}) => new Promise(fim => {
   const c = abrirPainel(); if (sobre) c.append(el('p', sobre, 'nota')); const [q, voz] = comOuvir(el('h2', titulo)); c.append(q); voz.nova(emVoz(titulo, opcoes.filter((_, i) => !fora.includes(i))), true); const g = el('div', null, 'opcoes');
@@ -52,11 +52,11 @@ ui.perguntar = ({ sobre, pergunta, opcoes, fora = [], dica = '', contas = null, 
   const [q, voz] = comOuvir(h), falar = (t, inteira = t) => { if (voz.nova(inteira, true)) return; ui.aoFalar(true); let n = Math.min(18, Math.ceil(t.length / 8)); const id = setInterval(() => { if (voz.lendo()) return clearInterval(id); if (c.contains(h) && n-- > 0) som.voz(); else { clearInterval(id); ui.aoFalar(false); } }, 150); };
   opcoes.forEach((o, i) => { const b = el('button', o); if (fora.includes(i)) b.disabled = true; b.onclick = () => {
     const r = julgar(i); [...g.children].forEach(x => { if (x !== b) x.remove(); }); b.disabled = true; b.classList.add(r.certo ? 'sim' : 'nao'); bp.remove(); pista.remove(); c.classList.add('respondida'); if (r.certo) { if (colar) { const novo = ui.colar(contas(), true); colar.replaceWith(novo); colar = novo; som.conta(); } som.acerto(); } else som.erro();
-    const d = el('div', null, 'resposta'), ok = el('button', r.botao, 'cheio'); d.setAttribute('role', 'status'); d.append(el('h3', r.titulo, r.certo ? 'certo' : 'tente'), el('p', r.texto)); voz.nova(`${ponto(r.titulo)} ${r.texto}`, true, 700); ok.onclick = () => { som.toque(); ui.fecharPainel(); fim(i); }; c.append(d, ok); ok.focus({ preventScroll: true }); c.scrollTop = 0;
+    const d = el('div', null, 'resposta'), ok = el('button', r.botao, 'cheio'); d.setAttribute('role', 'status'); d.append(el('h3', r.titulo, r.certo ? 'certo' : 'tente'), el('p', r.texto)); voz.nova([r.titulo, r.texto], true, 700); ok.onclick = () => { som.toque(); ui.fecharPainel(); fim(i); }; c.append(d, ok); ok.focus({ preventScroll: true }); c.scrollTop = 0;
   }; g.append(b); });
   bp.onclick = () => { bp.remove(); pista.textContent = dica; pista.hidden = false; pista.scrollIntoView({ block: 'nearest' }); som.toque(); falar(dica); }; c.append(topo); if (passos) c.append(ui.passosDoOlhar(...passos)); if (contexto) c.append(el('p', contexto, sempre ? 'contexto sempre' : 'contexto')); c.append(q, g, pista); if (dica) (baixa ? topo : c).append(bp);
   // na segunda tentativa, as respostas já são conhecidas: basta a pergunta
-  falar(pergunta, fora.length ? pergunta : `${contexto && sempre ? contexto + ' ' : ''}${emVoz(pergunta, opcoes)}`);
+  falar(pergunta, fora.length ? pergunta : [...contexto && sempre ? [contexto] : [], ...emVoz(pergunta, opcoes)]);
 });
 ui.passosDoOlhar = (nomes, aceso) => { const l = el('ol', null, 'olhar'); nomes.forEach((n, i) => { const li = el('li', n, i < aceso ? 'feita' : i === aceso ? 'agora' : ''); if (i === aceso) li.setAttribute('aria-current', 'step'); l.append(li); }); return l; };
 ui.retorno = (certo, titulo, texto, botao = 'Continuar') => new Promise(fim => {

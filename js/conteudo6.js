@@ -191,7 +191,7 @@ export const guia = { titulo: 'Guia do visitante', salvar: 'Salvar o guia', pron
 export const creditos = [
   'Acampamento, rota, planta, dossiê e portal: criados pela dupla do {povo}.',
   'Contornos do mapa-múndi: Natural Earth, domínio público.',
-  'Modelos e texturas em 3D: jogo Minha Civilização, com Three.js (licença MIT).',
+  'Modelos em 3D: jogo Minha Civilização, com Three.js (licença MIT). Corpos: MakeHuman. Céus, chãos e plantas: Poly Haven (domínio público).',
   'Fatos históricos: Universidade de Tel Aviv (poço de Atlit-Yam); revista PNAS, 2009 (celeiros de Dhra’); revista PLOS ONE, 2019 (muro de Tel Hreiz); Archaeology Magazine (espelhos de Çatalhöyük); Wikipédia (canoa de Dufuna).'
 ];
 

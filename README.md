@@ -2,7 +2,9 @@
 
 Jogo educativo em 3D, em primeira pessoa, para o 6º ano. Integra História, Geografia e Inclusão Digital. Cada jornada corresponde a uma semana do projeto e tem cinco etapas. São oito, da primeira fogueira até a Mostra das Civilizações. O progresso fica salvo no fim de cada etapa: dá para dividir uma jornada entre os três encontros da semana.
 
-**Ouvir as falas.** Ao lado do nome de quem fala e das perguntas do ancião há um botão que lê o texto em voz alta. Depois do primeiro toque, o jogo lê as próximas falas sozinho, em todas as jornadas, até tocarem em Parar; dá para mudar isso também na pausa, em Voz nas falas. A leitura usa a voz do próprio aparelho, e nenhum texto sai dele. O botão só aparece quando o aparelho tem uma voz em português.
+**Ouvir as falas.** O ancião e as outras pessoas da história falam em voz alta, com vozes gravadas para o jogo em português do Brasil, e a boca de cada pessoa acompanha a fala. O jogo já começa com a voz ligada. O botão ao lado do nome de quem fala e das perguntas para a leitura ou repete o trecho; na pausa, em Voz nas falas, dá para desligar tudo. As gravações ficam em pedaços pequenos: o aparelho baixa só o que vai ouvir. Se faltar uma gravação ou a internet cair, o jogo usa a voz do próprio aparelho, quando ele tem uma em português. As vozes foram criadas por computador. Os textos que a dupla escreve são lidos no próprio aparelho.
+
+**Paisagem e pessoas.** As jornadas usam céus fotografados, chãos, cascas e plantas feitos a partir de fotografias, água com ondas e reflexo do céu e pessoas com corpo, rosto e movimentos humanos. A luz muda com a hora do dia, e a paisagem, com as chuvas e a seca. Em um aparelho lento, o jogo diminui os detalhes sozinho. Na primeira vez, uma jornada baixa cerca de 8 MB, fora as falas; depois, o navegador reaproveita os arquivos guardados.
 
 **Jornada 1, Origem.** São três missões, uma por disciplina; o Olhar atento, em que uma luz guia a dupla por sete detalhes do lugar; e a noite do mito, que encerra a jornada. O ancião é o guardião do conhecimento: é ele quem faz as perguntas, dá pistas e entrega uma conta do colar a cada acerto. O produto final é a ficha de identidade do povo.
 
@@ -62,7 +64,7 @@ Os produtos finais são o dossiê da civilização e o infográfico, duas imagen
 4. Um só lugar: modela um portal em 3D, com largura, altura e profundidade, e reúne o acampamento, a rota, a planta e o dossiê em quatro paradas. O guia dá crédito a autores e fontes.
 5. A visita: observa uma visitante andar sem ajuda, descobre por que ela para e conserta o texto e o acesso. Na segunda visita, ela traz o filho, que não enxerga, e a dupla monta a descrição da planta para ele (texto alternativo). No fim, quem quiser troca a capa do guia.
 
-O produto final é a civilização virtual: um modo visita, em que outra pessoa anda sozinha do acampamento à aldeia, e o guia do visitante, uma imagem que pode ser salva. Nas paradas, o botão Ouvir lê o texto e a descrição da imagem; ele só aparece quando o aparelho tem uma voz em português, e nenhum texto sai do aparelho. A jornada usa o que a dupla fez nas anteriores; o que faltar é completado com um modelo. As datas são aproximadas.
+O produto final é a civilização virtual: um modo visita, em que outra pessoa anda sozinha do acampamento à aldeia, e o guia do visitante, uma imagem que pode ser salva. Nas paradas, o botão Ouvir lê o texto e a descrição da imagem, que a dupla escreveu, com a voz do próprio aparelho; ele só aparece quando o aparelho tem uma voz em português, e nenhum texto sai dele. A jornada usa o que a dupla fez nas anteriores; o que faltar é completado com um modelo. As datas são aproximadas.
 
 **Jornada 7, Desafios.** O que acontece quando tudo muda?
 
@@ -88,7 +90,7 @@ Os produtos finais são o cartaz da Mostra, a versão definitiva em código, a a
 
 **Como uma dupla visita a outra.** O código QR (ou o link) leva a civilização inteira dentro dele: não há servidor nem cadastro. Quem abre o código anda pela aldeia da outra dupla, lê três pedras de luz, pode decifrar os preços escritos com os números daquele povo, responde qual foi a decisão e escreve um comentário, que volta em outro código. Os códigos abrem o endereço em que o jogo está publicado. Quem não tem outra dupla por perto visita uma das três civilizações vizinhas que já vêm no jogo.
 
-**Corrida do Conhecimento.** É um jogo à parte, fora das jornadas: não dá pontos nem selos e não muda a civilização da dupla. Quem joga foge de um leão até o acampamento. A pista tem três caminhos e passa pela savana, pela beira do rio e pela terra de areia, em cerca de dois minutos. O dedo (ou as setas do teclado) muda de caminho para os lados, pula para cima e se abaixa com o gesto para baixo. Na primeira vez, três avisos ensinam os gestos, e o tempo quase para até o gesto certo. Em cada paisagem, uma manada cruza a pista a galope: zebras na savana, gnus que saem do rio e órix na areia. O chão treme, a poeira sobe, e as contas mostram a brecha, que existe em todas as corridas. Na primeira manada, o tempo espera quem corre ir para o caminho certo. Quem atravessa sem encostar em nenhum animal deixa o leão para trás. Um tropeço deixa o leão perto; dois seguidos levam quem corre para cima de uma acácia, e a corrida recomeça no início daquela paisagem, com as contas que já tinha ao entrar nela. A barra no alto da tela mostra o caminho inteiro em miniatura: savana, beira do rio, terra de areia e acampamento. As contas dela acendem conforme quem corre avança, os dois postes marcam a mudança de paisagem, e a moldura fica vermelha quando o leão chega perto. Seis vezes na corrida, a pista passa por um portal de três portas, inspirado nos templos do Egito Antigo: é a hora de uma pergunta. Ela aparece no alto da tela com três respostas, cada uma na cor e na posição da sua porta. O tempo fica lento para ler; tocar na resposta, deslizar o dedo ou usar as setas leva quem corre para a porta escolhida. Quem acerta ganha cinco contas e distância do leão. Quem erra vê a resposta certa e o porquê, não perde contas nem é alcançado por isso, e reencontra a pergunta dois portais depois, se ainda houver um. Cada corrida sorteia seis das doze perguntas de teste sobre o Egito Antigo, das mais simples às mais difíceis, e prefere as que ainda não foram acertadas naquele aparelho. Se o aparelho tem voz em português, um botão lê a pergunta e as respostas em voz alta. No fim, dá para rever cada pergunta com a resposta e a explicação. No acampamento, as fogueiras param o leão, e o ancião espera com outras pessoas do grupo. O painel da chegada alterna dois fatos: o domínio do fogo e as viagens das manadas e dos grupos nômades em busca de água e alimento. A roupa, as tranças, as contas, a pintura do corpo e as faixas de triângulos se inspiram em desenhos e enfeites de povos africanos; elas não copiam um povo só. A trilha usa mbira, balafon, arco musical, tambores, chocalho e agogô em doze tempos: ela acelera com a corrida e ganha instrumentos quando o leão chega perto. O chão tem relevo, pedrinhas e rastros de zebra, antílope, leão e gente; se o aparelho ficar lento, o jogo diminui os detalhes sozinho. A pausa permite desligar o som. Na primeira vez, a corrida baixa cerca de 9 MB; depois, o navegador reaproveita os arquivos guardados. As perguntas de agora são um teste da dinâmica. Para trocar o tema ou escrever outras, basta mudar a lista em `js/perguntas.js`: em cada pergunta, a primeira resposta é a certa, e o jogo mistura as portas. Ela abre pelo botão Corrida do Conhecimento, na lista das jornadas, ou pelo endereço que termina em `#corrida`. O aparelho guarda só os números das corridas e quais perguntas já foram acertadas.
+**Corrida do Conhecimento.** É um jogo à parte, fora das jornadas: não dá pontos nem selos e não muda a civilização da dupla. Quem joga foge de um leão até o acampamento. A pista tem três caminhos e passa pela savana, pela beira do rio e pela terra de areia, em cerca de dois minutos. O dedo (ou as setas do teclado) muda de caminho para os lados, pula para cima e se abaixa com o gesto para baixo. Na primeira vez, três avisos ensinam os gestos, e o tempo quase para até o gesto certo. Em cada paisagem, uma manada cruza a pista a galope: zebras na savana, gnus que saem do rio e órix na areia. O chão treme, a poeira sobe, e as contas mostram a brecha, que existe em todas as corridas. Na primeira manada, o tempo espera quem corre ir para o caminho certo. Quem atravessa sem encostar em nenhum animal deixa o leão para trás. Um tropeço deixa o leão perto; dois seguidos levam quem corre para cima de uma acácia, e a corrida recomeça no início daquela paisagem, com as contas que já tinha ao entrar nela. A barra no alto da tela mostra o caminho inteiro em miniatura: savana, beira do rio, terra de areia e acampamento. As contas dela acendem conforme quem corre avança, os dois postes marcam a mudança de paisagem, e a moldura fica vermelha quando o leão chega perto. Seis vezes na corrida, a pista passa por um portal de três portas, inspirado nos templos do Egito Antigo: é a hora de uma pergunta. Ela aparece no alto da tela com três respostas, cada uma na cor e na posição da sua porta. O tempo fica lento para ler; tocar na resposta, deslizar o dedo ou usar as setas leva quem corre para a porta escolhida. Quem acerta ganha cinco contas e distância do leão. Quem erra vê a resposta certa e o porquê, não perde contas nem é alcançado por isso, e reencontra a pergunta dois portais depois, se ainda houver um. Cada corrida sorteia seis das doze perguntas de teste sobre o Egito Antigo, das mais simples às mais difíceis, e prefere as que ainda não foram acertadas naquele aparelho. A pergunta, as respostas e a explicação são ditas em voz alta, e um botão para ou repete a leitura. No fim, dá para rever cada pergunta com a resposta e a explicação. No acampamento, as fogueiras param o leão, e o ancião espera com outras pessoas do grupo. O painel da chegada alterna dois fatos: o domínio do fogo e as viagens das manadas e dos grupos nômades em busca de água e alimento. A roupa, as tranças, as contas, a pintura do corpo e as faixas de triângulos se inspiram em desenhos e enfeites de povos africanos; elas não copiam um povo só. A trilha usa mbira, balafon, arco musical, tambores, chocalho e agogô em doze tempos: ela acelera com a corrida e ganha instrumentos quando o leão chega perto. O chão tem relevo, pedrinhas e rastros de zebra, antílope, leão e gente; se o aparelho ficar lento, o jogo diminui os detalhes sozinho. A pausa permite desligar o som. Na primeira vez, a corrida baixa cerca de 9 MB; depois, o navegador reaproveita os arquivos guardados. As perguntas de agora são um teste da dinâmica. Para trocar o tema ou escrever outras, basta mudar a lista em `js/perguntas.js`: em cada pergunta, a primeira resposta é a certa, e o jogo mistura as portas. Ela abre pelo botão Corrida do Conhecimento, na lista das jornadas, ou pelo endereço que termina em `#corrida`. O aparelho guarda só os números das corridas e quais perguntas já foram acertadas.
 
 O jogo abre a primeira jornada que ainda não terminou. Para abrir uma delas direto, use um número de `#1` a `#8` no fim do endereço ou o botão Jornadas. O nome, o símbolo, os pontos e os selos passam de uma jornada para a seguinte; sem eles, cada jornada também funciona sozinha.
 
@@ -96,7 +98,7 @@ O progresso fica salvo só no navegador do aparelho. O jogo não pede nome de es
 
 ## Editar textos e perguntas
 
-Todos os textos, perguntas e cartas ficam em `js/conteudo.js` (Jornada 1 e lista das jornadas), `js/conteudo2.js` (Jornada 2), `js/conteudo3.js` (Jornada 3), `js/conteudo4.js` (Jornada 4), `js/conteudo5.js` (Jornada 5), `js/conteudo6.js` (Jornada 6), `js/conteudo7.js` e `js/desafios7.js` (Jornada 7) e `js/conteudo8.js` (Jornada 8). Não é preciso mexer nos outros arquivos. Cada pergunta tem uma `dica`, que é a pista do ancião, e uma `explicacao`, que aparece depois da resposta.
+Todos os textos, perguntas e cartas ficam em `js/conteudo.js` (Jornada 1 e lista das jornadas), `js/conteudo2.js` (Jornada 2), `js/conteudo3.js` (Jornada 3), `js/conteudo4.js` (Jornada 4), `js/conteudo5.js` (Jornada 5), `js/conteudo6.js` (Jornada 6), `js/conteudo7.js` e `js/desafios7.js` (Jornada 7) e `js/conteudo8.js` (Jornada 8). Não é preciso mexer nos outros arquivos. Um texto novo ou mudado não tem gravação: até que ela seja feita, ele é lido pela voz do aparelho. Cada pergunta tem uma `dica`, que é a pista do ancião, e uma `explicacao`, que aparece depois da resposta.
 
 ## Abrir no computador
 
@@ -134,9 +136,11 @@ python3 -m http.server 8000
 | `js/trilha.js` | Corrida: a música, o rugido, o tropel, a respiração e as batidas do coração |
 | `js/corredor.js`, `js/leao.js` | Corrida: os movimentos de quem corre e do leão |
 | `js/manada.js` | Corrida: o galope e a travessia das manadas de zebras, gnus e órix |
-| `js/mundo.js` | Terreno, céu, rio, plantas e animais |
-| `js/figuras.js` | Corpo, rosto, roupas e expressões das pessoas |
-| `js/texturas.js` | Texturas de terra, palha, couro, pedra e folhas, geradas por código |
+| `js/mundo.js` | Terreno, rio, árvores, capim e animais |
+| `js/ambiente.js` | Céu fotografado, luz, névoa e água; abre os arquivos da pasta `cenario/` |
+| `js/plantas.js` | Árvores, moitas, capins, juncos e bichos, com o movimento do vento |
+| `js/figuras.js` | Corpo, rosto, roupas, movimentos e expressões das pessoas |
+| `js/texturas.js` | Materiais com textura e relevo: terra, areia, neve, palha, couro, pedra, madeira e tecido |
 | `js/gente.js` | Acampamento, fogueira, objetos para observar, pedra, escavação e abrigo |
 | `js/parada.js` | Lugar da Jornada 2: marcas, colheita, objetos da cena e o que fica no chão |
 | `js/marcas.js` | Jornada 2: pistas espalhadas em cada marca |
@@ -168,7 +172,7 @@ python3 -m http.server 8000
 | `js/paineis5.js` | Formas de decidir, planta dos ofícios, pote, partilha, regras testadas em três casas, batidas, dossiê, infográfico e diário da Jornada 5 |
 | `js/moeda.js`, `js/sinais.js` | Jornadas 5 a 8: desenho dos dez sinais e da moeda, contagem, pagamento e couro dos preços |
 | `js/paineis6.js` | Linha do tempo, porquês, caminho, canal, celeiro, obra, vigia, portal, ordem das paradas, descrição da planta, capa, guia e diário da Jornada 6 |
-| `js/voz.js` | Leitura em voz alta, com a voz do próprio aparelho: falas, perguntas e paradas |
+| `js/voz.js` | Leitura em voz alta: acha a gravação de cada fala, abre só o pedaço necessário e, sem ela, usa a voz do aparelho |
 | `js/paineis7.js` | Cartas, causas, saídas, planta depois do desafio, corrente do tempo, Diário, código e comentários da Jornada 7 |
 | `js/paineis8.js` | Linha do tempo, roteiro, ensaio, revisão, licença, autoavaliação, cartaz e diário da Jornada 8 |
 | `js/apresentacao.js` | A apresentação da Mostra em tela cheia |
@@ -178,13 +182,26 @@ python3 -m http.server 8000
 | `js/controles.js` | Toque, teclado e mouse |
 | `js/interface.js` | Conversas e painéis |
 | `js/som.js` | Sons das jornadas, todos gerados por código |
+| `cenario/` | Céus, texturas, plantas, bichos e pessoas das jornadas |
+| `voz/` | As falas gravadas, em 121 pacotes, e o índice que diz onde está cada uma |
 | `corrida/` | Modelos, texturas, céus e sons da corrida |
 
 O 3D usa Three.js 0.188.0 (licença MIT, em `vendor/`). As fontes são Bricolage Grotesque e Source Sans 3 (licença OFL).
 
-### Créditos da corrida
+### Créditos
 
-O que veio de outras pessoas é de uso livre e foi modificado para o jogo:
+O que veio de outras pessoas é de uso livre e foi modificado para o jogo.
+
+Nas oito jornadas:
+
+- **Vozes:** criadas com o [Supertonic 3](https://github.com/supertone-inc/supertonic), da Supertone Inc. (licença MIT). São vozes criadas por computador.
+- **Pessoas:** malha e esqueleto do [MakeHuman](https://github.com/makehumancommunity) (CC0). Os rostos, as idades, os cabelos, as roupas, os enfeites, a pintura e a textura da pele foram feitos para o jogo. Os movimentos partem das capturas da Carnegie Mellon University citadas abaixo.
+- **Céus:** fotografias do [Poly Haven](https://polyhaven.com) (CC0): *Belfast Sunset*, *Evening Road 01*, *Kloofendal 48d Partly Cloudy*, *Kloppenheim 02*, *Overcast Soil*, *Table Mountain 1* e *Snow Field*.
+- **Chãos e materiais:** fotografias do Poly Haven (CC0): *Rocky Trail*, *Gravelly Sand*, *Sand 01*, *Brown Mud 03*, *Snow 02*, *Clay Floor 001*, *Forrest Ground 01*, *Forest Leaves 03*, *Grass Path 3*, *Bark Brown 02*, *Rock Face 03*, *Rough Wood*, *Thatch Roof Angled*, *Fabric Leather 02* e *Hessian 230*.
+- **Pedras e tronco caído:** modelos do Poly Haven (CC0): *Boulder 01*, *Namaqualand Boulder 04* e *Dead Quiver Trunk*.
+- **Feitos para o jogo:** árvores, capins, juncos, bichos, cabanas, potes, cestos, canoa, fogo, água e todos os sons das jornadas.
+
+Na corrida:
 
 - **Corpo de quem corre:** malha e esqueleto do [MakeHuman](https://github.com/makehumancommunity) (CC0). A musculatura das pernas, dos braços e das costas, a roupa, as tranças, as contas, a pintura e a textura da pele foram feitas para o jogo.
 - **Movimentos de quem corre:** captura de movimento da [Carnegie Mellon University](http://mocap.cs.cmu.edu), de uso livre: corrida, largada, salto, passagem por baixo do galho, tropeço, parada, espera, susto e alegria. O banco foi criado com apoio da NSF (EIA-0196217); a conversão para BVH é de Bruce Hahn. As poses de cansaço e de quem está na acácia foram feitas para o jogo.

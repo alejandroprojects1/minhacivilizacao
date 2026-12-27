@@ -3,6 +3,7 @@ import * as T from '../vendor/three.min.js';
 import { peca, juntar, haste, bola, pedraGeo, matPadrao, altura, entre, sorte, suave } from './mundo.js';
 import { detalhar, mancha } from './texturas.js';
 import { pessoa, tubo } from './figuras.js';
+import { forcaDaVoz } from './voz.js';
 
 // ---------- fogo: chama desenhada por ruído em um plano que sempre olha para a câmera
 const fogoFrag = `varying vec2 vU;uniform float uT,uF;
@@ -36,7 +37,7 @@ function criarFogo(cena, y0) {
   } };
 }
 
-export const LENHA = ['#5a4030', '#6b4a35', '#4a3428'];
+export const LENHA = ['#8f6d52', '#a3805f', '#7d5e47'];
 // fogueira do centro do acampamento; "acesa" pode mudar durante a jornada
 export function criarFogueira(cena, mundo, acesa = true) {
   const F = [], y0 = altura(0, 0), lenha = LENHA;
@@ -47,13 +48,15 @@ export function criarFogueira(cena, mundo, acesa = true) {
   const fogo = criarFogo(cena, y0);
   const NB = 34, fp = new Float32Array(NB * 3), fv = Array.from({ length: NB }, (_, i) => ({ v: i / NB, a: entre(0, 6.28), k: entre(.5, 1.2) }));
   const fag = new T.Points(new T.BufferGeometry().setAttribute('position', new T.BufferAttribute(fp, 3)), new T.PointsMaterial({ map: mancha(), color: '#ffb04a', size: .05, transparent: true, opacity: .95, blending: T.AdditiveBlending, depthWrite: false })); fag.frustumCulled = false; fag.renderOrder = 6; cena.add(fag);
-  const luz = new T.PointLight('#ff8a3a', 9, 12, 1.5); luz.position.set(0, y0 + .9, 0); cena.add(luz);
+  const luz = new T.PointLight('#ffa45e', 9, 13, 1.5); luz.position.set(0, y0 + .9, 0); cena.add(luz);
   mundo.obstaculos.push({ x: 0, z: 0, r: .95 });
   const f = {
     luz, acesa, mostrar(v) { f.acesa = v; brasa.visible = fag.visible = v; if (!v) luz.intensity = 0; fogo.mostrar(v); },
+    // a claridade vai para onde estão as tochas; sem lugar, ela volta para a fogueira
+    emprestar(p = null) { if (p) luz.position.copy(luz.parent.worldToLocal(p.clone())); else luz.position.set(0, y0 + .9, 0); },
     atualizar(dt, t, cam, brilho) {
       if (!f.acesa) return; fogo.atualizar(dt, t, cam.position, brilho); brasa.material.opacity = .75 + .2 * Math.sin(t * 5);
-      luz.intensity = (8 + Math.sin(t * 11) * 1 + Math.sin(t * 27) * .8) * brilho;
+      luz.intensity = (7 + Math.sin(t * 11) * .8 + Math.sin(t * 27) * .6) * brilho;
       fv.forEach((f, i) => { f.v = (f.v + dt * .38 * f.k) % 1; fp.set([Math.cos(f.a + f.v * 3) * .22 * (1 + f.v), y0 + .3 + f.v * 2.5, Math.sin(f.a + f.v * 3) * .22 * (1 + f.v)], i * 3); }); fag.geometry.attributes.position.needsUpdate = true;
     }
   }; if (!acesa) f.mostrar(false); return f;
@@ -72,7 +75,7 @@ export function animarGente(gente, dt, t, jog, atento, cam, estado) {
       if (d < 5.5 || atento === g) { yaw = Math.atan2(dx, dz) - g.rotation.y; yaw = Math.atan2(Math.sin(yaw), Math.cos(yaw)); yaw = Math.max(-1.1, Math.min(1.1, yaw)); pit = -Math.atan2(jog.y - (g.position.y + u.alturaOlhos), Math.max(.8, d)); }
       if (falando) { pit += Math.sin(t * 4.1) * .045; yaw += Math.sin(t * 1.7) * .06; } let rol = humor === 'nao' ? .13 : Math.sin(t * .6 + u.fase) * .02; if (humor === 'feliz') pit += Math.sin(t * 7) * .05; if (humor === 'nao') yaw += Math.sin(t * 6) * .06;
       const k = 1 - Math.exp(-dt * 5), c = u.cabeca.rotation; c.y += (yaw - c.y) * k; c.x += (Math.max(-.5, Math.min(.35, pit)) - c.x) * k; c.z += (rol - c.z) * k;
-      u.corpo.scale.y = 1 + Math.sin(t * 1.5 + u.fase) * .005; u.expressao(dt, t + u.fase, { fala: falando, humor });
+      u.corpo.scale.y = 1 + Math.sin(t * 1.5 + u.fase) * .005; u.expressao(dt, t + u.fase, { fala: falando, humor, nivel: falando ? forcaDaVoz() : null });
       if (u.solto) { const s = u.solto.rotation, a = falando ? -.35 - .22 * Math.sin(t * 2.3) : humor === 'feliz' ? -.75 : 0, b = falando ? .18 * Math.sin(t * 1.7) : 0; s.x += (a - s.x) * k * .7; s.y += (b - s.y) * k * .7; }
     }
 }
@@ -89,7 +92,13 @@ export const ELENCO = {
 const O2 = tex => ({ tex, liso: true });
 export const rocha = (p, s, cor, seed, x = {}) => peca(pedraGeo(seed, 1), cor, { p, s, tex: 'rocha', liso: true, ...x });
 // pele de animal estendida no chão, com a borda irregular
-export const couroNoChao = (P, r, cor, seed) => { const g = new T.CircleGeometry(1, 40, 0).rotateX(-Math.PI / 2), a = g.attributes.position; for (let i = 1; i < a.count; i++) { const t = Math.atan2(a.getZ(i), a.getX(i)), k = 1 + .16 * Math.sin(t * 4 + seed) + .07 * Math.sin(t * 9 + seed * 2); a.setXYZ(i, a.getX(i) * k * r * 1.15, -.02, a.getZ(i) * k * r * .85); } g.computeVertexNormals(); return peca(g, cor, { p: P, ...O2('couro'), r: [0, seed, 0], var: 0 }); };
+// pele curtida no chão: contorno de pele de bicho, lombo mais escuro, beira clara e pelo para cima
+export const couroNoChao = (P, r, cor, seed) => {
+  const N = 44, R = 6, v = [0, .012, 0], ix = [], c = [], base = new T.Color(cor).lerp(new T.Color('#6f5a44'), .5), k = new T.Color(), tinge = (x, z, q) => { const l = 1 - .42 * Math.exp(-x * x * 22) * (q < .95 ? 1 : .4) - .10 * Math.sin(x * 9 + seed) * Math.sin(z * 8 + seed * 2), b = Math.max(0, q - .8) * 1.6; k.copy(base).multiplyScalar(l).lerp(_claro, b); c.push(k.r, k.g, k.b); }; tinge(0, 0, 0);
+  for (let i = 1; i <= R; i++) for (let j = 0; j < N; j++) { const t = j / N * 6.2832, q = i / R, f = 1 - .17 * Math.cos(t * 4) + .06 * Math.sin(t * 3 + seed) + .04 * Math.sin(t * 9 + seed * 2) + .02 * Math.sin(t * 17 + seed), x = Math.cos(t) * f * q, z = Math.sin(t) * f * q; v.push(x * r * 1.15, q === 1 ? -.02 : .010 + .006 * Math.sin(x * 7 + seed) * Math.sin(z * 6), z * r * .85); tinge(z, x, q); const a = 1 + (i - 1) * N + j, b = 1 + (i - 1) * N + (j + 1) % N; if (i === 1) ix.push(0, b, a); else ix.push(a - N, b - N, a, b - N, b, a); }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(v), 3)); g.setIndex(ix); g.computeVertexNormals(); const q = peca(g, cor, { p: P, ...O2('pelo'), r: [0, seed, 0], var: 0 }); q.setAttribute('color', new T.BufferAttribute(new Float32Array(c), 3)); return q;
+};
+const _claro = new T.Color('#d8c8a8');
 
 export function criarAcampamento(cena, mundo) {
   const por = (o, x, z, olhar = null, dy = 0) => { o.position.set(x, altura(x, z) + dy, z); if (olhar) o.rotation.y = Math.atan2(olhar[0] - x, olhar[1] - z); cena.add(o); return o; };
@@ -153,14 +162,36 @@ export function criarAcampamento(cena, mundo) {
   };
 }
 
-// lugar da escavação: terra cavada em degraus, com os ossos à mostra
+// lugar da escavação: um monte baixo de terra solta em volta e, dentro, os degraus das camadas, cada uma mais escura e mais antiga
+const ondula = (a, r, f) => .5 * Math.sin(a * 3 + f) + .3 * Math.sin(a * 7 + r * 5 + f * 2) + .2 * Math.sin(a * 13 - r * 9 + f);
+function terraCavada() {
+  // [raio, altura, tom]: da borda de fora para o fundo; dois raios quase iguais fazem uma parede
+  const P = [[2.25, -.06, 0], [2, .07, 0], [1.78, .22, 0], [1.6, .29, 0], [1.46, .27, .05], [1.36, .235, .1], [1.33, .165, .55], [1.24, .15, .4], [1.02, .145, .35], [.99, .09, .8], [.9, .078, .66], [.72, .074, .62], [.69, .03, 1.05], [.6, .018, .9], [.3, .02, .85], [0, .022, .85]];
+  const N = 72, seco = new T.Color('#b98a60'), fundo = new T.Color('#5d3823'), p = [], c = [], ix = [], k = new T.Color();
+  P.forEach(([r, h, t], i) => { for (let j = 0; j <= N; j++) { const a = j / N * 6.2832, o = ondula(a, i > 3 ? 1 : r, i > 11 ? 5 : i > 8 ? 3 : i > 4 ? 1 : 0), R = r * (1 + .07 * o), g = ondula(a * 2, r * 3, i) * (i < 5 ? .035 : .008) * Math.min(1, r * r * 2); p.push(Math.cos(a) * R, h + g, Math.sin(a) * R); k.copy(seco).lerp(fundo, t).multiplyScalar(1 + .13 * Math.min(1, r * r) * ondula(a * 3, r * 4, i * 2)); c.push(k.r, k.g, k.b); } });
+  for (let i = 0; i < P.length - 1; i++) for (let j = 0; j < N; j++) { const q = i * (N + 1) + j; ix.push(q, q + N + 1, q + 1, q + 1, q + N + 1, q + N + 2); }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setIndex(ix); g.computeVertexNormals(); const m = peca(g, '#fff', { tex: 'solo', liso: true, var: 0 }); m.attributes.color.array.set(c); return m;
+}
+// crânio esculpido em uma esfera: testa, órbitas, nariz e maçãs do rosto
+function cranio(p, r) {
+  const g = new T.SphereGeometry(.13, 52, 40), a = g.attributes.position, v = new T.Vector3(), cor = [], k = new T.Color(), osso = new T.Color('#d9b985'), sombra = new T.Color('#3b2416'), perto = (x, y, X, Y, s) => Math.exp(-((x - X) ** 2 + (y - Y) ** 2) / s);
+  for (let i = 0; i < a.count; i++) {
+    v.fromBufferAttribute(a, i).divideScalar(.13); const fr = suave(.1, .75, v.z), ax = Math.abs(v.x), orb = fr * perto(ax, v.y, .36, -.08, .032), nar = fr * perto(ax * 1.6, v.y, 0, -.42, .02), mac = fr * perto(ax, v.y, .56, -.38, .03), sob = fr * perto(ax, v.y, .34, .18, .03);
+    const afina = v.y < -.1 ? 1 + (v.y + .1) * .36 : 1; let q = 1 - .3 * orb - .22 * nar + .09 * mac + .06 * sob; q *= 1 + .012 * Math.sin(v.x * 17 + v.y * 11);
+    a.setXYZ(i, v.x * afina * q * .118, (v.y < -.55 ? -.55 + (v.y + .55) * .35 : v.y) * .135 * (1 + .06 * mac), v.z * q * (v.z < 0 ? .165 : .135)); k.copy(osso).lerp(sombra, Math.min(1, orb * 1.15 + nar * 1.1)).multiplyScalar(.9 + .1 * Math.sin(v.x * 9 + v.z * 7) * Math.sin(v.y * 8)); cor.push(k.r, k.g, k.b);
+  }
+  g.computeVertexNormals(); const m = peca(g, '#fff', { p, r, tex: 'pele', liso: true, var: 0 }); m.attributes.color.array.set(cor); return m;
+}
 export function criarEscavacao(cena, mundo, x, z) {
-  const g = new T.Group(), y = altura(x, z), L = [];
-  const mk = (r1, r2, h) => { const c = new T.CylinderGeometry(r1, r2, h, 34, 3), a = c.attributes.position; for (let i = 0; i < a.count; i++) { const t = Math.atan2(a.getZ(i), a.getX(i)), k = 1 + .07 * Math.sin(t * 3) + .045 * Math.sin(t * 8 + 1); a.setX(i, a.getX(i) * k); a.setZ(i, a.getZ(i) * k); } c.computeVertexNormals(); return c; };
-  L.push(peca(mk(1.4, 1.95, .26), '#a5754f', { p: [0, .03, 0], tex: 'terra', liso: true, var: 0 }), peca(mk(1.02, 1.1, .05), '#7d5237', { p: [0, .165, 0], tex: 'terra', liso: true, var: 0 }), peca(mk(.72, .78, .03), '#6b432c', { p: [.05, .19, 0], tex: 'terra', liso: true, var: 0 }));
-  L.push(bola([.1, .23, .05], .2, '#e2cfab', [1.25, .62, .92], 3, { tex: 'pele', r: [0, .5, .1] }), bola([.27, .23, .17], .05, '#3a2012', [1, .8, .8], 1), bola([-.38, .22, .3], .05, '#d8c39c', [3.6, .8, 1], 1, { tex: 'pele', r: [0, .5, 0] }), rocha([.48, .22, -.24], [.08, .04, .15], '#8d8279', 6));
-  for (let i = 0; i < 13; i++) { const a = i * .485; L.push(rocha([Math.cos(a) * 1.6, .1, Math.sin(a) * 1.6], [.11 + (i % 3) * .05, .09 + (i % 2) * .04, .12], ['#a98c70', '#b99c7e', '#8f7560'][i % 3], i + 1, { r: [0, i, 0] })); }
-  L.push(haste([-1, .2, -.5], [-.35, .3, -.72], .016, .014, '#8a6a4e', 7)); for (let i = 0; i < 9; i++) L.push(haste([-.36, .3, -.72], [-.2 + entre(-.02, .02), .27, -.78 + (i - 4) * .018], .006, .004, '#d9b872', 4, { tex: 'palha' }));
+  const g = new T.Group(), y = altura(x, z), L = [terraCavada()], osso = { tex: 'pele', var: .05 };
+  L.push(cranio([.14, .055, .06], [-.5, .55, .34]));
+  // osso comprido, com as pontas mais grossas, e costelas saindo da terra
+  L.push(haste([-.5, .035, .3], [-.13, .05, .43], .02, .017, '#d9c39a', 12, osso), ...[[-.51, .036, .285, .032], [-.505, .04, .325, .028], [-.12, .052, .42, .029], [-.125, .05, .45, .027]].map(([X, Y, Z, r]) => bola([X, Y, Z], r, '#dcc7a0', [1, .85, 1], 1, osso)));
+  for (let i = 0; i < 4; i++) { const X = -.42 + i * .1, Z = -.12 - i * .05; L.push(peca(tubo([[X - .02, .005, Z - .15], [X + .02, .085 - i * .008, Z - .06], [X + .03, .09 - i * .01, Z + .05], [X, .02, Z + .15]], [.008, .012, .012, .007], 7, 10), ['#d6bf95', '#cdb486'][i % 2], { ...osso, liso: true })); }
+  L.push(rocha([.44, .05, -.26], [.075, .035, .13], '#8d8279', 6), rocha([.3, .045, -.4], [.05, .03, .05], '#7d736c', 9));
+  for (let i = 0; i < 26; i++) { const a = i * .2417 + entre(-.08, .08), r = entre(1.45, 2.1), s = i % 5 ? entre(.03, .07) : entre(.1, .16); L.push(rocha([Math.cos(a) * r, .27 - Math.abs(r - 1.6) * .42 + s * .1, Math.sin(a) * r], [s, s * .75, s * entre(.8, 1.2)], ['#a98c70', '#b99c7e', '#8f7560', '#9b6d4a'][i % 4], i + 1, { r: [0, i, 0] })); }
+  // o pincel de capim ficou na borda
+  L.push(haste([-1.12, .2, -.62], [-.7, .18, -.86], .014, .012, '#8a6a4e', 9)); for (let i = 0; i < 26; i++) { const e = (i % 13 - 6) * .008, h = (i % 3) * .007; L.push(haste([-.71, .178 + h, -.855 + e * .5], [-.55 + entre(-.02, .02), .16 + h, -.95 + e * 1.6], .004, .0025, ['#d9b872', '#c7a55c'][i % 2], 4, { tex: 'palha' })); }
   const m = new T.Mesh(juntar(L), matPadrao); m.castShadow = m.receiveShadow = true; g.add(m); g.position.set(x, y, z);
   g.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), new T.Vector3((altura(x - 1.4, z) - altura(x + 1.4, z)) / 2.8, 1, (altura(x, z - 1.4) - altura(x, z + 1.4)) / 2.8).normalize());   // acompanha a encosta
   cena.add(g); mundo.sombras([{ x, z, r: 2.6 }]); mundo.obstaculos.push({ x, z, r: 1.25 }); return g;

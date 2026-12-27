@@ -2,7 +2,7 @@
 import * as T from '../vendor/three.min.js';
 import { altura, suave } from './mundo.js';
 import { mancha } from './texturas.js';
-import { pessoa } from './figuras.js';
+import { pessoa, estatua } from './figuras.js';
 import { PASSOS_TRILHA, noCaminho, compr } from './marcas.js';
 
 const uT = { value: 0 }, OURO = '#ffc46a', AZUL = '#a9dcff';
@@ -18,9 +18,8 @@ const luz = (uA, uC, uF, anda) => new T.ShaderMaterial({
 });
 export function criarMemoria(cena, camp) {
   let atual = null; const modelo = n => camp.todos.find(g => g.userData.nome === n), chama = mancha('255,255,255'); let estudante = null;
-  // copia só as formas, sem duplicar a geometria
-  const copiar = (o, corpo, mats) => { const n = o.isMesh ? new T.Mesh(o.geometry, mats[o === corpo || o.parent?.parent === corpo.parent ? 0 : 1]) : new T.Group(); n.position.copy(o.position); n.quaternion.copy(o.quaternion); n.scale.copy(o.scale); n.renderOrder = 5; if (o === corpo) n.scale.y = 1; o.children.forEach(f => n.add(copiar(f, corpo, mats))); return n; };
-  const vulto = (m, cor = OURO, anda = false) => { const uA = { value: 0 }, uF = { value: Math.random() * 6 }, uC = { value: new T.Color(cor) }, g = copiar(m, m.userData.corpo, [luz(uA, uC, uF, anda), luz(uA, uC, uF, false)]); return { g, uA, uF }; };
+  // cada vulto é a forma parada da pessoa, sem duplicar a geometria
+  const vulto = (m, cor = OURO, anda = false) => { const uA = { value: 0 }, uF = { value: Math.random() * 6 }, mat = luz(uA, { value: new T.Color(cor) }, uF, anda), g = new T.Group(), v = new T.Mesh(estatua(m), mat); v.renderOrder = 5; g.scale.copy(m.scale); g.add(v); return { g, uA, uF, mat }; };
   const por = (v, x, z, olhar, dy = 0) => { v.g.position.set(x, altura(x, z) + dy, z); if (olhar) v.g.rotation.y = Math.atan2(olhar[0] - x, olhar[1] - z); return v; };
   const brilho = (cor, r) => { const m = new T.Mesh(new T.CircleGeometry(r, 28).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ map: chama, color: cor, transparent: true, opacity: 0, depthWrite: false, depthTest: false, blending: T.AdditiveBlending })); m.renderOrder = 4; return m; };
   const CENAS = {
@@ -66,7 +65,7 @@ export function criarMemoria(cena, camp) {
     // alguém do futuro encontra a marca do povo
     futuro({ x, z, de }, G) {
       if (!estudante) estudante = pessoa({ pose: 'em pe', tom: 1, roupa: '#fff', cabelo: 'curto', crianca: true, escala: .86 });
-      const d = Math.hypot(de[0] - x, de[1] - z), L = [-.62, .62].map((l, i) => { const v = vulto(estudante, AZUL, true), m = v.g.children[0].children[0].material; const mo = new T.Mesh(new T.CapsuleGeometry(.15, .2, 4, 10), new T.ShaderMaterial()); mo.material = luz(v.uA, { value: new T.Color(AZUL) }, v.uF, false); mo.scale.set(1, 1, .6); mo.position.set(0, 1.18, -.2); mo.renderOrder = 5; v.g.add(mo); v.mat = m; v.l = l; v.g.scale.multiplyScalar(i ? .94 : 1); G.add(v.g); return v; }), ux = (de[0] - x) / d, uz = (de[1] - z) / d;
+      const d = Math.hypot(de[0] - x, de[1] - z), L = [-.62, .62].map((l, i) => { const v = vulto(estudante, AZUL, true); const mo = new T.Mesh(new T.CapsuleGeometry(.15, .2, 4, 10), new T.ShaderMaterial()); mo.material = luz(v.uA, { value: new T.Color(AZUL) }, v.uF, false); mo.scale.set(1, 1, .6); mo.position.set(0, 1.18, -.2); mo.renderOrder = 5; v.g.add(mo); v.l = l; v.g.scale.multiplyScalar(i ? .94 : 1); G.add(v.g); return v; }), ux = (de[0] - x) / d, uz = (de[1] - z) / d;
       return (t, k) => L.forEach((v, i) => { const u = suave(0, 1, Math.min(1, (t - i * .35) / 4.2)), r = d + (1.35 - d) * u, X = x + ux * r - uz * v.l, Z = z + uz * r + ux * v.l; por(v, X, Z, [x, z]); v.mat.uniforms.uK.value = 1 - suave(.86, 1, u); v.uF.value = u * d * 4 + i; v.g.rotation.x = .1 * suave(.9, 1, u); v.uA.value = k * suave(0, .15, u + .02); });
     }
   };

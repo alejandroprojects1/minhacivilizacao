@@ -5,7 +5,7 @@ import { pessoa } from './figuras.js';
 import { mancha } from './texturas.js';
 import { cesto, malha } from './parada.js';
 import { rocha, couroNoChao } from './gente.js';
-import { faixa } from './vale.js';
+import { correnteza, espelhoDagua, faixa } from './vale.js';
 import { criarAldeia } from './aldeia.js';
 import { passos, rotaLivre } from './caminho.js';
 import { AREAS, LADO, noMundo } from './planta.js';
@@ -69,13 +69,13 @@ export function criarVisita(cena, mundo) {
       if (terra === 'varzea') {
         const p = lugarPerto(c, [4, 4.8, 5.6, 6.4], { min: 1.25, longe: 1.75 }), a = Math.atan2(c.x - p.x, c.z - p.z), Q = (x, y, z) => [x * Math.cos(a) + z * Math.sin(a), y, z * Math.cos(a) - x * Math.sin(a)]; g.position.set(...P(p.x, p.z)); for (let k = 0; k < 3; k++) for (let i = 0; i < 13; i++) { const b = (i + (k % 2) * .5) / 13 * TAU; L.push(peca(pedraGeo((i * 3 + k) % 9 + 1, 0), ['#b5a794', '#9b8d7e', '#cabba6', '#8d8072'][(i + k * 2) % 4], { p: [Math.sin(b) * .78, .1 + k * .24, Math.cos(b) * .78], s: [.22, .15, .17], r: [0, b, 0], ...O2('rocha') })); }
         for (const x of [-.95, .95]) L.push(haste(Q(x, -.2, 0), Q(x * .92, 2.05, 0), .06, .045, GALHO, 8)); L.push(haste(Q(-1.05, 1.95, 0), Q(1.05, 1.95, 0), .05, .045, '#8a6a4e', 8), haste(Q(.1, 1.95, 0), Q(.1, .95, 0), .014, .014, '#d9c7a0', 5, { tex: 'fios' }), peca(new T.SphereGeometry(.15, 14, 10), '#b5623a', { p: Q(.1, .82, 0), s: [1, 1.1, 1], ...O2('terra') }), peca(new T.CylinderGeometry(.08, .06, .08, 12), '#a5542f', { p: Q(.1, .99, 0), ...O2('terra') }), peca(new T.CylinderGeometry(.71, .71, .02, 26), '#140b07', { p: [0, .06, 0], liso: true, var: 0 }));
-        const w = new T.Mesh(new T.CircleGeometry(.69, 28).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: '#3f8ea3', transparent: true, opacity: .9 })); w.position.y = .3; g.add(w, malha(L)); mundo.capinar(p.x, p.z, 1.7); solido('agua', p.x, p.z, 1); camp.tanque = { ...p, h: 2 };
+        const w = espelhoDagua(mundo, .69, g.position.y + .3, 1.4); w.position.y = .3; g.add(w, malha(L)); mundo.capinar(p.x, p.z, 1.7); solido('agua', p.x, p.z, 1); camp.tanque = { ...p, h: 2 };
       } else {
         const N = { x: 28, z: -4 }, hN = altura(N.x + 3, N.z) - .1, de = [[26, -4.2], [27.2, -1.8], [26.6, -6]].map(([x, z]) => ({ x, z })).sort((a, b) => dist(a, c) - dist(b, c))[0], baixo = (x, z) => -Math.max(0, altura(x, z) - hN + .12) * 6; let p = null, r = null; for (const d of [[3.4, 4, 4.8], [5.6, 6.4, 7.2], [8, 9, 10]]) { p = lugarPerto(c, d, { min: 1.1, longe: 1.5, nota: baixo }); if (altura(p.x, p.z) > hN + .02) continue; r = rotaLivre(de, { x: p.x, z: p.z }, mundo.obstaculos, .2); if (r) break; }
-        r ||= [de, p]; const l = passos(r), y0 = altura(p.x, p.z), base = l.map(q => [q.x, q.z]).filter((_, i, t) => i % 2 === 0 || i === t.length - 1); G.agua.add(faixa(base, .95, '#5b3a26', .9, .045)); const w = faixa(base, .5, '#4fa3bb', .95, .06); w.renderOrder = 2; G.agua.add(w); X.corre = w; X.canal = l; l.forEach((q, i) => { mundo.capinar(q.x, q.z, .7); if (i % 2) return; const n = l[Math.min(l.length - 1, i + 1)], m = l[Math.max(0, i - 1)], d = dist(m, n) || 1, k = i % 4 ? 1 : -1; if (doTrajeto(q.x, q.z) < .9) return; L.push(peca(pedraGeo(i % 9 + 1, 0), ['#b5a794', '#9b8d7e', '#cabba6'][i % 3], { p: [q.x - (n.z - m.z) / d * .4 * k - p.x, altura(q.x, q.z) - y0 + .04, q.z + (n.x - m.x) / d * .4 * k - p.z], s: [.17, .11, .14], r: [0, i, 0], ...O2('rocha') })); });
+        r ||= [de, p]; const l = passos(r), y0 = altura(p.x, p.z), base = l.map(q => [q.x, q.z]).filter((_, i, t) => i % 2 === 0 || i === t.length - 1); G.agua.add(faixa(base, .95, '#5b3a26', .9, .045)); const w = correnteza(mundo, faixa(base, .66, '#fff', 1, .06)); G.agua.add(w); X.corre = w; X.canal = l; l.forEach((q, i) => { mundo.capinar(q.x, q.z, .7); if (i % 2) return; const n = l[Math.min(l.length - 1, i + 1)], m = l[Math.max(0, i - 1)], d = dist(m, n) || 1, k = i % 4 ? 1 : -1; if (doTrajeto(q.x, q.z) < .9) return; L.push(peca(pedraGeo(i % 9 + 1, 0), ['#b5a794', '#9b8d7e', '#cabba6'][i % 3], { p: [q.x - (n.z - m.z) / d * .4 * k - p.x, altura(q.x, q.z) - y0 + .04, q.z + (n.x - m.x) / d * .4 * k - p.z], s: [.17, .11, .14], r: [0, i, 0], ...O2('rocha') })); });
         // pedra larga onde o canal cruza o caminho
         const cruza = l.filter(q => doTrajeto(q.x, q.z) < .35); if (cruza.length) { const q = cruza[Math.floor(cruza.length / 2)], t = camp.noTrajeto(camp.sPerto(q).s); L.push(peca(new T.BoxGeometry(1.2, .1, 1.3), '#b5a794', { p: [t.x - p.x, altura(t.x, t.z) - y0 + .1, t.z - p.z], r: [0, Math.atan2(t.ux, t.uz), 0], tex: 'rocha' })); }
-        g.position.set(...P(p.x, p.z)); for (let i = 0; i < 14; i++) { const b = i / 14 * TAU; L.push(peca(pedraGeo(i % 9 + 1, 0), ['#b5a794', '#9b8d7e', '#cabba6'][i % 3], { p: [Math.sin(b) * .78, .14, Math.cos(b) * .78], s: [.24, .22, .18], r: [0, b, 0], ...O2('rocha') })); } const t = new T.Mesh(new T.CircleGeometry(.72, 28).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: '#4fa3bb', transparent: true, opacity: .92 })); t.position.y = .24; g.add(t, malha(L)); mundo.capinar(p.x, p.z, 1.5); solido('agua', p.x, p.z, .92); camp.tanque = { ...p, h: 1.3 };
+        g.position.set(...P(p.x, p.z)); for (let i = 0; i < 14; i++) { const b = i / 14 * TAU; L.push(peca(pedraGeo(i % 9 + 1, 0), ['#b5a794', '#9b8d7e', '#cabba6'][i % 3], { p: [Math.sin(b) * .78, .14, Math.cos(b) * .78], s: [.24, .22, .18], r: [0, b, 0], ...O2('rocha') })); } const t = espelhoDagua(mundo, .72, g.position.y + .24, .9); t.position.y = .24; g.add(t, malha(L)); mundo.capinar(p.x, p.z, 1.5); solido('agua', p.x, p.z, .92); camp.tanque = { ...p, h: 1.3 };
       }
       return camp.tanque;
     },
@@ -130,12 +130,12 @@ export function criarVisita(cena, mundo) {
     // ---------- quem chega
     chegarGente(n) { const l = camp.chegam ||= []; while (l.length < n) { const m = pessoa(CHEGAM[l.length]); Object.assign(m.userData, { nome: l.length ? 'Família do litoral' : 'Visitante', ob: { x: 999, z: 999, r: 0 }, s: 0, passo: 0 }); cena.add(m); camp.todos.push(m); if (l.length !== 2) { const t = tocha(.5); t.position.set(l.length ? -.3 : -.27, .72, .22); t.visible = false; m.add(t); m.userData.tocha = t; } l.push(m); } l.forEach((m, i) => m.visible = i < n); return l; },
     // põe a pessoa a "s" metros do começo do caminho; as pernas andam conforme o que ela avançou
-    levar(m, s, lado = 0) { const p = camp.noTrajeto(s), u = m.userData, d = Math.abs(s - (u.s ?? s)); u.s = s; u.passo += d * 2.7 / m.scale.x; m.position.set(...P(p.x - p.uz * lado, p.z + p.ux * lado)); const a = Math.atan2(p.ux, p.uz); m.rotation.y = a; u.olharBase = a; u.anda = d > .0005; },
+    levar(m, s, lado = 0) { const p = camp.noTrajeto(s), u = m.userData, d = Math.abs(s - (u.s ?? s)); u.s = s; u.passo += d * u.passada; m.position.set(...P(p.x - p.uz * lado, p.z + p.ux * lado)); const a = Math.atan2(p.ux, p.uz); m.rotation.y = a; u.olharBase = a; u.anda = d > .0005; },
     vivos() { return camp.chegam || []; }
   });
   camp.atualizar = function (dt, t, jog, atento, cam) {
-    antes.call(this, dt, t, jog, atento, cam); for (const m of camp.vivos()) { if (!m.visible) continue; const u = m.userData, am = u.anda ? .5 : 0; u.amp = (u.amp || 0) + (am - (u.amp || 0)) * Math.min(1, dt * 7); u.membros.forEach(q => { q.rotation.x = Math.sin(u.passo) * u.amp * q.userData.f; }); u.corpo.position.y = Math.abs(Math.sin(u.passo)) * .03 * u.amp * 2; u.anda = false; if (u.tocha?.visible) piscar(u.tocha, t); }
-    luzes.forEach(l => piscar(l, t)); if (X.corre) X.corre.material.opacity = (.86 + .08 * Math.sin(t * 3)) * (camp.canalSeco ? .16 : 1);
+    antes.call(this, dt, t, jog, atento, cam); for (const m of camp.vivos()) { if (!m.visible) continue; const u = m.userData, am = u.anda ? 1 : 0; u.amp = (u.amp || 0) + (am - (u.amp || 0)) * Math.min(1, dt * 7); u.andar(u.passo, u.amp, dt, t); u.anda = false; if (u.tocha?.visible) piscar(u.tocha, t); }
+    luzes.forEach(l => piscar(l, t)); if (X.corre) X.corre.visible = !camp.canalSeco;
   };
   const piscar = (g, t) => { const { c, l, h, f } = g.userData, k = 1 + .16 * Math.sin(t * 11 + f) + .1 * Math.sin(t * 23 + f * 2); c.scale.set(.42 * k, .62 * k, 1); c.position.y = h + .24 + .02 * k; l.material.opacity = .42 + .08 * Math.sin(t * 7 + f); };
   return camp;

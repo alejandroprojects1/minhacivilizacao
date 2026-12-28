@@ -38,11 +38,3 @@ export const ANTES = {
    <path d="M226 190q12 20 0 50t-14 80h72q0-46-12-74t-6-56z" fill="#5aa6bf"/><path d="M234 214q12 6 24 0M226 250q18 8 36 0M224 286q22 9 46 0" fill="none" stroke="#bfe6ec" stroke-width="3"/><path d="M243 268q8-7 18 0-10 7-18 0l-6 5v-10z" fill="#e9d9a0"/>
    <rect x="84" y="170" width="62" height="44" fill="#efe2c8"/><path d="M76 170l39-26 39 26z" fill="#b5573a"/><rect x="106" y="184" width="15" height="30" fill="#6b4530"/><rect x="128" y="180" width="11" height="12" fill="#5b7f92"/><rect x="372" y="196" width="50" height="36" fill="#d9b98c"/><path d="M364 196l33-22 33 22z" fill="#9a6b3e"/><rect x="390" y="208" width="13" height="24" fill="#5a3b2c"/>${arvore(172, 224, .85)}${arvore(330, 240, .9, '#5b8a43')}${gente(206, 250, .8, '#7a4528')}${gente(292, 254, .8, '#6b3a22')}</svg>`
 };
-
-const solo = '<rect width="150" height="190" rx="14" fill="#b98352"/><g fill="#a06b40" opacity=".6"><ellipse cx="30" cy="40" rx="18" ry="6"/><ellipse cx="118" cy="96" rx="22" ry="7"/><ellipse cx="44" cy="160" rx="24" ry="7"/></g>';
-const repetir = (d, p) => `<svg viewBox="0 0 150 190" aria-hidden="true">${solo}${p.map(([x, y, r]) => `<g transform="translate(${x} ${y}) rotate(${r})" fill="#5a3320">${d}</g>`).join('')}</svg>`;
-export const RASTROS = {
-  gazela: repetir('<path d="M-3 20c-12-2-13-26-2-42 4 8 5 30 2 42zM3 20c12-2 13-26 2-42-4 8-5 30-2 42z"/>', [[54, 148, 4], [98, 104, -3], [54, 58, 4], [98, 24, -3]].slice(0, 3)),
-  leao: repetir('<path d="M-17 14c0-12 8-17 17-17s17 5 17 17c0 9-8 8-17 7-9 1-17 2-17-7z"/><ellipse cx="-20" cy="-8" rx="6.500" ry="9.500" transform="rotate(-24 -20 -8)"/><ellipse cx="-8" cy="-19" rx="6.500" ry="10"/><ellipse cx="8" cy="-19" rx="6.500" ry="10"/><ellipse cx="20" cy="-8" rx="6.500" ry="9.500" transform="rotate(24 20 -8)"/>', [[52, 140, 6], [100, 82, -5], [54, 34, 5]]),
-  avestruz: repetir('<path d="M-8 26c-9-12-7-46 4-56 9 12 12 42 4 56-2 5-6 5-8 0z"/><path d="M4 22c0-12 8-26 18-30 3 12-4 28-12 34-4 2-6 0-6-4z"/>', [[52, 138, 4], [98, 80, -4], [52, 36, 4]])
-};

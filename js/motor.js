@@ -142,8 +142,8 @@ export async function desafio(lista, fixas, total, disc) {
 
 
 // ---------- voo da câmera
-export const voo = { p: new T.Vector3(), q: new T.Quaternion(), de: null, ate: null, t: 0, dur: 1 };
-export function voar(pos, alvo, dur) { J.camera = 'voo'; voo.de = { p: cam.position.clone(), q: cam.quaternion.clone() }; const o = new T.Object3D(); const m = new T.Matrix4().lookAt(pos, alvo, new T.Vector3(0, 1, 0)); o.quaternion.setFromRotationMatrix(m); voo.ate = { p: pos.clone(), q: o.quaternion.clone() }; voo.t = 0; voo.dur = J.suave ? .01 : dur; return espera(voo.dur * 1000 + 60); }
+export const voo = { p: new T.Vector3(), q: new T.Quaternion(), de: null, ate: null, t: 0, dur: 1, ini: 0 };
+export function voar(pos, alvo, dur) { J.camera = 'voo'; voo.de = { p: cam.position.clone(), q: cam.quaternion.clone() }; const o = new T.Object3D(); const m = new T.Matrix4().lookAt(pos, alvo, new T.Vector3(0, 1, 0)); o.quaternion.setFromRotationMatrix(m); voo.ate = { p: pos.clone(), q: o.quaternion.clone() }; voo.t = 0; voo.ini = performance.now(); voo.dur = J.suave ? .01 : dur; return espera(voo.dur * 1000 + 60); }
 
 // ---------- menu
 let menuAberto = false;
@@ -179,7 +179,8 @@ function quadro(agora) {
   else if (J.camera === 'titulo') { cam.position.set(3.2 + Math.sin(tempo * .09) * .5, altura(3, 7) + 1.75, 7.2); cam.rotation.set(-.035, .3 + Math.sin(tempo * .07) * .05, 0); }
   else if (J.camera === 'jogador') { const b = J.suave ? 0 : Math.min(1, Math.hypot(jog.vx, jog.vz) / 3); cam.position.set(jog.x, jog.y + Math.sin(jog.passo * 6.283) * .022 * b, jog.z); cam.rotation.set(jog.pit, jog.yaw, 0); mao.position.y = -.27 + Math.sin(jog.passo * 6.283) * .008 * b; if (golpe > 0) { golpe = Math.max(0, golpe - dt * 3); mao.rotation.x = -Math.sin(golpe * 3.14) * .7; } }
   else if (J.camera === 'livre') M.camera?.(dt, tempo);
-  else { voo.t = Math.min(1, voo.t + dt / voo.dur); const k = voo.t < .5 ? 4 * voo.t ** 3 : 1 - (-2 * voo.t + 2) ** 3 / 2; cam.position.lerpVectors(voo.de.p, voo.ate.p, k); cam.quaternion.copy(voo.de.q).slerp(voo.ate.q, k); }
+  else { if (voo.t < 1) voo.t = Math.min(1, Math.max(voo.t + dt / voo.dur, (performance.now() - voo.ini) / (voo.dur * 1000)));   // pelo relógio: em aparelho lento, a câmera chega na hora combinada
+    const k = voo.t < .5 ? 4 * voo.t ** 3 : 1 - (-2 * voo.t + 2) ** 3 / 2; cam.position.lerpVectors(voo.de.p, voo.ate.p, k); cam.quaternion.copy(voo.de.q).slerp(voo.ate.q, k); }
   M.aoQuadro(dt, tempo); mundo.atualizar(dt, tempo, cam, render); M.camp.atualizar(dt, tempo, J.camera === 'jogador' ? jog : cam.position, J.conversa, cam); mao.visible = J.mao && J.camera === 'jogador'; ambiente(dt, tempo, Math.hypot(jog.x - M.fogo.x, jog.z - M.fogo.z), M.som?.semAgua ? 999 : distRio(jog.x, jog.z), M.som?.hora ?? J.hora);
   // o quadro de desenho cobre a tela inteira: enquanto ele está aberto, o cenário espera
   acharAcao(); if (!pintura || pintura.hidden) render.render(cena, cam); marcador(); M.aposDesenhar();

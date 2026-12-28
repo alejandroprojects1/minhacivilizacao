@@ -28,10 +28,10 @@ export function criarMonte(x, z, R = 104, H = 47) {
   const o = new T.Mesh(g, m); o.frustumCulled = false; o.renderOrder = -4; cena.add(o); return o;
 }
 
-// as zebras: pastam, levantam a cabeça de vez em quando e balançam o rabo
-export async function criarZebras(lista) {
+// as zebras: pastam, levantam a cabeça de vez em quando e balançam o rabo. Na Jornada 2, são órix
+export async function criarZebras(lista, bicho = 'zebra') {
   const [B, map] = await Promise.all([modelo('bichos'), textura('bichos', { cor: true, nitidez: toque ? 4 : 8 })]), pele = new T.MeshLambertMaterial({ map, vertexColors: true }), matS = new T.MeshBasicMaterial({ map: mancha('0,0,0'), color: '#120806', transparent: true, opacity: .5, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
-  const L = lista.map(([x, z, giro, tam = 1], i) => { const S = esqueleto(B.H.esqueletos.zebra), g = new T.Group(), s = new T.Mesh(new T.PlaneGeometry(1.1, 2.3).rotateX(-Math.PI / 2), matS); g.add(S.raiz, vestir(B.malhas.zebra, pele, S)); g.position.set(x, altura(x, z) - .02, z); g.rotation.y = giro; g.scale.setScalar(tam); s.position.set(x, altura(x, z) + .05, z); s.rotation.y = giro; s.renderOrder = 2; cena.add(g, s); return { S, p: i % 3 ? 1 : 0, alvo: i % 3 ? 1 : 0, t: 1.5 + i * 1.3, f: i * 1.7 }; });
+  const L = lista.map(([x, z, giro, tam = 1], i) => { const S = esqueleto(B.H.esqueletos[bicho]), g = new T.Group(), s = new T.Mesh(new T.PlaneGeometry(1.1, 2.3).rotateX(-Math.PI / 2), matS); g.add(S.raiz, vestir(B.malhas[bicho], pele, S)); g.position.set(x, altura(x, z) - .02, z); g.rotation.y = giro; g.scale.setScalar(tam); s.position.set(x, altura(x, z) + .05, z); s.rotation.y = giro; s.renderOrder = 2; cena.add(g, s); return { S, p: i % 3 ? 1 : 0, alvo: i % 3 ? 1 : 0, t: 1.5 + i * 1.3, f: i * 1.7 }; });
   let alerta = false;
   return {
     alertar(v) { alerta = v; },

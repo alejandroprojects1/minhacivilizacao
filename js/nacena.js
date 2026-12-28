@@ -1,0 +1,48 @@
+// Gestos sobre o cenário, sem abrir painel: círculos para tocar na paisagem, a barra que puxa o tempo com o dedo e os três passos do olhar
+import * as T from '../vendor/three.min.js';
+import { cam } from './motor.js';
+import { som } from './som.js';
+import { ui } from './interface.js';
+const { el } = ui, pt = new T.Vector3();
+
+// círculos presos a pontos do cenário. Cada um: { id, p: [x, y, z], texto: o que aparece no círculo, rotulo: o nome que ele ganha }
+export function circulos(lista, aoTocar, baixo = 120) {
+  const raiz = el('div', null, 'na-cena'); let vivo = true;
+  const B = lista.map((c, i) => { const b = el('button', null, 'pista-b'), s = el('span', c.rotulo && c.aberto ? c.rotulo : ''); if (c.icone) b.innerHTML = c.icone; else b.textContent = c.texto || '?'; b.append(s); b.setAttribute('aria-label', c.aberto ? c.rotulo : `Lugar ${i + 1}`); b.dataset.id = c.id; b.onclick = () => { if (!b.disabled) aoTocar(c.id, R); }; raiz.append(b); return { c, b, s }; });
+  const R = {
+    // certo: acende e mostra o nome; errado: fica apagado
+    marcar(id, certo) { const q = B.find(x => x.c.id === id); q.b.disabled = true; q.b.classList.add(certo ? 'achada' : 'fora'); if (certo && !q.c.icone) q.b.firstChild.textContent = '✓'; if (certo && q.c.rotulo) { q.s.textContent = q.c.rotulo; q.b.setAttribute('aria-label', q.c.rotulo); } },
+    travar(v) { raiz.classList.toggle('travada', v); }, fim() { vivo = false; raiz.remove(); }, faltam: () => B.filter(x => !x.b.disabled).length
+  };
+  document.body.append(raiz);
+  const seguir = () => {
+    if (!vivo) return; const w = innerWidth, h = innerHeight;
+    const P = B.map(({ c, b }) => { pt.set(...c.p).project(cam); let x = (pt.x * .5 + .5) * w, y = (-pt.y * .5 + .5) * h; if (pt.z > 1) { x = w - x; y = h * .5; } return { b, x: Math.max(54, Math.min(w - 54, x)), y: Math.max(92, Math.min(h - baixo, y)) }; });
+    // dois círculos nunca ficam um sobre o outro: afastam-se de lado ou na vertical, o que exigir menos
+    P.sort((a, b) => a.x - b.x); for (let v = 0; v < 6; v++) for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) { const a = P[i], b = P[j], fx = (72 - Math.abs(b.x - a.x)) / 2, fy = ((a.b.lastChild.textContent || b.b.lastChild.textContent ? 80 : 62) - Math.abs(b.y - a.y)) / 2; if (fx <= 0 || fy <= 0) continue; if (fx <= fy) { const k = b.x < a.x ? -1 : 1; a.x = Math.max(40, Math.min(w - 40, a.x - fx * k)); b.x = Math.max(40, Math.min(w - 40, b.x + fx * k)); } else { const k = b.y < a.y ? -1 : 1; a.y -= fy * k; b.y += fy * k; } } P.forEach(({ b, x, y }) => { b.style.transform = `translate(${x - 26}px,${y - 26}px)`; });
+    requestAnimationFrame(seguir);
+  }; seguir(); return R;
+}
+// espera a dupla tocar no círculo certo. Quem erra ouve por quê e tenta outro
+export const acharNaCena = (lista, dizer) => new Promise(ok => {
+  let ocupado = false; circulos(lista, async (id, R) => { const c = lista.find(x => x.id === id); if (ocupado) return; if (c.certo) { ocupado = true; som.acerto(); R.marcar(id, true); await dizer(c.diz); R.fim(); ok(); } else { som.erro(); R.marcar(id, false); dizer(c.diz); } });
+});
+// espera a dupla tocar em todos; cada um diz o que é
+export const tocarTodos = (lista, aoAchar) => new Promise(ok => { circulos(lista, (id, R) => { som.colher(); R.marcar(id, true); aoAchar(id); if (!R.faltam()) setTimeout(() => { R.fim(); ok(); }, 900); }); });
+
+// a barra do tempo: "de" e "ate" são os nomes das pontas; aoMudar recebe de 0 a 1, no máximo uma vez por quadro
+export function barraDoTempo({ de, ate, valor = 1, pedir = '', aoMudar }) {
+  const raiz = el('div', null, 'tempo-b'), li = el('label', null, 'linha-t'), fx = el('input'), p = el('p', pedir), esperas = []; let v = valor, pede = false; fx.type = 'range'; fx.min = 0; fx.max = 1000; fx.value = valor * 1000; fx.setAttribute('aria-label', `Tempo: de ${de} até ${ate}`); li.append(el('span', de), fx, el('span', ate)); raiz.append(p, li); document.body.append(raiz); fx.focus({ preventScroll: true });
+  const mudar = () => { pede = false; aoMudar?.(v); for (let i = esperas.length - 1; i >= 0; i--) if (esperas[i][0](v)) esperas.splice(i, 1)[0][1](); };
+  fx.oninput = () => { v = fx.value / 1000; li.classList.add('usada'); if (!pede) { pede = true; requestAnimationFrame(mudar); } };
+  return {
+    pedir(t) { p.textContent = t; li.classList.remove('usada'); }, valor: () => v, chegar: cond => new Promise(ok => { if (cond(v)) ok(); else esperas.push([cond, ok]); }),
+    fim() { esperas.length = 0; raiz.remove(); }
+  };
+}
+
+// os três passos diante de cada marca: ver, como e por quê. O passo de agora fica aceso no canto da tela
+let faixa = null;
+export function passoDoOlhar(nomes, n) { faixa?.remove(); faixa = null; if (n === null) return; faixa = ui.passosDoOlhar(nomes, n); faixa.id = 'olhar-t'; document.body.append(faixa); }
+// um botão grande, para um gesto que se repete
+export function gesto(texto, aoTocar) { const b = el('button', texto, 'cheio gesto-b'); b.onclick = () => aoTocar(); document.body.append(b); b.focus({ preventScroll: true }); return { fim() { b.remove(); }, texto(t) { b.textContent = t; } }; }

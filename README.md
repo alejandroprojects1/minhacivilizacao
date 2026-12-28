@@ -20,15 +20,17 @@ No começo, chove, e a fogueira está apagando. Antes de qualquer conversa, a du
 
 São quatro perguntas do ancião na jornada, sempre sobre o que a dupla acabou de fazer. O produto final é a ficha de identidade do povo.
 
-**Jornada 2, Nomadismo.** A ideia central é a de paisagem em Milton Santos: olhar as formas é só o começo; o olhar geográfico procura compreender como e por que elas foram construídas.
+**Jornada 2, Nomadismo.** Como viver andando? Ela segue o jeito da primeira: a dupla faz, o ancião fala uma frase curta por vez, e as explicações ficam no Diário. A ideia central é a de paisagem em Milton Santos: olhar as formas é só o começo; o olhar geográfico procura compreender como e por que elas foram construídas.
 
-1. Ler as marcas: diante de uma fogueira antiga, de um caminho batido e de um monte de conchas, a dupla procura pistas no próprio lugar e explica como e por que a marca surgiu. A memória de cada lugar aparece na cena. Depois, a dupla compara o antes e o hoje de uma construção antiga, uma estrada e um bairro.
-2. Viver do que a terra dá: coleta, pesca, rastros e fogo.
-3. Seca e chuva: a paisagem muda diante do jogador, e a dupla monta o quadro de recursos das duas estações.
-4. O acampamento virtual: a dupla deixa a mão na pedra, monta a cena, escolhe e escreve legendas e recebe uma foto que pode ser salva.
-5. As marcas que ficam: o grupo parte, e a dupla escolhe que marca deixar para o futuro.
+No começo, a água acabou. A dupla segue as cegonhas que voam em roda sobre o rio, bebe e descobre que outro grupo já viveu ali.
 
-Os produtos finais são o acampamento virtual com legendas e o quadro das estações.
+1. Ler as marcas: em cada marca, a dupla dá três passos: vê, refaz com as próprias mãos (como?) e procura na paisagem o motivo dela (por quê?). Come e joga as cascas até o monte de conchas crescer, leva água do rio à fogueira até o capim virar caminho e puxa o tempo, noite por noite, até a cinza se juntar. Depois, nos sonhos do ancião, puxa o tempo de uma construção antiga, de uma estrada e de um bairro, vê o que havia antes e liga cada paisagem ao que ela revela.
+2. Viver do que a terra dá: olha o lugar de cima, guarda na memória onde estão cinco alimentos e plantas e colhe sem seta. Pesca com o arpão e descobre que a água engana os olhos. Escolhe o rastro do órix entre os do leão e do avestruz, solta poeira para ver o vento e chega perto da manada pelo lado certo. À noite, acende o fogo.
+3. Seca e chuva: toca no que o lugar oferece na seca, puxa o tempo até as chuvas e toca de novo. Os achados formam o quadro das duas estações. Depois, arma o abrigo e vê a cheia chegar: o rio leva o que está na beira.
+4. O acampamento virtual: deixa a mão na pedra, põe quatro objetos no lugar, monta três legendas com peças (do que é feito e para que serve), escreve uma e gira a câmera até os quatro caberem na foto. No fim, procura uma imagem de pintura rupestre: escolhe as palavras da busca e fica com a que diz quem fez, onde e com que licença.
+5. As marcas que ficam: escolhe o que cabe nas costas, com um limite de peso, sobe a colina e decide qual marca o futuro vai encontrar. Puxa o tempo e vê quem a encontra perguntar como e por quê.
+
+São duas perguntas do ancião na jornada. Quem erra ouve o motivo e tenta de novo, e quem se perde recebe uma seta. Os produtos finais são o acampamento virtual com legendas, uma imagem que pode ser salva, e o quadro das estações.
 
 **Jornada 3, Migrações.** Por que partir e por onde seguir?
 
@@ -130,7 +132,7 @@ python3 -m http.server 8000
 | Arquivo | O que faz |
 | --- | --- |
 | `js/conteudo.js` | Jornada 1: falas, perguntas, mito, regiões e cartas; selos do projeto |
-| `js/conteudo2.js` | Jornada 2: falas, marcas, paisagens, perguntas, quadro, legendas e cartas |
+| `js/conteudo2.js` | Jornada 2: falas, marcas, sonhos, colheita, rastros, estações, legendas, busca, carga, perguntas e cartas |
 | `js/conteudo3.js` | Jornada 3: falas, sinais, perguntas, trocas, paradas do mapa e cartas |
 | `js/conteudo4.js` | Jornada 4: falas, colheitas, ganhos e custos, lugares, planta, marcas, perguntas e cartas |
 | `js/conteudo5.js` | Jornada 5: reuniões, formas de decidir, ofícios, partilha, números, moeda, trocas, batidas, conflitos, dossiê e cartas |
@@ -161,7 +163,13 @@ python3 -m http.server 8000
 | `js/texturas.js` | Materiais com textura e relevo: terra, areia, neve, palha, couro, pedra, madeira e tecido |
 | `js/gente.js` | Acampamento, fogueira, objetos para observar, pedra, escavação e abrigo |
 | `js/parada.js` | Lugar da Jornada 2: marcas, colheita, objetos da cena e o que fica no chão |
-| `js/marcas.js` | Jornada 2: pistas espalhadas em cada marca |
+| `js/marcas.js` | Jornada 2: as três marcas, que crescem do nada até hoje |
+| `js/refazer.js` | Jornada 2: os três passos diante de cada marca (ver, como e por quê) |
+| `js/nacena.js` | Jornada 2: gestos sobre o cenário: círculos para tocar, barra do tempo e botões grandes |
+| `js/rastros.js`, `js/aves.js` | Jornada 2: os rastros dos três animais, o vento e a manada; as cegonhas sobre a água |
+| `js/estacoes.js` | Jornada 2: a seca, as chuvas, o abrigo e a cheia |
+| `js/foto.js`, `js/busca.js`, `js/carga.js` | Jornada 2: o visor da foto, a busca de imagem e a carga da partida |
+| `js/creditos.js` | Autoria, licença e fonte das fotografias da busca |
 | `js/memoria.js` | Cenas de luz: a memória dos lugares e as gerações |
 | `js/costa.js` | Lugar da Jornada 3: costa seca, Povo da Costa, jangada, mar e outra margem |
 | `js/climas.js`, `js/visitas3.js` | Jornada 3: os quatro climas em 3D e o roteiro de cada visita |
@@ -186,10 +194,10 @@ python3 -m http.server 8000
 | `js/lascar.js` | Jornada 1: a pedra lascada, com o ângulo e a força de cada batida |
 | `js/mirante.js`, `js/pistas.js` | Jornada 1: a observação guiada no alto da colina, o monte, as zebras e os desenhos das pistas e das regiões |
 | `js/espreita.js`, `js/fuga.js` | Jornada 1: o leão à espreita na colheita e a corrida até o fogo |
-| `js/pegadas.js` | Jornada 1: as pegadas da menina |
+| `js/pegadas.js` | Jornadas 1 e 2: as pegadas da menina e os rastros dos animais |
 | `js/oficios.js` | Minijogos da pesca, do fogo e da mão na pedra |
-| `js/paisagens.js` | Desenhos das paisagens e dos rastros |
-| `js/paineis2.js` | Quadro das estações, foto com legendas e diário da Jornada 2 |
+| `js/paisagens.js` | Desenhos das três paisagens, antes e hoje |
+| `js/paineis2.js` | Sonhos do ancião, legendas em peças, quadro das estações, foto e diário da Jornada 2 |
 | `js/paineis3.js` | Corda de nós, trocas, mapa digital e diário da Jornada 3 |
 | `js/paineis4.js` | Colheita, ganhos e custos, balança, comparação, legenda, planta digital, o que mudou em dez anos e diário da Jornada 4 |
 | `js/paineis5.js` | Formas de decidir, planta dos ofícios, pote, partilha, regras testadas em três casas, batidas, dossiê, infográfico e diário da Jornada 5 |
@@ -207,8 +215,8 @@ python3 -m http.server 8000
 | `js/interface.js` | Conversas e painéis |
 | `js/som.js` | Sons das jornadas, todos gerados por código |
 | `cenario/` | Céus, texturas, plantas, bichos e pessoas das jornadas |
-| `imagens/` | Nome do jogo e da corrida, com textura de pigmento |
-| `voz/` | As falas gravadas, em 122 pacotes, e o índice que diz onde está cada uma |
+| `imagens/` | Nome do jogo e da corrida, com textura de pigmento, e as fotografias da busca da Jornada 2 |
+| `voz/` | As falas gravadas, em 130 pacotes, e o índice que diz onde está cada uma |
 | `corrida/` | Modelos, texturas, céus e sons da corrida |
 
 O 3D usa Three.js 0.188.0 (licença MIT, em `vendor/`). As fontes são Bricolage Grotesque, Source Sans 3 e Chelsea Market, usada no nome do jogo (licença OFL, em `fontes/`).
@@ -224,6 +232,7 @@ Nas oito jornadas:
 - **Céus:** fotografias do [Poly Haven](https://polyhaven.com) (CC0): *Belfast Sunset*, *Evening Road 01*, *Kloofendal 48d Partly Cloudy*, *Kloppenheim 02*, *Overcast Soil*, *Table Mountain 1* e *Snow Field*.
 - **Chãos e materiais:** fotografias do Poly Haven (CC0): *Rocky Trail*, *Gravelly Sand*, *Sand 01*, *Brown Mud 03*, *Snow 02*, *Clay Floor 001*, *Forrest Ground 01*, *Forest Leaves 03*, *Grass Path 3*, *Bark Brown 02*, *Rock Face 03*, *Rough Wood*, *Thatch Roof Angled*, *Fabric Leather 02* e *Hessian 230*.
 - **Pedras e tronco caído:** modelos do Poly Haven (CC0): *Boulder 01*, *Namaqualand Boulder 04* e *Dead Quiver Trunk*.
+- **Fotografias da busca de imagem (Jornada 2):** do Wikimedia Commons, recortadas e reduzidas para o jogo: [pintura da Serra da Capivara](https://commons.wikimedia.org/wiki/File:Serra_da_Capivara_-_Painting_7.JPG), de Vitor 1234; [pintura de Lascaux](https://commons.wikimedia.org/wiki/File:Lascaux_painting.jpg), de Prof saxx; e [Caverna das Mãos](https://commons.wikimedia.org/wiki/File:SantaCruz-CuevaManos-P2210651b.jpg), de Mariano. As três têm a licença [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/deed.pt-br), que vale também para os recortes. [*A noite estrelada*](https://commons.wikimedia.org/wiki/File:Van_Gogh_-_Starry_Night_-_Google_Art_Project.jpg), de Vincent van Gogh, está em domínio público.
 - **Feitos para o jogo:** árvores, capins, juncos, bichos, cabanas, potes, cestos, canoa, fogo, água e todos os sons das jornadas.
 
 Na corrida:

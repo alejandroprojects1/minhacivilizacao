@@ -39,7 +39,7 @@ const LUGAR = {
   2: { tons: { fundo: '#38402a', raso: '#84694a', serra: ['#7f8450', '#a18c66'] }, rio: x => -30 + 6 * Math.sin(x * .045 + 2.2) + 2 * Math.sin(x * .15), colina: [17, 11, 3.1, 80], trilhas: [[[9, -6], [10.4, -9.5], [10.6, -12.5], [13, -16.3], [13.4, -18.5]], [[2, -3], [5.5, -5], [8.2, -6]], [[-2.4, -3], [-6, -4.6]]],
     limpo: [3, -17], arvore: [9, -6], batido: [[9, -6, 3.4], [13, -16.3, 2.2], [-5.2, -14.6, 2.6]],
     fixas: [[-14, 11, 1.15, 0], [21, -8, 1.25, 1], [-21, -13, 1.1, 0], [8, 17, 1, 1], [-6, 21, 1.25, 0], [29, 3, 1.3, 0], [-29, 2, 1.2, 1], [33, -15, 1.1, 1]],
-    manada: [[[-26, 30], [24, 33], [31, 35], [40, 6], [-35, -9], [-33.5, -12]], [[-29, 33], [27, 36], [-38, -6], [-36.5, -11.5], [-33, -4.5]]] }
+    manada: [[[-26, 30], [24, 33], [31, 35], [40, 6]], [[-29, 33], [27, 36]]] }
 }[lugar];
 
 // ---------- relevo
@@ -271,6 +271,8 @@ export function criarMundo(cena, { leve }) {
     },
     // tira o capim de um círculo, para o abrigo ficar limpo por dentro
     arbustos, podar(x, z, r) { const m = new T.Matrix4().makeScale(0, 0, 0); juncos.forEach((p, i) => { if (Math.hypot(p.x - x, p.z - z) < r) { mJuncos.setMatrixAt(i, m); mJuncos.instanceMatrix.needsUpdate = true; } }); arbustos.forEach((p, i) => { if (Math.hypot(p.x - x, p.z - z) < r) { p.fora = true; moitas.forEach(o => { o.setMatrixAt(i, m); o.instanceMatrix.needsUpdate = true; }); } }); },
+    // tira da frente as árvores que passam no teste, sem mexer nas outras; sem teste, todas voltam
+    abrirVista(teste) { arv.forEach((P, v) => arvMalhas[v].forEach(m => { const de = m.userData.de ||= m.instanceMatrix.array.slice(), A = m.instanceMatrix.array; P.forEach((q, i) => { const some = !!teste?.(q); for (let k = 0; k < 16; k++) A[i * 16 + k] = some ? 0 : de[i * 16 + k]; }); m.instanceMatrix.needsUpdate = true; })); },
     capinar(x, z, r) { const m = new T.Matrix4().makeScale(0, 0, 0); tufos.forEach((t, i) => { if (Math.hypot(t.x - x, t.z - z) < r) capim.setMatrixAt(i, m); }); capim.instanceMatrix.needsUpdate = true; },
     // abre uma trilha no capim e nas moitas; pts são os pontos do caminho, e r, a meia largura
     abrirTrilha(pts, r) { const perto = (x, z) => pts.some(p => Math.abs(p.x - x) < r && Math.abs(p.z - z) < r && Math.hypot(p.x - x, p.z - z) < r), m = new T.Matrix4().makeScale(0, 0, 0); tufos.forEach((t, i) => { if (perto(t.x, t.z)) capim.setMatrixAt(i, m); }); capim.instanceMatrix.needsUpdate = true; pedras.forEach((p, i) => { if (p.s <= .4 && perto(p.x, p.z)) { const q = pedraM[i % 3]; q.setMatrixAt(Math.floor(i / 3), m); q.instanceMatrix.needsUpdate = true; } }); arbustos.forEach((p, i) => { if (perto(p.x, p.z)) { p.fora = true; moitas.forEach(o => { o.setMatrixAt(i, m); o.instanceMatrix.needsUpdate = true; }); } }); },

@@ -3,11 +3,11 @@ import { matPlanta } from './plantas.js';
 import * as T from '../vendor/three.min.js';
 import { peca, juntar, haste, bola, matPadrao, altura, entre, sorte, rioZ } from './mundo.js';
 import { pessoa, tubo } from './figuras.js';
-import { fogueiraAntiga, caminhoBatido, monteDeConchas, rastroDaGazela, garcas, pegadas, RASTRO } from './marcas.js';
+import { fogueiraAntiga, caminhoBatido, monteDeConchas, garcas, pegadas, malha } from './marcas.js';
+export { malha };
 import { ELENCO, LENHA, rocha, couroNoChao, criarFogueira, criarFarol, animarGente, criarAbrigo } from './gente.js';
 
 const O2 = tex => ({ tex, liso: true }), GALHO = '#7d5f48';
-export const malha = L => { const m = new T.Mesh(juntar(L), matPadrao); m.castShadow = m.receiveShadow = true; return m; };
 const anel = (r = .95) => { const a = new T.Mesh(new T.RingGeometry(r - .1, r, 40).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: '#ffd98a', transparent: true, opacity: .8, depthWrite: false })); a.position.y = .12; return a; };
 export const cesto = (p, r, enche = []) => [peca(new T.CylinderGeometry(r, r * .74, r * 1.05, 26, 3, true), '#b08a4c', { p: [p[0], p[1] + r * .52, p[2]], ...O2('trama'), liso: true }), peca(new T.TorusGeometry(r, r * .075, 8, 26).rotateX(Math.PI / 2), '#8f6d3c', { p: [p[0], p[1] + r * 1.05, p[2]], ...O2('trama'), liso: true }), peca(new T.CircleGeometry(r * .95, 18).rotateX(-Math.PI / 2), '#5a4128', { p: [p[0], p[1] + r * .8, p[2]], ...O2('palha') }), ...enche.map((c, i) => bola([p[0] + Math.cos(i * 2.4) * r * .5, p[1] + r * .98, p[2] + Math.sin(i * 2.4) * r * .5], r * .27, c, [1, .9, 1], 1))];
 // lascas de pedra espalhadas
@@ -35,14 +35,13 @@ export function criarParada(cena, mundo) {
   const carga = malha(O.splice(0)), solidos = mundo.obstaculos.slice(chao); cena.add(carga); O.push(rocha(P(-.8, -2.48, .16), [.44, .3, .36], '#a08a78', 12));
 
   // ---------- as marcas do grupo que viveu aqui antes
-  const pistas = {}, obs = [], ver = (id, x, z, h, r = 2.4) => obs.push({ id, x, z, h, r, pistas: pistas[id] });
-  pistas.fogueira = fogueiraAntiga(O, 9, -6); mundo.obstaculos.push({ x: 9, z: -6, r: .95 }); ver('fogueira', 9, -6, .8);
-  pistas.trilha = caminhoBatido(cena, O, 10.6, -11.3); ver('trilha', 10.6, -11.3, .6, 2.2);
-  pistas.conchas = monteDeConchas(O, 13, -16.3); mundo.obstaculos.push({ x: 13, z: -16.3, r: 1.3 }); ver('conchas', 13, -16.3, .9, 2.9);
+  const marcas = {}, obs = [], ver = (id, x, z, h, r = 2.4) => obs.push({ id, x, z, h, r, crescer: marcas[id].crescer });
+  marcas.fogueira = fogueiraAntiga(cena, 9, -6); mundo.obstaculos.push({ x: 9, z: -6, r: .95 }); ver('fogueira', 9, -6, .8);
+  marcas.trilha = caminhoBatido(cena, 10.6, -11.3); ver('trilha', 10.6, -11.3, .6, 2.2);
+  marcas.conchas = monteDeConchas(cena, 13, -16.3); mundo.obstaculos.push({ x: 13, z: -16.3, r: 1.3 }); ver('conchas', 13, -16.3, .9, 2.9);
   // paredão em volta da rocha pintada
   [[-11.6, -7.9, 1.9, 2.1, 3], [-12.4, -5.1, 1.6, 1.5, 7], [-9.6, -9, 1.5, 1.3, 9], [-11.7, -3.3, 1, .8, 13]].forEach(([x, z, r, h, s], i) => { O.push(rocha(P(x, z, h * .42), [r, h, r * .85], ['#c4a080', '#b8926f', '#cdaa86'][i % 3], s, { r: [0, i, 0] })); mundo.obstaculos.push({ x, z, r: r * .95 }); });
-  // rastros perto do caçador
-  rastroDaGazela(cena, O); garcas(O); RASTRO.slice(1).forEach(([x, z], i) => mundo.capinar(x, z, i === 2 ? 2.6 : 1.4));
+  garcas(O);
   // tronco caído na beira do rio
   { const x = 5.6, z = rioZ(5.6) + 10.4; O.push(peca(tubo([P(x - 1.5, z + .3, .18), P(x - .5, z, .24), P(x + .6, z - .1, .22), P(x + 1.7, z + .35, .3)], [.24, .22, .17, .09], 12, 20), '#8b7663', O2('casca'))); for (const [a, b, c, d, h] of [[.6, -.1, 1.1, -.9, .75], [-.3, 0, -.1, .8, .5]]) O.push(peca(tubo([P(x + a, z + b, .26), P(x + (a + c) / 2, z + (b + d) / 2, .3 + h * .4), P(x + c, z + d, .3 + h)], [.09, .06, .02], 8, 10), '#8b7663', O2('casca'))); mundo.obstaculos.push({ x: x - .7, z: z + .1, r: .5 }, { x: x + .6, z, r: .5 }); }
   cena.add(malha(O));

@@ -1,27 +1,28 @@
-// Painéis da Jornada 2: ler paisagens, reconhecer rastros, quadro das estações, foto com legendas e diário
+// Painéis da Jornada 2: sonhos do ancião, legendas em peças, quadro das estações, foto e diário
 import { som } from './som.js';
 import { ui } from './interface.js';
-import { PAISAGENS, ANTES, RASTROS } from './paisagens.js';
+import { PAISAGENS, ANTES } from './paisagens.js';
+import { narrar } from './voz.js';
 import { cartas } from './conteudo.js';
-import { cartas2, marcas, estacoes, perguntaPaisagem, leituras, voltarNoTempo, passosDoOlhar, rastro, objetos, nossasMarcas } from './conteudo2.js';
+import { cartas2, marcas, estacoes, paisagens, sonho, partesDaLegenda, objetos, nossasMarcas } from './conteudo2.js';
 const { el } = ui, misturar = l => l.map(x => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
 export const CARTAS = { ...cartas, ...cartas2 };
 
-// uma paisagem do sonho: o que se vê de um lado, o que ela ajuda a compreender do outro; devolve quantos erros houve
-export const lerPaisagem = (p, n, total) => new Promise(fim => {
-  let erros = 0; ui.livre(c => {
-    const d = el('div', null, 'paisagem'), t = el('div', null, 'mapa-t'), g = el('div', null, 'opcoes'), r = el('div', null, 'resposta'); r.setAttribute('role', 'status');
-    d.innerHTML = `<div class="tempo"><div>${ANTES[p.id]}</div><div class="hoje">${PAISAGENS[p.id]}</div></div>`; const quando = d.firstChild, ver = el('p', null, 'contexto'); ver.append(el('b', 'O que se vê: '), p.ver); d.append(ver); t.append(el('p', `Sonho ${n} de ${total}: ${p.nome}`, 'nota'), el('h2', perguntaPaisagem), g, r); c.append(d, t);
-    leituras.forEach((o, i) => { const b = el('button', o); b.onclick = () => {
-      if (i !== p.certa) { erros++; b.disabled = true; b.classList.add('nao'); som.erro(); r.replaceChildren(el('h3', 'Olhe de novo.', 'tente'), el('p', p.dica)); r.scrollIntoView({ block: 'nearest' }); return; }
-      som.acerto(); b.disabled = true; b.classList.add('sim'); [...g.children].forEach(x => { if (x !== b) x.remove(); }); const ok = el('button', n < total ? 'Próximo sonho' : 'Continuar', 'cheio'); ok.onclick = () => { som.toque(); ui.fecharPainel(); fim(erros); };
-      r.replaceChildren(el('h3', 'O que está por trás', 'certo'), el('p', p.explicacao)); 
-      // a linha do tempo mostra o que havia no mesmo lugar
-      const v = voltarNoTempo, li = el('label', null, 'linha-t'), fx = el('input'); fx.type = 'range'; fx.min = 0; fx.max = 100; fx.value = 100; fx.setAttribute('aria-label', 'Linha do tempo: antes e hoje'); li.append(el('span', v.antes), fx, el('span', v.hoje)); ver.replaceWith(li); const pe = el('p', v.pedir, 'pista'); t.append(pe); pe.scrollIntoView({ block: 'nearest' }); let foi = false;
-      fx.oninput = () => { quando.style.setProperty('--t', fx.value + '%'); li.classList.add('usada'); if (fx.value < 35 && !foi) { foi = true; som.estrela(); r.replaceChildren(el('h3', v.titulo, 'certo'), el('p', p.antes)); pe.replaceWith(ok); r.scrollIntoView({ block: 'nearest' }); } }; fx.focus({ preventScroll: true });
-    }; g.append(b); });
-  }, true);
-});
+// um sonho: a dupla puxa o tempo até o Antes, e o ancião conta o que havia ali
+export const sonhar = (p, n) => new Promise(fim => ui.livre(c => {
+  c.classList.add('sonho'); const d = el('div', null, 'paisagem'), li = el('label', null, 'linha-t'), fx = el('input'), r = el('p', sonho.pedir, 'pista'); r.setAttribute('role', 'status'); d.innerHTML = `<div class="tempo"><div>${ANTES[p.id]}</div><div class="hoje">${PAISAGENS[p.id]}</div></div>`; const quando = d.firstChild; let foi = false;
+  fx.type = 'range'; fx.min = 0; fx.max = 100; fx.value = 100; fx.setAttribute('aria-label', 'Linha do tempo: antes e hoje'); li.append(el('span', sonho.antes), fx, el('span', sonho.hoje)); c.append(el('p', `Sonho ${n} de ${paisagens.length}: ${p.nome}`, 'nota'), d, li, r); if (n === 1) narrar(sonho.pedir, { anciao: true });
+  fx.oninput = () => { quando.style.setProperty('--t', fx.value + '%'); li.classList.add('usada'); if (fx.value < 30 && !foi) { foi = true; som.estrela(); r.textContent = p.antes; narrar(p.antes, { anciao: true }); const ok = el('button', n < paisagens.length ? 'Próximo sonho' : 'Continuar', 'cheio'); ok.onclick = () => { som.toque(); ui.fecharPainel(); fim(); }; c.append(ok); ok.scrollIntoView({ block: 'nearest' }); } }; fx.focus({ preventScroll: true });
+}));
+// depois dos sonhos: tocar na paisagem que revela cada coisa; devolve quantos erros houve
+export const ligarSonhos = () => new Promise(fim => ui.livre(c => {
+  c.classList.add('com-cartoes'); const fila = misturar(paisagens), g = el('div', null, 'cartoes tres-c'), h = el('h2'), r = el('p', '', 'pista'); let erros = 0, i = 0, livre = true; r.setAttribute('role', 'status'); r.hidden = true;
+  const pedir = () => { h.replaceChildren(sonho.ligar + ' ', el('span', fila[i].leitura.toLowerCase(), 'alvo-l')); narrar([sonho.ligar, fila[i].leitura + '.'], { anciao: true }); }, dizer = (t, fimDaFala) => { r.textContent = t; r.hidden = false; return new Promise(ok => { let foi = false; const f = () => { if (!foi) { foi = true; ok(); } }; if (!narrar(t, { anciao: true, fim: f })) setTimeout(f, 900 + t.length * 50); }); };
+  misturar(paisagens).forEach(p => { const b = el('button'), d = el('div', null, 'mini'); d.innerHTML = PAISAGENS[p.id]; b.dataset.id = p.id; b.append(d, el('span', p.nome)); b.onclick = async () => {
+    if (!livre || b.classList.contains('sim')) return; const q = fila[i]; if (p !== q) { erros++; som.erro(); b.classList.remove('nao'); void b.offsetWidth; b.classList.add('nao'); dizer(q.dica); return; }
+    livre = false; som.acerto(); [...g.children].forEach(x => x.classList.remove('nao')); b.classList.add('sim'); b.lastChild.textContent = q.leitura; await dizer(q.revela); livre = true; if (++i < fila.length) pedir(); else { const ok = el('button', 'Continuar', 'cheio'); ok.onclick = () => { som.toque(); ui.fecharPainel(); fim(erros); }; c.append(ok); ok.focus({ preventScroll: true }); }
+  }; g.append(b); }); c.append(h, g, r); pedir();
+}));
 
 // Ver: pistas para tocar na própria cena; "onde" diz em que ponto da tela cada uma está
 export const procurarPistas = (d, onde, { botao = 'Como foi feita?', passos = true } = {}) => new Promise(fim => {
@@ -31,27 +32,21 @@ export const procurarPistas = (d, onde, { botao = 'Como foi feita?', passos = tr
   ok.onclick = () => { vivo = false; som.toque(); raiz.remove(); fim(); };
 });
 
-// três rastros; a dupla toca no da gazela
-export const escolherRastro = () => new Promise(fim => ui.livre(c => {
-  const g = el('div', null, 'rastros'), r = el('div', null, 'resposta'); r.setAttribute('role', 'status'); let n = 0; r.append(el('p', rastro.dica, 'nota')); c.append(el('h2', rastro.pergunta), g, r);
-  misturar(Object.keys(rastro.opcoes)).forEach((id, i) => { const b = el('button'); b.dataset.id = id; b.setAttribute('aria-label', `Rastro ${i + 1}`); b.innerHTML = RASTROS[id]; b.append(el('span', `Rastro ${i + 1}`)); b.onclick = () => {
-    const certo = id === 'gazela'; b.classList.add(certo ? 'sim' : 'nao'); b.disabled = true; certo ? som.acerto() : som.erro(); r.replaceChildren(el('h3', certo ? 'É esse mesmo!' : 'Não é esse.', certo ? 'certo' : 'tente'), el('p', rastro.opcoes[id])); if (!certo) n++;
-    else { [...g.children].forEach(x => x.disabled = true); const ok = el('button', 'Seguir o rastro', 'cheio'); ok.onclick = () => { som.toque(); ui.fecharPainel(); fim(n); }; c.append(ok); ok.focus({ preventScroll: true }); } r.scrollIntoView({ block: 'nearest' });
-  }; g.append(b); });
-}));
-
 // ---------- quadro das duas estações
 export function quadro(feitos = null) {
   const t = el('table', null, 'quadro'), h = el('tr'); h.append(el('th', ''), el('th', 'Seca', 'seca'), el('th', 'Chuvas', 'chuva')); t.append(h);
   estacoes.linhas.forEach(([nome, a, b], i) => { const l = el('tr'); l.append(el('th', nome)); [a, b].forEach((x, k) => l.append(el('td', !feitos || feitos.has(`${i}${k}`) ? x : '', k ? 'chuva' : 'seca'))); t.append(l); }); return t;
 }
-export const montarQuadro = () => new Promise(fim => {
-  const fila = misturar(estacoes.linhas.flatMap((_, i) => [[i, 0], [i, 1]])), feitos = new Set(), errou = new Set(); ui.livre(c => {
-    const t = el('div', null, 'mapa-t'), q = el('div'), nota = el('p', null, 'nota'), ficha = el('p', null, 'ficha-q'), g = el('div', null, 'opcoes duas'), r = el('p', '', 'pista'); r.setAttribute('role', 'status'); r.hidden = true;
-    const novo = () => { q.replaceChildren(quadro(feitos)); if (!fila.length) { t.replaceChildren(el('h2', 'Quadro completo!', 'certo'), el('p', estacoes.pronto)); const ok = el('button', 'Continuar', 'cheio'); ok.onclick = () => { som.toque(); ui.fecharPainel(); fim(errou.size); }; t.append(ok); som.acerto(); ok.focus({ preventScroll: true }); return; } const [i, k] = fila[0]; nota.textContent = `Cartão ${feitos.size + 1} de 8`; ficha.replaceChildren(el('b', estacoes.linhas[i][0]), estacoes.linhas[i][k + 1]); ficha.classList.remove('novo'); void ficha.offsetWidth; ficha.classList.add('novo'); };
-    ['Na seca', 'Nas chuvas'].forEach((n, k) => { const b = el('button', n, k ? 'chuva' : 'seca'); b.onclick = () => { const f = fila.shift(); if (f[1] === k) { feitos.add(f.join('')); som.colher(); r.hidden = true; } else { errou.add(f.join('')); fila.splice(Math.min(2, fila.length), 0, f); som.erro(); r.textContent = estacoes.erro; r.hidden = false; } novo(); }; g.append(b); });
-    t.append(nota, el('h2', estacoes.titulo), ficha, g, r); c.append(t, q); novo();
-  }, true);
+
+// ---------- a legenda montada com peças: do que é feito e para que serve
+export const montarLegenda = (id, n) => new Promise(fim => {
+  const o = objetos[id]; ui.livre(c => {
+    const q = el('p', null, 'frase-l'), h = el('h2'), g = el('div', null, 'opcoes'), r = el('p', '', 'pista'), vale = []; r.setAttribute('role', 'status'); r.hidden = true;
+    const frase = () => o.frase.split(/(\{\d\})/).map(t => { const k = /\{(\d)\}/.exec(t); return k ? el('i', vale[k[1]] || '…', vale[k[1]] ? 'posta' : +k[1] === vale.length ? 'vez' : '') : t; });
+    const vez = () => { q.replaceChildren(...frase()); if (vale.length === 2) { const t = o.frase.replace('{0}', vale[0]).replace('{1}', vale[1]); h.textContent = 'Legenda pronta!'; h.className = 'certo'; g.remove(); r.remove(); som.acerto(); narrar(t); const ok = el('button', 'Usar esta legenda', 'cheio'); ok.onclick = () => { som.toque(); ui.fecharPainel(); fim(t); }; c.append(ok); ok.focus({ preventScroll: true }); return; }
+      h.textContent = partesDaLegenda[vale.length]; r.hidden = true; g.replaceChildren(...misturar(o.partes[vale.length]).map(([t, dica]) => { const b = el('button', t); b.onclick = () => { if (dica) { som.erro(); b.disabled = true; b.classList.add('nao'); r.textContent = dica; r.hidden = false; narrar(dica, { anciao: true }); return; } som.colher(); vale.push(t); vez(); }; return b; })); };
+    c.append(el('p', `Legenda ${n} de 4: ${o.nome}`, 'nota'), q, h, g, r); vez();
+  }); document.querySelector('#painel').classList.add('ronda');
 });
 
 // ---------- foto do acampamento virtual, com números, legendas e crédito
@@ -68,15 +63,15 @@ export async function comporFoto(imagem, onde, legendas, povo) {
 }
 export function fotoNaTela(J) { const f = el('figure', null, 'foto'), i = el('img'); i.src = J.foto; i.alt = `Acampamento virtual com legendas. ${Object.values(J.legendas).join(' ')}`; f.append(i); return f; }
 export function salvarFoto(J) { const a = el('a', 'Salvar a imagem', 'botao vazio'); a.href = J.foto; a.download = 'acampamento-virtual.jpg'; return a; }
-export const mostrarFoto = J => new Promise(fim => ui.livre(c => { const b = el('button', 'Continuar', 'cheio'); b.onclick = () => { som.toque(); ui.fecharPainel(); fim(); }; c.append(el('h2', 'O acampamento virtual está pronto!', 'certo'), fotoNaTela(J), el('p', 'A imagem mostra a cena. As legendas explicam como e por quê.', 'nota'), salvarFoto(J), b); som.acerto(); }));
+export const mostrarFoto = J => new Promise(fim => ui.livre(c => { const b = el('button', 'Continuar', 'cheio'); b.onclick = () => { som.toque(); ui.fecharPainel(); fim(); }; c.append(el('h2', 'O acampamento virtual está pronto!', 'certo'), fotoNaTela(J), salvarFoto(J), b); som.acerto(); }));
 
 // ---------- ficha das marcas lidas e diário
 export const listaMarcas = lidas => { const l = el('ul', null, 'vistos'); lidas.forEach(i => { const m = marcas[i], li = el('li'); li.append(el('b', m.nome), el('span', `Como: ${m.como.explicacao}`), el('span', `Por quê: ${m.porque.explicacao}`)); l.append(li); }); return l; };
 export const nossaMarca = J => { const d = el('div', null, 'nossa'), [n, t] = nossasMarcas.opcoes[J.marca]; d.append(el('b', n), el('p', J.marcaTexto || t)); return d; };
 export const diario2 = J => new Promise(fim => ui.livre(c => {
   const p = (t, cl) => c.append(el('p', t, cl)); c.append(el('h2', 'Diário do povo')); if (J.povo) c.append(ui.ficha({ povo: J.povo, simbolo: J.simbolo, regiao: J.regiao, regiaoPorque: J.regiaoPorque }));
-  c.append(el('h3', `Marcas lidas: ${J.lidas.length} de 3`)); J.lidas.length ? c.append(listaMarcas(J.lidas)) : p('Siga a luz até a primeira marca. Pergunte como e por quê.', 'nota');
+  c.append(el('h3', `Marcas lidas: ${J.lidas.length} de 3`)); J.lidas.length ? c.append(listaMarcas(J.lidas)) : p('Cheguem perto da primeira marca. Perguntem como e por quê.', 'nota');
   if (J.quadro) c.append(el('h3', 'Quadro das estações'), quadro()); if (J.foto) c.append(el('h3', 'Acampamento virtual'), fotoNaTela(J)); if (J.marca !== null) c.append(el('h3', 'A marca que deixamos'), nossaMarca(J));
-  c.append(el('h3', 'Colar do conhecimento'), ui.colar(J.contas)); p('Cada jornada tem um colar novo. Cada conta é um saber que vocês mostraram ao ancião.', 'nota'); c.append(el('h3', `Selos: ${J.selos.length} de 20`)); if (J.selos.length) c.append(ui.selos(J.selos)); else p('Os primeiros selos desta jornada chegam na etapa 2.', 'nota');
+  c.append(el('h3', 'Colar do conhecimento'), ui.colar(J.contas)); p('Cada jornada tem um colar novo. Cada conta é um saber que vocês mostraram ao ancião.', 'nota'); c.append(el('h3', `Selos: ${J.selos.length} de 20`)); if (J.selos.length) c.append(ui.selos(J.selos)); else p('Os primeiros selos chegam na etapa 2.', 'nota');
   c.append(el('h3', 'Descobertas')); if (!J.album.length) p('Ainda não há nenhuma.', 'nota'); [...J.album].reverse().forEach(id => c.append(ui.carta(id, CARTAS[id]))); const b = el('button', 'Voltar ao jogo', 'cheio'); b.onclick = () => { ui.fecharPainel(); fim(); }; c.append(b);
 }));

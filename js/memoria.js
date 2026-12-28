@@ -4,6 +4,7 @@ import { altura, suave } from './mundo.js';
 import { mancha } from './texturas.js';
 import { pessoa, estatua } from './figuras.js';
 import { PASSOS_TRILHA, noCaminho, compr } from './marcas.js';
+import { cam } from './motor.js';
 
 const uT = { value: 0 }, OURO = '#ffc46a', AZUL = '#a9dcff';
 const luz = (uA, uC, uF, anda) => new T.ShaderMaterial({
@@ -23,16 +24,17 @@ export function criarMemoria(cena, camp) {
   const por = (v, x, z, olhar, dy = 0) => { v.g.position.set(x, altura(x, z) + dy, z); if (olhar) v.g.rotation.y = Math.atan2(olhar[0] - x, olhar[1] - z); return v; };
   const brilho = (cor, r) => { const m = new T.Mesh(new T.CircleGeometry(r, 28).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ map: chama, color: cor, transparent: true, opacity: 0, depthWrite: false, depthTest: false, blending: T.AdditiveBlending })); m.renderOrder = 4; return m; };
   const CENAS = {
-    // muitas noites, muitos fogos: três rodas de gente, uma depois da outra
-    fogueira({ x, z }, G) {
+    // muitas noites, muitos fogos: três rodas de gente, uma depois da outra. Com o.noite, é a dupla quem puxa o tempo: { n: qual noite, f: força do fogo }
+    fogueira(o, G) {
+      const { x, z } = o;
       const fogo = Array.from({ length: 5 }, (_, i) => { const s = new T.Sprite(new T.SpriteMaterial({ map: chama, color: ['#ff7a24', '#ffa53c', '#ffdf8c', '#ff8c2e', '#ffc257'][i], transparent: true, opacity: 0, depthWrite: false, blending: T.AdditiveBlending })); s.renderOrder = 6; G.add(s); return s; }), chao = brilho('#ff8a35', 3.6); chao.position.set(x, altura(x, z) + .1, z); G.add(chao);
       const rodas = [[['Mulher do grupo', .6], ['Menino', 1.7], ['Menina', 3.1]], [['Menina', .1], ['Mulher do grupo', 2.3], ['Mulher do grupo', 3.6], ['Menino', 5.4]], [['Menino', .9], ['Menina', 2], ['Mulher do grupo', 2.9], ['Mulher do grupo', 5.7]]].map(r => r.map(([n, a]) => { const v = por(vulto(modelo(n)), x + Math.cos(a) * 1.95, z + Math.sin(a) * 1.95, [x, z]); G.add(v.g); return v; }));
-      return (t, k) => { const c = 3.6, n = Math.floor(t / c) % 3, u = (t % c) / c, f = suave(0, .22, u) * (1 - suave(.8, 1, u)); rodas.forEach((r, i) => r.forEach(v => { v.uA.value = i === n ? f * k : 0; v.g.visible = i === n; v.g.position.y = altura(v.g.position.x, v.g.position.z); })); fogo.forEach((s, i) => { const h = .62 - i * .06 + .08 * Math.sin(t * (7 + i) + i * 2); s.position.set(x + .1 * Math.sin(t * (3 + i) + i), altura(x, z) + .3 + h * .55 + i * .07, z + .06 * Math.cos(t * 4 + i)); s.scale.set(.75 - i * .1, h * 2.1, 1); s.material.opacity = .85 * f * k; }); chao.material.opacity = f * k * (.6 + .07 * Math.sin(t * 9)); };
+      return (t, k) => { const c = 3.6, u = (t % c) / c, n = (o.noite ? o.noite.n : Math.floor(t / c)) % 3, f = o.noite ? o.noite.f : suave(0, .22, u) * (1 - suave(.8, 1, u)); rodas.forEach((r, i) => r.forEach(v => { v.uA.value = i === n ? f * k : 0; v.g.visible = i === n; v.g.position.y = altura(v.g.position.x, v.g.position.z); })); fogo.forEach((s, i) => { const h = .62 - i * .06 + .08 * Math.sin(t * (7 + i) + i * 2); s.position.set(x + .1 * Math.sin(t * (3 + i) + i), altura(x, z) + .3 + h * .55 + i * .07, z + .06 * Math.cos(t * 4 + i)); s.scale.set(.75 - i * .1, h * 2.1, 1); s.material.opacity = .85 * f * k; }); chao.material.opacity = f * k * (.6 + .07 * Math.sin(t * 9)); };
     },
     // muitos pés: gente que vai ao rio e volta
     trilha(o, G) {
       const tam = compr(PASSOS_TRILHA), L = ['Caçador', 'Mãe', 'Caçador', 'Mãe', 'Mãe', 'Caçador', 'Caçador'].map((n, i) => { const v = vulto(modelo(n), OURO, true); v.k = i === 2 || i === 4 ? .68 : 1; v.g.scale.multiplyScalar(v.k); v.s = i / 7 * tam * 2; v.l = i % 2 ? .2 : .1; G.add(v.g); return v; }); let ant = 0;
-      return (t, k) => { const dt = t - ant; ant = t; for (const v of L) { v.s = (v.s + dt * 1.25) % (tam * 2); v.uF.value += dt * 4.6 / v.k; const vai = v.s < tam, d = vai ? v.s : tam * 2 - v.s, [x, z, g] = noCaminho(PASSOS_TRILHA, d), l = vai ? v.l : -v.l - .22; por(v, x + Math.cos(g) * l, z - Math.sin(g) * l, null); v.g.rotation.y = vai ? g : g + Math.PI; v.uA.value = k * suave(0, 1, d) * suave(tam, tam - 1.4, d); } };
+      return (t, k) => { const dt = t - ant; ant = t; for (const v of L) { v.s = (v.s + dt * 1.25) % (tam * 2); v.uF.value += dt * 4.6 / v.k; const vai = v.s < tam, d = vai ? v.s : tam * 2 - v.s, [x, z, g] = noCaminho(PASSOS_TRILHA, d), l = vai ? v.l : -v.l - .22; por(v, x + Math.cos(g) * l, z - Math.sin(g) * l, null); v.g.rotation.y = vai ? g : g + Math.PI; v.uA.value = k * suave(0, 1, d) * suave(tam, tam - 1.4, d) * suave(1.5, 3.4, Math.hypot(x - cam.position.x, z - cam.position.z)); } };   // quem chega perto da dupla some, para não tapar o caminho
     },
     // muitas refeições: cada concha jogada aumenta o monte
     conchas({ x, z }, G) {

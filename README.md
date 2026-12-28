@@ -8,7 +8,7 @@ Jogo educativo em 3D, em primeira pessoa, para o 6º ano. Integra História, Geo
 
 **Mapas e lugares de verdade.** Todos os mapas têm relevo: montanhas, rios, florestas e desertos aparecem como em um atlas, com nomes, rosa dos ventos e o calor do Sol em cada faixa. Na Jornada 3, um globo gira e se abre no mapa digital. As plantas da aldeia mostram o próprio terreno do jogo, visto de cima. Os lugares da rota e as regiões da África vêm com uma fotografia real, com o nome de quem a fez e a licença embaixo. O quadro das partidas (Jornada 3) usa desenhos de propósito, para não expor o rosto de quem passou por essas situações.
 
-**Tela inicial.** Cada jornada abre com um retrato de quem vive nela: na primeira, o ancião e uma menina; na oitava, o povo inteiro, com os vizinhos do litoral e da montanha. O cordão de oito contas mostra as jornadas concluídas e a de agora.
+**Tela inicial.** Cada jornada abre com a sua paisagem e a fogueira acesa ao fundo: o baobá ao amanhecer, a rocha pintada, a noite de lua, a aldeia que a dupla construiu. Ninguém aparece na capa e a câmera fica parada; só o fogo, o capim e o céu se movem. Na aldeia, o jogo procura sozinho um lado de onde o fogo aparece inteiro. O cordão de oito contas mostra as jornadas concluídas e a de agora.
 
 **Jornada 1, Origem.** De onde viemos? A dupla age primeiro e conversa depois. O ancião fala uma frase curta por vez, em voz alta, enquanto ela joga. As explicações ficam no Diário, para ler depois ou em aula.
 
@@ -147,7 +147,7 @@ python3 -m http.server 8000
 | `js/desafios7.js` | Jornada 7: os seis desafios, com sinais, causas, saídas, construções e o que muda depois |
 | `js/conteudo8.js` | Jornada 8: corda do tempo, partes da fala, perguntas dos convidados, galeria, revisão, autoavaliação e cartas |
 | `js/principal.js`, `js/qual.js`, `js/inicio.js` | Escolha da jornada e tela inicial |
-| `js/abertura.js` | Retrato da tela inicial: quem vive cada jornada, de perto, com mais gente a cada etapa |
+| `js/abertura.js` | Capa do jogo: a paisagem de cada jornada com a fogueira acesa, e a busca do melhor lado na aldeia de cada dupla |
 | `js/motor.js` | Base comum: câmera, movimento, conversas e perguntas do ancião |
 | `js/jornada1.js` a `js/jornada8.js` | Roteiro de cada jornada |
 | `js/visitante.js` | A visita à civilização de outra dupla |

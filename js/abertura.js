@@ -1,87 +1,63 @@
-// A tela de abertura: o retrato de quem vive cada jornada, de perto e olhando para quem chega.
-// A cada jornada aparece mais gente, até o povo inteiro se reunir na oitava.
-// As pessoas do retrato existem só na abertura; as da história ficam onde estão, escondidas da câmera até o jogo começar.
+// A capa do jogo: só a paisagem de cada jornada, com a fogueira acesa mais ao fundo e ninguém em cena.
+// Quem é da história fica onde está, escondido da câmera até o jogo começar.
 import * as T from '../vendor/three.min.js';
 import { M, J, cena, cam, mundo, lente } from './motor.js';
 import { altura } from './mundo.js';
-import { pessoa } from './figuras.js';
-import { ELENCO, animarGente, rocha, couroNoChao } from './gente.js';
-import { malha } from './parada.js';
 
-const A = ELENCO, JOVEM = { pose: 'em pe', tom: 2, roupa: '#a5673a', cabelo: 'trancas', pintura: 'testa', brinco: '#f3ead8' }, PESCADORA = { pose: 'em pe', tom: 1, roupa: '#7f8d6a', cabelo: 'coque', pintura: 'faixas', brinco: '#fdf1da' };
-const MONTANHA = { pose: 'em pe', tom: 1, roupa: '#6d5a4a', cabelo: 'curto', pintura: 'faixas', brinco: '#1d1a24' }, LITORAL = { pose: 'em pe', tom: 3, roupa: '#5f8a8c', cabelo: 'coque', brinco: '#f3ead8', pintura: 'pontos' };
-const DE_PE = { pose: 'em pe' }, TECELA = { ...A['Mulher do grupo'], ...DE_PE }, MENINA = { ...A.Menina, ...DE_PE }, MENINO = { ...A.Menino, ...DE_PE };
-
-// em: o lugar do grupo; giro: de que lado a câmera olha para ele; hora: a luz; alto e meio: altura do centro do quadro e metade do que ele mostra, em metros
-// cada pessoa: jeito, passos para a direita, passos na direção da câmera e quanto se vira
+// giro: de que lado a câmera olha para o fogo; longe e alto: a distância e a altura dela, em metros; hora: a luz; lente: a abertura com a tela deitada e em pé
 const CENAS = {
-  1: { em: [1.7, 3.9], giro: .3, longe: 3.4, hora: .2, luz: [-.95, 1.6], alto: .98, meio: .6, gente: [[A['Ancião'], 0, 0, .05], [MENINA, .74, .12, -.2]] },
-  2: { em: [2.2, 3.4], giro: .25, longe: 4, hora: 1.34, alto: 1.32, meio: .6, gente: [[A['Mãe'], -.2, .3, .1], [A['Caçador'], .5, -.4, -.12]] },
-  3: { em: [2.2, 3.4], giro: .25, longe: 4.2, hora: 1.4, alto: 1.28, meio: .62, gente: [[JOVEM, -.36, .2, .15], [A['Caçador'], .52, -.35, -.1], [MENINO, .1, .62, 0]] },
-  4: { em: [2.2, 3.4], giro: .25, longe: 4.4, hora: 1.2, alto: 1.26, meio: .64, gente: [[TECELA, -.48, .2, .16], [A['Mãe'], .44, .05, -.14], [MENINA, 0, .7, 0]] },
-  5: { em: [1.2, 3.2], giro: .3, longe: 4.4, hora: 2, luz: [-.62, 1.5], alto: 1.16, meio: .68, gente: [[A['Ancião'], -.1, .5, .05], [JOVEM, -.66, -.2, .15], [TECELA, .64, -.25, -.15]] },
-  6: { praca: true, longe: 4.6, hora: 1.24, alto: 1.24, meio: .68, gente: [[A['Mãe'], -.66, .05, .15], [JOVEM, 0, -.2, 0], [A['Caçador'], .66, -.3, -.15], [MENINA, .34, .6, -.05]] },
-  7: { praca: true, longe: 4.8, hora: 1.34, alto: 1.2, meio: .72, gente: [[A['Ancião'], -.12, .5, 0], [TECELA, -.84, -.05, .2], [A['Mãe'], -.36, -.6, .05], [MONTANHA, .6, -.35, -.1], [MENINO, .86, .45, -.15]] },
-  8: { praca: true, longe: 5.4, hora: 1.46, alto: 1.18, meio: .8, gente: [[A['Ancião'], -.08, .5, 0], [TECELA, -.98, .05, .2], [JOVEM, -.5, -.3, .1], [A['Mãe'], .62, -.2, -.08], [LITORAL, 1.12, -.05, -.2], [MONTANHA, .04, -.85, 0], [MENINA, -.62, .85, .12], [MENINO, .62, .85, -.15], [A['Caçador'], -1.42, -.6, .25]] },
-  visita: { praca: true, longe: 4.6, hora: 1.24, alto: 1.2, meio: .68, gente: [[A['Ancião'], 0, .4, 0], [LITORAL, -.64, -.15, .15], [MONTANHA, .6, -.25, -.12]] }
+  1: { giro: 4.71, longe: 9.5, alto: 1.7, hora: .2, lente: [33, 50] },
+  2: { giro: .52, longe: 9.5, alto: 1.7, hora: 1.34, lente: [33, 50] },
+  3: { giro: 4.19, longe: 9.5, alto: 1.8, hora: 1.45, lente: [33, 50] },
+  4: { giro: 4.71, longe: 9.5, alto: 1.8, hora: 1.2, lente: [33, 50] },
+  5: { giro: 5.24, longe: 9.5, alto: 1.8, hora: 2, lente: [40, 54] },
+  6: { praca: true, hora: 1.3, lente: [34, 50] },
+  7: { praca: true, hora: 1.45, lente: [34, 50] },
+  8: { praca: true, hora: 1.54, lente: [36, 52] },
+  visita: { praca: true, hora: 1.3, lente: [34, 50] }
 };
-const V = () => new T.Vector3();
 
-// na aldeia, cada dupla monta as casas em outro lugar: o retrato procura, perto da praça, um canto livre com casas ao fundo
-function cantoDaAldeia(c, C) {
-  const gente = M.camp.todos.map(g => g.position), larg = .55 + C.gente.reduce((m, p) => Math.max(m, Math.abs(p[1])), 0), L = C.longe, tg = larg / L * 1.12, esq = larg / L * 2.7, O = [];
-  for (const o of mundo.obstaculos) { const x = o.x - c.x, z = o.z - c.z; if (o.r > 0 && Math.hypot(x, z) < 30 && !gente.some(p => Math.hypot(p.x - o.x, p.z - o.z) < .1)) O.push({ x, z, r: o.r + (o.r >= 1.3 ? .8 : 0), casa: o.r >= 1.3, fogo: Math.hypot(x, z) < .1 }); }
-  let melhor = -1e9, achado = null;
-  for (let ex = -7; ex <= 7; ex++) for (let ez = -7; ez <= 7; ez++) {
-    if (O.some(o => Math.hypot(o.x - ex, o.z - ez) < o.r + .5)) continue;
-    for (let i = 0; i < 20; i++) {
-      const a = i / 20 * Math.PI * 2, s = Math.sin(a), k = Math.cos(a), px = ex + s * L, pz = ez + k * L; let nota = -.06 * Math.hypot(ex, ez), casas = 0;
-      for (const o of O) {
-        const x = (o.x - px) * k - (o.z - pz) * s, z = -(o.x - px) * s - (o.z - pz) * k; if (Math.hypot(x, z) < o.r + .6) { nota -= 30; break; }
-        if (z < 0 || z > 26 || x + o.r < -esq * z || x - o.r > tg * z) continue;
-        if (z < L + .9 && x + o.r > -tg * z) nota -= o.r < .3 ? 2 : 12; else if (z < 9) nota -= o.fogo ? -1.5 : (9.5 - z) * Math.min(1.5, o.r) * .5; else if (o.casa) casas++;
-      }
-      nota += Math.min(4, casas) * .9; if (nota > melhor) { melhor = nota; achado = [ex, ez, a]; }
-    }
+// um mapa com a altura de tudo o que há em volta do fogo, em quadrados de 30 cm; árvores e capim ficam de fora
+const LADO = .3, N = 100, META = N * LADO / 2;
+function alturas(fogo) {
+  const A = new Float32Array(N * N).fill(-1e9), P = [0, 1, 2].map(() => new T.Vector3()), por = (x, y, z) => { const c = Math.floor((x - fogo.x + META) / LADO), l = Math.floor((z - fogo.z + META) / LADO); if (c >= 0 && l >= 0 && c < N && l < N && y > A[l * N + c]) A[l * N + c] = y; };
+  cena.updateMatrixWorld(); cena.traverseVisible(o => {
+    if (!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || o.layers.mask !== 1 || o.material.transparent) return; const g = o.geometry, p = g.attributes.position, ix = g.index, n = (ix || p).count; if (!g.boundingSphere) g.computeBoundingSphere();
+    // o chão e o céu são grandes demais para tapar o fogo; o relevo entra na conta por outro caminho
+    const e = g.boundingSphere, c = P[0].copy(e.center).applyMatrix4(o.matrixWorld); if (e.radius > 20 || Math.hypot(c.x - fogo.x, c.z - fogo.z) > META + e.radius) return;
+    for (let i = 0; i < n; i += 3) { for (let k = 0; k < 3; k++) P[k].fromBufferAttribute(p, ix ? ix.getX(i + k) : i + k).applyMatrix4(o.matrixWorld); const [a, b, d] = P, q = Math.ceil(Math.max(Math.hypot(a.x - b.x, a.z - b.z), Math.hypot(a.x - d.x, a.z - d.z), Math.hypot(b.x - d.x, b.z - d.z)) / LADO); if (q < 2) por(a.x, a.y, a.z); else for (let u = 0; u <= q; u++) for (let v = 0; v <= q - u; v++) { const s = u / q, t = v / q; por(a.x + (b.x - a.x) * s + (d.x - a.x) * t, a.y + (b.y - a.y) * s + (d.y - a.y) * t, a.z + (b.z - a.z) * s + (d.z - a.z) * t); } }
+  });
+  return (x, z) => { const c = Math.floor((x - fogo.x + META) / LADO), l = Math.floor((z - fogo.z + META) / LADO); return c >= 0 && l >= 0 && c < N && l < N ? A[l * N + c] : -1e9; };
+}
+// na aldeia, cada dupla monta as casas em outro lugar: a capa procura o lado de onde o fogo aparece inteiro, com casas atrás dele e nada colado na câmera
+function ladoDaAldeia(fogo, chao) {
+  const gente = (M.camp.todos || []).map(g => g.position), casas = mundo.obstaculos.filter(o => o.r >= 1.2 && !gente.some(p => Math.hypot(p.x - o.x, p.z - o.z) < .1)), H = alturas(fogo); let melhor = -1e9, achado = null;
+  for (const L of [7.5, 8.5, 9.5, 11, 13]) for (const alto of [2.4, 3.1]) for (let i = 0; i < 60; i++) {
+    const a = i / 60 * 6.2832, s = Math.sin(a), k = Math.cos(a), x = fogo.x + s * L, z = fogo.z + k * L, y = Math.max(altura(x, z) + 1.1, chao + alto); let nota = -.3 * Math.abs(L - 9) - (alto > 3 ? 5 : 0);
+    // quantos metros livres há dali até um ponto
+    const livre = (px, py, pz, ate) => { const d = Math.hypot(px - x, pz - z); for (let m = .1; m < ate; m += .25) { const u = m / d, qx = x + (px - x) * u, qz = z + (pz - z) * u, qy = y + (py - y) * u; if (Math.max(H(qx, qz), altura(qx, qz)) > qy) return m; } return ate; };
+    if ([0, 1, 2, 3, 4, 5].some(i => H(x + Math.sin(i * 1.047) * .7, z + Math.cos(i * 1.047) * .7) > y - .8)) continue;
+    for (const [v, h] of [[-.7, .15], [.7, .15], [-.3, .5], [.3, .5], [0, 1.2]]) if (livre(fogo.x + k * v, chao + h, fogo.z - s * v, L - 1.1) < L - 1.1) nota -= 12;
+    for (const v of [-.42, -.28, -.14, .1, .2, .3]) for (const h of [-.26, -.12, .02, .16]) nota -= 2.4 * (1 - livre(x - s * 9 + k * v * 9, y + h * 9, z - k * 9 - s * v * 9, L * .8) / (L * .8));
+    for (const o of casas) { const w = (o.x - x) * k - (o.z - z) * s, d = -(o.x - x) * s - (o.z - z) * k; if (d > L + 1.5 && d < L + 20 && Math.abs(w + .15 * d) < .5 * d) nota += .9; }
+    if (nota > melhor) { melhor = nota; achado = { a, L, alto }; }
   }
-  return { em: [c.x + achado[0], c.z + achado[1]], giro: achado[2] };
+  return achado || { a: 0, L: 10, alto: 3.1 };
 }
 
 export function retratar(n) {
-  const C = CENAS[n]; let { em, giro } = C;
-  if (C.praca) ({ em, giro } = cantoDaAldeia(M.camp.praca, C));
-  const G = new T.Group(), fx = Math.sin(giro), fz = Math.cos(giro), lugar = (u, v) => [em[0] + fz * u + fx * v, em[1] - fx * u + fz * v], olho = V(), foco = V(), chao = altura(em[0], em[1]);
-  const gente = C.gente.map(([cfg]) => { const m = pessoa(cfg); m.userData.nome = ''; G.add(m); return m; });
-  // a pedra em que o ancião se senta
-  const banco = !C.gente.some(([cfg]) => cfg.pose === 'banco') ? null : malha([rocha([-.05, .16, -.13], [.44, .3, .36], '#a08a78', 12), couroNoChao([-.04, .47, -.09], .24, '#8a5630', 3)]); if (banco) G.add(banco);
-  cena.add(G);
-  // quem é da história sai do quadro sem mudar de lugar nem de estado; as figuras de luz da quinta jornada também esperam
+  const C = CENAS[n], F = M.camp.fogueira, fogo = F.luz.getWorldPosition(new T.Vector3()), chao = fogo.y - .9;
   const fora = [], esconder = o => o.traverse(f => { if (f.layers.mask === 1) { f.layers.set(1); fora.push(f); } });
-  cena.traverse(o => { if (o.userData?.expressao && !gente.includes(o) && Math.hypot(o.position.x - em[0], o.position.z - em[1]) < 9) esconder(o); }); M.camp.visoes?.luzes.forEach(esconder);
-  // a luz do fogo vem para perto dos rostos, um pouco de lado, e volta ao lugar no fim
-  const luz = M.camp.fogueira.luz, daLuz = luz.position.clone(), forca = luz.intensity; { const [x, z] = lugar(...(C.luz || [-1.25, 1.75])), p = V().set(x, chao + C.alto + .7, z); luz.position.copy(luz.parent.worldToLocal(p)); }
-  mundo.definirHora(C.hora); mundo.capinar(em[0], em[1], 1.7);
-
-  let deitado = null, meio = 1, centro = 0, rosto = 0, direita = 0;
-  // deitado, o grupo se abre; em pé, todos ficam mais juntos, como em uma fotografia
-  const arrumar = () => {
-    const junto = deitado ? 1 : gente.length > 3 ? .74 : .84, U = []; C.gente.forEach(([cfg, u, v, vira], i) => {
-      const m = gente[i], [x, z] = lugar(u * junto, v * (deitado ? 1 : 1.2)), larg = cfg.crianca ? .22 : cfg.objeto === 'lanca' || cfg.objeto === 'cajado' ? .42 : .3; U.push(u * junto - (larg > .4 ? .3 : larg), u * junto + larg);
-      m.position.set(x, altura(x, z), z); m.rotation.y = Math.atan2(em[0] + fx * C.longe - x, em[1] + fz * C.longe - z) + vira; if (cfg.pose === 'banco' && banco) { banco.position.copy(m.position); banco.rotation.y = m.rotation.y; }
-    }); rosto = Math.min(...C.gente.map(p => p[1] * junto)) - .15; direita = Math.max(...U); centro = (Math.min(...U) + Math.max(...U)) / 2; meio = (Math.max(...U) - Math.min(...U)) / 2 + .06;
+  cena.traverse(o => { if (o.userData?.expressao) esconder(o); }); M.camp.visoes?.luzes.forEach(esconder);
+  const { a, L, alto } = C.praca ? ladoDaAldeia(fogo, chao) : { a: C.giro, L: C.longe, alto: C.alto }, x = fogo.x + Math.sin(a) * L, z = fogo.z + Math.cos(a) * L;
+  // na capa, o fogo está sempre aceso; se a história pedir outra coisa enquanto a capa sai de cena, vale o pedido dela
+  const mostrar = F.mostrar; let depois = F.acesa; if (!F.acesa) mostrar(true); F.mostrar = v => { depois = v; };
+  mundo.definirHora(C.hora);
+  const quadro = () => {
+    const w = innerWidth, h = innerHeight, deitado = w > h; cam.position.set(x, Math.max(altura(x, z) + 1.1, chao + alto), z); cam.lookAt(fogo.x, chao + .6, fogo.z); cam.fov = C.lente[deitado ? 0 : 1];
+    // deitado, o fogo queima à direita do nome do jogo; em pé, entre o nome e os botões
+    cam.setViewOffset(w, h, deitado ? -w * .21 : 0, -h * (deitado ? .16 : .1), w, h); cam.updateProjectionMatrix();
   };
-  // todos posam parados, olhando para quem chega; só o vento, o fogo e o céu se movem
-  const quietos = { quieto: true, fala: false, humor: null }, posar = () => { for (let i = 0; i < 40; i++) { animarGente(gente, .05, 0, olho, null, cam, { ...quietos, sorriso: .36 }); animarGente(M.camp.gente || [], .05, 0, olho, null, cam, quietos); } }; M.camp.quieto = true;
-  const quadro = (dt, t) => {
-    const w = innerWidth, h = innerHeight, asp = w / h, muda = deitado !== asp > 1; if (muda) { deitado = asp > 1; arrumar(); }
-    const [cx, cz] = lugar(centro, 0); foco.set(cx, chao + C.alto, cz); olho.set(cx + fx * C.longe, 0, cz + fz * C.longe); olho.y = Math.max(altura(olho.x, olho.z) + .5, foco.y + .12);
-    // deitado, o grupo fica à direita do nome do jogo, sem que as letras cubram um rosto; em pé, entre o nome e os botões
-    const parte = deitado ? Math.min(.58, .34 + .11 * asp) : 1, nome = deitado ? Math.min(.56, document.querySelector('#titulo h1').getBoundingClientRect().right / w + .012) : 0, abre = Math.max(C.meio / (deitado ? .94 : .46), meio / (asp * parte), deitado ? (direita - rosto) / (2 * asp * (.99 - nome)) : 0), k = 2 * abre * asp;
-    const onde = deitado ? Math.max(1 - parte / 2, Math.min(.99 - (direita - centro) / k, nome + (centro - rosto) / k)) : .5;
-    cam.position.copy(olho); cam.lookAt(foco); cam.fov = 2 * Math.atan(abre / C.longe) * 180 / Math.PI;
-    cam.setViewOffset(w, h, -w * (onde - .5), deitado ? 0 : -h * .03, w, h); cam.updateProjectionMatrix();
-    if (!M.camp.fogueira.acesa) luz.intensity = 6 + .5 * Math.sin(t * 2.1); if (muda) posar();
-  };
-  quadro.fim = () => { cena.remove(G); M.camp.quieto = false; fora.forEach(f => f.layers.set(0)); luz.position.copy(daLuz); luz.intensity = forca; cam.clearViewOffset(); lente.suja = true; mundo.definirHora(J.hora); };
+  quadro.fim = () => { fora.forEach(f => f.layers.set(0)); F.mostrar = mostrar; if (F.acesa !== depois) mostrar(depois); cam.clearViewOffset(); lente.suja = true; mundo.definirHora(J.hora); };
   M.retrato = quadro;
 }

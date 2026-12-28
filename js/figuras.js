@@ -232,19 +232,19 @@ export function pessoa({ pose = 'sentado', tom = 0, roupa = '#b0713a', cabelo = 
   const cab = new T.Object3D(); cab.position.set(...J[ho]); tr.add(cab); const alta = escala * (crianca ? 1.79 : { homem: 1.78, mulher: 1.70, velho: 1.72 }[corpo]) / topo; g.scale.setScalar(alta);
   const olhos = V((olho[0][0] + olho[1][0]) / 2 - J[ho][0], olho[0][1] - J[ho][1], olho[0][2] - J[ho][2]); o.Head.localToWorld(olhos);
   const fase = entre(0, 6), cara = [0, 0, 0, 0, 0, 0], gira = (n, x, y = 0, z = 0) => o[n].quaternion.premultiply(_q.setFromEuler(_e.set(x, y, z))); let pisca = entre(1, 4), miro = 0, gesto = 0, boca = 0, passo = 0, anda = 0, visto = -1;
-  function mover(dt, t, { fala = false, humor = null, nivel = null, mira = false, sorriso = .14, quieto = false } = {}) {
-    visto = t; por(pe && !quieto ? t + fase * 3 : 0); if (anda > .01) { ler(alvo, onde, 'andar', passo / 6.28319 * M.H.movs.andar[1], anda, 0, NB); segurar(); }
+  function mover(dt, t, { fala = false, humor = null, nivel = null, mira = false } = {}) {
+    visto = t; por(pe ? t + fase * 3 : 0); if (anda > .01) { ler(alvo, onde, 'andar', passo / 6.28319 * M.H.movs.andar[1], anda, 0, NB); segurar(); }
     // a mão direita se abre para contar; na alegria ela sobe junto
     const livre = !bebe && !(pe && anda > .3) && (pe || banco), q = livre ? (fala ? .62 + .38 * Math.sin(t * .9 + fase) * Math.sin(t * .53) : humor === 'feliz' ? .8 : 0) : 0; gesto += (q - gesto) * aos(dt, 2.6); if (gesto > .01) ler(alvo, null, pe ? 'gesto' : 'banco_gesto', 0, gesto, ...DIR); aplicar();
     if (gesto > .01) { gira('RightForeArm', -.16 * gesto * Math.sin(t * 2.3), .22 * gesto * Math.sin(t * 1.7)); gira('RightHand', .16 * gesto * Math.sin(t * 3.1), 0, .12 * gesto * Math.sin(t * 2.6)); }
-    const r = quieto ? 0 : Math.sin(t * 1.5 + fase); gira('Spine', -.008 * r); gira('Spine1', -.012 * r); gira('LeftShoulder', 0, 0, .012 * r); gira('RightShoulder', 0, 0, -.012 * r);
+    const r = Math.sin(t * 1.5 + fase); gira('Spine', -.008 * r); gira('Spine1', -.012 * r); gira('LeftShoulder', 0, 0, .012 * r); gira('RightShoulder', 0, 0, -.012 * r);
     const c = cab.rotation; gira('Spine1', 0, c.y * .16); gira('Neck', c.x * .3, c.y * .30, c.z * .3); gira('Head', c.x * .7 + .012 * r, c.y * .54, c.z * .7);
     // quem presta atenção olha mesmo para o outro: a cabeça desconta o balanço que o corpo já tem
     miro += ((mira ? 1 : 0) - miro) * aos(dt, 4); if (miro > .01) { o.Head.updateWorldMatrix(true, false); const f = V(0, 0, 1).transformDirection(o.Head.matrixWorld).transformDirection(_m.copy(tr.matrixWorld).invert()); gira('Head', lim(c.x + Math.asin(f.y), -.35, .35) * miro, lim(c.y - Math.atan2(f.x, f.z), -.7, .7) * miro); }
     if (cabo) { o.LeftHand.updateWorldMatrix(true, true); const p = tr.worldToLocal(punho('Left')); p.x -= .012; p.z -= .008; const m = cabo.m.position; m.set(mix(cabo.x, p.x, anda), 0, mix(cabo.z, p.z, anda)); cabo.m.quaternion.setFromUnitVectors(CIMA, p.sub(m).normalize()); }
     // rosto: piscar, falar, sorrir e franzir
-    pisca = quieto ? 1 : pisca - dt; if (pisca < -.16) pisca = entre(1.8, 5); const w = aos(dt, 18), l = aos(dt, 5), abre = fala ? nivel ?? Math.max(0, .35 + .5 * Math.sin(t * 13) * Math.sin(t * 7.3 + 1) + .3 * Math.sin(t * 19)) : 0; boca += (abre - boca) * w;
-    cara[0] = pisca < 0 ? Math.sin(-pisca / .16 * Math.PI) : 0; cara[1] = boca * .8; cara[2] += ((fala ? .4 * Math.max(0, Math.sin(t * 5.3)) : 0) - cara[2]) * w; cara[3] += ((humor === 'feliz' ? 1 : humor === 'nao' ? 0 : fala ? .15 : sorriso) - cara[3]) * l; cara[4] += ((humor === 'nao' ? .55 : 0) - cara[4]) * l; cara[5] += ((humor === 'feliz' ? .6 : fala ? .25 + .3 * Math.sin(t * 1.3) : Math.max(0, sorriso - .14) * .3) - cara[5]) * l; for (let i = 0; i < 6; i++) rosto.morphTargetInfluences[i] = cara[i];
+    pisca -= dt; if (pisca < -.16) pisca = entre(1.8, 5); const w = aos(dt, 18), l = aos(dt, 5), abre = fala ? nivel ?? Math.max(0, .35 + .5 * Math.sin(t * 13) * Math.sin(t * 7.3 + 1) + .3 * Math.sin(t * 19)) : 0; boca += (abre - boca) * w;
+    cara[0] = pisca < 0 ? Math.sin(-pisca / .16 * Math.PI) : 0; cara[1] = boca * .8; cara[2] += ((fala ? .4 * Math.max(0, Math.sin(t * 5.3)) : 0) - cara[2]) * w; cara[3] += ((humor === 'feliz' ? 1 : humor === 'nao' ? 0 : fala ? .15 : .14) - cara[3]) * l; cara[4] += ((humor === 'nao' ? .55 : 0) - cara[4]) * l; cara[5] += ((humor === 'feliz' ? .6 : fala ? .25 + .3 * Math.sin(t * 1.3) : 0) - cara[5]) * l; for (let i = 0; i < 6; i++) rosto.morphTargetInfluences[i] = cara[i];
   }
   g.userData = { cabeca: cab, corpo: tr, solto: null, velho, membros: [], fase, alturaOlhos: olhos.y * alta, passada: passada / alta, pelos, expressao: mover,
     // "volta" é o ponto da passada, em radianos; "quanto" vai de 0, parado, a 1, andando

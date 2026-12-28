@@ -25,7 +25,7 @@ const CENAS = {
   8: { praca: true, longe: 5.4, hora: 1.46, alto: 1.18, meio: .8, gente: [[A['Ancião'], -.08, .5, 0], [TECELA, -.98, .05, .2], [JOVEM, -.5, -.3, .1], [A['Mãe'], .62, -.2, -.08], [LITORAL, 1.12, -.05, -.2], [MONTANHA, .04, -.85, 0], [MENINA, -.62, .85, .12], [MENINO, .62, .85, -.15], [A['Caçador'], -1.42, -.6, .25]] },
   visita: { praca: true, longe: 4.6, hora: 1.24, alto: 1.2, meio: .68, gente: [[A['Ancião'], 0, .4, 0], [LITORAL, -.64, -.15, .15], [MONTANHA, .6, -.25, -.12]] }
 };
-const suave = t => t * t * (3 - 2 * t), V = () => new T.Vector3();
+const V = () => new T.Vector3();
 
 // na aldeia, cada dupla monta as casas em outro lugar: o retrato procura, perto da praça, um canto livre com casas ao fundo
 function cantoDaAldeia(c, C) {
@@ -50,7 +50,7 @@ function cantoDaAldeia(c, C) {
 export function retratar(n) {
   const C = CENAS[n]; let { em, giro } = C;
   if (C.praca) ({ em, giro } = cantoDaAldeia(M.camp.praca, C));
-  const G = new T.Group(), fx = Math.sin(giro), fz = Math.cos(giro), lugar = (u, v) => [em[0] + fz * u + fx * v, em[1] - fx * u + fz * v], olho = V(), foco = V(), alvo = V(), chao = altura(em[0], em[1]);
+  const G = new T.Group(), fx = Math.sin(giro), fz = Math.cos(giro), lugar = (u, v) => [em[0] + fz * u + fx * v, em[1] - fx * u + fz * v], olho = V(), foco = V(), chao = altura(em[0], em[1]);
   const gente = C.gente.map(([cfg]) => { const m = pessoa(cfg); m.userData.nome = ''; G.add(m); return m; });
   // a pedra em que o ancião se senta
   const banco = !C.gente.some(([cfg]) => cfg.pose === 'banco') ? null : malha([rocha([-.05, .16, -.13], [.44, .3, .36], '#a08a78', 12), couroNoChao([-.04, .47, -.09], .24, '#8a5630', 3)]); if (banco) G.add(banco);
@@ -62,31 +62,26 @@ export function retratar(n) {
   const luz = M.camp.fogueira.luz, daLuz = luz.position.clone(), forca = luz.intensity; { const [x, z] = lugar(...(C.luz || [-1.25, 1.75])), p = V().set(x, chao + C.alto + .7, z); luz.position.copy(luz.parent.worldToLocal(p)); }
   mundo.definirHora(C.hora); mundo.capinar(em[0], em[1], 1.7);
 
-  let desde = null, deitado = null, meio = 1, centro = 0;
+  let deitado = null, meio = 1, centro = 0, rosto = 0, direita = 0;
   // deitado, o grupo se abre; em pé, todos ficam mais juntos, como em uma fotografia
   const arrumar = () => {
     const junto = deitado ? 1 : gente.length > 3 ? .74 : .84, U = []; C.gente.forEach(([cfg, u, v, vira], i) => {
       const m = gente[i], [x, z] = lugar(u * junto, v * (deitado ? 1 : 1.2)), larg = cfg.crianca ? .22 : cfg.objeto === 'lanca' || cfg.objeto === 'cajado' ? .42 : .3; U.push(u * junto - (larg > .4 ? .3 : larg), u * junto + larg);
       m.position.set(x, altura(x, z), z); m.rotation.y = Math.atan2(em[0] + fx * C.longe - x, em[1] + fz * C.longe - z) + vira; if (cfg.pose === 'banco' && banco) { banco.position.copy(m.position); banco.rotation.y = m.rotation.y; }
-    }); centro = (Math.min(...U) + Math.max(...U)) / 2; meio = (Math.max(...U) - Math.min(...U)) / 2 + .06;
+    }); rosto = Math.min(...C.gente.map(p => p[1] * junto)) - .15; direita = Math.max(...U); centro = (Math.min(...U) + Math.max(...U)) / 2; meio = (Math.max(...U) - Math.min(...U)) / 2 + .06;
   };
-  const viver = (dt, t) => {
-    // de vez em quando, uma pessoa olha para a outra e volta a olhar para quem chega
-    const vez = Math.floor(t / 5.2) % (gente.length * 2), quem = gente[vez >> 1], para = gente[((vez >> 1) + 1) % gente.length];
-    for (const g of gente) { if (vez % 2 && g === quem) alvo.set(para.position.x, para.position.y + para.userData.alturaOlhos, para.position.z); else alvo.copy(olho); animarGente([g], dt, t, alvo, g, cam, { fala: false, humor: null, sorriso: .36 }); }
-  };
+  // todos posam parados, olhando para quem chega; só o vento, o fogo e o céu se movem
+  const quietos = { quieto: true, fala: false, humor: null }, posar = () => { for (let i = 0; i < 40; i++) { animarGente(gente, .05, 0, olho, null, cam, { ...quietos, sorriso: .36 }); animarGente(M.camp.gente || [], .05, 0, olho, null, cam, quietos); } }; M.camp.quieto = true;
   const quadro = (dt, t) => {
-    const w = innerWidth, h = innerHeight, asp = w / h, novo = desde === null; desde ??= t; if (deitado !== asp > 1) { deitado = asp > 1; arrumar(); }
-    // a câmera chega um pouco mais perto e depois só respira
-    const s = t - desde, k = J.suave ? 1 : suave(Math.min(1, s / 7)), vai = J.suave ? 0 : 1, longe = C.longe * (1.1 - .1 * k), a = giro + vai * .035 * Math.sin(s * .13), [cx, cz] = lugar(centro, 0);
-    foco.set(cx, chao + C.alto, cz); olho.set(cx + Math.sin(a) * longe, 0, cz + Math.cos(a) * longe); olho.y = Math.max(altura(olho.x, olho.z) + .5, foco.y + .12 + vai * .03 * Math.sin(s * .21));
-    const parte = deitado ? Math.min(.58, .34 + .11 * asp) : 1, abre = Math.max(C.meio / (deitado ? .94 : .46), meio / (asp * parte));
+    const w = innerWidth, h = innerHeight, asp = w / h, muda = deitado !== asp > 1; if (muda) { deitado = asp > 1; arrumar(); }
+    const [cx, cz] = lugar(centro, 0); foco.set(cx, chao + C.alto, cz); olho.set(cx + fx * C.longe, 0, cz + fz * C.longe); olho.y = Math.max(altura(olho.x, olho.z) + .5, foco.y + .12);
+    // deitado, o grupo fica à direita do nome do jogo, sem que as letras cubram um rosto; em pé, entre o nome e os botões
+    const parte = deitado ? Math.min(.58, .34 + .11 * asp) : 1, nome = deitado ? Math.min(.56, document.querySelector('#titulo h1').getBoundingClientRect().right / w + .012) : 0, abre = Math.max(C.meio / (deitado ? .94 : .46), meio / (asp * parte), deitado ? (direita - rosto) / (2 * asp * (.99 - nome)) : 0), k = 2 * abre * asp;
+    const onde = deitado ? Math.max(1 - parte / 2, Math.min(.99 - (direita - centro) / k, nome + (centro - rosto) / k)) : .5;
     cam.position.copy(olho); cam.lookAt(foco); cam.fov = 2 * Math.atan(abre / C.longe) * 180 / Math.PI;
-    // deitado, o grupo fica à direita do nome; em pé, entre o nome e os botões
-    cam.setViewOffset(w, h, deitado ? -w * (.5 - parte / 2) : 0, deitado ? 0 : -h * .03, w, h); cam.updateProjectionMatrix();
-    if (!M.camp.fogueira.acesa) luz.intensity = 6 + .5 * Math.sin(t * 2.1);
-    if (novo) for (let i = 0; i < 40; i++) viver(.05, i * .05); viver(dt, s);
+    cam.setViewOffset(w, h, -w * (onde - .5), deitado ? 0 : -h * .03, w, h); cam.updateProjectionMatrix();
+    if (!M.camp.fogueira.acesa) luz.intensity = 6 + .5 * Math.sin(t * 2.1); if (muda) posar();
   };
-  quadro.fim = () => { cena.remove(G); fora.forEach(f => f.layers.set(0)); luz.position.copy(daLuz); luz.intensity = forca; cam.clearViewOffset(); lente.suja = true; mundo.definirHora(J.hora); };
+  quadro.fim = () => { cena.remove(G); M.camp.quieto = false; fora.forEach(f => f.layers.set(0)); luz.position.copy(daLuz); luz.intensity = forca; cam.clearViewOffset(); lente.suja = true; mundo.definirHora(J.hora); };
   M.retrato = quadro;
 }

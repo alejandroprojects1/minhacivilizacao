@@ -139,13 +139,49 @@ const JUNTAS_Y = o => o.J[0][1] / M.H.quadril;
 const PASSO = 1.486;   // metros que uma pessoa adulta avança em cada passada completa
 export const passada = 2 * Math.PI / PASSO;
 
+// ---------- bebê no colo: tudo é medido no peito de quem segura, e braços, manta e bebê acompanham o peito como uma coisa só
+const eixos = (a, b) => { const x = a.clone().normalize(), z = x.clone().cross(b).normalize(); return new T.Matrix4().makeBasis(x, z.clone().cross(x), z); }, giroEntre = (a0, b0, a, b) => new T.Quaternion().setFromRotationMatrix(eixos(a, b).multiply(eixos(a0, b0).transpose()));
+// põe a mão no lugar pedido: dobra o cotovelo para o lado de "polo", vira a palma e fecha os dedos; devolve o giro de cada osso do braço
+function bracoAte(J, lado, mao, polo, dedos, polegar, dobra) {
+  const j = n => V(...J[OSSO[lado + n]]), Ro = new T.Quaternion().setFromAxisAngle(V(0, 0, 1), lado === 'Left' ? -.12 : .12), S = j('Arm').sub(j('Shoulder')).applyQuaternion(Ro).add(j('Shoulder')), E0 = j('ForeArm'), H0 = j('Hand'), a = E0.distanceTo(S), b = H0.distanceTo(E0), W = V(...mao), d = W.clone().sub(S), l = Math.min(d.length(), (a + b) * .995); d.normalize();
+  const k = (a * a + l * l - b * b) / (2 * l), fora = V(...polo).addScaledVector(d, -V(...polo).dot(d)).normalize(), E = S.clone().addScaledVector(d, k).addScaledVector(fora, Math.sqrt(Math.max(0, a * a - k * k))), punho = S.clone().addScaledVector(d, l);
+  const u0 = E0.clone().sub(S), v0 = H0.clone().sub(E0), h0 = u0.clone().cross(v0), u = E.clone().sub(S), v = punho.clone().sub(E), h = u.clone().cross(v), Rb = giroEntre(u0, h0, u, h), Ra = giroEntre(v0, h0, v, h), f0 = j('HandDedos1').sub(H0), t0 = j('HandPolegar').sub(H0), Rm = giroEntre(f0, t0, V(...dedos), V(...polegar));
+  // o antebraço faz parte da volta da mão, como em um braço de verdade
+  const volta = Ra.clone().invert().multiply(Rm), e = v0.clone().normalize(), p = e.x * volta.x + e.y * volta.y + e.z * volta.z, giro = new T.Quaternion(e.x * p, e.y * p, e.z * p, volta.w).normalize().slerp(new T.Quaternion(), .45), palma = lado === 'Left' ? f0.clone().cross(t0) : t0.clone().cross(f0), eixo = f0.clone().cross(palma).normalize(), fecha = x => new T.Quaternion().setFromAxisAngle(eixo, x);
+  return { [lado + 'Shoulder']: Ro, [lado + 'Arm']: Ro.clone().invert().multiply(Rb), [lado + 'ArmGiro']: new T.Quaternion(), [lado + 'ForeArm']: Rb.clone().invert().multiply(Ra), [lado + 'ForeArmGiro']: giro, [lado + 'Hand']: giro.clone().invert().multiply(volta), [lado + 'HandDedos1']: fecha(dobra[0]), [lado + 'HandDedos2']: fecha(dobra[1]), [lado + 'HandPolegar']: fecha(dobra[2] || 0) };
+}
+const COLO = { esq: [[.070, 1.066, .272], [1, -.7, -.5], [-.90, .36, .12], [.2, .97, .12], [.20, .28]], dir: [[-.140, 1.040, .262], [-1, -.75, -.4], [.95, .16, .16], [-.15, .97, .10], [.20, .28]] };
+const NINHO = { nuca: V(.112, 1.172, .232), pe: V(-.185, 1.108, .205), alto: V(.80, .56, -.05).normalize(), rosto: V(-.10, .50, .86) };
+function criarBebe() {
+  const { nuca, pe, alto } = NINHO, frente = NINHO.rosto.clone().addScaledVector(alto, -NINHO.rosto.dot(alto)).normalize(), lado = alto.clone().cross(frente), K = 1.12, g = new T.Group(), jb = V(...JUNTAS.bebe[OSSO.Head]), sobe = V(0, 1, 0), manta = '#8a4a2c', pelo = '#cdb48a';
+  // o rosto dorme: as pálpebras descem como nas outras pessoas, na medida do bebê
+  const gb = so('g-bebe', () => { const q = compor('bebe', [{ n: 'cabeca', mexe: v => v.sub(jb) }]), p = q.attributes.position, R = M.dados.rostos; for (let i = 0; i < p.array.length; i++) p.array[i] += R[i] * 1e-5 * PALPEBRA; return q; }), rosto = new T.Mesh(gb, matPele(2, 'novo')), cabeca = new T.Group(); rosto.castShadow = true; cabeca.add(rosto, new T.Mesh(so('o-bebe', () => compor('bebe', [{ n: 'olho', mexe: v => v.sub(jb) }])), matOlho()));
+  cabeca.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(lado, alto, frente)); cabeca.position.copy(nuca).addScaledVector(alto, .012); cabeca.scale.setScalar(K); g.add(cabeca);
+  const L = [], eixo = pe.clone().sub(nuca), n1 = eixo.clone().normalize(), fz = V(0, 0, 1).addScaledVector(n1, -n1.z).normalize(), fy = fz.clone().cross(n1).multiplyScalar(-1); if (fy.dot(sobe) < 0) fy.negate();
+  // a manta: larga nos ombros, estreita nos pés, com a ponta de fora cruzando por cima
+  L.push(peca(malha(30, 34, (u, v) => {
+    const a = u * 6.2832, t = Math.min(1, v * 1.02), r = v >= .999 ? .0005 : (v > .93 ? Math.sqrt(1 - ((v - .93) / .072) ** 2) : 1) * .076 * interpola([.74, .97, 1.03, 1.02, .98, .90, .76, .54], t), w = Math.atan2(Math.sin(a - .9), Math.cos(a - .9)), dobra = suave(-.05, .05, w + 1.5 - t * 2.6) * .008 * suave(0, .1, t) * suave(1, .86, t), prega = (.0021 * Math.sin(a * 6 + t * 5 + 1.2 * Math.sin(t * 6)) + .0014 * Math.sin(a * 11 - t * 9)) * (.35 + .65 * Math.abs(1 - 2 * t));
+    const c = nuca.clone().addScaledVector(eixo, t).addScaledVector(sobe, -.012 * Math.sin(t * 3.14)), q = r + dobra + prega; return c.addScaledVector(fz, Math.cos(a) * q).addScaledVector(fy, Math.sin(a) * q * .94).toArray();
+  }), manta, { ...T0, tex: 'couro', var: 0 }));
+  // o capuz em volta da cabeça e a beirada de pelo que emoldura o rosto
+  const meio = cabeca.position.clone().addScaledVector(alto, .030 * K).addScaledVector(frente, .010 * K), ponto = (f, th, m) => { const s = Math.sin(th) * m; return meio.clone().addScaledVector(lado, Math.cos(f) * s * .069 * K).addScaledVector(alto, Math.sin(f) * s * .074 * K).addScaledVector(frente, -Math.cos(th) * m * .070 * K); }, borda = f => 1.80 + .16 * Math.sin(f) - .10 * Math.cos(f * 2);
+  L.push(peca(malha(28, 12, (u, v) => { const f = u * 6.2832; return ponto(f, v * borda(f), 1.06 + .03 * v + .012 * Math.sin(f * 7) * v).toArray(); }), manta, { ...T0, tex: 'couro', var: 0 }));
+  const grosso = f => .0088 * (.30 + .70 * suave(-.95, -.35, Math.sin(f)));
+  L.push(peca(malha(8, 56, (u, v) => { const f = v * 6.2832 - 1.5708, a = -u * 6.2832, c = ponto(f, borda(f), 1.09), t = ponto(f + .05, borda(f + .05), 1.09).sub(c).normalize(), n = c.clone().sub(meio).normalize(), b = t.clone().cross(n).normalize(), r = grosso(f) * (1 + .10 * Math.sin(v * 170 + a * 2)); n.crossVectors(b, t); return c.addScaledVector(n, Math.cos(a) * r).addScaledVector(b, Math.sin(a) * r).toArray(); }), pelo, { ...T0, tex: 'pelo', var: 0 }));
+  const m = new T.Mesh(juntar(L), matGente); m.castShadow = m.receiveShadow = true; g.add(m); return g;
+}
+const PALPEBRA = .78;
+
+// a túnica ganha uma folga no peito, onde o braço à frente fazia a pele atravessar o tecido
+const folga = v => { const d = Math.hypot(Math.abs(v.x) - .118, v.y - 1.222) / .075; if (v.z > .03 && d < 1) { const k = (1 - d * d) ** 2 * .012; v.z += k; v.x += Math.sign(v.x) * k * .35; } };
 // pose: 'banco', 'sentado' ou 'em pe'. "anda" fica por compatibilidade: toda pessoa em pé sabe caminhar
 export function pessoa({ pose = 'sentado', tom = 0, roupa = '#b0713a', cabelo = 'curto', velho = false, crianca = false, escala = 1, objeto = null, bebe = false, pintura = null, brinco = null, cabeloCor = null, agasalho = null, mulher = null }) {
   const corpo = velho ? 'velho' : crianca ? 'crianca' : (mulher ?? (bebe || cabelo !== 'curto')) ? 'mulher' : 'homem', J = JUNTAS[corpo], pe = pose === 'em pe', banco = pose === 'banco', g = new T.Group(), tr = new T.Group(); g.add(tr);
   // como a pessoa fica: a pose do corpo e o que cada braço faz
-  const base = pe ? 'parado' : banco ? (objeto === 'cajado' ? 'banco_cajado' : 'banco') : corpo === 'homem' || crianca ? 'chao' : 'joelhos', segura = pe ? (objeto ? 'lanca' : bebe ? 'bebe' : null) : null, solta = `solta_${base}_${corpo}`;
+  const base = pe ? 'parado' : banco ? (objeto === 'cajado' ? 'banco_cajado' : 'banco') : corpo === 'homem' || crianca ? 'chao' : 'joelhos', segura = pe && objeto ? 'lanca' : null, solta = `solta_${base}_${corpo}`;
   const S = esqueleto(M.ossos.map(([n, pai], i) => [n, pai, J[i]])), o = S.por, alvo = Array.from({ length: NB }, () => new T.Quaternion()), onde = { v: [0, 0, 0], J }; tr.add(S.raiz);
-  const por = (t = 0) => { ler(alvo, onde, base, pe ? t * M.H.movs.parado[2] : 0); if (segura) { ler(alvo, null, segura, 0, 1, ...ESQ); if (bebe) ler(alvo, null, segura, 0, 1, ...DIR); } }, aplicar = () => { alvo.forEach((q, i) => S.B[i].quaternion.copy(q)); S.raiz.position.set(J[0][0] + onde.v[0], J[0][1] + onde.v[1], J[0][2] + onde.v[2]); };
+  const colo = bebe && Object.entries({ ...bracoAte(J, 'Left', ...COLO.esq), ...bracoAte(J, 'Right', ...COLO.dir) }), segurar = () => { if (segura) ler(alvo, null, segura, 0, 1, ...ESQ); if (colo) for (const [n, q] of colo) alvo[OSSO[n]].copy(q); };
+  const por = (t = 0) => { ler(alvo, onde, base, pe ? t * M.H.movs.parado[2] : 0); segurar(); }, aplicar = () => { alvo.forEach((q, i) => S.B[i].quaternion.copy(q)); S.raiz.position.set(J[0][0] + onde.v[0], J[0][1] + onde.v[1], J[0][2] + onde.v[2]); };
   por(); aplicar(); tr.updateMatrixWorld(true);
   const vestido = (geo, mat, sombra = true) => { const m = new T.SkinnedMesh(geo, mat); m.bind(S.esq, new T.Matrix4()); m.boundingSphere = new T.Sphere(V(0, J[0][1] * (pe ? 1 : .6), 0), J[0][1] * 1.35); m.castShadow = sombra; m.receiveShadow = true; tr.add(m); return m; };
 
@@ -157,7 +193,7 @@ export function pessoa({ pose = 'sentado', tom = 0, roupa = '#b0713a', cabelo = 
   // roupa de couro, contas e tranças
   const P = [], conta = (n, claro = 1) => P.push({ n, claro }), couro = linear(roupa), claro = 1 / .33, clara = Math.max(...couro) * claro > FORCA ? FORCA / Math.max(...couro) : claro;
   if (!agasalho) {
-    P.push({ n: 'tunica', cor: roupa, claro: clara });
+    P.push({ n: 'tunica', cor: roupa, claro: clara, mexe: corpo === 'mulher' ? folga : null });
     if (pe) P.push({ n: 'saia', cor: roupa, claro: clara * .92 }, { n: 'short', claro: .3 });
     else { const h = S.B[0], inv = new T.Matrix4().copy(h.matrixWorld).invert(), r = h.getWorldQuaternion(new T.Quaternion()).invert(), j0 = V(...J[0]); P.push({ n: 'saia_solta', chave: solta, cor: roupa, claro: clara * .92, onde: v => v.applyMatrix4(inv).add(j0), gira: v => v.applyQuaternion(r) }); }
     conta(pe ? 'cinto' : 'cinto_alto'); if (velho || cabelo !== 'curto') conta('colar'); if (!crianca) { conta('pulseira'); if (cabelo !== 'curto') conta('pulseira2'); if (pe) conta('tornozelo'); }
@@ -190,25 +226,24 @@ export function pessoa({ pose = 'sentado', tom = 0, roupa = '#b0713a', cabelo = 
       for (const [a, c] of [[-.022, .17], [.062, .13]]) { for (let i = 0; i < c * 70; i++) L.push(peca(new T.SphereGeometry(.0085, 7, 5), DISC[i % 3], { ...T0, p: [a + .008 * Math.sin(i), 1.54 - i * .0165, .004] })); L.push(peca(new T.SphereGeometry(.018, 9, 7), '#f3ead8', { ...T0, p: [a, 1.525 - c * 70 * .0165, .004], s: [.55, 1.3, .4] })); } }
     else { pau([[dx(0), 0, .01], [0, k.y, 0], [.004, 2.02, -.01]], [.013, .0155, .0115]); L.push(peca(new T.ConeGeometry(.034, .19, 5, 1), '#8c8078', { p: [.004, 2.1, -.01], s: [1, 1, .38], tex: 'rocha' }), peca(new T.CylinderGeometry(.0175, .0175, .08, 8), '#5b3018', { ...T0, p: [.004, 1.98, -.01], tex: 'couro' })); }
     cabo = { m: solto(L, x, 0, z), x, z }; }
-  if (bebe) { const y = J[OSSO.Spine1][1] - .105, z = .200, cor = '#c08a55', L = [peca(malha(22, 18, (u, v) => { const a = u * 6.2832, x = mix(.175, -.20, v), r = .082 * Math.sin(Math.min(1, v * 1.25 + .16) * 1.75) ** .6 * (v > .86 ? Math.sqrt(Math.max(.02, (1 - v) / .14)) : 1) * (1 + .05 * Math.sin(a * 3 + v * 9) + .03 * Math.sin(v * 34 + a * 2)); return [x, y - .015 + .055 * v * -1 + Math.sin(a) * r * .92, z + Math.cos(a) * r]; }), cor, { ...T0, tex: 'couro', var: 0 })]; solto(L);
-    const c = new T.Group(), gb = so('g-bebe', () => compor('bebe', [{ n: 'cabeca', mexe: v => v.sub(V(...JUNTAS.bebe[ho])) }])), go = so('o-bebe', () => compor('bebe', [{ n: 'olho', mexe: v => v.sub(V(...JUNTAS.bebe[ho])) }])), m = new T.Mesh(gb, matPele(2, 'novo')); m.castShadow = true; c.add(m, new T.Mesh(go, matOlho())); c.position.set(.150, y + .022, z + .012); c.rotation.set(-.35, .25, -.78, 'YZX'); c.scale.setScalar(1.12); tr.add(c); }
+  if (bebe) { const b = criarBebe(); b.position.set(...J[OSSO.Spine1].map(v => -v)); o.Spine1.add(b); }
 
   // ---------- vida: respirar, olhar, falar, gesticular e andar
   const cab = new T.Object3D(); cab.position.set(...J[ho]); tr.add(cab); const alta = escala * (crianca ? 1.79 : { homem: 1.78, mulher: 1.70, velho: 1.72 }[corpo]) / topo; g.scale.setScalar(alta);
   const olhos = V((olho[0][0] + olho[1][0]) / 2 - J[ho][0], olho[0][1] - J[ho][1], olho[0][2] - J[ho][2]); o.Head.localToWorld(olhos);
   const fase = entre(0, 6), cara = [0, 0, 0, 0, 0, 0], gira = (n, x, y = 0, z = 0) => o[n].quaternion.premultiply(_q.setFromEuler(_e.set(x, y, z))); let pisca = entre(1, 4), miro = 0, gesto = 0, boca = 0, passo = 0, anda = 0, visto = -1;
-  function mover(dt, t, { fala = false, humor = null, nivel = null, mira = false, sorriso = .14 } = {}) {
-    visto = t; por(pe ? t + fase * 3 : 0); if (anda > .01) { ler(alvo, onde, 'andar', passo / 6.28319 * M.H.movs.andar[1], anda, 0, NB); if (segura) { ler(alvo, null, segura, 0, 1, ...ESQ); if (bebe) ler(alvo, null, segura, 0, 1, ...DIR); } }
+  function mover(dt, t, { fala = false, humor = null, nivel = null, mira = false, sorriso = .14, quieto = false } = {}) {
+    visto = t; por(pe && !quieto ? t + fase * 3 : 0); if (anda > .01) { ler(alvo, onde, 'andar', passo / 6.28319 * M.H.movs.andar[1], anda, 0, NB); segurar(); }
     // a mão direita se abre para contar; na alegria ela sobe junto
     const livre = !bebe && !(pe && anda > .3) && (pe || banco), q = livre ? (fala ? .62 + .38 * Math.sin(t * .9 + fase) * Math.sin(t * .53) : humor === 'feliz' ? .8 : 0) : 0; gesto += (q - gesto) * aos(dt, 2.6); if (gesto > .01) ler(alvo, null, pe ? 'gesto' : 'banco_gesto', 0, gesto, ...DIR); aplicar();
     if (gesto > .01) { gira('RightForeArm', -.16 * gesto * Math.sin(t * 2.3), .22 * gesto * Math.sin(t * 1.7)); gira('RightHand', .16 * gesto * Math.sin(t * 3.1), 0, .12 * gesto * Math.sin(t * 2.6)); }
-    const r = Math.sin(t * 1.5 + fase); gira('Spine', -.008 * r); gira('Spine1', -.012 * r); gira('LeftShoulder', 0, 0, .012 * r); gira('RightShoulder', 0, 0, -.012 * r);
+    const r = quieto ? 0 : Math.sin(t * 1.5 + fase); gira('Spine', -.008 * r); gira('Spine1', -.012 * r); gira('LeftShoulder', 0, 0, .012 * r); gira('RightShoulder', 0, 0, -.012 * r);
     const c = cab.rotation; gira('Spine1', 0, c.y * .16); gira('Neck', c.x * .3, c.y * .30, c.z * .3); gira('Head', c.x * .7 + .012 * r, c.y * .54, c.z * .7);
     // quem presta atenção olha mesmo para o outro: a cabeça desconta o balanço que o corpo já tem
     miro += ((mira ? 1 : 0) - miro) * aos(dt, 4); if (miro > .01) { o.Head.updateWorldMatrix(true, false); const f = V(0, 0, 1).transformDirection(o.Head.matrixWorld).transformDirection(_m.copy(tr.matrixWorld).invert()); gira('Head', lim(c.x + Math.asin(f.y), -.35, .35) * miro, lim(c.y - Math.atan2(f.x, f.z), -.7, .7) * miro); }
     if (cabo) { o.LeftHand.updateWorldMatrix(true, true); const p = tr.worldToLocal(punho('Left')); p.x -= .012; p.z -= .008; const m = cabo.m.position; m.set(mix(cabo.x, p.x, anda), 0, mix(cabo.z, p.z, anda)); cabo.m.quaternion.setFromUnitVectors(CIMA, p.sub(m).normalize()); }
     // rosto: piscar, falar, sorrir e franzir
-    pisca -= dt; if (pisca < -.16) pisca = entre(1.8, 5); const w = aos(dt, 18), l = aos(dt, 5), abre = fala ? nivel ?? Math.max(0, .35 + .5 * Math.sin(t * 13) * Math.sin(t * 7.3 + 1) + .3 * Math.sin(t * 19)) : 0; boca += (abre - boca) * w;
+    pisca = quieto ? 1 : pisca - dt; if (pisca < -.16) pisca = entre(1.8, 5); const w = aos(dt, 18), l = aos(dt, 5), abre = fala ? nivel ?? Math.max(0, .35 + .5 * Math.sin(t * 13) * Math.sin(t * 7.3 + 1) + .3 * Math.sin(t * 19)) : 0; boca += (abre - boca) * w;
     cara[0] = pisca < 0 ? Math.sin(-pisca / .16 * Math.PI) : 0; cara[1] = boca * .8; cara[2] += ((fala ? .4 * Math.max(0, Math.sin(t * 5.3)) : 0) - cara[2]) * w; cara[3] += ((humor === 'feliz' ? 1 : humor === 'nao' ? 0 : fala ? .15 : sorriso) - cara[3]) * l; cara[4] += ((humor === 'nao' ? .55 : 0) - cara[4]) * l; cara[5] += ((humor === 'feliz' ? .6 : fala ? .25 + .3 * Math.sin(t * 1.3) : Math.max(0, sorriso - .14) * .3) - cara[5]) * l; for (let i = 0; i < 6; i++) rosto.morphTargetInfluences[i] = cara[i];
   }
   g.userData = { cabeca: cab, corpo: tr, solto: null, velho, membros: [], fase, alturaOlhos: olhos.y * alta, passada: passada / alta, pelos, expressao: mover,

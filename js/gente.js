@@ -70,13 +70,14 @@ export function criarFarol(cena) {
 }
 // olhar, respiração, gestos e rosto; estado traz quem fala (fala) e a reação (humor)
 export function animarGente(gente, dt, t, jog, atento, cam, estado) {
+  if (estado.quieto) t = 0;   // na abertura, o povo posa parado
   for (const g of gente) {
       const u = g.userData, dx = jog.x - g.position.x, dz = jog.z - g.position.z, d = Math.hypot(dx, dz), perto = Math.hypot(cam.position.x - g.position.x, cam.position.z - g.position.z) < 16, falando = atento === g && estado.fala, humor = atento === g ? estado.humor : null; if (!perto) continue;
       const mira = d < 5.5 || atento === g; let yaw = Math.sin(t * .35 + u.fase) * .3, pit = .04;
       if (mira) { yaw = Math.atan2(dx, dz) - g.rotation.y; yaw = Math.atan2(Math.sin(yaw), Math.cos(yaw)); yaw = Math.max(-1.1, Math.min(1.1, yaw)); pit = -Math.atan2(jog.y - (g.position.y + u.alturaOlhos), Math.max(.8, d)); }
       if (falando) { pit += Math.sin(t * 4.1) * .045; yaw += Math.sin(t * 1.7) * .06; } let rol = humor === 'nao' ? .13 : Math.sin(t * .6 + u.fase) * .02; if (humor === 'feliz') pit += Math.sin(t * 7) * .05; if (humor === 'nao') yaw += Math.sin(t * 6) * .06;
       const k = 1 - Math.exp(-dt * 5), c = u.cabeca.rotation; c.y += (yaw - c.y) * k; c.x += (Math.max(-.5, Math.min(.35, pit)) - c.x) * k; c.z += (rol - c.z) * k;
-      u.corpo.scale.y = 1 + Math.sin(t * 1.5 + u.fase) * .005; u.expressao(dt, t + u.fase, { fala: falando, humor, mira, sorriso: estado.sorriso, nivel: falando ? forcaDaVoz() : null });
+      u.corpo.scale.y = estado.quieto ? 1 : 1 + Math.sin(t * 1.5 + u.fase) * .005; u.expressao(dt, t + u.fase, { fala: falando, humor, mira, sorriso: estado.sorriso, quieto: estado.quieto, nivel: falando ? forcaDaVoz() : null });
       if (u.solto) { const s = u.solto.rotation, a = falando ? -.35 - .22 * Math.sin(t * 2.3) : humor === 'feliz' ? -.75 : 0, b = falando ? .18 * Math.sin(t * 1.7) : 0; s.x += (a - s.x) * k * .7; s.y += (b - s.y) * k * .7; }
     }
 }

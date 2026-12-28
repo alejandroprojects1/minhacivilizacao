@@ -3,7 +3,7 @@ import { som } from './som.js';
 import { ui } from './interface.js';
 import { numeros5, moeda5 } from './conteudo5.js';
 import { lerSave } from './qual.js';
-import { COLS, LINS, N, FEITAS, FORMAS, bonsNumeros, boaMoeda, podeNaFace, carimbo } from './sinais.js';
+import { COLS, LINS, N, FEITAS, FORMAS, bonsNumeros, boaMoeda, podeNaFace, carimbo, formaDe as forma } from './sinais.js';
 export { FEITAS, FORMAS, bonsNumeros, boaMoeda };
 const { el } = ui, status = e => { e.setAttribute('role', 'status'); return e; };
 
@@ -15,11 +15,11 @@ function riscos(cheio, cols, lins) {
     if (cheio(x + 1, y + 1) && d === b) l.push([x, y, x + 1, y + 1]); if (cheio(x - 1, y + 1) && !e && !b) l.push([x, y, x - 1, y + 1]);
   } return l;
 }
-const doSinal = s => riscos((x, y) => x >= 0 && y >= 0 && x < COLS && y < LINS && s[y * COLS + x] === '1', COLS, LINS), daFace = f => riscos((x, y) => f[y]?.[x] === '1', N, N);
+export const doSinal = s => riscos((x, y) => x >= 0 && y >= 0 && x < COLS && y < LINS && s[y * COLS + x] === '1', COLS, LINS), daFace = f => riscos((x, y) => f[y]?.[x] === '1', N, N);
 // desenha riscos em um canvas; (x, y) é o centro do primeiro ponto, e q, a distância entre os pontos
-function riscar(g, l, x, y, q, cor, grosso = .74) { g.save(); g.lineCap = g.lineJoin = 'round'; g.strokeStyle = cor; g.lineWidth = q * grosso; g.beginPath(); for (const [a, b, c, d] of l) { g.moveTo(x + a * q, y + b * q); g.lineTo(x + c * q, y + d * q); } g.stroke(); g.restore(); }
+export function riscar(g, l, x, y, q, cor, grosso = .74) { g.save(); g.lineCap = g.lineJoin = 'round'; g.strokeStyle = cor; g.lineWidth = q * grosso; g.beginPath(); for (const [a, b, c, d] of l) { g.moveTo(x + a * q, y + b * q); g.lineTo(x + c * q, y + d * q); } g.stroke(); g.restore(); }
 // a primeira e a última coluna usadas por um sinal: em um número, eles ficam lado a lado sem buracos
-const larguraDe = s => { const x = [...s].flatMap((c, i) => c === '1' ? [i % COLS] : []); return [Math.min(...x), Math.max(...x)]; };
+export const larguraDe = s => { const x = [...s].flatMap((c, i) => c === '1' ? [i % COLS] : []); return [Math.min(...x), Math.max(...x)]; };
 export const sinalSvg = (s, justo = false, [a0, a1] = justo ? larguraDe(s) : [0, COLS - 1]) => `<svg viewBox="${a0 - .7} -.7 ${a1 - a0 + 1.4} 7.400" class="sinal" aria-hidden="true"><path d="${doSinal(s).map(([a, b, c, d]) => `M${a} ${b}L${c} ${d}`).join('')}" fill="none" stroke="currentColor" stroke-width=".78" stroke-linecap="round"/></svg>`;
 // um número escrito com os sinais do povo, para usar no meio de um texto; quem usa leitor de tela ouve o número
 export function numero(J, n, classe = '') { const s = el('span', null, ('numero ' + classe).trim()); s.setAttribute('role', 'img'); s.setAttribute('aria-label', n); s.innerHTML = bonsNumeros(J.numeros) ? [...String(n)].map(d => sinalSvg(J.numeros[d], true)).join('') : `<b aria-hidden="true">${n}</b>`; return s; }
@@ -53,33 +53,43 @@ function quadro(cv, { onde, ler, por, antes, soltar }) {
   cv.onpointerup = () => { if (ativo && ativo.tinha && !ativo.andou) por(...ativo.u, 0); ativo = null; soltar?.(); }; cv.onpointercancel = () => { ativo = null; };
 }
 const SETAS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
-// o mesmo desenho em outro canto da grade continua sendo o mesmo sinal
-const forma = s => { const p = [...s].flatMap((c, i) => c === '1' ? [[i % COLS, Math.floor(i / COLS)]] : []); const x = Math.min(...p.map(q => q[0])), y = Math.min(...p.map(q => q[1])); return p.map(q => `${q[0] - x},${q[1] - y}`).join(' '); };
 
-// os dez sinais, um por vez. Devolve a lista de 0 a 9; "guardar" é chamada a cada sinal pronto, para nada se perder
-export function desenharSinais(raiz, comeco, guardar = () => {}) {
+// o quadro em que a dupla cria os sinais, um por vez: serve para os dez números e para as letras do alfabeto (letras.js).
+// "nomes" diz o que cada sinal representa; "primeiros", quais aparecem no começo; "completar", quando existe, cria os que faltam a partir dos já desenhados.
+// "guardar" é chamada a cada sinal pronto, para nada se perder. Devolve a lista completa de sinais
+export function quadroDeSinais(raiz, comeco, guardar, { T, nomes, modelo, classe = '', primeiros = nomes.map((_, k) => k), minimo = nomes.length, completar = null }) {
   return new Promise(fim => {
-    const T = numeros5, $ = s => raiz.querySelector(s), cv = $('canvas'), dica = $('.dica'), lado = $('.lado-p'), g = cv.getContext('2d'), K = 60, X0 = 5.05 * K, Y0 = .8 * K, S = Array.from({ length: 10 }, (_, i) => /^[01]{35}$/.test(comeco?.[i] || '') ? comeco[i] : ''), volta = []; let i = Math.max(0, S.findIndex(s => !s.includes('1'))), M = [], foco = [2, 3], teclado = false, aviso = '';
-    raiz.hidden = false; raiz.classList.add('sinais'); cv.width = 9.9 * K; cv.height = 7.6 * K; cv.style.aspectRatio = '99/76'; cv.style.width = 'min(100cqw,130.2cqh)'; lado.replaceChildren();
-    const casas = el('div', null, 'dez'), fer = el('div', null, 'fer'), limpar = el('button', T.limpar), des = el('button', T.desfazer), ok = el('button', T.proximo, 'cheio'), txt = () => M.map(l => l.join('')).join(''), igual = () => { const f = forma(txt()); return S.findIndex((s, k) => k !== i && s.includes('1') && forma(s) === f); };
-    const B = S.map((_, k) => { const b = el('button'); b.onclick = () => { som.toque(); largar(); ir(k); }; casas.append(b); return b; }); limpar.onclick = () => { guardarVolta(); som.toque(); M = M.map(l => l.map(() => 0)); mudou(); }; des.onclick = () => { if (volta.length) { som.toque(); M = volta.pop(); mudou(); } }; fer.append(limpar, des); lado.append(el('h2', T.titulo), casas, fer, ok);
-    const guardarVolta = () => { volta.push(M.map(l => [...l])); if (volta.length > 30) volta.shift(); }, largar = () => { if (txt().includes('1') && igual() < 0) { S[i] = txt(); guardar([...S]); } };
-    const casa = k => { const s = k === i ? txt() : S[k]; B[k].innerHTML = `<small>${k}</small>${s.includes('1') ? sinalSvg(s) : ''}`; B[k].setAttribute('aria-pressed', k === i); B[k].setAttribute('aria-label', `${T.sinal} ${k}: ${s.includes('1') ? T.feito : T.falta}`); };
-    const ir = k => { i = k; volta.length = 0; const s = S[k] || '0'.repeat(35); M = Array.from({ length: LINS }, (_, y) => [...s.slice(y * COLS, y * COLS + COLS)].map(Number)); foco = [2, 3]; aviso = ''; cv.setAttribute('aria-label', `${T.quadro} ${k}. ${T.teclas}`); B.forEach((_, j) => casa(j)); mudou(); };
-    const mudou = () => { const tem = txt().includes('1'), ultimo = S.every((s, k) => k === i || s.includes('1')); casa(i); ok.disabled = !tem; ok.textContent = ultimo ? T.pronto : T.proximo; dica.textContent = aviso || T.ideias[i]; dica.classList.toggle('tente', !!aviso); limpar.disabled = !tem; des.disabled = !volta.length; pintar(); };
+    const $ = s => raiz.querySelector(s), cv = $('canvas'), dica = $('.dica'), lado = $('.lado-p'), g = cv.getContext('2d'), K = 60, X0 = 5.05 * K, Y0 = .8 * K, S = nomes.map((_, i) => /^[01]{35}$/.test(comeco?.[i] || '') ? comeco[i] : ''), volta = [], tem = s => s.includes('1'); let vis = S.every(tem) ? nomes.map((_, k) => k) : primeiros, i = vis.find(k => !tem(S[k])) ?? vis[0], M = [], foco = [2, 3], teclado = false, aviso = '', bom = false;
+    raiz.hidden = false; raiz.classList.add('sinais'); if (classe) raiz.classList.add(classe); cv.width = 9.9 * K; cv.height = 7.6 * K; cv.style.aspectRatio = '99/76'; cv.style.width = 'min(100cqw,130.2cqh)'; lado.replaceChildren();
+    const casas = el('div', null, 'dez'), fer = el('div', null, 'fer'), limpar = el('button', T.limpar), des = el('button', T.desfazer), mais = el('button', T.completar || '', 'vazio'), ok = el('button', T.proximo, 'cheio'), txt = () => M.map(l => l.join('')).join(''), igual = () => { const f = forma(txt()); return S.findIndex((s, k) => k !== i && tem(s) && forma(s) === f); };
+    const B = S.map((_, k) => { const b = el('button'); b.onclick = () => { som.toque(); largar(); ir(k); }; return b; }); limpar.onclick = () => { guardarVolta(); som.toque(); M = M.map(l => l.map(() => 0)); mudou(); }; des.onclick = () => { if (volta.length) { som.toque(); M = volta.pop(); mudou(); } }; fer.append(limpar, des); const tit = el('h2', T.titulo); lado.append(tit, casas, fer, mais, ok);
+    const guardarVolta = () => { volta.push(M.map(l => [...l])); if (volta.length > 30) volta.shift(); }, largar = () => { if (tem(txt()) && igual() < 0) { S[i] = txt(); guardar([...S]); } };
+    const casa = k => { const s = k === i ? txt() : S[k]; B[k].innerHTML = `<small>${nomes[k]}</small>${tem(s) ? sinalSvg(s) : ''}`; B[k].setAttribute('aria-pressed', k === i); B[k].setAttribute('aria-label', `${T.sinal} ${nomes[k]}: ${tem(s) ? T.feito : T.falta}`); };
+    const mostrar = l => { vis = l; if (completar && l.length === S.length) tit.textContent = T.tituloCheio; casas.replaceChildren(...vis.map(k => B[k])); vis.forEach(casa); };
+    const ir = k => { i = k; volta.length = 0; const s = S[k] || '0'.repeat(35); M = Array.from({ length: LINS }, (_, y) => [...s.slice(y * COLS, y * COLS + COLS)].map(Number)); foco = [2, 3]; aviso = ''; cv.setAttribute('aria-label', `${T.quadro} ${nomes[k]}. ${T.teclas}`); vis.forEach(casa); mudou(); };
+    // já dá para completar? Só depois que a dupla criou alguns sinais com as próprias mãos
+    const falta = () => S.some((s, k) => k !== i && !tem(s)), ultimo = () => vis.every(k => k === i || tem(S[k])), feitos = () => S.filter((s, k) => k === i ? tem(txt()) : tem(s)).length;
+    const mudou = () => { const t = tem(txt()), u = ultimo(); casa(i); ok.disabled = !t && !(u && completar && falta() && feitos() >= minimo); ok.textContent = u ? completar && falta() ? T.completar : T.pronto : T.proximo; mais.hidden = !completar || u || !(falta() || !t) || feitos() < minimo; dica.textContent = aviso || T.ideias[i]; dica.classList.toggle('tente', !!aviso && !bom); limpar.disabled = !t; des.disabled = !volta.length; pintar(); };
     const pintar = () => {
-      g.fillStyle = '#170a0c'; g.fillRect(0, 0, cv.width, cv.height); g.fillStyle = '#4a1a20'; g.beginPath(); g.roundRect(6, 6, 3.9 * K, cv.height - 12, 22); g.fill(); g.fillStyle = '#f3c67a'; g.font = `800 ${2.7 * K}px Titulo,sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(i, 2.05 * K, 2 * K);
-      if (i) for (let k = 0; k < i; k++) { const f = Math.floor(k / 3), n = Math.min(3, i - f * 3), x = 2.05 * K + (k % 3 - (n - 1) / 2) * K * 1.02, y = 4.45 * K + f * K * .98; g.fillStyle = '#b58d45'; g.beginPath(); g.moveTo(x - 23, y - 8); g.lineTo(x + 23, y - 8); g.lineTo(x + 16, y + 18); g.lineTo(x - 16, y + 18); g.fill(); g.fillStyle = '#e2c163'; g.beginPath(); g.ellipse(x, y - 8, 20, 14, 0, Math.PI, 0); g.fill(); } else { g.strokeStyle = '#d9a86a'; g.lineWidth = 5; g.setLineDash([11, 9]); g.beginPath(); g.moveTo(1.2 * K, 4.9 * K); g.lineTo(2.9 * K, 4.9 * K); g.lineTo(2.6 * K, 6 * K); g.lineTo(1.5 * K, 6 * K); g.closePath(); g.stroke(); g.setLineDash([]); }
+      g.fillStyle = '#170a0c'; g.fillRect(0, 0, cv.width, cv.height); g.fillStyle = '#4a1a20'; g.beginPath(); g.roundRect(6, 6, 3.9 * K, cv.height - 12, 22); g.fill(); g.save(); modelo(g, K, i); g.restore();
       const d = g.createLinearGradient(0, 0, 0, cv.height); d.addColorStop(0, '#cf8a5b'); d.addColorStop(1, '#b06d42'); g.fillStyle = d; g.beginPath(); g.roundRect(4.15 * K, 6, 5.7 * K, cv.height - 12, 30); g.fill(); g.fillStyle = 'rgba(70,28,12,.42)'; for (let y = 0; y < LINS; y++) for (let x = 0; x < COLS; x++) { g.beginPath(); g.arc(X0 + x * K, Y0 + y * K, 8, 0, 7); g.fill(); }
       const l = doSinal(txt()); riscar(g, l, X0 + 3, Y0 + 4, K, '#f0b98d', .7); riscar(g, l, X0, Y0, K, '#43170d', .68); if (teclado) { g.strokeStyle = '#fff'; g.lineWidth = 6; g.beginPath(); g.arc(X0 + foco[0] * K, Y0 + foco[1] * K, 25, 0, 7); g.stroke(); }
     };
     const por = (x, y, v) => { if (x < 0 || y < 0 || x >= COLS || y >= LINS) return; foco = [x, y]; if (M[y][x] === v) return; M[y][x] = v; aviso = ''; som.pincel(); mudou(); };
     const onde = (e, solto) => { teclado = false; const b = cv.getBoundingClientRect(), x = Math.round(((e.clientX - b.left) / b.width * cv.width - X0) / K), y = Math.round(((e.clientY - b.top) / b.height * cv.height - Y0) / K); return x < 0 || y < 0 || x >= COLS || y >= LINS ? solto || x < -1 || x > COLS || y < -1 || y > LINS ? null : [Math.max(0, Math.min(COLS - 1, x)), Math.max(0, Math.min(LINS - 1, y))] : [x, y]; };
     quadro(cv, { onde, ler: (x, y) => M[y][x], por, antes: guardarVolta }); cv.onkeydown = e => { const d = SETAS[e.code]; if (d) { teclado = true; foco = [Math.max(0, Math.min(COLS - 1, foco[0] + d[0])), Math.max(0, Math.min(LINS - 1, foco[1] + d[1]))]; e.preventDefault(); pintar(); } else if (e.code === 'Space') { teclado = true; e.preventDefault(); guardarVolta(); por(...foco, 1 - M[foco[1]][foco[0]]); } };
-    ok.onclick = () => { const r = igual(); if (r >= 0) { som.erro(); aviso = T.igual.replace('{n}', r); return mudou(); } S[i] = txt(); guardar([...S]); const falta = [...S.keys()].map(k => (i + 1 + k) % 10).find(k => !S[k].includes('1')); if (falta !== undefined) { som.conta(); return ir(falta); } som.acerto(); raiz.hidden = true; raiz.classList.remove('sinais'); dica.classList.remove('tente'); fim(S); };
-    ir(i);
+    const aceito = () => { const r = igual(); if (r >= 0) { som.erro(); bom = false; aviso = T.igual.replace('{n}', nomes[r]); mudou(); return false; } S[i] = txt(); guardar([...S]); return true; };
+    const encher = () => { if (!tem(txt())) S[i] = ''; else if (!aceito()) return; S.splice(0, S.length, ...completar(S)); guardar([...S]); som.acerto(); mostrar(nomes.map((_, k) => k)); ir(i); bom = true; aviso = T.completou; mudou(); ok.focus({ preventScroll: true }); }; mais.onclick = encher;
+    ok.onclick = () => { if (ultimo() && completar && falta()) return encher(); if (!aceito()) return; const p = vis.indexOf(i), k = vis.map((_, n) => vis[(p + 1 + n) % vis.length]).find(k => !tem(S[k])); if (k !== undefined) { som.conta(); return ir(k); } som.acerto(); raiz.hidden = true; raiz.classList.remove('sinais'); if (classe) raiz.classList.remove(classe); dica.classList.remove('tente'); fim(S); };
+    mostrar(vis); ir(i);
   });
 }
+// os dez sinais dos números. À esquerda, o número grande e a quantidade em cestos
+const modeloDoNumero = (g, K, i) => {
+  g.fillStyle = '#f3c67a'; g.font = `800 ${2.7 * K}px Titulo,sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(i, 2.05 * K, 2 * K);
+  if (i) for (let k = 0; k < i; k++) { const f = Math.floor(k / 3), n = Math.min(3, i - f * 3), x = 2.05 * K + (k % 3 - (n - 1) / 2) * K * 1.02, y = 4.45 * K + f * K * .98; g.fillStyle = '#b58d45'; g.beginPath(); g.moveTo(x - 23, y - 8); g.lineTo(x + 23, y - 8); g.lineTo(x + 16, y + 18); g.lineTo(x - 16, y + 18); g.fill(); g.fillStyle = '#e2c163'; g.beginPath(); g.ellipse(x, y - 8, 20, 14, 0, Math.PI, 0); g.fill(); } else { g.strokeStyle = '#d9a86a'; g.lineWidth = 5; g.setLineDash([11, 9]); g.beginPath(); g.moveTo(1.2 * K, 4.9 * K); g.lineTo(2.9 * K, 4.9 * K); g.lineTo(2.6 * K, 6 * K); g.lineTo(1.5 * K, 6 * K); g.closePath(); g.stroke(); g.setLineDash([]); }
+};
+export const desenharSinais = (raiz, comeco, guardar = () => {}) => quadroDeSinais(raiz, comeco, guardar, { T: numeros5, nomes: [...'0123456789'], modelo: modeloDoNumero });
 
 // ---------- escrever um número com os sinais novos: cada casa vale dez vezes a do lado
 const CESTO = '<svg viewBox="0 0 24 20" aria-hidden="true"><path d="M3 8q9-10 18 0z" fill="#e2c163"/><path d="M2 8h20l-3 11H5z" fill="#b58d45"/><path d="M3 11.500h18M4 15h16" stroke="#7a5a26" stroke-width="1.500"/></svg>', GRAO = '<svg viewBox="0 0 12 20" class="grao" aria-hidden="true"><path d="M6 1q7 9 0 18-7-9 0-18z" fill="#e2c163"/><path d="M6 4v12" stroke="#8a6a2e"/></svg>', POTE = '<svg viewBox="0 0 40 40" class="pote-c" aria-hidden="true"><path d="M15 4h10v4q9 6 9 15 0 10-8 13H14q-8-3-8-13 0-9 9-15z" fill="#c9764a"/><path d="M8 19q12 5 24 0" fill="none" stroke="#fdf1da" stroke-width="3"/></svg>';

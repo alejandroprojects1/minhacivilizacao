@@ -41,6 +41,8 @@ export const falas6 = {
   obra: ['Ouviu o trovão? Água demais também é problema. Onde vamos segurá-la?'],
   vigia: ['A água não entrou. Mas, à noite, alguém precisa vigiar o caminho. De onde se vê melhor?'],
   portal: ['Comida guardada, gente atenta e acordos também protegem. Agora, quem chega precisa saber onde começa a aldeia: vamos levantar um portal!'],
+  letras: ['Quem chega vê o portal, mas ainda não sabe quem mora aqui.', 'Muitos povos guardam tudo na memória e na voz. O nosso também vai escrever. Vamos criar as nossas letras!'],
+  nome: ['O nosso nome! Daqui a muitos anos, alguém ainda vai encontrar estas marcas.'],
   paradas: ['Que portal! Agora, o que você e sua dupla criaram vai ficar à vista de quem passa: são quatro paradas no caminho.'],
   teste: ['As setas já mostram o caminho. Será que isso basta? Uma senhora do litoral, que nunca veio aqui, vai fazer a visita.', 'A regra é uma só: observe e não ajude. Se ela parar, o problema não é dela: é do lugar.'],
   fim: ['Este lugar está aberto. Mas nada fica parado: o rio sobe, a chuva falha, gente nova chega. Amanhã, veremos o que acontece quando tudo muda.'],
@@ -195,6 +197,24 @@ export const creditos = [
   'Fatos históricos: Universidade de Tel Aviv (poço de Atlit-Yam); revista PNAS, 2009 (celeiros de Dhra’); revista PLOS ONE, 2019 (muro de Tel Hreiz); Archaeology Magazine (espelhos de Çatalhöyük); Wikipédia (canoa de Dufuna).'
 ];
 
+// o alfabeto do povo: cada letra lembra uma coisa que começa com o som dela, como nos alfabetos mais antigos. W e Y lembram uma forma
+export const letras6 = {
+  titulo: 'As letras do nosso nome', tituloCheio: 'O nosso alfabeto', quadro: 'Quadro da letra', teclas: 'Use as setas e a barra de espaço para ligar os pontos.', sinal: 'Letra', feito: 'pronta', falta: 'falta desenhar', limpar: 'Limpar', desfazer: 'Desfazer', proximo: 'Próxima letra', completar: 'Completar o alfabeto', pronto: 'Este é o nosso alfabeto', igual: 'Este desenho já é a letra {n}. Como saber qual é qual? Mudem uma das duas.', arraste: 'Arrastem o dedo para ligar os pontos.', troca: 'Agora, é a vez da outra pessoa.', completou: 'As outras nasceram dos traços de vocês. Toquem em uma letra para mudar.',
+  figuras: { A: 'água', B: 'barro', C: 'casa', D: 'dedo', E: 'estrela', F: 'fogo', G: 'galho', H: 'horizonte', I: 'ilha', J: 'jangada', K: 'Kilimanjaro', L: 'lua', M: 'montanha', N: 'ninho', O: 'olho', P: 'peixe', Q: 'queda-d’água', R: 'rio', S: 'sol', T: 'tambor', U: 'uva', V: 'vento', W: 'ondas', X: 'xique-xique', Y: 'forquilha', Z: 'zebra' },
+  ideias: { A: 'A de água. Que risco lembra a água?', B: 'B de barro. Pensem em um pote.', C: 'C de casa. Que forma tem o telhado?', D: 'D de dedo. Um risco já basta?', E: 'E de estrela. Quantas pontas ela tem?', F: 'F de fogo. Para onde sobe a chama?', G: 'G de galho. Um risco com folhas?', H: 'H de horizonte, onde o céu encontra a terra.', I: 'I de ilha. É terra com água em volta.', J: 'J de jangada. Uma vela no mar.', K: 'K de Kilimanjaro, a montanha mais alta da África.', L: 'L de lua. Cheia ou fina?', M: 'M de montanha. Um pico ou dois?', N: 'N de ninho. Pensem em uma tigela.', O: 'O de olho. Aberto ou fechado?', P: 'P de peixe. O corpo e a cauda já bastam.', Q: 'Q de queda-d’água. A água cai do alto.', R: 'R de rio. Reto ou cheio de curvas?', S: 'S de sol. Com raios ou sem?', T: 'T de tambor. Visto de lado ou de cima?', U: 'U de uva. São bolinhas juntas.', V: 'V de vento. Como desenhar o que ninguém vê?', W: 'W lembra ondas. O que mais ele lembra?', X: 'X de xique-xique, um cacto do sertão.', Y: 'Y lembra um galho que se abre em dois.', Z: 'Z de zebra. As listras já bastam?' },
+  gravar: 'Gravem o nome no portal.', bater: 'Gravar',
+  // o computador guarda um número para cada letra, e a fonte escolhe o desenho. Os números são os do código que todos os computadores usam: A é 65, B é 66
+  palavra: {
+    titulo: 'Uma palavra do povo', guia: 'Que palavra representa vocês? Escrevam com as letras do povo.', vazia: 'Toquem nas letras.', mostra: 'A palavra:', ideias: ['PAZ', 'RIO', 'VIDA'], apagar: 'Apagar a última letra', enviar: 'Ver no computador',
+    titulo2: 'O computador guarda números', guia2: 'Cada letra virou um número. Troquem as letras e olhem os números.', fontePovo: 'Letras do povo', fonteHoje: 'Letras de hoje', pronto: 'Guardar a palavra',
+    pergunta: { pergunta: 'O que mudou?', opcoes: ['Só o desenho das letras', 'Só os números', 'O desenho e os números'], dicas: ['Olhem de novo: troquem as letras e vejam os números.', 'Troquem mais uma vez. Os números são os mesmos?'], explicacao: 'Isso! O número diz qual é a letra. A fonte diz como ela é desenhada. Vocês criaram uma fonte!' }
+  },
+  // para quem terminou a Jornada 6 antes de o alfabeto existir no jogo
+  depois: 'Criar o alfabeto do povo', faltou: 'O povo ainda não tem letras. Vocês podem criar agora.', feito: 'O alfabeto do povo', lista: 'As letras do povo, em ordem alfabética', uma: 'Uma palavra do povo:', cartaz: 'O alfabeto do povo', salvar: 'Salvar o alfabeto', salvou: 'O alfabeto foi salvo como imagem.', naoSalvou: 'Não foi possível salvar neste aparelho.', descoberta: 'Outras pessoas também criaram letras',
+  frase: 'Os números e as letras são sinais nossos.', soLetras: 'Escrevemos com letras criadas por nós.', fala: 'A nossa palavra é {palavra}.',
+  // quem visita usa o nome do portal como chave para ler a palavra
+  visita: { acao: 'Ler o portal', titulo: 'O portal do {povo}', chave: 'No portal está escrito:', guia: 'O nome no portal é a chave. Que palavra este povo deixou?', soNome: 'Este povo escreve com letras que ele mesmo criou.', casa: 'Letra', falta: 'falta descobrir', errado: 'Procurem este sinal na chave, lá em cima.', certo: 'Vocês leram! A palavra é {palavra}.', voltar: 'Voltar à visita' }
+};
 export const cartas6 = {
   espelho: { nome: 'Um espelho de vulcão', texto: 'Em Çatalhöyük, na Turquia, pessoas poliam a obsidiana até ela mostrar o rosto. Esses espelhos têm quase 8 mil anos.' },
   peabiru: { nome: 'O Caminho do Peabiru', texto: 'Muito antes das estradas, povos indígenas ligavam o litoral do Brasil aos Andes por uma rede de trilhas com cerca de 3 mil quilômetros.' },
@@ -203,6 +223,8 @@ export const cartas6 = {
   dufuna: { nome: 'A canoa de Dufuna', texto: 'Em Dufuna, na Nigéria, uma canoa feita de um só tronco ficou enterrada por cerca de 8 mil anos. Ela tem mais de 8 metros e é o barco mais antigo já achado na África.' },
   dhra: { nome: 'A despensa de 11 mil anos', texto: 'Em Dhra’, na Jordânia, os celeiros tinham o piso suspenso. O ar passava por baixo, e os ratos não alcançavam o grão. Isso foi há mais de 11 mil anos.' },
   hreiz: { nome: 'Um muro contra o mar', texto: 'Em Tel Hreiz, na costa de Israel, uma aldeia ergueu há 7 mil anos um muro de mais de 100 metros. O mar continuou subindo, e o povo teve de partir.' },
+  adlam: { nome: 'Dois irmãos e um alfabeto', texto: 'Na Guiné, na África, dois irmãos de 14 e 10 anos criaram letras para a língua do seu povo, o fula. Foi por volta de 1990. Hoje, o alfabeto adlam funciona em celulares do mundo todo.' },
+  boi: { nome: 'O boi dentro do A', texto: 'Virem o A de cabeça para baixo: aparecem dois chifres. Há mais de 3.500 anos, essa letra era o desenho de uma cabeça de boi.' },
   museu: { nome: 'O museu guardado em 3D', texto: 'O Museu Nacional, no Rio de Janeiro, pegou fogo em 2018. Antes disso, peças tinham sido digitalizadas em 3D, como o crânio de Luzia. Com os arquivos, foi possível fazer réplicas.' }
 };
 export const agora6 = [

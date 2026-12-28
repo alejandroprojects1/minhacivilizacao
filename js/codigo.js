@@ -4,7 +4,7 @@ import { AREAS, COLS, LINS, OFICIOS, tipoDe, doModelo, crescer, resolver5 } from
 import { atingidos, preparar } from './planta7.js';
 import { desafios, ordemDesafios, vizinhos } from './desafios7.js';
 import { paradas } from './conteudo3.js';
-import { bonsNumeros, boaMoeda, carimbo, FEITAS, FORMAS } from './sinais.js';
+import { bonsNumeros, boaMoeda, carimbo, FEITAS, FORMAS, LETRAS, PALAVRA, letra, letrasDe, boasLetras, boaPalavra, escreve } from './sinais.js';
 
 // ---------- textos e números viram uma fila de bytes
 export const LIMITE = { povo: 24, porque: 140, mudou: 110, licao: 110, moeda: 14, gostei: 120, pergunta: 100, sugestao: 100 };   // letras de cada texto
@@ -34,12 +34,17 @@ export const LICENCAS = ['livre', 'credito', 'perguntar'];   // como outras pess
 const daGrade = t => (t.padEnd(Math.ceil(t.length / 8) * 8, '0').match(/.{8}/g)).map(x => parseInt(x, 2)), paraGrade = (b, n) => b.map(x => x.toString(2).padStart(8, '0')).join('').slice(0, n);
 const daMoeda = D => [...(bonsNumeros(D.numeros) ? daGrade(D.numeros.join('')) : []), ...(boaMoeda(D.moeda) ? [FEITAS.indexOf(D.moeda.feita) | FORMAS.indexOf(D.moeda.forma) << 2, ...daGrade(D.moeda.face.join('')), ...bytesDe(D.moeda.nome, LIMITE.moeda)] : [])];
 
+// do alfabeto vão só as letras do nome do povo e da palavra: 26 marcas dizem quais são, e cada uma ocupa 35 pontos
+const levaLetras = D => boasLetras(D.letras) && escreve(D.letras, D.povo), palavraDe = D => boaPalavra(D.palavra) && escreve(D.letras, D.palavra) ? D.palavra : '';
+const daLetras = D => { if (!levaLetras(D)) return []; const p = palavraDe(D), u = letrasDe(D.povo + ' ' + p); return [...daGrade([...LETRAS].map(c => +u.includes(c)).join('')), ...(u.length ? daGrade([...LETRAS].filter(c => u.includes(c)).map(c => letra(D.letras, c)).join('')) : []), ...bytesDe(p, PALAVRA)]; };
+const paraLetras = r => { const bytes = n => Array.from({ length: n }, () => r.byte()), tem = paraGrade(bytes(4), 26), n = tem.replace(/0/g, '').length, l = n ? paraGrade(bytes(Math.ceil(n * 35 / 8)), n * 35).match(/.{35}/g) : []; let k = 0; const letras = [...tem].map(c => c === '1' ? l[k++] : ''), palavra = r.texto(PALAVRA); if (n && !boasLetras(letras) || palavra && !(boaPalavra(palavra) && escreve(letras, palavra))) throw new Error('letras'); return { letras: n ? letras : null, palavra }; };
+
 // ---------- a civilização inteira: povo, símbolo, planta, desafio, decisão e textos
 export function guardarCivilizacao(D) {
   const casa = p => p ? p.c + p.l * COLS : NADA, fila = t => { const l = D.pecas.filter(p => p.t === t); return l; }, usadas = {}, C = desafios[D.carta], lisa = Array.isArray(D.simbolo) && D.simbolo.length === 12 && D.simbolo.every(l => /^[0-4]{12}$/.test(l));
-  const b = [VERSAO, (D.terra === 'encosta' ? 1 : 0) | (D.material === 'pedra' ? 2 : 0) | GOVERNOS.indexOf(D.governo) << 2 | D.cuidado << 4 | D.afetado << 5, ordemDesafios.indexOf(D.carta) | Object.keys(C.saidas).indexOf(D.saida) << 3 | FEITO.indexOf(D.feitoDe) << 5 | (lisa ? 128 : 0), D.portal.x | D.portal.y << 3, D.portal.z | (LICENCAS.indexOf(D.licenca) + 1) << 3 | (D.definitiva ? 32 : 0) | (bonsNumeros(D.numeros) ? 64 : 0) | (boaMoeda(D.moeda) ? 128 : 0), ...daRota(D.rota)];
+  const b = [VERSAO, (D.terra === 'encosta' ? 1 : 0) | (D.material === 'pedra' ? 2 : 0) | GOVERNOS.indexOf(D.governo) << 2 | D.cuidado << 4 | D.afetado << 5, ordemDesafios.indexOf(D.carta) | Object.keys(C.saidas).indexOf(D.saida) << 3 | FEITO.indexOf(D.feitoDe) << 5 | (lisa ? 128 : 0), D.portal.x | D.portal.y << 3 | (levaLetras(D) ? 64 : 0), D.portal.z | (LICENCAS.indexOf(D.licenca) + 1) << 3 | (D.definitiva ? 32 : 0) | (bonsNumeros(D.numeros) ? 64 : 0) | (boaMoeda(D.moeda) ? 128 : 0), ...daRota(D.rota)];
   for (const t of TIPOS) { const k = usadas[t] = (usadas[t] ?? -1) + 1; b.push(casa(fila(t)[k])); } for (const t of OFICIOS) b.push(casa(D.oficinas.find(p => p.t === t))); for (const p of D.novas) b.push(casa(p)); if (lisa) b.push(...daPintura(D.simbolo));
-  return 'V' + embrulhar([...b, ...bytesDe(D.povo, LIMITE.povo), ...bytesDe(D.porque, LIMITE.porque), ...bytesDe(D.mudou, LIMITE.mudou), ...bytesDe(D.licao, LIMITE.licao), ...daMoeda(D)]);
+  return 'V' + embrulhar([...b, ...bytesDe(D.povo, LIMITE.povo), ...bytesDe(D.porque, LIMITE.porque), ...bytesDe(D.mudou, LIMITE.mudou), ...bytesDe(D.licao, LIMITE.licao), ...daMoeda(D), ...daLetras(D)]);
 }
 // devolve a civilização, ou null se o código estiver cortado ou estragado
 export function lerCivilizacao(s) {
@@ -48,13 +53,13 @@ export function lerCivilizacao(s) {
     if (!S || !GOVERNOS[a >> 2 & 3] || !FEITO[e >> 5 & 3] || (a >> 5 & 3) > 2 || Object.values(portal).some(v => v < 1 || v > 5)) return null;
     const lugar = t => { const i = r.byte(); if (i === NADA) return null; const c = i % COLS, l = Math.floor(i / COLS); if (l >= LINS || /[rnpa]/.test(tipoDe(terra, c, l))) throw new Error('lugar'); return { t, c, l }; };
     const pecas = TIPOS.map(lugar), oficinas = OFICIOS.map(lugar), novas = S.constroi.map(lugar); if (pecas.some((p, i) => !p && (i < 3 || i > 5)) || [...oficinas, ...novas].some(p => !p)) return null; const de = [...pecas.filter(Boolean), ...oficinas], unico = l => new Set(l.map(p => p.c + p.l * COLS)).size === l.length; if (!unico(de) || !unico(novas) || !AREAS[terra]) return null;
-    const simbolo = e & 128 ? paraPintura(Array.from({ length: 42 }, () => r.byte())) : null, povo = r.texto(LIMITE.povo), porque = r.texto(LIMITE.porque), mudou = r.texto(LIMITE.mudou), licao = r.texto(LIMITE.licao), bytes = n => Array.from({ length: n }, () => r.byte()), numeros = p2 & 64 ? paraGrade(bytes(44), 350).match(/.{35}/g) : null; let moeda = null; if (p2 & 128) { const f = r.byte(); moeda = { feita: FEITAS[f & 3], forma: FORMAS[f >> 2 & 3], face: paraGrade(bytes(18), 144).match(/.{12}/g), nome: r.texto(LIMITE.moeda) }; } if (numeros && !bonsNumeros(numeros) || moeda && !boaMoeda(moeda) || povo.length < 2 || r.resto().some(x => x)) return null;
-    return { terra, material: a & 2 ? 'pedra' : 'barro', governo: GOVERNOS[a >> 2 & 3], cuidado: a >> 4 & 1, afetado: a >> 5 & 3, carta, saida, feitoDe: FEITO[e >> 5 & 3], portal, pecas: pecas.filter(Boolean), oficinas, novas, simbolo, povo, porque, mudou, licao, rota, licenca: LICENCAS[(p2 >> 3 & 3) - 1] || null, definitiva: !!(p2 & 32), numeros, moeda, marca: crc(b) };
+    const simbolo = e & 128 ? paraPintura(Array.from({ length: 42 }, () => r.byte())) : null, povo = r.texto(LIMITE.povo), porque = r.texto(LIMITE.porque), mudou = r.texto(LIMITE.mudou), licao = r.texto(LIMITE.licao), bytes = n => Array.from({ length: n }, () => r.byte()), numeros = p2 & 64 ? paraGrade(bytes(44), 350).match(/.{35}/g) : null; let moeda = null; if (p2 & 128) { const f = r.byte(); moeda = { feita: FEITAS[f & 3], forma: FORMAS[f >> 2 & 3], face: paraGrade(bytes(18), 144).match(/.{12}/g), nome: r.texto(LIMITE.moeda) }; } const alfa = p1 & 64 ? paraLetras(r) : { letras: null, palavra: '' }; if (numeros && !bonsNumeros(numeros) || moeda && !boaMoeda(moeda) || povo.length < 2 || r.resto().some(x => x)) return null;
+    return { terra, material: a & 2 ? 'pedra' : 'barro', governo: GOVERNOS[a >> 2 & 3], cuidado: a >> 4 & 1, afetado: a >> 5 & 3, carta, saida, feitoDe: FEITO[e >> 5 & 3], portal, pecas: pecas.filter(Boolean), oficinas, novas, simbolo, povo, porque, mudou, licao, rota, licenca: LICENCAS[(p2 >> 3 & 3) - 1] || null, definitiva: !!(p2 & 32), numeros, moeda, ...alfa, marca: crc(b) };
   } catch { return null; }
 }
 export const marcaDe = s => { try { return crc(abrir(s.slice(1))); } catch { return 0; } };
-// a moeda pode ter chegado depois do primeiro código; os comentários feitos para o código antigo continuam valendo
-export const marcasDe = D => [D, { ...D, numeros: null, moeda: null }].map(d => marcaDe(guardarCivilizacao(d)));
+// a moeda e o alfabeto podem ter chegado depois do primeiro código; os comentários feitos para o código antigo continuam valendo
+export const marcasDe = D => [D, { ...D, letras: null }, { ...D, numeros: null, moeda: null }, { ...D, letras: null, numeros: null, moeda: null }].map(d => marcaDe(guardarCivilizacao(d)));
 
 // ---------- o comentário que volta: quem visitou, o que chamou a atenção, uma pergunta e uma sugestão
 export const guardarComentario = C => 'C' + embrulhar([VERSAO, C.para >> 8, C.para & 255, ...bytesDe(C.de, LIMITE.povo), ...bytesDe(C.gostei, LIMITE.gostei), ...bytesDe(C.pergunta, LIMITE.pergunta), ...bytesDe(C.sugestao, LIMITE.sugestao)]);
@@ -116,9 +121,15 @@ const SINAIS = [
   ['0141450501', '0343', '0242 0444', '0141 0343 0545', '052145', '052145 0545', '012541', '012541 0141', '0141054501', '0600 0042 4204'],
   ['2132231221', '2323', '1313 3333', '2222 0505 4545', '1111 3131 1515 3535', '0343', '0343 2121', '0343 1111 3131', '0343 0101 2121 4141', '0343 1111 3131 1515 3535']
 ], MOEDAS = [['concha', 'furada', 'Pena'], ['cobre', 'quadrada', 'Lasca'], ['barro', 'redonda', 'Raio']];
+// e escreve com as próprias letras: as da Garça lembram asas e ondas; as da Pedra Alta, blocos e degraus; as do Sol Poente, raios e o horizonte
+const ESCRITAS = [
+  { P: '2026 2042', O: '1221322312', V: '012341', D: '0232 0434 3234', A: '2003 2043 1535', G: '4031133546', R: '2026 0213 1342', C: '0112 1231 0415 1534' },
+  { P: '0620 2046', O: '0141450501', V: '2126 0646', D: '4046 4013 1346', A: '0626 2622 2242', E: '0343 0646', R: '0040 4046', L: '0040 0006', T: '0242 1216 3236' },
+  { P: '0444 132233', O: '1232341412', V: '0004 2026 4044', D: '0145 4105', S: '0622 2246', L: '2026 0426 4426', E: '0040 0343 0646', N: '0343 2020 2626', T: '1016 3036' }
+], PALAVRAS = ['VOAR', 'TERRA', 'VENTO'];
 const tracar = t => { const M = Array(35).fill(0); for (const q of t.split(' ')) { const p = q.match(/../g).map(([x, y]) => [+x, +y]); p.slice(1).forEach(([x, y], i) => { const [a, b] = p[i], d = Math.max(Math.abs(x - a), Math.abs(y - b), 1); for (let k = 0; k <= d; k++) M[Math.round(b + (y - b) * k / d) * 5 + Math.round(a + (x - a) * k / d)] = 1; }); } return M.join(''); };
 export function codigoDoVizinho(i) {
   const v = vizinhos[i], simbolo = DESENHOS[i].map(espelho), [feita, forma, nome] = MOEDAS[i], base = doModelo(v.terra), pecas = [...base, ...crescer(v.terra, base)], oficinas = resolver5(v.terra, pecas), { zona, onde } = atingidos(v.carta, v.terra, [...pecas, ...oficinas]), dePe = [...pecas, ...oficinas].filter(p => v.carta !== 'cheia' || p.t !== 'casa' || !onde.includes(p)), { solucao } = preparar({ carta: v.carta, terra: v.terra, pecas: dePe, zona, ocupado: null }, desafios[v.carta].saidas[v.saida].constroi);
-  return guardarCivilizacao({ ...v, material: v.terra === 'varzea' ? 'barro' : 'pedra', pecas, oficinas, novas: solucao, portal: { x: 3, y: 3, z: 2 + i % 2 }, feitoDe: FEITO[i % 3], simbolo, numeros: SINAIS[i].map(tracar), moeda: { feita, forma, nome, face: carimbo(simbolo, forma) } });
+  return guardarCivilizacao({ ...v, material: v.terra === 'varzea' ? 'barro' : 'pedra', pecas, oficinas, novas: solucao, portal: { x: 3, y: 3, z: 2 + i % 2 }, feitoDe: FEITO[i % 3], simbolo, numeros: SINAIS[i].map(tracar), moeda: { feita, forma, nome, face: carimbo(simbolo, forma) }, letras: [...LETRAS].map(c => ESCRITAS[i][c] ? tracar(ESCRITAS[i][c]) : ''), palavra: PALAVRAS[i] });
 }
 export const vizinhoDe = D => vizinhos.findIndex(v => v.povo === D.povo && limparTexto(v.porque, LIMITE.porque) === D.porque);

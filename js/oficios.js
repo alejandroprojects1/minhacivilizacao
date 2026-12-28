@@ -108,3 +108,43 @@ export function deixarMao(raiz) {
     const mais = () => pts.filter(p => p.n < 5).slice(0, 6).forEach(p => { for (let i = 0; i < 4; i++) soprar(p.x, p.y); }); P.bt.onclick = mais; P.cv.onkeydown = e => { if (/Digit[123]/.test(e.code)) trocar(+e.code.at(-1) - 1); if (e.code === 'Space') { e.preventDefault(); mais(); } };
   });
 }
+
+// ---------- a trança de três fibras: a de fora passa por cima da do meio, uma vez em cima, outra embaixo
+// Depois de fazer com o dedo, a dupla diz quantas vezes repetir até a corda chegar à marca
+export function trancar(raiz, d, dizer = () => {}) {
+  return new Promise(fim => {
+    const X0 = 74, PASSO = 42, CY = 330, AMP = 40, META = 14, CORES = [['#d6b36a', '#8a6a32'], ['#c08a4a', '#6f4a22'], ['#e8d3a0', '#9a8048']], TERCO = Math.PI / 3, NOVAS = 6, OPCOES = [2, 4, 6];
+    const [fundo, f] = camadaNova(), r = semente(23); f.fillStyle = '#6b4a33'; f.fillRect(0, 0, L, A); for (let i = 0; i < 420; i++) { f.globalAlpha = .1 + r() * .18; f.fillStyle = ['#8d6a4a', '#54361f', '#a17c57'][i % 3]; f.beginPath(); f.ellipse(r() * L, r() * A, 20 + r() * 90, 1.5 + r() * 4, .04, 0, TAU); f.fill(); } f.globalAlpha = 1; { const v = f.createRadialGradient(500, 330, 180, 500, 330, 640); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(20,8,6,.62)'); f.fillStyle = v; f.fillRect(0, 0, L, A); }
+    let n = 0, p = 0, pega = null, puxa = 0, treme = 0, fase = 'mao', corre = null, erros = 0, feito = false; const onda = (i, t) => Math.sin(t * TERCO + i * TAU / 3), ordem = t => [0, 1, 2].sort((a, b) => onda(b, t) - onda(a, t)), pontaX = () => X0 + p * PASSO + 168, vaga = k => CY + (k - 1) * 118;
+    const alca = k => [pontaX(), vaga(k)], certo = () => n % 2 ? 2 : 0;
+    const andar = () => { n++; pega = null; puxa = 0; som.escovar(); som.toque(); P.medir(n / META); if (n === 4) { P.d.textContent = d.sozinhos; dizer(d.sozinhos); } if (n === NOVAS) { fase = 'contar'; P.bt.hidden = true; som.acerto(); pedir(d.quantas); } };
+    const pedir = t => { P.d.textContent = t; dizer(t); };
+    const correr = (ate, depois) => { corre = { ate, depois, t: 0 }; };
+    const repetir = k => { if (fase !== 'contar' || corre) return; const falta = (META - n) / 2, de = n; som.toque(); correr(n + k * 2, () => {
+      if (k === falta) { feito = true; fase = 'fim'; som.acerto(); P.d.textContent = d.pronto; P.medir(1); dizer(d.pronto); setTimeout(() => { P.sair(); fim(erros); }, 5200); } else if (k > falta) { erros++; som.erro(); pedir(d.passou); setTimeout(() => correr(de, () => {}), 1500); } else { erros++; som.erro(); pedir(d.faltou.replace('{n}', falta - k)); }
+    }); };
+    const linha = (g, pts, w, c) => { g.lineWidth = w; g.strokeStyle = c; g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke(); }, fibra = (g, pts, i) => { linha(g, pts, 33, CORES[i][1]); linha(g, pts, 25, CORES[i][0]); g.globalAlpha = .55; linha(g, pts.map(([x, y]) => [x, y - 6]), 3, CORES[i][1]); linha(g, pts.map(([x, y]) => [x, y + 6]), 3, CORES[i][1]); g.globalAlpha = 1; };
+    const P = palco(raiz, d.dica, d.ajuda, (dt, t) => {
+      const g = P.g; g.drawImage(fundo, 0, 0); g.lineCap = 'round'; g.lineJoin = 'round'; if (treme > 0) treme -= dt;
+      if (corre) { const s = Math.sign(corre.ate - n) || 1; corre.t += dt * 11; while (corre && corre.t > 1) { corre.t -= 1; n += s; if (n % 2 === 0) som.escovar(); P.medir(n / META); if (n === corre.ate) { const q = corre.depois; corre = null; p = n; q(); } } if (corre) p = n + corre.t * s; } else p = n + (pega !== null ? puxa : 0);
+      // a marca aonde a corda precisa chegar
+      const mx = X0 + META * PASSO; g.strokeStyle = '#ffd98a'; g.lineWidth = 5; g.setLineDash([12, 10]); g.beginPath(); g.moveTo(mx, CY - 158); g.lineTo(mx, CY + 104); g.stroke(); g.setLineDash([]); g.fillStyle = '#ffd98a'; g.font = '700 27px Texto,sans-serif'; g.textAlign = 'center'; g.fillText(d.marca, mx, CY - 172);
+      g.fillStyle = 'rgba(0,0,0,.28)'; g.beginPath(); g.ellipse(X0 + p * PASSO / 2, CY + 62, p * PASSO / 2 + 40, 13, 0, 0, TAU); g.fill();
+      // cada cruzamento é um pedaço: primeiro a fibra de baixo, depois a de cima
+      const y = (i, q) => CY - AMP * onda(i, q); for (let c = 0; c < Math.ceil(p); c++) { const a = c - .02, b = Math.min(p, c + 1.02), m = c + .5, Z = [0, 1, 2].sort((i, j) => -Math.sin(2 * (m * TERCO + i * TAU / 3)) + Math.sin(2 * (m * TERCO + j * TAU / 3))); for (const i of Z) { const pts = []; for (let s = 0; s <= 8; s++) { const q = a + (b - a) * s / 8; pts.push([X0 + q * PASSO, y(i, q)]); } g.lineCap = 'butt'; fibra(g, pts, i); } } g.lineCap = 'round';
+      if (n > 0 && fase !== 'fim') for (let k = 2; k <= n; k += 2) { g.strokeStyle = 'rgba(255,217,138,.7)'; g.lineWidth = 3; g.beginPath(); g.moveTo(X0 + (k - 2) * PASSO + 6, CY + 78); g.lineTo(X0 + k * PASSO - 6, CY + 78); g.stroke(); if (k % 2 === 0) { g.fillStyle = '#ffe9bd'; g.font = '700 25px Texto,sans-serif'; g.fillText(String(k / 2), X0 + (k - 1) * PASSO, CY + 106); } }
+      // as pontas soltas e as alças
+      const O = ordem(Math.floor(p) + (p % 1 > .5 ? 1 : 0)), cheio = fase === 'mao', x0 = X0 + p * PASSO; [1, 0, 2].map(k => [k, O[k]]).forEach(([k, i]) => { const s = p % 1, sobe = s > 0 && (k === 1 || k === (n % 2 ? 2 : 0)); let Y = vaga(k); if (sobe) { const v0 = s > .5 ? 1 - s : s, para = k === 1 ? (n % 2 ? 2 : 0) : 1; Y = vaga(k) + (vaga(para) - vaga(k)) * v0; } const X = pontaX(); g.beginPath(); const pts = [], y1 = y(i, p); for (let q = 0; q <= 14; q++) { const u = q / 14, e = u * u * (3 - 2 * u); pts.push([x0 + (X - x0) * u, y1 + (Y - y1) * e]); } fibra(g, pts, i); });
+      if (cheio) for (const k of [0, 2]) { const [x, yy] = alca(k), eh = k === certo(), brilha = n < 4 ? eh : true, tr = treme > 0 && !eh ? Math.sin(t * 60) * 5 : 0; if (pega !== null && !eh) continue; const Y = pega !== null ? yy + (CY - yy) * Math.min(1, puxa) : yy; g.globalAlpha = brilha ? 1 : .45; g.fillStyle = brilha ? '#f3b65c' : '#d8c3a0'; g.strokeStyle = '#2a0e10'; g.lineWidth = 4; g.beginPath(); g.arc(x + tr, Y, 34 + (brilha && pega === null ? Math.sin(t * 5) * 3 : 0), 0, TAU); g.fill(); g.stroke(); g.beginPath(); const e = k ? -1 : 1; g.moveTo(x + tr, Y - 13 * e); g.lineTo(x + tr, Y + 13 * e); g.moveTo(x + tr - 9, Y + 4 * e); g.lineTo(x + tr, Y + 13 * e); g.lineTo(x + tr + 9, Y + 4 * e); g.stroke(); g.globalAlpha = 1; }
+      if (fase === 'contar' && !corre) OPCOES.forEach((k, i) => { const [x, yy] = bola(i); g.fillStyle = '#f3b65c'; g.strokeStyle = '#2a0e10'; g.lineWidth = 4; g.beginPath(); g.roundRect(x - 78, yy - 36, 156, 72, 20); g.fill(); g.stroke(); g.fillStyle = '#2a0e10'; g.font = '800 33px Titulo,sans-serif'; g.fillText(`${k} vezes`, x, yy + 12); });
+    });
+    const bola = i => [320 + i * 180, P.y1 - 56], perto = ([x, y]) => [0, 2].map(k => [k, Math.hypot(alca(k)[0] - x, alca(k)[1] - y)]).sort((a, b) => a[1] - b[1])[0];
+    const errou = () => { treme = .5; som.erro(); erros++; const t = n % 2 ? d.agoraBaixo : d.agoraCima; pedir(t); };
+    P.cv.onpointerdown = e => { const q = P.onde(e); if (fase === 'contar') { const i = OPCOES.findIndex((_, i) => Math.abs(bola(i)[0] - q[0]) < 88 && Math.abs(bola(i)[1] - q[1]) < 46); if (i >= 0) repetir(OPCOES[i]); return; } if (fase !== 'mao') return; const [k, dist] = perto(q); if (dist > 84) return; if (k !== certo()) return errou(); try { P.cv.setPointerCapture(e.pointerId); } catch {} pega = { k, y: q[1], andou: false }; puxa = 0; };
+    P.cv.onpointermove = e => { if (pega === null) return; const y = P.onde(e)[1]; puxa = Math.max(0, Math.min(1, (pega.k ? pega.y - y : y - pega.y) / 112)); if (puxa > .08) pega.andou = true; if (puxa >= .96) andar(); };
+    P.cv.onpointerup = P.cv.onpointercancel = () => { if (pega === null) return; if (puxa > .45 || !pega.andou) return void animarPuxada(); pega = null; puxa = 0; };
+    const animarPuxada = () => { const passo = () => { if (pega === null) return; puxa += .12; if (puxa >= 1) andar(); else requestAnimationFrame(passo); }; passo(); };
+    P.cv.onkeydown = e => { if (fase === 'contar') { const k = { Digit2: 2, Digit4: 4, Digit6: 6, Numpad2: 2, Numpad4: 4, Numpad6: 6 }[e.code]; if (k) repetir(k); return; } const k = { ArrowUp: 0, KeyW: 0, ArrowDown: 2, KeyS: 2 }[e.code]; if (k === undefined || fase !== 'mao' || pega !== null || e.repeat) return; e.preventDefault(); if (k !== certo()) return errou(); pega = { k, y: 0, andou: true }; animarPuxada(); };
+    P.bt.onclick = () => { if (fase !== 'mao' || pega !== null) return; pega = { k: certo(), y: 0, andou: true }; animarPuxada(); };
+  });
+}

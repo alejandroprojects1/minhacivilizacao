@@ -26,7 +26,7 @@ let legenda = null;
 ui.calarLegenda = () => { const L = legenda; if (!L) return; legenda = null; clearTimeout(L.t); $('#legenda').classList.remove('on'); calarVoz(); ui.aoFalar(false); L.fim(false); };
 ui.legenda = (nome, linhas) => new Promise(fim => {
   ui.calarLegenda(); const L = legenda = { fim, t: 0 }, cx = $('#legenda'), lista = [].concat(linhas); let i = -1; $('#legenda b').textContent = nome; cx.onclick = () => seguir();
-  const seguir = () => { if (legenda !== L) return; clearTimeout(L.t); if (++i >= lista.length) { legenda = null; cx.classList.remove('on'); ui.aoFalar(false); return fim(true); } const n = i, t = lista[i], passa = ms => { clearTimeout(L.t); L.t = setTimeout(() => { if (i === n) seguir(); }, ms); }; $('#legenda p').textContent = t; cx.classList.add('on'); ui.aoFalar(true); passa(narrar(t, { anciao: nome === 'Ancião', fim: () => { if (legenda === L && i === n) { ui.aoFalar(false); passa(320); } } }) ? 9000 : 1000 + t.length * 62); };
+  const seguir = () => { if (legenda !== L) return; clearTimeout(L.t); if (++i >= lista.length) { legenda = null; cx.classList.remove('on'); ui.aoFalar(false); return fim(true); } const n = i, t = lista[i], passa = ms => { clearTimeout(L.t); L.t = setTimeout(() => { if (i === n) seguir(); }, ms); }; $('#legenda p').textContent = t; document.body.style.setProperty('--leg', cx.offsetHeight + 'px'); cx.classList.add('on'); ui.aoFalar(true); passa(narrar(t, { anciao: nome === 'Ancião', fim: () => { if (legenda === L && i === n) { ui.aoFalar(false); passa(320); } } }) ? 9000 : 1000 + t.length * 62); };
   seguir();
 });
 // barra curta no alto da tela: o vigor do fogo, por exemplo; v vai de 0 a 1, e sem nome ela some

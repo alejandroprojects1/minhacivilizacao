@@ -3,57 +3,15 @@ import { som } from './som.js';
 import { ui } from './interface.js';
 import { cartas } from './conteudo.js';
 import { cartas2 } from './conteudo2.js';
-import { cartas3, sinais3, rota3, encontro, obraJangada, perguntaObra, paradas, linhasParada, mapaDigital, partidas, motivos, perguntaPartida, populacao, climas3, comArtigo } from './conteudo3.js';
-import { mundoMapa, saida } from './mapa-mundo.js';
-import { CENAS, PARTIDAS, OBJETOS, simboloClima, quadroClima } from './desenhos3.js';
+import { cartas3, sinais3, encontro, paradas, linhasParada, mapaDigital, publicar3, partidas, populacao, climas3, comArtigo } from './conteudo3.js';
+import { narrar, calar } from './voz.js';
+import { mundoMapa } from './mapa-mundo.js';
+import { CENAS, PARTIDAS, simboloClima, quadroClima } from './desenhos3.js';
+// diz uma fala do ancião e espera ela acabar; sem voz, espera o tempo de ler
+const falar = t => new Promise(ok => { let foi = false; const f = () => { if (!foi) { foi = true; ok(); } }; if (narrar(t, { anciao: true, fim: f })) setTimeout(f, 11000); else setTimeout(f, 700 + t.length * 45); });
 const { el } = ui, misturar = l => l.map(x => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
 export const CARTAS = { ...cartas, ...cartas2, ...cartas3 };
 const f1 = v => v.toFixed(1), linha = l => 'M' + l.map(q => q.map(f1).join(' ')).join('L');
-
-// ---------- duas rotas para o mesmo lugar, medidas com a corda de nós
-const PARTIDA = [41.2, 11.2], CHEGADA = [52.6, 17];
-const ROTAS = { sul: [PARTIDA, [43.1, 12.4], [43.9, 12.8], [45.2, 13.3], [48, 14.3], [50.6, 15.6], CHEGADA], norte: [PARTIDA, [38.8, 14.6], [36.4, 18.4], [33.6, 20.6], [32.6, 24.4], [31.3, 28], [31.8, 30.3], [34.2, 30.4], [35.4, 28.4], [37.6, 25.4], [41, 22.4], [45.4, 19.6], CHEGADA] };
-const km = ([a, b], [c, d]) => { const r = Math.PI / 180, h = Math.sin((d - b) * r / 2) ** 2 + Math.cos(b * r) * Math.cos(d * r) * Math.sin((c - a) * r / 2) ** 2; return 12742 * Math.asin(Math.sqrt(h)); };
-// um nó a cada 500 km
-export function nos(l) { const o = []; let falta = 500; for (let i = 1; i < l.length; i++) { const d = km(l[i - 1], l[i]); let a = 0; while (d - a >= falta) { a += falta; const k = a / d; o.push([l[i - 1][0] + (l[i][0] - l[i - 1][0]) * k, l[i - 1][1] + (l[i][1] - l[i - 1][1]) * k]); falta = 500; } falta -= d - a; } if (falta < 120) o.push(l.at(-1)); return o; }
-export function mapaSaida(medidos = 3) {
-  const S = saida, Q = Object.fromEntries(Object.entries(ROTAS).map(([k, l]) => [k, l.map(q => S.ponto(...q))])), N = Object.fromEntries(Object.entries(ROTAS).map(([k, l]) => [k, nos(l).map(q => S.ponto(...q))])), [ax, ay] = Q.sul[0], [bx, by] = Q.sul.at(-1), t = (x, y, s, c = '#3b2016', a = 'middle') => `<text x="${x}" y="${y}" text-anchor="${a}" fill="${c}">${s}</text>`;
-  return `<svg viewBox="0 0 ${S.largura} ${S.altura}" class="corda" role="group" aria-label="Mapa com duas rotas entre a África e a Arábia"><rect width="${S.largura}" height="${S.altura}" fill="#7fb4bf"/><path d="${S.terra}" fill="#e6cf95"/><g font-size="19" font-weight="600">${t(150, 150, 'Deserto')}${t(330, 150, 'Deserto')}${t(120, 440, 'África')}${t(395, 92, 'Ásia')}${t(470, 330, 'Mar aberto', '#174a5a')}</g><text transform="translate(188 205) rotate(58)" text-anchor="middle" font-size="16" fill="#174a5a" font-weight="600">Mar Vermelho</text>
-    <path d="${linha(Q.norte)}" fill="none" stroke="#5a3a2a" stroke-width="4" stroke-dasharray="9 7"/><path d="${linha(Q.sul)}" fill="none" stroke="#a5341a" stroke-width="6"/>${N.norte.map(([x, y]) => `<circle cx="${f1(x)}" cy="${f1(y)}" r="7" fill="#5a3a2a" stroke="#fdf1da" stroke-width="2"/>`).join('')}
-    <g transform="translate(${f1(ax)} ${f1(ay)})"><path d="M-13 9L0-13 13 9z" fill="#fdf1da" stroke="#2a0e10" stroke-width="3"/></g><g transform="translate(${f1(bx)} ${f1(by)})"><circle r="10" fill="#4f8a4c" stroke="#fdf1da" stroke-width="3"/></g><g font-size="17" font-weight="700" fill="#2a0e10"><text x="${f1(ax - 18)}" y="${f1(ay + 4)}" text-anchor="end">Acampamento</text><text x="${f1(bx + 22)}" y="${f1(by - 4)}">Terra das<tspan x="${f1(bx + 22)}" dy="18">chuvas</tspan></text></g>
-    ${N.sul.map(([x, y], i) => `<g class="no${i < medidos ? ' feito' : ''}" data-i="${i}" role="button" tabindex="0" aria-label="Nó ${i + 1} da rota do sul" transform="translate(${f1(x)} ${f1(y)})"><circle r="40" fill="transparent"/><circle class="b" r="14"/><text y="6" text-anchor="middle" font-size="17" font-weight="800">${i + 1}</text></g>`).join('')}
-    <g transform="translate(518 66)"><path d="M0-30l11 30H-11z" fill="#a5341a"/><path d="M0 30l11-30H-11z" fill="#fdf1da"/><text y="-35" text-anchor="middle" font-size="19" font-weight="800" fill="#2a0e10">N</text></g></svg>`;
-}
-export const medirRota = () => new Promise(fim => ui.livre(c => {
-  const d = el('div', null, 'mapa'), t = el('div', null, 'mapa-t'), r = el('p', rota3.medir), conta = el('p', '0 nós', 'conta-nos'), ok = el('button', 'Fazer a conta', 'cheio'); let n = 0; r.setAttribute('role', 'status'); ok.disabled = true; d.innerHTML = mapaSaida(0); t.append(el('p', rota3.legenda, 'nota'), el('h2', rota3.titulo), r, conta, ok); c.append(d, t); const L = [...d.querySelectorAll('.no')], marcar = () => L.forEach((g, i) => { g.classList.toggle('feito', i < n); g.classList.toggle('chama', i === n); }); marcar();
-  L.forEach((g, i) => { const ir = () => { if (i < n) return; if (i > n) { som.erro(); r.textContent = 'Sem pular nós: sigam a corda a partir do acampamento.'; return; } n++; som.conta(); marcar(); conta.textContent = `${n} ${n > 1 ? 'nós' : 'nó'}`; r.textContent = n === L.length ? 'A corda chegou à terra das chuvas!' : 'Isso. Agora, o próximo nó.'; if (n === L.length) { ok.disabled = false; ok.focus({ preventScroll: true }); } }; g.onclick = ir; g.onkeydown = e => { if (/^(Enter|Space)$/.test(e.code)) { e.preventDefault(); ir(); } }; });
-  ok.onclick = () => { som.toque(); ui.fecharPainel(); fim(); };
-}, true));
-// pergunta com o mapa da corda ao lado; devolve quantos erros houve
-export const perguntarNoMapa = q => new Promise(fim => ui.livre(c => {
-  const d = el('div', null, 'mapa'), t = el('div', null, 'mapa-t'), g = el('div', null, 'opcoes'), r = el('div', null, 'resposta'); let erros = 0; r.setAttribute('role', 'status'); d.innerHTML = mapaSaida(); t.append(el('p', q.sobre, 'nota'), el('h2', q.pergunta), g, r); c.append(d, t);
-  misturar(q.opcoes.map((o, i) => [o, i])).forEach(([o, i]) => { const b = el('button', o); b.onclick = () => { b.disabled = true; if (i !== q.certa) { erros++; b.classList.add('nao'); som.erro(); r.replaceChildren(el('h3', 'Olhem de novo.', 'tente'), el('p', q.dica)); r.scrollIntoView({ block: 'nearest' }); return; } som.acerto(); b.classList.add('sim'); [...g.children].forEach(x => { if (x !== b) x.remove(); }); const ok = el('button', 'Continuar', 'cheio'); ok.onclick = () => { som.toque(); ui.fecharPainel(); fim(erros); }; r.replaceChildren(el('h3', 'Isso mesmo!', 'certo'), el('p', q.explicacao)); t.append(ok); ok.focus({ preventScroll: true }); }; g.append(b); });
-}, true));
-
-// ---------- a troca: a bolsa de um lado, o que o outro povo mostra do outro
-export const trocar = aoTrocar => new Promise(async fim => {
-  const usados = new Set(), ganhos = []; let erros = 0;
-  for (const [n, q] of encontro.rodadas.entries()) await new Promise(ok => ui.livre(c => {
-    document.querySelector('#painel').classList.add('ronda'); const g = el('div', null, 'bolsa'), r = el('p', null, 'pista'); r.hidden = true; r.setAttribute('role', 'status'); const topo = el('div', null, 'topo-r'); topo.append(el('p', `${encontro.titulo}: ${n + 1} de ${encontro.rodadas.length}`, 'nota')); c.append(topo, el('h2', q.mostra), el('p', 'O que vocês oferecem?', 'nota'), g, r);
-    Object.entries(encontro.bolsa).forEach(([id, nome]) => { if (usados.has(id)) return; const b = el('button'); b.innerHTML = OBJETOS[id]; b.dataset.id = id; b.append(el('span', nome)); b.onclick = () => {
-      if (id !== q.quer) { erros++; som.erro(); b.classList.add('nao'); b.disabled = true; r.textContent = encontro.errou; r.hidden = false; r.scrollIntoView({ block: 'nearest' }); return; }
-      usados.add(id); ganhos.push(q.ganho); som.acerto(); aoTrocar?.(id); g.remove(); r.remove(); const d = el('div', null, 'resposta'), bt = el('button', n + 1 < encontro.rodadas.length ? 'Próxima troca' : 'Continuar', 'cheio'); d.append(el('h3', `${nome}, por ${q.ganho.toLowerCase()}`, 'certo'), el('p', q.texto)); bt.onclick = () => { som.toque(); ui.fecharPainel(); ok(); }; c.append(d, bt); bt.focus({ preventScroll: true });
-    }; g.append(b); });
-  })); fim(erros);
-});
-// a ordem dos passos da jangada: o painel fica aberto, e a obra cresce ao lado. "aoFazer" recebe quantos passos estão prontos
-export const montarPassos = aoFazer => new Promise(fim => ui.livre(c => {
-  document.querySelector('#painel').classList.add('ronda'); const Q = perguntaObra, T = obraJangada.length, g = el('div', null, 'opcoes'), r = el('p', Q.guia, 'nota'), conta = el('p', `${Q.sobre}: 1 de ${T}`, 'nota'), h = el('h2', Q.titulo), ok = el('button', Q.botao, 'cheio'); let n = 0; ok.hidden = true; r.setAttribute('role', 'status'); c.append(conta, h, g, r, ok);
-  misturar(obraJangada.map((o, i) => [o, i])).forEach(([o, i]) => { const b = el('button', o[0]); b.onclick = () => {
-    if (i !== n) { som.erro(); b.classList.add('nao'); setTimeout(() => b.classList.remove('nao'), 900); r.className = 'pista'; r.textContent = Q.errou; return; }
-    n++; b.disabled = true; b.textContent = '✓ ' + o[0]; b.classList.add('sim'); r.className = 'saber'; r.textContent = o[1]; aoFazer(n); if (n < T) { conta.textContent = `${Q.sobre}: ${n + 1} de ${T}`; return; } h.textContent = Q.pronto; h.className = 'certo'; ok.hidden = false; ok.focus({ preventScroll: true });
-  }; g.append(b); }); ok.onclick = () => { som.toque(); ui.fecharPainel(); fim(); };
-}));
 
 // ---------- a costura do casaco: o fio passa de um lado para o outro
 export const costurar = q => new Promise(fim => ui.livre(c => {
@@ -87,32 +45,53 @@ const caminhar = (d, de, id, dizer) => new Promise(fim => {
 let J3 = {};   // o progresso da dupla, para quem desenha o mapa
 // antes de visitar um clima novo, a dupla olha as linhas do mapa e dá um palpite
 export const preverClima = (J, id) => new Promise(fim => ui.livre(c => {
-  const Q = climas3.prever, d = el('div', null, 'mapa'), t = el('div', null, 'atlas-t'), g = el('div', null, 'opcoes quatro climas'), cx = el('div'); c.classList.add('atlas'); d.innerHTML = svgMundo(J.rota, [id], id, letraDoMapa()); cx.append(el('p', Q.sobre, 'nota'), el('h2', Q.pergunta.replace('{em}', Q.em[id] || 'no').replace('{lugar}', paradas[id].nome)), el('p', Q.guia));
-  Object.keys(Q.nomes).forEach(k => { const b = el('button'); b.innerHTML = quadroClima(k); b.append(el('span', Q.nomes[k])); b.dataset.k = k; b.onclick = () => { som.toque(); ui.fecharPainel(); fim(k); }; g.append(b); }); t.append(cx, g); c.append(d, t);
+  const Q = climas3.prever, tipo = climas3.de[id], d = el('div', null, 'mapa'), t = el('div', null, 'atlas-t'), g = el('div', null, 'opcoes quatro climas'), cx = el('div'), h = el('h2', Q.pergunta.replace('{em}', Q.em[id] || 'no').replace('{lugar}', paradas[id].nome)), r = el('p', Q.guia); r.setAttribute('role', 'status'); c.classList.add('atlas'); d.innerHTML = svgMundo(J.rota, [id], id, letraDoMapa()); cx.append(h, r);
+  Object.keys(Q.nomes).forEach(k => { const b = el('button'); b.innerHTML = quadroClima(k); b.append(el('span', Q.nomes[k])); b.dataset.k = k; b.onclick = () => {
+    const ok = k === tipo, e = el('button', Q.entrar, 'cheio'); ok ? som.acerto() : som.estrela(); h.textContent = (ok ? Q.certo : Q.errado).replace('{clima}', Q.dito[tipo]); if (ok) h.className = 'certo'; r.textContent = Q.porque[tipo]; narrar([h.textContent, Q.porque[tipo]], { anciao: true }); g.remove(); e.onclick = () => { som.toque(); ui.fecharPainel(); fim(k); }; t.append(e); e.focus({ preventScroll: true });
+  }; g.append(b); }); t.append(cx, g); c.append(d, t); narrar([h.textContent, Q.guia], { anciao: true });
 }, true));
+// as oito letras da rosa dos ventos, em volta da última parada: a dupla toca no lado para onde o povo vai
+const ROSA = ['L', 'SE', 'S', 'SO', 'O', 'NO', 'N', 'NE'];
+const apontar = (d, de, id, dizer) => new Promise(fim => {
+  const Q = mapaDigital, sv = d.querySelector('svg'), V = sv.viewBox.baseVal, R = 96, [x, y] = ponto(de), k = rumo(de, id), X = Math.max(V.x + R + 34, Math.min(V.x + V.width - R - 34, x)), Y = Math.max(R + 30, Math.min(V.height - R - 30, y)), g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.setAttribute('class', 'rosa-m'); d.querySelectorAll('.lugar').forEach(l => { l.style.pointerEvents = 'none'; if (l.dataset.id !== id) l.style.opacity = 0; });
+  g.innerHTML = `<circle cx="${f1(X)}" cy="${f1(Y)}" r="${R}" fill="none" stroke="#2a0e10" stroke-width="2" stroke-dasharray="4 6" opacity=".6"/>` + ROSA.map((n, i) => { const a = i * Math.PI / 4; return `<g class="letra-r" data-i="${i}" role="button" tabindex="0" aria-label="${LADOS[i]}" transform="translate(${f1(X + Math.cos(a) * R)} ${f1(Y + Math.sin(a) * R)})"><circle r="36" fill="transparent"/><circle class="b" r="23"/><text y="7" text-anchor="middle" font-size="20" font-weight="800">${n}</text></g>`; }).join(''); sv.append(g); dizer(Q.lado.replace('{lugar}', comArtigo(id)), true);
+  let feito = false; g.querySelectorAll('.letra-r').forEach((q, i) => { const ir = () => { if (feito) return; if (i !== k) { som.erro(); q.classList.add('nao-r'); dizer(Q.erroLado, true); return; } feito = true; som.acerto(); q.classList.add('sim-r'); dizer(Q.certoLado.replace('{lado}', LADOS[k]), true); setTimeout(() => { g.remove(); fim(); }, J3.suave ? 500 : 1100); }; q.onclick = ir; q.onkeydown = e => { if (/^(Enter|Space)$/.test(e.code)) { e.preventDefault(); ir(); } }; });
+});
 // monta a rota parada por parada; "guardar" é chamado a cada parada pronta, para salvar o progresso.
 // "visitar" leva a dupla ao lugar, em 3D, quando a parada tem um clima ainda não visto
 export async function montarMapa(J, guardar, visitar) {
-  J3 = J;   const tocar = b => { som.toque(); return b; };
+  J3 = J; const Q = mapaDigital;
   while (true) {
-    const feitas = J.rota, de = feitas.at(-1) ?? 'africa', prox = de === 'africa' ? ['arabia'] : paradas[de].segue, pode = feitas.length >= mapaDigital.minimo; if (!prox.length) return;
+    const feitas = J.rota, de = feitas.at(-1) ?? 'africa', prox = de === 'africa' ? ['arabia'] : paradas[de].segue, pode = feitas.length >= Q.minimo; if (!prox.length) return;
+    // um toque no lugar, e o povo já parte; nas duas primeiras vezes, a dupla diz para que lado
     const id = await new Promise(fim => ui.livre(c => {
-      c.classList.add('atlas'); const d = el('div', null, 'mapa'), t = el('div', null, 'atlas-t'), h = el('h2', feitas.length ? mapaDigital.escolher : mapaDigital.titulo), tx = el('p', feitas.length ? mapaDigital.geracoes : mapaDigital.aviso + ' Toquem no lugar que pisca.'), b = el('button', 'Ir para lá', 'cheio'); let sel = null; b.disabled = true; d.innerHTML = svgMundo(feitas, prox, null, letraDoMapa()); const cx = el('div'); cx.append(el('p', pode ? `${feitas.length} paradas prontas. O mapa já pode terminar.` : `Paradas prontas: ${feitas.length} de ${mapaDigital.minimo}`, 'nota'), h, tx); t.append(cx, b); let sai = null; if (pode) { const x = sai = el('button', mapaDigital.encerrar, 'vazio'); x.onclick = () => { tocar(); ui.fecharPainel(); fim(null); }; t.append(x); } c.append(d, t);
-      d.querySelectorAll('.lugar').forEach(g => { const ir = () => { sel = g.dataset.id; tocar(); d.querySelectorAll('.lugar').forEach(x => x.classList.toggle('sel', x === g)); h.textContent = paradas[sel].nome; tx.textContent = `Um grupo humano chegou aqui: ${paradas[sel].tempo}.`; b.disabled = false; }; g.onclick = ir; g.onkeydown = e => { if (/^(Enter|Space)$/.test(e.code)) { e.preventDefault(); ir(); } }; }); b.onclick = async () => { tocar(); b.remove(); sai?.remove(); h.textContent = `A caminho: ${paradas[sel].nome}`; await caminhar(d, de, sel, f => { tx.textContent = f; }); ui.fecharPainel(); fim(sel); };
+      c.classList.add('atlas'); const d = el('div', null, 'mapa'), t = el('div', null, 'atlas-t'), cx = el('div'), nota = el('p', feitas.length ? `Paradas prontas: ${feitas.length}${pode ? '' : ` de ${Q.minimo}`}` : Q.titulo, 'nota'), h = el('h2', feitas.length ? Q.escolher : Q.comeco), tx = el('p'); tx.setAttribute('role', 'status'); d.innerHTML = svgMundo(feitas, prox, null, letraDoMapa()); cx.append(nota, h, tx); t.append(cx); let sel = null, sai = null; const dizer = (f, voz) => { tx.textContent = f; if (voz) narrar(f, { anciao: true }); }; narrar(h.textContent, { anciao: true });
+      if (pode) { sai = el('button', Q.encerrar, 'vazio'); sai.onclick = () => { som.toque(); ui.fecharPainel(); fim(null); }; t.append(sai); } c.append(d, t);
+      d.querySelectorAll('.lugar').forEach(g => { const ir = async () => { if (sel) return; sel = g.dataset.id; som.toque(); sai?.remove(); g.classList.add('sel'); nota.textContent = paradas[sel].tempo[0].toUpperCase() + paradas[sel].tempo.slice(1); h.textContent = paradas[sel].nome; if (feitas.length < 2) await apontar(d, de, sel, dizer); await caminhar(d, de, sel, dizer); ui.fecharPainel(); fim(sel); }; g.onclick = ir; g.onkeydown = e => { if (/^(Enter|Space)$/.test(e.code)) { e.preventDefault(); ir(); } }; });
     }, true)); if (!id) return;
-    const viu = await visitar(id); if (viu) guardar();   // sem visita, a dupla usa a seta do norte; duas vezes bastam para treinar
-    const k = rumo(de, id), ops = misturar([k, (k + 4) % 8, (k + 2) % 8, (k + 6) % 8]);
-    if (!viu && feitas.filter(f => J.visitas[climas3.de[f]] !== f).length < 2) await new Promise(fim => ui.livre(c => { c.classList.add('atlas'); const d = el('div', null, 'mapa'), t = el('div', null, 'atlas-t'), g = el('div', null, 'opcoes quatro'), r = el('p', 'Usem a seta do norte, no canto do mapa.'); r.setAttribute('role', 'status'); d.innerHTML = svgMundo(feitas, [id], id, letraDoMapa()); const cx = el('div'); cx.append(el('h2', mapaDigital.pergunta.replace('{lugar}', comArtigo(id))), r); t.append(cx, g); c.append(d, t); ops.forEach(o => { const b = el('button', LADOS[o][0].toUpperCase() + LADOS[o].slice(1)); b.onclick = () => { b.disabled = true; if (o !== k) { som.erro(); b.classList.add('nao'); r.textContent = mapaDigital.erroLado; return; } som.acerto(); ui.fecharPainel(); fim(); }; g.append(b); }); }, true));
-    await preencher(id, feitas.length + 1, viu, J.fotos[id]); J.rota.push(id); guardar();
+    const viu = await visitar(id); if (viu) guardar(); await legendar(id, feitas.length + 1, J.fotos[id]); J.rota.push(id); guardar();
   }
 }
-// a ficha da parada: ler o texto e escolher por que chegou, o que encontrou e por que partiu (ou ficou)
+// a legenda da parada: uma imagem, um fato dito em voz alta e uma frase para completar. O porquê pedido muda a cada parada
 const rotulo = (id, k, nome) => k === 'partiu' && paradas[id].fica ? 'Ficou porque' : nome;
-const preencher = (id, n, viu, foto) => new Promise(fim => ui.livre(c => {
-  const q = paradas[id], d = el('div', null, 'parada'), t = el('div', null, 'mapa-t linhas'), r = el('p', null, 'pista'), ok = el('button', 'Conferir a parada', 'cheio'), esc = {}; r.hidden = true; r.setAttribute('role', 'status'); if (foto) { const i = el('img'); i.src = foto; i.alt = `Foto da visita: ${q.nome}`; d.append(i); } else d.innerHTML = CENAS[id]; const tx = el('p', null, 'contexto'), sabe = viu && climas3.linha[id] || 'achou'; esc[sabe] = 0; tx.append(el('b', `${q.tempo[0].toUpperCase()}${q.tempo.slice(1)}. `), q.texto); d.append(tx); t.append(el('p', `Parada ${n}: ${q.nome}`, 'nota')); ok.disabled = true;
-  linhasParada.forEach(([k, nome]) => { const f = el('fieldset'); f.dataset.k = k; f.append(el('legend', rotulo(id, k, nome))); if (k === sabe) { const b = el('button', q[k][0]); b.dataset.i = 0; b.disabled = true; b.classList.add('visto'); f.append(b); if (viu) f.append(el('p', climas3.viu, 'nota')); t.append(f); return; } misturar([0, 1]).forEach(i => { const b = el('button', q[k][i]); b.dataset.i = i; b.setAttribute('aria-pressed', 'false'); b.onclick = () => { som.toque(); esc[k] = i; f.classList.remove('ruim'); [...f.querySelectorAll('button')].forEach(x => x.setAttribute('aria-pressed', x === b)); ok.disabled = Object.keys(esc).length < 3; }; f.append(b); }); t.append(f); });
-  ok.onclick = () => { const ruins = linhasParada.filter(([k]) => esc[k] !== 0).map(l => l[0]); t.querySelectorAll('fieldset').forEach(f => f.classList.toggle('ruim', ruins.includes(f.dataset.k))); if (ruins.length) { som.erro(); r.textContent = mapaDigital.erro; r.hidden = false; r.scrollIntoView({ block: 'nearest' }); ruins.forEach(k => delete esc[k]); ok.disabled = true; t.querySelectorAll('.ruim button').forEach(b => b.setAttribute('aria-pressed', 'false')); return; } som.acerto(); t.querySelectorAll('fieldset button').forEach(b => { if (b.dataset.i !== '0') b.remove(); else b.disabled = true; }); r.textContent = mapaDigital.ok; r.hidden = false; ok.textContent = 'Colocar no mapa'; ok.onclick = () => { som.colher(); ui.fecharPainel(); fim(); }; ok.scrollIntoView({ block: 'nearest' }); };
-  t.append(r, ok); c.append(d, t);
+const legendar = (id, n, foto) => new Promise(fim => ui.livre(c => {
+  const Q = mapaDigital, q = paradas[id], [k, nome] = linhasParada[(n + 1) % 3], d = el('div', null, 'parada'), t = el('div', null, 'mapa-t'), h = el('h2', Q.completar), f = el('p', null, 'frase-l'), g = el('div', null, 'opcoes'), r = el('p', null, 'pista'), falta = el('i', '…', 'vez'); r.hidden = true; r.setAttribute('role', 'status'); if (foto) { const i = el('img'); i.src = foto; i.alt = `Foto da visita: ${q.nome}`; d.append(i); } else d.innerHTML = CENAS[id]; d.append(el('b', String(n), 'num-p'));
+  f.append(rotulo(id, k, nome) + ' ', falta); t.append(el('p', `${q.nome}, ${q.tempo}`, 'nota'), el('p', q.texto), h, f, g, r); c.append(d, t); narrar(q.texto, { anciao: true });
+  misturar([0, 1]).forEach(i => { const b = el('button', q[k][i]); b.onclick = () => { if (i) { som.erro(); b.disabled = true; b.classList.add('nao'); r.textContent = Q.erro; r.hidden = false; narrar(Q.erro, { anciao: true }); return; } calar(); som.acerto(); falta.textContent = q[k][0]; falta.className = 'posta'; h.textContent = Q.pronta; h.className = 'certo'; g.remove(); r.remove(); const ok = el('button', Q.por, 'cheio'); ok.onclick = () => { som.colher(); ui.fecharPainel(); fim(); }; t.append(ok); ok.focus({ preventScroll: true }); }; g.append(b); });
+}, true));
+
+// ---------- publicar com segurança: o aplicativo vem com tudo ligado, e a dupla decide o que aparece. Devolve os erros
+export const publicarMapa = J => new Promise(fim => ui.livre(c => {
+  c.classList.add('com-publicar'); const Q = publicar3, m = el('div'), d = el('div', null, 'mapa previa'), t = el('div', null, 'mapa-t'), h = el('h2', Q.titulo), p = el('p', Q.texto), g = el('div', null, 'chaves'), ok = el('button', Q.botao, 'cheio'), nota = el('p', Q.treino, 'nota nota-m'), L = {}, E = {}; let erros = 0; p.setAttribute('role', 'status'); d.innerHTML = svgMundo(J.rota, [], null, letraDoMapa());
+  Q.itens.forEach(({ id, nome, etiqueta }) => {
+    L[id] = true; E[id] = el('span', { povo: J.povo, fonte: `Fonte: Natural Earth, ${new Date().getFullYear()}` }[id] || etiqueta, 'etq ' + id); d.append(E[id]);
+    const b = el('button', null, 'chave'); b.type = 'button'; b.dataset.id = id; b.setAttribute('role', 'switch'); b.setAttribute('aria-checked', 'true'); b.append(el('span', nome), el('i')); b.onclick = () => { L[id] = !L[id]; som.toque(); b.setAttribute('aria-checked', L[id]); b.classList.remove('nao'); E[id].hidden = !L[id]; p.textContent = Q.texto; p.className = ''; }; g.append(b);
+  });
+  ok.onclick = () => {
+    const ruins = Q.itens.filter(i => L[i.id] !== !!i.fica); if (ruins.length) { erros++; som.erro(); const q = ruins[0]; g.querySelectorAll('.chave').forEach(b => { b.classList.remove('nao'); if (b.dataset.id === q.id) { void b.offsetWidth; b.classList.add('nao'); } }); p.textContent = q.dica; p.className = 'pista'; narrar(q.dica, { anciao: true }); return; }
+    som.acerto(); som.estrela(); h.textContent = Q.certo; h.className = 'certo'; p.textContent = Q.pronto; p.className = ''; narrar(Q.pronto, { anciao: true }); g.remove(); nota.remove(); d.classList.add('publicado'); if (J.mapa) t.append(salvarMapa(J)); ok.textContent = Q.botaoFim; ok.onclick = () => { som.toque(); ui.fecharPainel(); fim(erros); }; t.append(ok);
+  };
+  m.append(d, nota); t.append(h, p, g, ok); c.append(m, t); narrar(Q.texto, { anciao: true });
 }, true));
 
 // ---------- a imagem final do mapa, para salvar e mostrar
@@ -129,19 +108,21 @@ export async function comporMapa(J) {
 }
 export function mapaNaTela(J) { const f = el('figure', null, 'foto'); if (J.mapa) { const i = el('img'); i.src = J.mapa; i.alt = `Mapa digital com a rota: ${J.rota.map(id => paradas[id].nome).join(', ')}.`; f.append(i); } else { f.innerHTML = svgMundo(J.rota, [], null, letraDoMapa()); f.append(el('p', J.rota.map((id, i) => `${i + 1}. ${paradas[id].nome}`).join(' · '), 'nota')); } return f; }
 export function salvarMapa(J) { const a = el('a', 'Salvar o mapa', 'botao vazio'); a.href = J.mapa; a.download = 'mapa-digital.jpg'; return a; }
-export const mostrarMapa = J => new Promise(fim => ui.livre(c => { const b = el('button', 'Continuar', 'cheio'); b.onclick = () => { som.toque(); ui.fecharPainel(); fim(); }; c.append(el('h2', 'O mapa digital está pronto!', 'certo'), mapaNaTela(J), el('p', 'Os números mostram a ordem das paradas. As legendas explicam os porquês.', 'nota')); if (J.mapa) c.append(salvarMapa(J)); c.append(b); som.acerto(); }));
 
-// ---------- as migrações de ontem e de hoje; devolve os erros
-export const lerPartida = (q, n) => new Promise(fim => ui.livre(c => {
-  let erros = 0; const d = el('div', null, 'parada'), t = el('div', null, 'mapa-t'), g = el('div', null, 'opcoes'), r = el('div', null, 'resposta'); r.setAttribute('role', 'status'); d.innerHTML = PARTIDAS[q.id]; const v = el('p', null, 'contexto'); v.append(el('b', 'O que se vê: '), q.ver); d.append(v); t.append(el('p', `Sonho ${n} de ${partidas.length}: ${q.nome}. ${q.quando}`, 'nota'), el('h2', perguntaPartida), g, r); c.append(d, t);
-  motivos.forEach((o, i) => { const b = el('button', o); b.onclick = () => { b.disabled = true; if (i !== q.certa) { erros++; b.classList.add('nao'); som.erro(); r.replaceChildren(el('h3', 'Olhem de novo.', 'tente'), el('p', q.dica)); r.scrollIntoView({ block: 'nearest' }); return; } som.acerto(); b.classList.add('sim'); [...g.children].forEach(x => { if (x !== b) x.remove(); }); const ok = el('button', n < partidas.length ? 'Próximo sonho' : 'Continuar', 'cheio'); ok.onclick = () => { som.toque(); ui.fecharPainel(); fim(erros); }; r.replaceChildren(el('h3', 'O que está por trás', 'certo'), el('p', q.explicacao)); t.append(ok); ok.focus({ preventScroll: true }); }; g.append(b); });
-}, true));
+// ---------- as partidas de ontem e de hoje: a dupla liga cada motivo a uma imagem. Devolve os erros
+export const ligarPartidas = () => new Promise(fim => ui.livre(c => {
+  c.classList.add('com-cartoes'); const g = el('div', null, 'cartoes tres-c'), h = el('h2'), r = el('p', '', 'pista'); let erros = 0, i = 0, livre = true; r.setAttribute('role', 'status'); r.hidden = true; const pedir = () => { h.textContent = partidas[i].pedir; narrar(partidas[i].pedir, { anciao: true }); }, dizer = t => { r.textContent = t; r.hidden = false; return falar(t); };
+  misturar(partidas).forEach(p => { const b = el('button'), d = el('div', null, 'mini'); d.innerHTML = PARTIDAS[p.id]; b.dataset.id = p.id; b.classList.toggle('grave', !!p.grave); b.append(d, el('span', p.nome)); b.onclick = async () => {
+    if (!livre || b.classList.contains('sim')) return; const q = partidas[i]; if (p !== q) { erros++; som.erro(); b.classList.remove('nao'); void b.offsetWidth; b.classList.add('nao'); dizer(q.dica); return; }
+    livre = false; q.grave ? som.tambores() : som.acerto(); [...g.children].forEach(x => x.classList.remove('nao')); b.classList.add('sim'); if (++i < partidas.length) { await dizer(q.explicacao); livre = true; r.hidden = true; pedir(); } else { h.remove(); dizer(q.explicacao); const ok = el('button', 'Continuar', 'cheio'); ok.onclick = () => { som.toque(); ui.fecharPainel(); fim(erros); }; c.append(ok); ok.focus({ preventScroll: true }); }
+  }; g.append(b); }); c.append(h, g, r); pedir();
+}));
 
 // ---------- fichas e diário
-export const nossoPovo = J => { const d = el('div', null, 'nossa'); if (J.quantos !== null) d.append(el('b', `População: ${populacao.opcoes[J.quantos][0].toLowerCase()}`)); if (J.relacao !== null) d.append(el('p', `Com o Povo da Costa: ${encontro.relacao.opcoes[J.relacao][0].toLowerCase()}.`)); return d; };
+const nossoPovo = J => { const d = el('div', null, 'nossa'); if (J.quantos !== null) d.append(el('b', `População: ${populacao.opcoes[J.quantos][0].toLowerCase()}`)); if (J.relacao !== null) d.append(el('p', `Com o Povo da Costa: ${encontro.relacao.opcoes[J.relacao][0].toLowerCase()}.`)); return d; };
 export const diario3 = J => new Promise(fim => ui.livre(c => {
   const p = (t, cl) => c.append(el('p', t, cl)); c.append(el('h2', 'Diário do povo')); if (J.povo) c.append(ui.ficha({ povo: J.povo, simbolo: J.simbolo, regiao: J.regiao, regiaoPorque: J.regiaoPorque })); if (J.quantos !== null || J.relacao !== null) c.append(nossoPovo(J));
-  c.append(el('h3', `Por que partir: ${J.lidos.length} de 3 sinais`)); if (J.lidos.length) { const l = el('ul', null, 'vistos'); J.lidos.forEach(i => { const li = el('li'); li.append(el('b', `${sinais3[i].causa}: ${sinais3[i].nome.toLowerCase()}`), el('span', sinais3[i].explicacao)); l.append(li); }); c.append(l); } else p('Siga a luz até o primeiro sinal.', 'nota');
-  if (J.rota.length) c.append(el('h3', 'Mapa digital'), mapaNaTela(J)); c.append(el('h3', 'Colar do conhecimento'), ui.colar(J.contas)); p('Cada conta é um saber que vocês mostraram ao ancião.', 'nota'); c.append(el('h3', `Selos: ${J.selos.length} de 20`)); if (J.selos.length) c.append(ui.selos(J.selos)); else p('O primeiro selo desta jornada chega no fim da etapa 1.', 'nota');
+  c.append(el('h3', `Por que partir: ${J.lidos.length} de 3 sinais`)); if (J.lidos.length) { const l = el('ul', null, 'vistos'); J.lidos.forEach(i => { const li = el('li'); li.append(el('b', `${sinais3[i].causa}: ${sinais3[i].nome.toLowerCase()}`), el('span', sinais3[i].explicacao)); l.append(li); }); c.append(l); } else p('Sigam a luz até o primeiro sinal.', 'nota');
+  if (J.rota.length) c.append(el('h3', 'Mapa digital'), mapaNaTela(J)); c.append(el('h3', 'Colar do conhecimento'), ui.colar(J.contas)); p('Cada conta é um saber que vocês conquistaram.', 'nota'); c.append(el('h3', `Selos: ${J.selos.length} de 20`)); if (J.selos.length) c.append(ui.selos(J.selos)); else p('O primeiro selo desta jornada chega no fim da etapa 1.', 'nota');
   c.append(el('h3', 'Descobertas')); if (!J.album.length) p('Ainda não há nenhuma.', 'nota'); [...J.album].reverse().forEach(id => c.append(ui.carta(id, CARTAS[id]))); const b = el('button', 'Voltar ao jogo', 'cheio'); b.onclick = () => { ui.fecharPainel(); fim(); }; c.append(b);
 }));

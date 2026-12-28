@@ -3,14 +3,14 @@
 import * as T from '../vendor/three.min.js';
 import { altura, rioZ, suave } from './mundo.js';
 import { PASSOS_TRILHA, noCaminho, compr } from './marcas.js';
-import { M, J, jog, cam, cena, mundo, acoes, voar, controle, espera, golpear, olharPara } from './motor.js';
+import { J, jog, cam, cena, mundo, acoes, voar, controle, espera, golpear, olharPara } from './motor.js';
 import { som } from './som.js';
 import { ui } from './interface.js';
-import { acharNaCena, tocarTodos, barraDoTempo, passoDoOlhar, gesto } from './nacena.js';
+import { acharNaCena, tocarTodos, barraDoTempo, passoDoOlhar, gesto, animar } from './nacena.js';
 import { passosDoOlhar } from './conteudo2.js';
 
 const largo = () => innerWidth >= innerHeight, TAM = compr(PASSOS_TRILHA);
-export const animar = (ms, f) => new Promise(ok => { const t0 = performance.now(), q = () => { const t = Math.min(1, (performance.now() - t0) / (J.suave ? 1 : ms)); f(t); t < 1 ? requestAnimationFrame(q) : ok(); }; q(); });
+export { animar };
 const calma = t => t * t * (3 - 2 * t);
 // de onde se vê cada marca: de perto, para olhar; de longe, para refazer; e a vista que mostra o motivo dela. Com o celular em pé, a câmera se afasta
 const VISTA = {

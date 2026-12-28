@@ -1,17 +1,18 @@
 // Gestos sobre o cenário, sem abrir painel: círculos para tocar na paisagem, a barra que puxa o tempo com o dedo e os três passos do olhar
 import * as T from '../vendor/three.min.js';
-import { cam } from './motor.js';
+import { cam, J } from './motor.js';
 import { som } from './som.js';
 import { ui } from './interface.js';
 const { el } = ui, pt = new T.Vector3();
+export const animar = (ms, f) => new Promise(ok => { const t0 = performance.now(), q = () => { const t = Math.min(1, (performance.now() - t0) / (J.suave ? 1 : ms)); f(t); t < 1 ? requestAnimationFrame(q) : ok(); }; q(); });
 
 // círculos presos a pontos do cenário. Cada um: { id, p: [x, y, z], texto: o que aparece no círculo, rotulo: o nome que ele ganha }
 export function circulos(lista, aoTocar, baixo = 120) {
   const raiz = el('div', null, 'na-cena'); let vivo = true;
   const B = lista.map((c, i) => { const b = el('button', null, 'pista-b'), s = el('span', c.rotulo && c.aberto ? c.rotulo : ''); if (c.icone) b.innerHTML = c.icone; else b.textContent = c.texto || '?'; b.append(s); b.setAttribute('aria-label', c.aberto ? c.rotulo : `Lugar ${i + 1}`); b.dataset.id = c.id; b.onclick = () => { if (!b.disabled) aoTocar(c.id, R); }; raiz.append(b); return { c, b, s }; });
   const R = {
-    // certo: acende e mostra o nome; errado: fica apagado
-    marcar(id, certo) { const q = B.find(x => x.c.id === id); q.b.disabled = true; q.b.classList.add(certo ? 'achada' : 'fora'); if (certo && !q.c.icone) q.b.firstChild.textContent = '✓'; if (certo && q.c.rotulo) { q.s.textContent = q.c.rotulo; q.b.setAttribute('aria-label', q.c.rotulo); } },
+    // certo: acende e mostra o nome; errado: fica apagado, e só ganha nome se ele for dado
+    marcar(id, certo, nome = certo && B.find(x => x.c.id === id).c.rotulo) { const q = B.find(x => x.c.id === id); q.b.disabled = true; q.b.classList.add(certo ? 'achada' : 'fora'); if (certo && !q.c.icone) q.b.firstChild.textContent = '✓'; if (nome) { q.s.textContent = nome; q.b.setAttribute('aria-label', nome); } },
     travar(v) { raiz.classList.toggle('travada', v); }, fim() { vivo = false; raiz.remove(); }, faltam: () => B.filter(x => !x.b.disabled).length
   };
   document.body.append(raiz);
@@ -46,3 +47,10 @@ let faixa = null;
 export function passoDoOlhar(nomes, n) { faixa?.remove(); faixa = null; if (n === null) return; faixa = ui.passosDoOlhar(nomes, n); faixa.id = 'olhar-t'; document.body.append(faixa); }
 // um botão grande, para um gesto que se repete
 export function gesto(texto, aoTocar) { const b = el('button', texto, 'cheio gesto-b'); b.onclick = () => aoTocar(); document.body.append(b); b.focus({ preventScroll: true }); return { fim() { b.remove(); }, texto(t) { b.textContent = t; } }; }
+// uma fileira de botões com desenho, embaixo da tela: gestos, objetos e escolhas. Cada item: { id, icone, nome }
+export function bandeja(itens, aoTocar, { texto = '' } = {}) {
+  const raiz = el('div', null, 'bandeja'), p = el('p', texto), g = el('div'); p.hidden = !texto;
+  const B = new Map(itens.map(({ id, icone, nome }) => { const b = el('button'); b.innerHTML = icone; b.append(el('span', nome)); b.dataset.id = id; b.onclick = () => { if (!raiz.classList.contains('travada')) aoTocar(id, R); }; g.append(b); return [id, b]; }));
+  const R = { errar(id) { const b = B.get(id); b.classList.remove('nao'); void b.offsetWidth; b.classList.add('nao'); }, usar(id) { const b = B.get(id); b.disabled = true; b.classList.add('foi'); }, travar(v) { raiz.classList.toggle('travada', v); }, texto(t) { p.textContent = t; p.hidden = !t; }, esconder(v) { raiz.hidden = v; }, fim() { raiz.remove(); } };
+  raiz.append(p, g); document.body.append(raiz); return R;
+}

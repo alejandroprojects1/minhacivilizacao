@@ -34,17 +34,21 @@ São duas perguntas do ancião na jornada. Quem erra ouve o motivo e tenta de no
 
 **Jornada 3, Migrações.** Por que partir e por onde seguir?
 
-1. Por que partir: a dupla lê três sinais (a lagoa seca, os arbustos sem frutos, os abrigos novos) e decide quantas pessoas partem. Quando ela responde, o lugar mostra o que lembra: a lagoa cheia, os arbustos carregados.
-2. Por onde seguir: acha os pontos cardeais pelo sol e pela sombra de uma vara, mede a rota com uma corda de nós (um nó vale 500 km) e compara as barreiras naturais de dois caminhos.
-3. O encontro e a travessia: aproxima-se de outro povo, troca objetos e saberes, define a relação entre os dois, monta uma jangada e cruza o mar.
-4. O mapa digital: escolhe pelo menos quatro paradas, usa os pontos cardeais para se orientar e explica por que o povo chegou, o que encontrou e por que partiu. O mapa mostra o Equador, os trópicos, o Círculo Polar e o calor do Sol em cada faixa. Com ele, a dupla dá um palpite sobre o clima antes de chegar. Na primeira parada, ela entra no lugar em 3D, confere o palpite e resolve o que aquele clima pede. As outras visitas são um convite: dá para aceitar na hora ou deixar para o fim da jornada:
-   - **calor seco** (Arábia): sai ao amanhecer e anda de sombra em sombra até os lagos antigos;
-   - **calor e chuva** (Índia, sudeste da Ásia): junta material e ergue um abrigo longe do chão molhado;
-   - **frio com vento** (Europa, China, Beríngia): acha de onde vem o vento e escolhe o lugar e a porta do abrigo;
-   - **frio com neve** (Sibéria): costura uma roupa com agulha de osso e segue rastros de animais.
+A chuva quase não veio. Uns querem partir, e outros querem ficar.
 
-   Em cada lugar, a pergunta é a mesma: por que as pessoas vivem assim aqui? O clima pesa, mas quem escolhe são as pessoas. No fim da jornada, dá para conhecer os climas que a rota não mostrou.
-5. Quem parte, quem chega: interpreta três migrações da história do Brasil, uma delas forçada, e responde à última pergunta do ancião.
+1. Por que partir: a dupla procura o que a terra ainda dá. Cava a lama da lagoa e puxa o tempo para ver a água que havia ali, procura frutos galho por galho e reparte uma cabaça de água, primeiro entre poucas pessoas e depois entre muitas. No conselho, cada pessoa diz o que sente, e a dupla põe a pedra em um dos lados da balança: só a soma dos motivos a faz virar. Depois, escolhe quantas pessoas partem.
+2. Por onde seguir: marca a ponta da sombra de uma vara com uma pedra, puxa o sol da manhã até a tarde e marca de novo. Com a linha das duas pedras, vira o corpo para o leste e para o norte. Em seguida, estica com o dedo uma corda de nós sobre duas rotas (um nó vale 500 km), vê onde a água acaba e escolhe o caminho.
+3. O encontro e a travessia: ninguém fala a mesma língua. A dupla escolhe gestos, e o Povo da Costa se aproxima ou recua. Troca uma brasa e um colar, define a relação entre os dois povos, aprende a trançar uma corda (um passo que se repete, como em um programa), monta a jangada e rema até a outra margem.
+4. O mapa digital: marca pelo menos quatro paradas. Nas duas primeiras, diz para que lado o povo vai, com a rosa dos ventos. Em cada parada, ouve um fato curto e completa a legenda. O mapa mostra o Equador, os trópicos, o Círculo Polar e o calor do Sol em cada faixa, e com ele a dupla dá um palpite sobre o clima antes de entrar no lugar, em 3D. A primeira visita faz parte da jornada; as outras são um convite, na hora ou no fim:
+   - **calor seco** (Arábia): escolhe quando andar, segue de sombra em sombra e toca nas faixas do chão para ver até onde o lago já chegou;
+   - **calor e chuva** (Índia, sudeste da Ásia): junta bambu, folhas e cipó e decide como ficam o piso, o telhado e os lados do abrigo. Quem erra vê a água entrar;
+   - **frio com vento** (Europa, China, Beríngia): lê o vento em tiras de couro, acha um lugar calmo e decide de que lado fica a porta da tenda;
+   - **frio com neve** (Sibéria): costura o casaco com agulha de osso e segue os rastros das renas.
+
+   O clima pesa, mas não decide sozinho: cada povo cria o seu jeito de viver. No fim, a dupla publica o mapa em um treino, sem internet. O aplicativo vem com tudo ligado, e ela decide o que aparece: o nome do povo e a fonte ficam; o nome completo e a localização, não.
+5. Quem parte, quem chega: liga três partidas ao motivo de cada uma, entre elas a dos africanos trazidos à força. Vê na praia quem veio antes e quem ainda vai vir. Outro grupo chega do mar, e agora é a dupla que recebe, com os mesmos gestos do primeiro encontro.
+
+Há uma única pergunta do ancião, no fim. Nas outras tarefas, quem erra vê o que acontece, ouve o motivo e tenta de novo.
 
 O produto final é o mapa digital, uma imagem com a rota, as figuras e as legendas, que pode ser salva. As rotas são simplificadas e as datas são aproximadas; algumas ainda estão em debate entre pesquisadores.
 
@@ -133,7 +137,7 @@ python3 -m http.server 8000
 | --- | --- |
 | `js/conteudo.js` | Jornada 1: falas, perguntas, mito, regiões e cartas; selos do projeto |
 | `js/conteudo2.js` | Jornada 2: falas, marcas, sonhos, colheita, rastros, estações, legendas, busca, carga, perguntas e cartas |
-| `js/conteudo3.js` | Jornada 3: falas, sinais, perguntas, trocas, paradas do mapa e cartas |
+| `js/conteudo3.js` | Jornada 3: falas, sinais, conselho, gestos, trocas, paradas do mapa, climas e cartas |
 | `js/conteudo4.js` | Jornada 4: falas, colheitas, ganhos e custos, lugares, planta, marcas, perguntas e cartas |
 | `js/conteudo5.js` | Jornada 5: reuniões, formas de decidir, ofícios, partilha, números, moeda, trocas, batidas, conflitos, dossiê e cartas |
 | `js/conteudo6.js` | Jornada 6: objetos fora de época, caminho, água, celeiro, obra, vigia, portal, alfabeto, paradas, visita, guia e cartas |
@@ -165,13 +169,16 @@ python3 -m http.server 8000
 | `js/parada.js` | Lugar da Jornada 2: marcas, colheita, objetos da cena e o que fica no chão |
 | `js/marcas.js` | Jornada 2: as três marcas, que crescem do nada até hoje |
 | `js/refazer.js` | Jornada 2: os três passos diante de cada marca (ver, como e por quê) |
-| `js/nacena.js` | Jornada 2: gestos sobre o cenário: círculos para tocar, barra do tempo e botões grandes |
+| `js/nacena.js` | Jornadas 2 e 3: gestos sobre o cenário: círculos para tocar, bandeja de figuras, barra do tempo e botões grandes |
 | `js/rastros.js`, `js/aves.js` | Jornada 2: os rastros dos três animais, o vento e a manada; as cegonhas sobre a água |
 | `js/estacoes.js` | Jornada 2: a seca, as chuvas, o abrigo e a cheia |
 | `js/foto.js`, `js/busca.js`, `js/carga.js` | Jornada 2: o visor da foto, a busca de imagem e a carga da partida |
 | `js/creditos.js` | Autoria, licença e fonte das fotografias da busca |
 | `js/memoria.js` | Cenas de luz: a memória dos lugares e as gerações |
 | `js/costa.js` | Lugar da Jornada 3: costa seca, Povo da Costa, jangada, mar e outra margem |
+| `js/motivos.js` | Jornada 3: cavar por água, procurar frutos, repartir a cabaça e pesar os motivos |
+| `js/sombra.js`, `js/corda.js` | Jornada 3: a sombra da vara, os pontos cardeais e a corda que mede as rotas |
+| `js/encontro.js` | Jornada 3: gestos, trocas, jangada e a chegada de outro grupo |
 | `js/climas.js`, `js/visitas3.js` | Jornada 3: os quatro climas em 3D e o roteiro de cada visita |
 | `js/vale.js` | Lugar da Jornada 4: vale, trigo, cabras, cão e a comunidade que nasce da planta |
 | `js/passaros.js` | Jornada 4: os pássaros na roça |
@@ -195,10 +202,10 @@ python3 -m http.server 8000
 | `js/mirante.js`, `js/pistas.js` | Jornada 1: a observação guiada no alto da colina, o monte, as zebras e os desenhos das pistas e das regiões |
 | `js/espreita.js`, `js/fuga.js` | Jornada 1: o leão à espreita na colheita e a corrida até o fogo |
 | `js/pegadas.js` | Jornadas 1 e 2: as pegadas da menina e os rastros dos animais |
-| `js/oficios.js` | Minijogos da pesca, do fogo e da mão na pedra |
+| `js/oficios.js` | Minijogos da pesca, do fogo, da mão na pedra e da trança |
 | `js/paisagens.js` | Desenhos das três paisagens, antes e hoje |
 | `js/paineis2.js` | Sonhos do ancião, legendas em peças, quadro das estações, foto e diário da Jornada 2 |
-| `js/paineis3.js` | Corda de nós, trocas, mapa digital e diário da Jornada 3 |
+| `js/paineis3.js` | Mapa digital, publicação segura, partidas e diário da Jornada 3 |
 | `js/paineis4.js` | Colheita, ganhos e custos, balança, comparação, legenda, planta digital, o que mudou em dez anos e diário da Jornada 4 |
 | `js/paineis5.js` | Formas de decidir, planta dos ofícios, pote, partilha, regras testadas em três casas, batidas, dossiê, infográfico e diário da Jornada 5 |
 | `js/moeda.js`, `js/sinais.js` | Jornadas 5 a 8: desenho dos dez sinais e da moeda, contagem, pagamento e couro dos preços |
@@ -216,7 +223,7 @@ python3 -m http.server 8000
 | `js/som.js` | Sons das jornadas, todos gerados por código |
 | `cenario/` | Céus, texturas, plantas, bichos e pessoas das jornadas |
 | `imagens/` | Nome do jogo e da corrida, com textura de pigmento, e as fotografias da busca da Jornada 2 |
-| `voz/` | As falas gravadas, em 130 pacotes, e o índice que diz onde está cada uma |
+| `voz/` | As falas gravadas, em 143 pacotes, e o índice que diz onde está cada uma |
 | `corrida/` | Modelos, texturas, céus e sons da corrida |
 
 O 3D usa Three.js 0.188.0 (licença MIT, em `vendor/`). As fontes são Bricolage Grotesque, Source Sans 3 e Chelsea Market, usada no nome do jogo (licença OFL, em `fontes/`).

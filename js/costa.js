@@ -17,7 +17,10 @@ const COSTA = {
   Jovem: { pose: 'em pe', tom: 2, roupa: '#a5673a', cabelo: 'trancas', pintura: 'testa', brinco: '#f3ead8' },
   Pescadora: { pose: 'em pe', tom: 1, roupa: '#7f8d6a', cabelo: 'coque', pintura: 'faixas', brinco: '#fdf1da' },
   Pescador: { tom: 3, roupa: '#8f9a78', cabelo: 'curto', pintura: 'pontos' },
-  'Criança da costa': { tom: 1, roupa: '#8d9a72', cabelo: 'cheio', escala: .68, crianca: true, brinco: '#fdf1da' }
+  'Criança da costa': { tom: 1, roupa: '#8d9a72', cabelo: 'cheio', escala: .68, crianca: true, brinco: '#fdf1da' },
+  'Quem chega': { pose: 'em pe', tom: 2, roupa: '#5f7f9a', cabelo: 'trancas', pintura: 'testa', brinco: '#f3b65c' },
+  'Homem que chega': { pose: 'em pe', tom: 1, roupa: '#86684f', cabelo: 'curto', pintura: 'pontos' },
+  'Criança que chega': { pose: 'em pe', tom: 2, roupa: '#a9b7bd', cabelo: 'cheio', escala: .68, crianca: true }
 };
 
 // lama rachada: a borda fica entre os dois centros mais próximos
@@ -38,7 +41,10 @@ export function criarJangada() {
   X.forEach((x, i) => { const k = 1.95 + (i % 2) * .16; A.push(peca(tubo([[x, .02, -k], [x + .03, .05, -.6], [x - .02, .04, .7], [x, .02, k]], [.2, .25, .26, .22], 11, 14), tons[i % 3], O2('casca')), ...[-1, 1].map(l => peca(new T.CircleGeometry(.2, 12), '#d3b58e', { p: [x, .02, l * (k + .002)], r: [0, l > 0 ? 0 : Math.PI, 0], liso: true }))); });
   for (const z of [-1.3, 0, 1.3]) { B.push(haste([-1.35, .3, z], [1.35, .3, z], .06, .05, GALHO, 8)); X.forEach(x => { for (const e of [-.055, .055]) B.push(peca(new T.TorusGeometry(.29, .022, 6, 16), '#d9c08c', { p: [x, .07, z + e], tex: 'palha', liso: true })); }); }
   C.push(...cesto([-.75, .32, .95], .24, ['#a5341a', '#c98a3a', '#b8862f']), bola([.75, .55, 1], .26, '#8a5630', [1.2, .85, 1], 2, { tex: 'couro' }), bola([-.8, .46, .35], .16, '#c98a3a', [1, 1.15, 1], 2), couroNoChao([0, .38, -.75], .62, '#a5713f', 3), haste([1.12, .36, -.9], [1.12, .42, 1.5], .028, .022, '#7b5534', 8), peca(new T.SphereGeometry(1, 12, 8), '#8f6a48', { p: [1.12, .43, 1.72], s: [.13, .025, .32], ...O2('casca') }));
-  const fases = [A, B, C].map(L => { const m = malha(L); g.add(m); return m; }); g.userData.fase = n => fases.forEach((m, i) => m.visible = i < n); g.userData.fase(0); return g;
+  // cada tronco, cada fileira de nós e a carga são peças separadas, para a dupla ver a obra crescer
+  const por = L => { const m = malha(L); g.add(m); return m; }, fatias = (L, n) => Array.from({ length: L.length / n }, (_, i) => por(L.slice(i * n, i * n + n))), troncos = fatias(A, 3), nos = fatias(B, 11), carga = por(C);
+  g.userData.mostrar = ({ troncos: t, nos: n, carga: c }) => { troncos.forEach((m, i) => { m.visible = i < t; }); nos.forEach((m, i) => { m.visible = n.includes(i); }); carga.visible = c; };
+  g.userData.fase = n => g.userData.mostrar({ troncos: n > 0 ? 5 : 0, nos: n > 1 ? [0, 1, 2] : [], carga: n > 2 }); g.userData.fase(0); return g;
 }
 function letra(t) { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); g.fillStyle = '#2a0e10'; g.beginPath(); g.arc(64, 64, 58, 0, 7); g.fill(); g.lineWidth = 6; g.strokeStyle = '#f3b65c'; g.stroke(); g.fillStyle = '#ffe9bd'; g.font = '800 76px Titulo,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, 64, 69); const x = new T.CanvasTexture(c); x.colorSpace = T.SRGBColorSpace; const s = new T.Sprite(new T.SpriteMaterial({ map: x, transparent: true, depthWrite: false })); s.scale.setScalar(.62); s.renderOrder = 6; return s; }
 
@@ -104,8 +110,11 @@ export function criarCosta(cena, mundo) {
 
   mundo.sombras([...todos.map(g => ({ x: g.position.x, z: g.position.z, r: .75 })), { x: 0, z: 0, r: 1.25 }, { x: 10.2, z: -1.7, r: 2.5 }, { x: 9.6, z: 3, r: 2.3 }, { x: -6.4, z: 3.4, r: 2.4 }, { x: C.x + 1.4, z: C.z + 4.1, r: 2.2 }]);
   const farol = criarFarol(cena);
+  // onde está, agora, a ponta da sombra da vara
+  const pontaDaSombra = () => { const s = mundo.U.uSol.value, c = Math.min(4.6, 1.5 * Math.hypot(s.x, s.z) / Math.max(.05, s.y)), a = Math.atan2(-s.x, -s.z), x = V.x + Math.sin(a) * c, z = V.z + Math.cos(a) * c; return [x, altura(x, z), z]; };
+  let novos = null;
   const camp = {
-    todos, gente: [...povo, ...costa], povo, costa, anciao, fogueira, farol, letras, troncos, jangada, sombrear, brilho: 1, humor: null, fala: false, doOutroLado: false,
+    pontaDaSombra, todos, gente: [...povo, ...costa], povo, costa, anciao, fogueira, farol, letras, troncos, jangada, sombrear, brilho: 1, humor: null, fala: false, doOutroLado: false,
     apontar(o, k = 1) { farol.userData.apontar(o, k); },
     fumaca(v) { quantoFumo = v; }, acenderCosta(v) { costaAcesa = v; },
     mostrarTroncos(v) { troncos.forEach(t => { t.vivo = v; t.m.visible = v; }); },
@@ -119,6 +128,8 @@ export function criarCosta(cena, mundo) {
     // enquanto a dupla visita um lugar da rota, a margem fica guardada
     guardar(v) { la.visible = !v; povo.forEach(g => { g.visible = !v; }); lar.visible = false; fogueira.mostrar(false); camp.gente = povo; camp.anciao = anciao; },
     lar, mudar,
+    // o grupo que chega do mar no fim da jornada, com roupas de outro povo
+    chegantes(C) { if (!novos) { const n = todos.length; novos = [add('Quem chega', C.x, C.z, [0, 0]), add('Homem que chega', C.x, C.z, [0, 0]), add('Criança que chega', C.x, C.z, [0, 0])]; todos.splice(n); } novos.forEach(g => { g.visible = true; }); camp.gente = [...povo, ...novos]; return novos; },
     desembarcar() { povo.forEach(g => g.visible = true); },
     nadar(t, x, z, v = 1) {
       for (const g of golfinhos) {

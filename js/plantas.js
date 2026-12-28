@@ -35,22 +35,25 @@ export function carta(nome, larg, alt, planos, { pe = .5, afunda = .12, outra = 
   const g = geo(pos, nor, uv, col, I); if (outra) g.setAttribute('aUvB', new T.BufferAttribute(new Float32Array(uv2), 2)); return g;
 }
 
-// folhas: respondem ao vento, deixam passar a luz do sol e, ao longe, não ficam ralas; "some" é a distância em que a planta encolhe até sumir
-export function matPlanta({ uT, forca = .02, corte = .4, tras = .5, some = 0, troca = false, cor = '#fff', chave }) {
+// folhas: respondem ao vento, deixam passar a luz do sol e, ao longe, não ficam ralas; "some" é a distância em que a planta encolhe até sumir;
+// "nasce", a distância em que ela aparece (antes disso, o capim tem folhas de verdade); "fios" separa a figura em fios finos, para o capim distante não virar mancha
+export function matPlanta({ uT, forca = .02, corte = .4, tras = .5, some = 0, nasce = 0, fios = false, troca = false, cor = '#fff', chave }) {
   const m = new T.MeshLambertMaterial({ map: ACERVO.figuras, color: cor, alphaTest: corte, side: T.DoubleSide, vertexColors: true }); m.alphaToCoverage = true; m.userData.neve = { value: 0 }; m.userData.verde = { value: 0 }; m.customProgramCacheKey = () => 'planta-' + chave;
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, { uT, uNeve: m.userData.neve, uVerde: m.userData.verde });
-    s.vertexShader = `uniform float uT,uVerde;${troca ? 'attribute vec2 aUvB;' : ''}varying float vAlto;\n` + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+    s.vertexShader = `uniform float uT,uVerde;${troca ? 'attribute vec2 aUvB;' : ''}varying float vAlto;${fios && troca ? 'varying float vPalha;' : ''}\n` + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
   #ifdef USE_INSTANCING
     vec3 onde=instanceMatrix[3].xyz;
   #else
     vec3 onde=modelMatrix[3].xyz;
   #endif
-  ${troca ? 'if(fract(sin(dot(onde.xz,vec2(12.99,78.23)))*43758.5)<uVerde)vMapUv=aUvB;' : ''}
+  ${troca ? `float sorte=fract(sin(dot(onde.xz,vec2(12.99,78.23)))*43758.5);if(sorte<uVerde)vMapUv=aUvB;${fios ? 'vPalha=step(uVerde,sorte);vMapUv=aUvB;' : ''}` : ''}
   ${some ? `transformed*=1.-smoothstep(${(some * .74).toFixed(1)},${some.toFixed(1)},distance(onde.xz,cameraPosition.xz));` : ''}
+  ${nasce ? `transformed*=smoothstep(${(nasce - 5.4).toFixed(1)},${(nasce - 2.4).toFixed(1)},distance(onde.xz,cameraPosition.xz));` : ''}
   float fv=sin(uT*1.5+onde.x*.35+onde.z*.22+position.x*.8)+.45*sin(uT*3.6+onde.z+position.z*1.7);transformed.xz+=vec2(fv,fv*.45)*${forca}*max(position.y,0.);vAlto=normal.y;`);
-    s.fragmentShader = 'uniform float uNeve;varying float vAlto;\n' + s.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
-  {vec2 q=vMapUv*vec2(2048.,1280.),a=dFdx(q),b=dFdy(q);diffuseColor.a*=1.+.17*max(0.,.5*log2(max(dot(a,a),dot(b,b))));}
+    s.fragmentShader = `uniform float uNeve;varying float vAlto;${fios && troca ? 'varying float vPalha;' : ''}\n` + s.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+  {vec2 q=vMapUv*vec2(2048.,1280.),a=dFdx(q),b=dFdy(q);diffuseColor.a*=1.+${fios ? '.07' : '.17'}*max(0.,.5*log2(max(dot(a,a),dot(b,b))));
+  ${fios ? 'float e=max(fwidth(vMapUv.x),1e-6),k=exp2(floor(-log2(e)));diffuseColor.a=step(.12+.8*fract(sin(floor(vMapUv.x*k)*12.9898)*43758.5453),diffuseColor.a);' + (troca ? 'diffuseColor.rgb=mix(diffuseColor.rgb,dot(diffuseColor.rgb,vec3(.3,.6,.1))*vec3(1.75,1.16,.5),vPalha);' : '') : ''}}
   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.86,.90,.97),uNeve*smoothstep(.2,.8,vAlto+dot(diffuseColor.rgb,vec3(1.6))-.2)*.85);`)
       .replace('#include <normal_fragment_begin>', 'vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;')
       .replace('#include <lights_fragment_begin>', `#include <lights_fragment_begin>

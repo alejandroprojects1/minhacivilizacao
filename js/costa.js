@@ -4,7 +4,7 @@ import { peca, haste, bola, altura, entre, rioZ, NIVEL_AGUA } from './mundo.js';
 import { pessoa, tubo } from './figuras.js';
 import { mancha } from './texturas.js';
 import { cesto, malha, cinzas } from './parada.js';
-import { ELENCO, LENHA, rocha, couroNoChao, criarFogueira, criarFarol, animarGente, abrigoPronto, tapete } from './gente.js';
+import { ELENCO, LENHA, rocha, couroNoChao, criarFogueira, criarFarol, animarGente, abrigoPronto, lamaRachada } from './gente.js';
 
 const O2 = tex => ({ tex, liso: true }), GALHO = '#7d5f48', P = (x, z, y = 0) => [x, altura(x, z) + y, z];
 // onde a água encosta na areia
@@ -23,17 +23,6 @@ const COSTA = {
   'Criança que chega': { pose: 'em pe', tom: 2, roupa: '#a9b7bd', cabelo: 'cheio', escala: .68, crianca: true }
 };
 
-// lama rachada: a borda fica entre os dois centros mais próximos
-export function lamaRachada() {
-  const N = 448, C = 17, cv = document.createElement('canvas'); cv.width = cv.height = N; const g = cv.getContext('2d'), im = g.createImageData(N, N), d = im.data, h = (i, j, k) => { const v = Math.sin(i * 127.1 + j * 311.7 + k * 74.7) * 43758.5453; return v - Math.floor(v); };
-  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
-    const u = x / N * C, v = y / N * C, i = Math.floor(u), j = Math.floor(v); let a = 9, b = 9, ci = 0, cj = 0;
-    for (let m = -1; m < 2; m++) for (let n = -1; n < 2; n++) { const q = Math.hypot(i + m + .15 + .7 * h(i + m, j + n, 1) - u, j + n + .15 + .7 * h(i + m, j + n, 2) - v); if (q < a) { b = a; a = q; ci = i + m; cj = j + n; } else if (q < b) b = q; }
-    const r = Math.hypot(x / N - .5, y / N - .5) * 2, f = Math.min(1, (b - a) / .1), tom = .84 + .2 * h(ci, cj, 3) + .05 * h(x, y, 4) - .1 * Math.max(0, .5 - a), lim = 1 - .1 * Math.sin(Math.atan2(y - N / 2, x - N / 2) * 5) - .07, o = (y * N + x) * 4, seca = Math.min(1, r * 1.1);
-    const mis = (e, c) => (e + (c - e) * f) * (f > .5 ? tom : 1); d[o] = mis(62, 150 + 50 * seca); d[o + 1] = mis(38, 112 + 46 * seca); d[o + 2] = mis(26, 82 + 34 * seca); d[o + 3] = 255 * Math.min(1, Math.max(0, (lim - r) / .12));
-  }
-  g.putImageData(im, 0, 0); const t = new T.CanvasTexture(cv); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t;
-}
 const espinha = (L, x, z, a, k = 1) => { const c = Math.cos(a), s = Math.sin(a), Q = (u, v, h = .06) => P(x + (c * u - s * v) * k, z + (s * u + c * v) * k, h); L.push(haste(Q(-.34, 0), Q(.24, 0), .014, .012, '#efe4cc', 5), bola(Q(.32, 0), .06 * k, '#efe4cc', [1.3, .7, .8], 1)); for (let i = 0; i < 6; i++) { const u = -.24 + i * .08, l = .05 + .02 * Math.sin(i * .6) + i * .008; for (const e of [-1, 1]) L.push(haste(Q(u, 0), Q(u - .05, e * l), .007, .004, '#efe4cc', 4)); } for (const e of [-1, 1]) L.push(haste(Q(-.34, 0), Q(-.45, e * .09), .009, .004, '#efe4cc', 4)); };
 // jangada em três passos: troncos, cordas e carga
 export function criarJangada() {
@@ -64,7 +53,7 @@ export function criarCosta(cena, mundo) {
   // cabaças vazias, deitadas: a água acabou
   for (const [x, z, a] of [[3.3, -1.5, .4], [3.75, -1.05, 1.7], [3.9, -1.75, 2.8]]) O.push(peca(new T.SphereGeometry(.17, 14, 10), '#c98a3a', { p: P(x, z, .15), s: [1, .95, 1.1], liso: true }), haste(P(x + Math.cos(a) * .12, z + Math.sin(a) * .12, .17), P(x + Math.cos(a) * .36, z + Math.sin(a) * .36, .13), .07, .045, '#b87a30', 10), bola(P(x + Math.cos(a) * .37, z + Math.sin(a) * .37, .13), .036, '#2a140c', [1, 1, 1], 0));
   // lagoa
-  aqui.add(tapete(L.lagoa.x, L.lagoa.z, 5.4, new T.MeshLambertMaterial({ map: lamaRachada(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })));
+  aqui.add(lamaRachada(L.lagoa.x, L.lagoa.z, 5.6, .035, 2.8));
   mundo.capinar(L.lagoa.x, L.lagoa.z, 4.9); [[-1, .8, .4, 2.6], [1.4, -.6, 2.2, 2.2], [.9, 2.2, 4, 2], [-2.4, -1.3, 1.1, 1.8], [2.9, 1.2, 5.2, 1.9]].forEach(([x, z, a, k]) => espinha(O, L.lagoa.x + x, L.lagoa.z + z, a, k));
   for (let i = 0; i < 34; i++) { const a = i * 2.4 + entre(-.2, .2), d = entre(4.4, 5.2), x = L.lagoa.x + Math.cos(a) * d, z = L.lagoa.z + Math.sin(a) * d; for (let j = 0; j < 3; j++) O.push(haste(P(x + j * .05, z, -.03), P(x + entre(-.3, .3), z + entre(-.3, .3), entre(.3, .75)), .014, .005, ['#b08d52', '#c9a765', '#957443'][j], 4, { tex: 'palha' })); }
   // arbustos: galhos nus e, no alto, onde ninguém alcança, as últimas folhas

@@ -183,7 +183,7 @@ function quadro(agora) {
     const k = voo.t < .5 ? 4 * voo.t ** 3 : 1 - (-2 * voo.t + 2) ** 3 / 2; cam.position.lerpVectors(voo.de.p, voo.ate.p, k); cam.quaternion.copy(voo.de.q).slerp(voo.ate.q, k); }
   M.aoQuadro(dt, tempo); mundo.atualizar(dt, tempo, cam, render); M.camp.atualizar(dt, tempo, J.camera === 'jogador' ? jog : cam.position, J.conversa, cam); mao.visible = J.mao && J.camera === 'jogador'; ambiente(dt, tempo, Math.hypot(jog.x - M.fogo.x, jog.z - M.fogo.z), M.som?.semAgua ? 999 : distRio(jog.x, jog.z), M.som?.hora ?? J.hora);
   // o quadro de desenho cobre a tela inteira: enquanto ele está aberto, o cenário espera
-  acharAcao(); if (!pintura || pintura.hidden) render.render(cena, cam); marcador(); M.aposDesenhar();
+  acharAcao(); if (M.palco) M.palco(dt); else if (!pintura || pintura.hidden) render.render(cena, cam); marcador(); M.aposDesenhar();
   if (auto && J.etapa !== 'titulo') { soma += bruto; if (++quadros >= 70) { const m = soma / quadros; if (m > .031 && nivel < niveis.length - 1) { nivel++; aplicarNivel(); } soma = quadros = 0; } }
 }
 // põe a câmera em um ponto e a deixa parada lá

@@ -2,15 +2,16 @@
 import { som } from './som.js';
 import { ui, selo } from './interface.js';
 import { selos } from './conteudo.js';
-import { CARTAS as ANTES, doPovo, estado7, arteDaCarta } from './paineis7.js';
+import { CARTAS as ANTES, doPovo, estado7, fotoDaCarta } from './paineis7.js';
 import { nossoGoverno, comporInfografico } from './paineis5.js';
 import { nossoLugar } from './paineis4.js';
 import { paradas, populacao, encontro } from './conteudo3.js';
 import { lugares4, materiais, impactos } from './conteudo4.js';
 import { governos, regras, ensinos, conflitos, moeda5 } from './conteudo5.js';
 import { desafios } from './desafios7.js';
-import { svgMundo } from './paineis3.js';
+import { mundoPintado } from './mundi.js';
 import { desenharPlanta } from './planta.js';
+import { pintar } from './atlas.js';
 import { desenharCodigo, LIMITE, limparTexto } from './codigo.js';
 import { cartas8, linha, partes, frases8, nomesDoDesafio, roteiro, ensaio, mostra, revisar, licenca, avaliacao, cartaz, corda, leitura8 } from './conteudo8.js';
 import { pintura, SIMBOLO } from './simbolo.js';
@@ -71,12 +72,12 @@ export const lerMarca = (Q, n, { olhar, voltar }) => new Promise(fim => {
 });
 
 // ---------- etapa 3: as imagens dos cinco painéis e a hora de apresentar
-const carregar = u => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(Error('imagem da Mostra')); i.src = u; }), deSvg = s => carregar('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s.includes('xmlns=') ? s : s.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '))), letras = () => Promise.all(['800 30px Titulo', '600 30px Titulo', '400 24px Texto', '700 24px Texto'].map(f => document.fonts.load(f))).catch(() => {});
+const carregar = u => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(Error('imagem da Mostra')); i.src = u; }), letras = () => Promise.all(['800 30px Titulo', '600 30px Titulo', '400 24px Texto', '700 24px Texto'].map(f => document.fonts.load(f))).catch(() => {});
 const plantaDe = J => desenharPlanta(J.terra, estado7(J).dePe, { simbolos: J.simbolos, novas: J.novas }).replace(/ opacity="(1|.62)"/g, '');
 export const simboloEm = (J, w, h) => { const c = document.createElement('canvas'), g = c.getContext('2d'), t = Math.min(w, h); c.width = w; c.height = h; g.fillStyle = '#e9d2ac'; g.fillRect(0, 0, w, h); g.translate((w - t) / 2, (h - t) / 2); pintura(g, J.simbolo || SIMBOLO, t, { margem: .06 }); return c; };
 let feitas = null; export const esquecerImagens = () => { feitas = null; };
 export const imagens8 = J => feitas ||= letras().then(() => Promise.all([
-  Promise.resolve(simboloEm(J, 940, 566)), deSvg(svgMundo(J.rota).replace('<svg ', '<svg width="1400" height="552" ')), deSvg(plantaDe(J).replace('<svg ', '<svg width="1080" height="840" ')), comporInfografico(J).then(carregar), J.fotos?.depois ? carregar(J.fotos.depois) : deSvg(arteDaCarta(J.carta).replace('<svg ', '<svg width="480" height="560" '))
+  Promise.resolve(simboloEm(J, 940, 566)), mundoPintado(J.rota, 1400), pintar(plantaDe(J), 1080, 900), comporInfografico(J).then(carregar), carregar(J.fotos?.depois || fotoDaCarta(J.carta))
 ].map(p => p.catch(e => { console.error(e); return null; }))));
 export const apresentarParte = (J, i, imagem) => new Promise(fim => ui.livre(c => {
   const P = partes[i], d = el('div', null, 'foto'), t = el('div', null, 'mapa-t'), b = el('button', 'Pronto, contamos', 'cheio'); if (imagem) { const x = document.createElement('canvas'), w = imagem.naturalWidth || imagem.width, h = imagem.naturalHeight || imagem.height, k = Math.min(1, 1100 / w); x.width = w * k; x.height = h * k; x.getContext('2d').drawImage(imagem, 0, 0, x.width, x.height); x.setAttribute('role', 'img'); x.setAttribute('aria-label', P.nome); d.append(x); }
@@ -128,7 +129,7 @@ export function desenharCorda(g, x, y, w, { cor = '#2a0e10', letra = 22 } = {}) 
   g.textBaseline = 'alphabetic'; [[300, corda.estacas.origem[1], 'left', -1], [60, corda.estacas.partida[1], 'right', -1], [12, corda.estacas.ficar[1], 'right', 1], [0, corda.hoje, 'right', -1]].forEach(([a, n, al, l]) => { const X = px(a), Y = y + l * 46; g.strokeStyle = cor; g.lineWidth = 3; g.beginPath(); g.moveTo(X, y); g.lineTo(X, Y); g.stroke(); g.textAlign = al; g.fillStyle = cor; const tx = al === 'left' ? X + 10 : X - 10; g.font = `800 ${letra}px Titulo,sans-serif`; g.fillText(n, tx, Y + (l < 0 ? -4 : 14)); if (a) { const lg = g.measureText(n).width; g.font = `400 ${letra - 2}px Texto,sans-serif`; g.fillText(corda.anos.replace('{n}', a), tx, Y + (l < 0 ? 20 : 38) + 0 * lg); } }); g.textAlign = 'left';
 }
 export async function comporCartaz(J, link) {
-  await letras(); const cab = temAlfabeto(J) ? 292 : 210, W = 1240, M = 56, L = W - M * 2, c = document.createElement('canvas'), g = c.getContext('2d'), foto = J.foto8 || J.fotos?.depois, [mapa, im] = await Promise.all([deSvg(svgMundo(J.rota).replace('<svg ', `<svg width="${L * 1.4}" height="${L * 1.4 * .394}" `)).catch(() => null), foto ? carregar(foto).catch(() => null) : null]);
+  await letras(); const cab = temAlfabeto(J) ? 292 : 210, W = 1240, M = 56, L = W - M * 2, c = document.createElement('canvas'), g = c.getContext('2d'), foto = J.foto8 || J.fotos?.depois, [mapa, im] = await Promise.all([mundoPintado(J.rota, Math.round(L * 1.4)).catch(() => null), foto ? carregar(foto).catch(() => null) : null]);
   const wE = L * .6 - 30, wD = L * .4, FR = partes.map((P, i) => { g.font = '400 25px Texto,sans-serif'; return [P.nome, quebrar(g, fraseDe(J, marcaDaParte(J, i)), wE - 70), marcaDaParte(J, i)]; }), virada = marcosDe(J)[J.virada ?? 3]; g.font = '400 25px Texto,sans-serif'; const vir = quebrar(g, virada[1], wD - 44), hF = im ? 430 : 0, hM = L * .394, yC = cab + 20 + hF + (im ? 44 : 14), yM = yC + 150, yB = yM + hM + 64; g.font = '700 38px Titulo,sans-serif'; const lic = quebrar(g, `“${J.licao || ''}”`, L - 60), hT = FR.reduce((n, f) => n + 44 + f[1].length * 32 + 22, 0) + 50, hD = 110 + vir.length * 32 + 40 + wD * .74 + 96, yL = yB + Math.max(hT, hD) + 20, H = yL + 100 + lic.length * 48 + 74;
   c.width = W; c.height = H; g.fillStyle = '#fdf1da'; g.fillRect(0, 0, W, H); g.fillStyle = '#7e2712'; g.fillRect(0, 0, W, cab); if (temAlfabeto(J)) { g.fillStyle = '#2a0e10'; g.fillRect(0, 210, W, 82); escreverTexto(g, J, J.povo, W / 2, 251, L, 52, '#f3c67a', { linhas: 1 }); } g.save(); g.beginPath(); g.arc(M + 74, 105, 78, 0, 7); g.fillStyle = '#e9d2ac'; g.fill(); g.lineWidth = 6; g.strokeStyle = '#f3b65c'; g.stroke(); g.translate(M + 74 - 54, 105 - 54); pintura(g, J.simbolo || SIMBOLO, 108, { margem: 0 }); g.restore(); g.fillStyle = '#f3c67a'; g.font = '600 34px Titulo,sans-serif'; g.fillText(cartaz.titulo, M + 180, 82); g.fillStyle = '#fdf1da'; let k = 78; g.font = `800 ${k}px Titulo,sans-serif`; const comM = temMoeda(J); if (comM) cunho(g, J.moeda, 136, { x: W - M - 136, y: 37 }); while (g.measureText(J.povo).width > L - (comM ? 345 : 190)) g.font = `800 ${k -= 4}px Titulo,sans-serif`; g.fillText(J.povo, M + 178, 158);
   if (im) { const e = Math.max(W / im.width, hF / im.height), sw = W / e, sh = hF / e; g.drawImage(im, (im.width - sw) / 2, (im.height - sh) / 2, sw, sh, 0, cab, W, hF); }

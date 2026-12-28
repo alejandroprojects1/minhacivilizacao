@@ -107,7 +107,7 @@ export function criarCasa(tipo) {
   else { L.push(cone(r * 1.24, .62, hp - .06, '#6e5a42', 'casca'), bola([0, hp + .5, 0], .2, '#5a4836', [1, .5, 1], 1, { tex: 'casca' })); for (let i = 0; i < 26; i++) { const a = i / 26 * TAU; L.push(haste(arco(a, hp + .56, .12), arco(a + .05, hp - .1 + .04 * Math.sin(i * 5), r * 1.3), .045, .038, ['#7d5f48', '#8f6f55', '#6b4f3a'][i % 3], 5)); } for (let i = 0; i < 9; i++) { const a = i * 2.4, d = .5 + (i % 3) * .3; L.push(rocha(arco(a, hp + .52 - d * .32, d), [.15, .1, .13], ['#a89a8a', '#8d7f71'][i % 2], i + 3)); } }
   return malha(L);
 }
-const celeiro = () => malha([...[0, 1.57, 3.14, 4.71].map((a, i) => rocha([Math.sin(a) * .34, .02, Math.cos(a) * .34], [.15, .16, .14], '#8f8274', i + 4)), peca(new T.CylinderGeometry(.5, .56, 1.02, 20, 3), '#c69a6c', { p: [0, .68, 0], ...O2('terra'), var: 0 }), peca(new T.CylinderGeometry(.52, .53, .12, 9, 1, true, -.24, .48), '#3a2318', { p: [0, .86, 0], s: [1, 2.4, 1], liso: true }), cone(.72, .62, 1.12, '#c39a4e', 'palha', 22), haste([-.3, .52, .5], [.3, .52, .5], .025, .025, GALHO, 6), ...cesto([.78, 0, .3], .19, ['#d9b24f', '#e2c163', '#c99f3f', '#d9b24f'])]);
+const celeiro = () => malha([...[0, 1.57, 3.14, 4.71].map((a, i) => rocha([Math.sin(a) * .34, .02, Math.cos(a) * .34], [.15, .16, .14], '#8f8274', i + 4)), peca(new T.CylinderGeometry(.5, .56, 1.02, 20, 3), '#c69a6c', { p: [0, .68, 0], ...O2('terra'), var: 0 }), peca(new T.CylinderGeometry(.52, .53, .12, 9, 1, true, -.24, .48), '#3a2318', { p: [0, .86, 0], s: [1, 2.4, 1], liso: true }), cone(.72, .62, 1.12, '#c39a4e', 'palha', 22), haste([-.3, .52, .5], [.3, .52, .5], .025, .025, GALHO, 6), ...cesto([.78, 0, .3], .19, 'graos')]);
 
 export function criarVale(cena, mundo) {
   const U = mundo.U, aqui = new T.Group(), vila = new T.Group(), depois = new T.Group(); cena.add(aqui, vila, depois); vila.visible = depois.visible = false; const L = LUGARES;
@@ -121,7 +121,7 @@ export function criarVale(cena, mundo) {
   const O = []; O.push(rocha(P(-.8, -2.48, .16), [.44, .3, .36], '#a08a78', 12), couroNoChao(P(-.79, -2.44, .47), .24, '#8a5630', 3)); [[1.75, -1.8, '#b98452'], [-2.4, -.5, '#9c6a3e'], [-2.35, .75, '#b07a48']].forEach(([x, z, c], i) => O.push(couroNoChao(P(x, z, .05), .68, c, i * 2 + 1)));
   for (let i = 0; i < 7; i++) { const n = i < 4 ? 0 : 1, k = i - n * 4; O.push(haste(P(2.7 + k * .2 + n * .1, 1.2, .02 + n * .15), P(2.8 + k * .2 + n * .1, 2.2, .02 + n * .15), .085, .075, LENHA[i % 3], 9)); } solido('aqui', 2.9, 1.7, .55);
   // pedra de moer, com a mão de pedra e o cesto de grãos
-  O.push(rocha(P(2.9, -2.5, .06), [.42, .15, .28], '#a5988a', 8), bola(P(2.9, -2.5, .2), .1, '#7f7266', [2, .55, .8], 1, { tex: 'rocha' }), ...cesto(P(3.6, -2.7), .24, ['#d9b24f', '#e2c163', '#c99f3f', '#d9b24f', '#e2c163']), ...cesto(P(3.7, -1.9), .19, ['#8a6a3e', '#7a5a34', '#96733f'])); solido('aqui', 3.2, -2.5, .45);
+  O.push(rocha(P(2.9, -2.5, .06), [.42, .15, .28], '#a5988a', 8), bola(P(2.9, -2.5, .2), .1, '#7f7266', [2, .55, .8], 1, { tex: 'rocha' }), ...cesto(P(3.6, -2.7), .24, 'graos'), ...cesto(P(3.7, -1.9), .19, ['#8a6a3e', '#7a5a34', '#96733f'])); solido('aqui', 3.2, -2.5, .45);
   const ab = abrigoPronto(); [[10.6, 3, -1.75, 1], [6.6, 7.2, -2.4, .92], [-3.6, 7.4, 2.75, .95]].forEach(([x, z, g, k]) => { const a = ab.clone(); a.position.set(...P(x, z, -.03)); a.rotation.y = g; a.scale.setScalar(k); aqui.add(a); mundo.capinar(x, z, 2.1 * k); solido('aqui', x, z, 1.75 * k); });
   aqui.add(malha(O));
   // trigo que nasceu sozinho e a terra limpa para semear
@@ -216,7 +216,7 @@ export function criarVale(cena, mundo) {
       achado?.removeFromParent(); achado = null; if (i === null) return; const y = altura(x, z), D = [couroNoChao(P(x, z, .035), .46, '#8a5630', i + 2)];
       if (i === 0) { D.push(haste([x - .27, y + .09, z - .1], [x + .27, y + .1, z + .12], .042, .034, '#efe2c6', 10)); for (let k = 0; k < 5; k++) D.push(bola([x - .15 + k * .085, y + .133 + k * .0015, z - .055 + k * .035], .013, '#3a241a', [1, .5, 1], 0)); D.push(haste([x - .19, y + .09, z - .07], [x - .165, y + .091, z - .06], .049, .049, '#c4581f', 10, { tex: 'fios' })); }
       if (i === 1) D.push(rocha([x, y + .1, z], [.36, .13, .24], '#a5988a', 8), bola([x + .03, y + .25, z], .085, '#7f7266', [1.9, .55, .8], 1, { tex: 'rocha' }));
-      if (i === 2) D.push(...cesto([x, y + .02, z], .2, ['#d9b24f', '#e2c163', '#c99f3f', '#d9b24f', '#e2c163', '#c99f3f']));
+      if (i === 2) D.push(...cesto([x, y + .02, z], .2, 'graos'));
       achado = malha(D); cena.add(achado); mundo.capinar(x, z, 1.1);
     },
     // dez anos depois: tocos, roça cansada, beira pisada e caminhos

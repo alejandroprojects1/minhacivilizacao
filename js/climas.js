@@ -1,7 +1,7 @@
 // Os lugares da rota, em 3D: calor seco, calor úmido, frio com vento e neve.
 // Todos usam o mesmo terreno da Jornada 3, com outra cor de chão, outro céu, outras plantas e outro ar.
 import * as T from '../vendor/three.min.js';
-import { peca, juntar, haste, bola, altura, entre, matPadrao, suave, distRio, SOL_AZ } from './mundo.js';
+import { peca, juntar, haste, bola, altura, matPadrao, suave, distRio, SOL_AZ } from './mundo.js';
 import { pessoa, tubo } from './figuras.js';
 import { mancha, detalhar } from './texturas.js';
 import { comFundo } from './ambiente.js';

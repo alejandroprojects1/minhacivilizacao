@@ -5,11 +5,12 @@ import { criarCosta, LUGARES, RECIFES, beira } from './costa.js';
 import { som, definirFogo } from './som.js';
 import { ui } from './interface.js';
 import { M, espera, toque, render, cena, cam, mundo, lente, jog, J, ctl, acoes, olharPara, enquadrar, aproximar, afastar, controle, premiar, guardarCarta, escuro, abrirSom, reagir, voar, fixarCamera, iniciarLaco, fixarNivel } from './motor.js';
-import { etapas3, missoes3, abertura3, falas3, sinais3, conselho, populacao, sombra3, corda3, encontro, tranca3, obraJangada, travessia, mapaDigital, receber3, perguntaFinal3, agora3, climas3 } from './conteudo3.js';
+import { etapas3, missoes3, abertura3, falas3, sinais3, conselho, populacao, sombra3, corda3, encontro, tranca3, obraJangada, travessia, mapaDigital, globo3, paradas, receber3, perguntaFinal3, agora3, climas3 } from './conteudo3.js';
 import { criarMemoria } from './memoria.js';
 import { cavar, procurarFrutos, repartir, pesarMotivos } from './motivos.js';
 import { marcarSombra, virarPara } from './sombra.js';
 import { medirRotas } from './corda.js';
+import { girarGlobo } from './globo.js';
 import { aproximarSe, receber, escolherRelacao, colarDeContas, construirJangada } from './encontro.js';
 import { trancar } from './oficios.js';
 import { narrar } from './voz.js';
@@ -165,7 +166,7 @@ function escolherClima() {
   const R = climas3.rever; ui.livre(c => { c.append(el('h2', R.titulo), el('p', R.texto)); const g = el('div', null, 'opcoes'); [['arabia', 'seco'], ['sudeste', 'umido'], ['europa', 'frio'], ['siberia', 'neve']].forEach(([id, t]) => { const b = el('button', `${climas3[t].nome}: ${climas3[t].lugar}${J.visitas[t] ? ' ✓' : ''}`); b.onclick = async () => { som.toque(); ui.fecharPainel(); await visitas.visitar(J.visitas[t] || id, true); J.visitas[t] ||= id; salvar(); etapas.fim(); painelFinal(); }; g.append(b); }); const v = el('button', R.voltar, 'vazio'); v.onclick = () => { som.toque(); ui.fecharPainel(); painelFinal(); }; c.append(g, v); });
 }
 async function fazerMapa() {
-  if (!J.rota.length) { await aproximar(); await contar(falas3.mapa); } await montarMapa(J, salvar, visitas.visitar); const q = mapaDigital; J.aprendeu = await ui.escrever(q.escrever, q.nota, 150, { botao: 'Terminar o mapa', min: 10, modelo: q.modelo }); J.mapa = await comporMapa(J).catch(e => { console.error(e); return null; }); premiar('codigo', 2); ganhar(1); entrar('conta4'); return publicar();
+  if (!J.rota.length) { await aproximar(); await contar(falas3.mapa); await girarGlobo({ textos: globo3, de: { lon: 41.2, lat: 11, nome: globo3.partida }, ate: { ...paradas.brasil, nome: globo3.ate }, suave: J.suave }); } await montarMapa(J, salvar, visitas.visitar); const q = mapaDigital; J.aprendeu = await ui.escrever(q.escrever, q.nota, 150, { botao: 'Terminar o mapa', min: 10, modelo: q.modelo }); J.mapa = await comporMapa(J).catch(e => { console.error(e); return null; }); premiar('codigo', 2); ganhar(1); entrar('conta4'); return publicar();
 }
 async function chegar() { await aproximar(); await contar(falas3.outraMargem); await concluir(3, 'mapa', ['relacoes']); entrar('mapa'); return fazerMapa(); }
 async function publicar() { await aproximar(); await contar(falas3.publicar); premiar('codigo', await publicarMapa(J) ? 1 : 2); ganhar(2); await concluir(4, 'hoje'); entrar('hoje'); return verHoje(); }

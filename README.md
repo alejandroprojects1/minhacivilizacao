@@ -6,6 +6,8 @@ Jogo educativo em 3D, em primeira pessoa, para o 6º ano. Integra História, Geo
 
 **Paisagem e pessoas.** As jornadas usam céus fotografados, chãos, cascas e plantas feitos a partir de fotografias, água com ondas e reflexo do céu e pessoas com corpo, rosto e movimentos humanos. A luz muda com a hora do dia, e a paisagem, com as chuvas e a seca. Em um aparelho lento, o jogo diminui os detalhes sozinho. Na primeira vez, uma jornada baixa cerca de 8 MB, fora as falas (a primeira, 1 MB a mais, por causa do leão); depois, o navegador reaproveita os arquivos guardados.
 
+**Mapas e lugares de verdade.** Todos os mapas têm relevo: montanhas, rios, florestas e desertos aparecem como em um atlas, com nomes, rosa dos ventos e o calor do Sol em cada faixa. Na Jornada 3, um globo gira e se abre no mapa digital. As plantas da aldeia mostram o próprio terreno do jogo, visto de cima. Os lugares da rota e as regiões da África vêm com uma fotografia real, com o nome de quem a fez e a licença embaixo. O quadro das partidas (Jornada 3) usa desenhos de propósito, para não expor o rosto de quem passou por essas situações.
+
 **Tela inicial.** Cada jornada abre com um retrato de quem vive nela: na primeira, o ancião e uma menina; na oitava, o povo inteiro, com os vizinhos do litoral e da montanha. O cordão de oito contas mostra as jornadas concluídas e a de agora.
 
 **Jornada 1, Origem.** De onde viemos? A dupla age primeiro e conversa depois. O ancião fala uma frase curta por vez, em voz alta, enquanto ela joga. As explicações ficam no Diário, para ler depois ou em aula.
@@ -163,6 +165,7 @@ python3 -m http.server 8000
 | `js/mundo.js` | Terreno, rio, árvores, capim e animais |
 | `js/ambiente.js` | Céu fotografado, luz, névoa e água; abre os arquivos da pasta `cenario/` |
 | `js/plantas.js` | Árvores, moitas, capins, juncos e bichos, com o movimento do vento |
+| `js/capim.js` | O capim que cobre a savana: folhas de verdade perto de quem joga e tufos ao longe, menos ou mais conforme o aparelho |
 | `js/figuras.js` | Corpo, rosto, roupas, movimentos e expressões das pessoas |
 | `js/texturas.js` | Materiais com textura e relevo: terra, areia, neve, palha, couro, pedra, madeira e tecido |
 | `js/gente.js` | Acampamento, fogueira, objetos para observar, pedra, escavação e abrigo |
@@ -173,7 +176,7 @@ python3 -m http.server 8000
 | `js/rastros.js`, `js/aves.js` | Jornada 2: os rastros dos três animais, o vento e a manada; as cegonhas sobre a água |
 | `js/estacoes.js` | Jornada 2: a seca, as chuvas, o abrigo e a cheia |
 | `js/foto.js`, `js/busca.js`, `js/carga.js` | Jornada 2: o visor da foto, a busca de imagem e a carga da partida |
-| `js/creditos.js` | Autoria, licença e fonte das fotografias da busca |
+| `js/creditos.js` | Autoria, licença e fonte das fotografias da busca e dos lugares de verdade |
 | `js/memoria.js` | Cenas de luz: a memória dos lugares e as gerações |
 | `js/costa.js` | Lugar da Jornada 3: costa seca, Povo da Costa, jangada, mar e outra margem |
 | `js/motivos.js` | Jornada 3: cavar por água, procurar frutos, repartir a cabaça e pesar os motivos |
@@ -199,7 +202,7 @@ python3 -m http.server 8000
 | `js/chuva.js` | Jornada 1: a chuva, a lenha e a palha secas, o sopro na brasa e a fumaça |
 | `js/escavacao.js` | Jornada 1: escavação em três camadas e ordem dos objetos |
 | `js/lascar.js` | Jornada 1: a pedra lascada, com o ângulo e a força de cada batida |
-| `js/mirante.js`, `js/pistas.js` | Jornada 1: a observação guiada no alto da colina, o monte, as zebras e os desenhos das pistas e das regiões |
+| `js/mirante.js`, `js/pistas.js` | Jornada 1: a observação guiada no alto da colina, o monte, as zebras e os desenhos das pistas |
 | `js/espreita.js`, `js/fuga.js` | Jornada 1: o leão à espreita na colheita e a corrida até o fogo |
 | `js/pegadas.js` | Jornadas 1 e 2: as pegadas da menina e os rastros dos animais |
 | `js/oficios.js` | Minijogos da pesca, do fogo, da mão na pedra e da trança |
@@ -215,15 +218,18 @@ python3 -m http.server 8000
 | `js/paineis7.js` | Cartas, causas, saídas, planta depois do desafio, corrente do tempo, Diário, código e comentários da Jornada 7 |
 | `js/paineis8.js` | Linha do tempo, roteiro, ensaio, revisão, licença, autoavaliação, cartaz e diário da Jornada 8 |
 | `js/apresentacao.js` | A apresentação da Mostra em tela cheia |
-| `js/desenhos3.js` | Figuras das paradas, das migrações e dos objetos de troca |
+| `js/desenhos3.js` | Figuras das migrações, dos objetos de troca e dos climas |
 | `js/simbolo.js` | Mensagem em pixels e criação do símbolo |
 | `js/mapa-africa.js`, `js/mapa-mundo.js` | Contornos dos mapas (Natural Earth, domínio público) |
+| `js/atlas.js` | O que todos os mapas usam: o relevo por baixo e, por cima, linhas, nomes, lugares, rosa dos ventos e a imagem que a dupla salva |
+| `js/mundi.js` | O mapa do mundo com o Equador, os trópicos, o calor do Sol e a rota |
+| `js/globo.js` | O globo que gira e se abre no mapa digital da Jornada 3 |
 | `js/controles.js` | Toque, teclado e mouse |
 | `js/interface.js` | Conversas e painéis |
 | `js/som.js` | Sons das jornadas, todos gerados por código |
 | `cenario/` | Céus, texturas, plantas, bichos e pessoas das jornadas |
-| `imagens/` | Nome do jogo e da corrida, com textura de pigmento, e as fotografias da busca da Jornada 2 |
-| `voz/` | As falas gravadas, em 143 pacotes, e o índice que diz onde está cada uma |
+| `imagens/` | Nome do jogo e da corrida, com textura de pigmento; fotografias da busca da Jornada 2 (`busca/`) e dos lugares de verdade (`lugares/`); relevo dos mapas e das plantas (`mapas/`); e fotos das cenas do jogo nas cartas da Jornada 7 (`desafios/`) |
+| `voz/` | As falas gravadas, em 144 pacotes, e o índice que diz onde está cada uma |
 | `corrida/` | Modelos, texturas, céus e sons da corrida |
 
 O 3D usa Three.js 0.188.0 (licença MIT, em `vendor/`). As fontes são Bricolage Grotesque, Source Sans 3 e Chelsea Market, usada no nome do jogo (licença OFL, em `fontes/`).
@@ -237,9 +243,11 @@ Nas oito jornadas:
 - **Vozes:** criadas com o [Supertonic 3](https://github.com/supertone-inc/supertonic), da Supertone Inc. (licença MIT). São vozes criadas por computador.
 - **Pessoas:** malha e esqueleto do [MakeHuman](https://github.com/makehumancommunity) (CC0). Os rostos, as idades, os cabelos, as roupas, os enfeites, a pintura e a textura da pele foram feitos para o jogo. Os movimentos partem das capturas da Carnegie Mellon University citadas abaixo.
 - **Céus:** fotografias do [Poly Haven](https://polyhaven.com) (CC0): *Belfast Sunset*, *Evening Road 01*, *Kloofendal 48d Partly Cloudy*, *Kloppenheim 02*, *Overcast Soil*, *Table Mountain 1* e *Snow Field*.
-- **Chãos e materiais:** fotografias do Poly Haven (CC0): *Rocky Trail*, *Gravelly Sand*, *Sand 01*, *Brown Mud 03*, *Snow 02*, *Clay Floor 001*, *Forrest Ground 01*, *Forest Leaves 03*, *Grass Path 3*, *Bark Brown 02*, *Rock Face 03*, *Rough Wood*, *Thatch Roof Angled*, *Fabric Leather 02* e *Hessian 230*.
+- **Chãos e materiais:** fotografias do Poly Haven (CC0): *Rocky Trail*, *Gravelly Sand*, *Sand 01*, *Brown Mud 03*, *Snow 02*, *Clay Floor 001*, *Forrest Ground 01*, *Forest Leaves 03*, *Grass Path 3*, *Bark Brown 02*, *Rock Face 03*, *Rough Wood*, *Thatch Roof Angled*, *Fabric Leather 02*, *Hessian 230* e *Mud Cracked Dry 03*.
 - **Pedras e tronco caído:** modelos do Poly Haven (CC0): *Boulder 01*, *Namaqualand Boulder 04* e *Dead Quiver Trunk*.
 - **Fotografias da busca de imagem (Jornada 2):** do Wikimedia Commons, recortadas e reduzidas para o jogo: [pintura da Serra da Capivara](https://commons.wikimedia.org/wiki/File:Serra_da_Capivara_-_Painting_7.JPG), de Vitor 1234; [pintura de Lascaux](https://commons.wikimedia.org/wiki/File:Lascaux_painting.jpg), de Prof saxx; e [Caverna das Mãos](https://commons.wikimedia.org/wiki/File:SantaCruz-CuevaManos-P2210651b.jpg), de Mariano. As três têm a licença [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/deed.pt-br), que vale também para os recortes. [*A noite estrelada*](https://commons.wikimedia.org/wiki/File:Van_Gogh_-_Starry_Night_-_Google_Art_Project.jpg), de Vincent van Gogh, está em domínio público.
+- **Fotografias dos lugares de verdade (Jornadas 1 e 3):** do Wikimedia Commons, recortadas e reduzidas para o jogo; cada recorte segue a licença da foto de origem: [Vale do Rift](https://commons.wikimedia.org/wiki/File:Great_Rift_Valley,_Kenya_-_51951584842.jpg), de Ninara ([CC BY 2.0](https://creativecommons.org/licenses/by/2.0/deed.pt-br)); [rio Nilo em Assuã](https://commons.wikimedia.org/wiki/File:Aswan_Nile_R60.jpg), de Marc Ryckaert ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.pt-br)); [dunas do Saara](https://commons.wikimedia.org/wiki/File:Dunes_Ouan_Zaouten_1.jpg), de Camille Gillet ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.pt-br)); [costa de Robberg](https://commons.wikimedia.org/wiki/File:Robberg_Nature_Reserve.jpg), de Ossewa ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.pt-br)); [vale de Omã](https://commons.wikimedia.org/wiki/File:Wadi_darbat_%282%29.jpg), de Muiad123 ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.pt-br)); [praia no sul da Índia](https://commons.wikimedia.org/wiki/File:Aaliyirakkm_Beach_-_panoramio_%281%29.jpg), de Alexey Komarov ([CC BY 3.0](https://creativecommons.org/licenses/by/3.0/deed.pt-br)); [floresta de Khao Sok](https://commons.wikimedia.org/wiki/File:Early_dawn_on_Cheow_Lan_Lake,_Khao_Sok,_Surat_Thani,_Thailand.jpg), de Vyacheslav Argenberg ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.pt-br)); [Kakadu](https://commons.wikimedia.org/wiki/File:Kakadu_%28AU%29,_Kakadu_National_Park,_Nadap_Lookout_--_2019_--_4200.jpg), de Dietmar Rabich ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.pt-br)); [inverno na Bulgária](https://commons.wikimedia.org/wiki/File:Arbres_givr%C3%A9s_sur_le_Vitocha_%28f%C3%A9vrier_2009%29.JPG), de Hubertgui (domínio público); [inverno em Pequim](https://commons.wikimedia.org/wiki/File:%E5%86%AC%E6%97%A5_Winter_-_panoramio.jpg), de 山海风 ([CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/deed.pt-br)); [Oimiakon](https://commons.wikimedia.org/wiki/File:After_sunset_..._near_Oymyakon_in_Yakutia_.._-_Flickr_-_Maarten_Takens.jpg), de Maarten Takens ([CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/deed.pt-br)); [bois-almiscarados no Alasca](https://commons.wikimedia.org/wiki/File:A_herd_of_muskox_graze_in_an_open_field._%28d6d6325f-1dd8-b71b-0b39-21d770e7232e%29.jpg), de National Park Service (domínio público); [White Sands](https://commons.wikimedia.org/wiki/File:Sunset_over_an_interdunal_area_%28fc947575-155d-451f-67bd-cd7fbd10c9ce%29.JPG), de National Park Service (domínio público); [Serra da Capivara](https://commons.wikimedia.org/wiki/File:PARNA_da_Serra_da_Capivara_-_LeonardoRamos%28002%29.jpg), de LeonardoRamos ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.pt-br)); [lago Llanquihue](https://commons.wikimedia.org/wiki/File:El_lago_Llanquihue_y_el_volc%C3%A1n_Osorno._Regi%C3%B3n_de_Los_Lagos._Chile.jpg), de Carlos Teixidor Cadenas ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.pt-br)).
+- **Mapas:** contornos, rios, lagos e cores do relevo de [Natural Earth](https://www.naturalearthdata.com) (domínio público). O sombreado das montanhas foi calculado com as altitudes dos [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/), do projeto Tilezen, com dados SRTM e GMTED2010 (U.S. Geological Survey) e ETOPO1 (NOAA). O relevo das plantas da aldeia é o próprio terreno do jogo, visto de cima.
 - **Feitos para o jogo:** árvores, capins, juncos, bichos, cabanas, potes, cestos, canoa, fogo, água e todos os sons das jornadas.
 
 Na corrida:

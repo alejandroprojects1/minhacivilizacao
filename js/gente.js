@@ -247,5 +247,12 @@ export function criarAbrigo() {
 }
 // todas as peças do abrigo já juntas, para gastar poucos desenhos
 export function abrigoPronto() { const a = criarAbrigo(), g = new T.Group(), por = new Map(); a.userData.erguer(99); a.children.forEach(m => { if (!por.has(m.material)) por.set(m.material, []); por.get(m.material).push(m.geometry); }); por.forEach((L, mat) => { const m = new T.Mesh(juntar(L), mat); m.castShadow = m.receiveShadow = true; g.add(m); }); return g; }
+// lama rachada: a fotografia se repete, e a borda irregular some no chão
+let lama = null; const bordaDaLama = () => { const N = 192, c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d'), im = g.createImageData(N, N); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const u = x / N * 2 - 1, v = y / N * 2 - 1, a = Math.atan2(v, u), o = (y * N + x) * 4; im.data[o] = im.data[o + 1] = im.data[o + 2] = 255 * Math.min(1, Math.max(0, (.86 + .06 * Math.sin(a * 5 + 1) + .04 * Math.sin(a * 11) - Math.hypot(u, v)) / .17)); im.data[o + 3] = 255; } g.putImageData(im, 0, 0); return new T.CanvasTexture(c); };
+export function lamaRachada(x, z, r, h = .05, lado = 2.4) {
+  lama ||= { foto: new T.TextureLoader().loadAsync(new URL('../cenario/rachada.webp', import.meta.url).href), borda: bordaDaLama() };
+  const mat = new T.MeshLambertMaterial({ alphaMap: lama.borda, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 }), m = tapete(x, z, r, mat, h); m.visible = false;
+  lama.foto.then(f => { const t = f.clone(); t.colorSpace = T.SRGBColorSpace; t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 4; t.repeat.setScalar(2 * r / lado); mat.map = t; mat.needsUpdate = true; m.visible = true; }, () => {}); return m;
+}
 // disco que acompanha o terreno
 export function tapete(x, z, r, mat, h = .035) { const g = new T.PlaneGeometry(2 * r, 2 * r, 18, 18).rotateX(-Math.PI / 2), a = g.attributes.position; for (let i = 0; i < a.count; i++) a.setY(i, altura(x + a.getX(i), z + a.getZ(i)) + h); g.computeVertexNormals(); const m = new T.Mesh(g, mat); m.position.set(x, 0, z); m.receiveShadow = true; m.renderOrder = 1; return m; }

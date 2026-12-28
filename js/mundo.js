@@ -5,6 +5,7 @@ const lugar = jornada >= 5 && jornada <= 8 ? 4 : jornada;   // as Jornadas 5 a 8
 import { camada, detalhar, mancha } from './texturas.js';
 import { criarAmbiente } from './ambiente.js';
 import { solida, folhas, copa, carta, matPlanta, matBicho } from './plantas.js';
+import { criarCapimVivo } from './capim.js';
 
 export const SOL_AZ = Math.PI - .33;   // o sol nasce atrás do rio, um pouco à direita
 
@@ -193,15 +194,15 @@ export function criarMundo(cena, { leve }) {
   arbustos.forEach(p => p.g = entre(0, 6.28)); const matMoita = matPlanta({ uT: U.uT, forca: .03, troca: true, chave: 'moita' }); moitas.push(semear(carta('seca', 1.75, 1.3, 3, { outra: 'moita' }), matMoita, arbustos, true));
 
   // capim com vento
-  const gc = carta('capim', 1.05, 1.02, 2, { outra: 'relva', pe: .42 }), mc = matPlanta({ uT: U.uT, forca: .07, corte: .3, some: leve ? 46 : 66, troca: true, chave: 'capim' }), mt = matPlanta({ uT: U.uT, forca: .03, corte: .3, troca: true, chave: 'touca' });
+  const gc = carta('capim', 1.05, 1.02, 2, { outra: 'relva', pe: .42 }), mc = matPlanta({ uT: U.uT, forca: .07, corte: .3, some: leve ? 46 : 66, nasce: leve ? 12 : 16, fios: true, troca: true, chave: 'capim' }), mt = matPlanta({ uT: U.uT, forca: .03, corte: .3, fios: true, troca: true, chave: 'touca' });
   const tufos = [], alvo = leve ? 3400 : 7600;
   for (let i = 0; i < alvo * 3 && tufos.length < alvo; i++) { const a = entre(0, 6.28), r = 6.2 + Math.pow(sorte(), .75) * 56, x = Math.cos(a) * r, z = Math.sin(a) * r, d = distRio(x, z); if (d < 12 || Math.hypot(x - LX, z - LZ) < 3.2 || LUGAR.batido.some(([a, b, q]) => Math.hypot(x - a, z - b) < q * .8) || distTrilha(x, z) < 1.15) continue; if (Math.sin(x * .21 + 1.7) + Math.sin(z * .19 + x * .07) < -.9 && sorte() < .85) continue; tufos.push({ x, z, s: entre(.55, 1.2) }); }
   // touceiras ao longe, onde o capim já não é desenhado, para a planície não ficar nua
   { const l = []; for (let i = 0; i < 900 && l.length < (MAR ? 120 : 330); i++) { const a = entre(0, 6.28), r = entre(56, 170), x = Math.cos(a) * r, z = Math.sin(a) * r; if (distRio(x, z) > 11 && !vazio(x, z)) l.push({ x, z, s: entre(.8, 2.1), y: Math.abs(x) < 119 && Math.abs(z) < 119 ? altura(x, z) - .05 : relevo(x, z) - .1 }); } semear(carta('capim', 1.7, 1.02, 3, { outra: 'relva', pe: .5 }), mt, l, false); }
-  const capim = semear(gc, mc, tufos, false); capim.frustumCulled = false;
+  const capim = semear(gc, mc, tufos, false), capimVivo = criarCapimVivo(cena, capim, mc, { uT: U.uT, leve, altura, relva: (x, z) => Math.hypot(x - LX, z - LZ) < 3.2 ? 0 : (pintarBase(x, z), pesos[0] * 1.15) }); capim.frustumCulled = false;
   // juncos verdes na beira da água
   const juncos = []; for (let i = 0; i < 900 && juncos.length < (MAR ? 0 : leve ? 170 : 320); i++) { const x = entre(-62, 62), l = sorte() < .5 ? 1 : -1, d = entre(5.2, 7.6), z = rioZ(x) + d * l; if (Math.sin(x * .5) + Math.sin(x * .17 + 1) < -.1 || Math.hypot(x - LX, z - LZ) < 5) continue; juncos.push({ x, z, s: entre(.7, 1.15) }); }
-  const mJuncos = semear(carta('junco', 1.5, 2.3, 2, { afunda: .1 }), matPlanta({ uT: U.uT, forca: .035, corte: .16, cor: '#7d8a50', chave: 'junco' }), juncos, false);
+  const mJuncos = semear(carta('junco', 1.5, 2.3, 2, { afunda: .1 }), matPlanta({ uT: U.uT, forca: .035, corte: .16, fios: true, cor: '#8f9468', chave: 'junco' }), juncos, false);
 
   // ---------- animais
   const animais = [];
@@ -231,7 +232,7 @@ export function criarMundo(cena, { leve }) {
   const aves = new T.Mesh(ga, new T.MeshBasicMaterial({ color: '#2a1420', side: T.DoubleSide })); aves.frustumCulled = false; cena.add(aves);
 
   // ---------- atualização
-  const A = new T.Color(), B = new T.Color(); let caindo = 0, hora = -1, ultimaSombra = -9;
+  const A = new T.Color(), B = new T.Color(); let caindo = 0, hora = -1, ultimaSombra = -9, vestido = false;
   // as cores das plantas e da relva, da seca (0) às chuvas (1)
   const vestir = k => { mc.userData.verde.value = matMoita.userData.verde.value = mt.userData.verde.value = k; for (const m of [mc, mt]) m.color.set('#cdbb95').lerp(B.set('#b4ba8c'), k); matMoita.color.set('#d8c39a').lerp(B.set('#e6ead0'), k); matFolha.color.set('#d6cb98').lerp(B.set('#f2f6e6'), k).multiplyScalar(LUGAR.carvalhos ? 1.75 : 1); matChao.userData.relva.value.set('#c4a675').lerp(B.set('#8fa65e'), k); };
   vestir(0);
@@ -248,7 +249,7 @@ export function criarMundo(cena, { leve }) {
     clima(a, b = a, k = 0) { climaAgora = a && { a, b, k }; if (hora >= 0) estado.definirHora(hora); },
     // veste o mesmo terreno com a paisagem de outro lugar; sem nada, volta ao lugar de sempre
     paisagem(p) {
-      [...semeados, ...manchas].forEach(m => { m.visible = !p; }); animais.forEach(g => { g.visible = !p; }); if (p) pedraM.forEach(m => { m.visible = true; }); if (p?.capim) { capim.visible = true; mc.color.set(p.capim); mc.userData.verde.value = p.verde || 0; } if (p) matFolha.color.set('#fff');
+      vestido = !!p; [...semeados, ...manchas].forEach(m => { m.visible = !p; }); animais.forEach(g => { g.visible = !p; }); if (p) pedraM.forEach(m => { m.visible = true; }); if (p?.capim) { capim.visible = true; mc.color.set(p.capim); mc.userData.verde.value = p.verde || 0; } if (p) matFolha.color.set('#fff');
       for (const t of terrenos) { const n = t.n, cor = p ? new Float32Array(n * 3) : t.cor, peso = p ? new Float32Array(n * 4) : t.peso; if (p) for (let i = 0; i < n; i++) { const x = t.p.getX(i), z = t.p.getZ(i), r = p.pintar(c, c2, x, z); cor.set([c.r, c.g, c.b], i * 3); const lama = p.mar ? suave(8.6, 6, distRio(x, z)) : 0; peso.set([r * (1 - lama), p.solo === 'areia' ? 1 - r : 0, lama, p.solo === 'folhas' ? (1 - r) * (1 - lama) * .8 : 0], i * 4); } t.g.setAttribute('color', new T.BufferAttribute(cor, 3)); t.g.setAttribute('aPeso', new T.BufferAttribute(peso, 4)); }
       if (p) matChao.userData.relva.value.set('#fff'); matChao.userData.neve.value = p?.neve || 0; matFolha.userData.neve.value = p?.neve > .5 ? 1 : 0; matPadrao.userData.neve.value = p?.neve > .5 ? 1 : 0; rio.visible = p ? !!p.mar : true;
       const fora = q => !!p?.limpo.some(([a, b, r]) => Math.hypot(q.x - a, q.z - b) < r + q.s), zero = new T.Matrix4().makeScale(0, 0, 0); pedras.forEach((q, i) => { const m = pedraM[i % 3], j = Math.floor(i / 3); if (!q.m) m.getMatrixAt(j, q.m = new T.Matrix4()); m.setMatrixAt(j, fora(q) ? zero : q.m); m.instanceMatrix.needsUpdate = true; });
@@ -273,13 +274,13 @@ export function criarMundo(cena, { leve }) {
     arbustos, podar(x, z, r) { const m = new T.Matrix4().makeScale(0, 0, 0); juncos.forEach((p, i) => { if (Math.hypot(p.x - x, p.z - z) < r) { mJuncos.setMatrixAt(i, m); mJuncos.instanceMatrix.needsUpdate = true; } }); arbustos.forEach((p, i) => { if (Math.hypot(p.x - x, p.z - z) < r) { p.fora = true; moitas.forEach(o => { o.setMatrixAt(i, m); o.instanceMatrix.needsUpdate = true; }); } }); },
     // tira da frente as árvores que passam no teste, sem mexer nas outras; sem teste, todas voltam
     abrirVista(teste) { arv.forEach((P, v) => arvMalhas[v].forEach(m => { const de = m.userData.de ||= m.instanceMatrix.array.slice(), A = m.instanceMatrix.array; P.forEach((q, i) => { const some = !!teste?.(q); for (let k = 0; k < 16; k++) A[i * 16 + k] = some ? 0 : de[i * 16 + k]; }); m.instanceMatrix.needsUpdate = true; })); },
-    capinar(x, z, r) { const m = new T.Matrix4().makeScale(0, 0, 0); tufos.forEach((t, i) => { if (Math.hypot(t.x - x, t.z - z) < r) capim.setMatrixAt(i, m); }); capim.instanceMatrix.needsUpdate = true; },
+    capinar(x, z, r) { capimVivo.limpar(x, z, r); const m = new T.Matrix4().makeScale(0, 0, 0); tufos.forEach((t, i) => { if (Math.hypot(t.x - x, t.z - z) < r) capim.setMatrixAt(i, m); }); capim.instanceMatrix.needsUpdate = true; },
     // abre uma trilha no capim e nas moitas; pts são os pontos do caminho, e r, a meia largura
-    abrirTrilha(pts, r) { const perto = (x, z) => pts.some(p => Math.abs(p.x - x) < r && Math.abs(p.z - z) < r && Math.hypot(p.x - x, p.z - z) < r), m = new T.Matrix4().makeScale(0, 0, 0); tufos.forEach((t, i) => { if (perto(t.x, t.z)) capim.setMatrixAt(i, m); }); capim.instanceMatrix.needsUpdate = true; pedras.forEach((p, i) => { if (p.s <= .4 && perto(p.x, p.z)) { const q = pedraM[i % 3]; q.setMatrixAt(Math.floor(i / 3), m); q.instanceMatrix.needsUpdate = true; } }); arbustos.forEach((p, i) => { if (perto(p.x, p.z)) { p.fora = true; moitas.forEach(o => { o.setMatrixAt(i, m); o.instanceMatrix.needsUpdate = true; }); } }); },
+    abrirTrilha(pts, r) { const perto = (x, z) => pts.some(p => Math.abs(p.x - x) < r && Math.abs(p.z - z) < r && Math.hypot(p.x - x, p.z - z) < r); for (const p of pts) capimVivo.limpar(p.x, p.z, r); const m = new T.Matrix4().makeScale(0, 0, 0); tufos.forEach((t, i) => { if (perto(t.x, t.z)) capim.setMatrixAt(i, m); }); capim.instanceMatrix.needsUpdate = true; pedras.forEach((p, i) => { if (p.s <= .4 && perto(p.x, p.z)) { const q = pedraM[i % 3]; q.setMatrixAt(Math.floor(i / 3), m); q.instanceMatrix.needsUpdate = true; } }); arbustos.forEach((p, i) => { if (perto(p.x, p.z)) { p.fora = true; moitas.forEach(o => { o.setMatrixAt(i, m); o.instanceMatrix.needsUpdate = true; }); } }); },
     // corta uma das árvores fixas do lugar; o número é a posição dela na lista
     cortar(i, some = true) { const f = LUGAR.fixas[i], v = f[3], q = { x: f[0], z: f[1], s: f[2] }; if (!some) return q; const k = LUGAR.fixas.slice(0, i).filter(q => q[3] === v).length, m = new T.Matrix4().makeScale(0, 0, 0); arvMalhas[v].forEach(o => { o.setMatrixAt(k, m); o.instanceMatrix.needsUpdate = true; }); const o = obstaculos.find(o => o.arvore && o.x === f[0] && o.z === f[1]); if (o) o.r = 0; return q; },
     atualizar(dt, tempo, cam, render) {
-      U.uT.value = tempo; if (chuva.visible) chuva.position.copy(cam.position); ceu.position.copy(cam.position); estrelas.position.copy(cam.position);
+      U.uT.value = tempo; capimVivo.atualizar(cam.position, vestido); if (chuva.visible) chuva.position.copy(cam.position); ceu.position.copy(cam.position); estrelas.position.copy(cam.position);
       if (figura.visible) { figT += dt; const e = .56; figura.position.set(0, Math.sin(e) * 380, -Math.cos(e) * 380).add(cam.position); figura.lookAt(cam.position); const g = figura.children[0].geometry; g.setDrawRange(0, Math.min(g.index.count, Math.floor(figT * 4.5) * 2)); }
       if (render.shadowMap.enabled && Math.abs(hora - ultimaSombra) > .012 && !climaAgora) { render.shadowMap.needsUpdate = true; ultimaSombra = hora; }
       const noite = hora > 1.5; poeira.material.size = noite ? .11 : .04; poeira.material.color.set(noite ? '#d9f27a' : '#ffe2ae'); poeira.material.opacity = noite ? .55 + .35 * Math.sin(tempo * 2.2) : .45;

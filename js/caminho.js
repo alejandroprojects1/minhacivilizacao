@@ -1,7 +1,8 @@
 // O relevo entre o acampamento e a aldeia: traçar, conferir e desenhar o caminho dos visitantes
 import * as T from '../vendor/three.min.js';
 import { altura } from './mundo.js';
-import { AREAS, LADO, noMundo, simbolo } from './planta.js';
+import { AREAS, LADO, noMundo, simbolo, rosaDosVentos } from './planta.js';
+import { imagemEm } from './atlas.js';
 
 // o pedaço do vale que aparece no mapa, em metros: [x do alto, x de baixo, z da esquerda, z da direita]. O norte é o lado -x.
 export const QUADRO = { varzea: [-28, 6, 8, -28], encosta: [-6, 28, 24, -12] };
@@ -68,8 +69,8 @@ export function podeVigia(terra, p, obst, trajeto, pecas) { const m = pecas.some
 // o maior número de pontos que um só posto alcança, e onde ele fica
 export function melhorVigia(terra, alvos, obst, trajeto, pecas) { const [x0, x1, z0, z1] = QUADRO[terra], T = oQueTapa(obst); let m = { n: 0 }; for (let x = x0 + 1; x < x1; x += 2) for (let z = z0 - 1; z > z1; z -= 2) { const p = { x, z }; if (podeVigia(terra, p, obst, trajeto, pecas)) continue; const olho = altura(x, z) + OLHO, n = alvos.filter(q => vePonto(p, q, T, olho)).length; if (n > m.n) m = { n, x, z }; } return m; }
 
-// ---------- o mapa: cores do relevo, curvas de nível, brejo, pedras, árvores e o que já existe na aldeia
-const K = 15, TONS = { varzea: [[-.9, '#5aa3ba'], [-.3, '#8fbfa8'], [.045, '#a9c98f'], [.12, '#d3cf8c'], [.22, '#dcbf84'], [9, '#cfa56b']], encosta: [[.1, '#b9cf94'], [.4, '#d3cf8c'], [.8, '#dcc083'], [1.2, '#d3a96d'], [1.6, '#c4915a'], [9, '#ad7848']] };
+// ---------- o mapa: o vale visto de cima, com cores pela altura, curvas de nível, brejo, pedras, árvores e o que já existe na aldeia
+const K = 15;
 const PASSO_CURVA = { varzea: .15, encosta: .2 };
 export const noMapa = (terra, p) => { const [x0, , z0] = QUADRO[terra]; return { u: (z0 - p.z) * K, v: (p.x - x0) * K }; }, doMapa = (terra, u, v) => { const [x0, , z0] = QUADRO[terra]; return { x: x0 + v / K, z: z0 - u / K }; };
 export const TAMANHO = 36 * K, ALTO = 34 * K, vb = `0 0 ${TAMANHO} ${ALTO}`;
@@ -80,12 +81,10 @@ function curvasDeNivel(terra) {
 }
 const guardado = {};
 function fundo(terra, obstaculos) {
-  if (guardado[terra]) return guardado[terra]; const [x0, , z0] = QUADRO[terra], P = 6, B = [], F = TONS[terra], cor = h => F.find(([y]) => h < y)[1]; const D = {};
-  // faixas de cor, juntando quadradinhos vizinhos de mesma cor em cada linha
-  for (let v = 0; v < ALTO; v += P) { let a = 0, c0 = null; for (let u = 0; u <= TAMANHO; u += P) { const c = u < TAMANHO ? cor(altura(x0 + (v + P / 2) / K, z0 - (u + P / 2) / K)) : null; if (c !== c0) { if (c0) (D[c0] ||= []).push(`M${a} ${v}H${u}V${v + P + .4}H${a}z`); a = u; c0 = c; } } }
-  for (const c in D) B.push(`<path d="${D[c].join('')}" fill="${c}"/>`); if (terra === 'varzea') { const m = []; for (let x = x0 + .8; x < 6; x += 1.7) for (let z = z0 - .8, i = 0; z > -12; z -= 2.1, i++) { const p = { x, z: z - (Math.round(x * 10) % 2 ? .8 : 0) }; if (altura(p.x, p.z) < BREJO && Math.hypot(p.x, p.z) > 6.4) { const { u, v } = noMapa(terra, p); m.push(`M${u - 9} ${v}h18M${u - 3} ${v - 2}l-3-7M${u} ${v - 2}v-9M${u + 3} ${v - 2}l3-7`); } } B.push(`<path d="${m.join('')}" fill="none" stroke="#2f6f7f" stroke-width="2.200" stroke-linecap="round" opacity=".8"/>`); }
-  B.push(`<path d="${curvasDeNivel(terra)}" fill="none" stroke="#6b3f1f" stroke-width="1.700" opacity=".62"/>`); const [a, b, c, d] = QUADRO[terra], A = AREAS[terra], cid = { x: A.x0, z: A.z0 };
-  for (const o of obstaculos) if (o.r > 0 && o.x > a + 1 && o.x < b - 1 && o.z < c - 1 && o.z > d + 1 && !o.casa) { const { u, v } = noMapa(terra, o), naVila = o.x > cid.x && o.x < cid.x + 28 && o.z < cid.z && o.z > cid.z - 36; if (o.arvore) B.push(`<circle cx="${u}" cy="${v}" r="15" fill="#5d7f3a"/><circle cx="${u - 4}" cy="${v - 4}" r="7" fill="#86a557"/>`); else if (!naVila && o.r > .35 && Math.hypot(o.x, o.z) > 9) B.push(`<path d="M${u - 9} ${v + 6}l3-11 9-3 7 7-2 8z" fill="#8f8478" stroke="#6b6056" stroke-width="1.500"/>`); }
+  if (guardado[terra]) return guardado[terra]; const [x0, , z0] = QUADRO[terra], B = [`<rect class="liso-m" width="${TAMANHO}" height="${ALTO}" fill="#c9b478"/>`, imagemEm(`vale-${terra}`, 0, 0, TAMANHO, ALTO)];
+  if (terra === 'varzea') { const m = []; for (let x = x0 + .8; x < 6; x += 1.7) for (let z = z0 - .8, i = 0; z > -12; z -= 2.1, i++) { const p = { x, z: z - (Math.round(x * 10) % 2 ? .8 : 0) }; if (altura(p.x, p.z) < BREJO && Math.hypot(p.x, p.z) > 6.4) { const { u, v } = noMapa(terra, p); m.push(`M${u - 9} ${v}h18M${u - 3} ${v - 2}l-3-7M${u} ${v - 2}v-9M${u + 3} ${v - 2}l3-7`); } } B.push(`<path d="${m.join('')}" fill="none" stroke="#1d5866" stroke-width="2.400" stroke-linecap="round" opacity=".9"/>`); }
+  B.push(`<path d="${curvasDeNivel(terra)}" fill="none" stroke="#5a2f14" stroke-width="1.700" opacity=".66"/>`); const [a, b, c, d] = QUADRO[terra], A = AREAS[terra], cid = { x: A.x0, z: A.z0 };
+  for (const o of obstaculos) if (o.r > 0 && o.x > a + 1 && o.x < b - 1 && o.z < c - 1 && o.z > d + 1 && !o.casa) { const { u, v } = noMapa(terra, o), naVila = o.x > cid.x && o.x < cid.x + 28 && o.z < cid.z && o.z > cid.z - 36; if (o.arvore) B.push(imagemEm('arvore', u - 25, v - 30, 56, 56)); else if (!naVila && o.r > .35 && Math.hypot(o.x, o.z) > 9) B.push(`<path d="M${u - 8} ${v + 9}l22 1 3-6-6-7z" fill="#1a0a08" opacity=".35"/><path d="M${u - 9} ${v + 6}l3-11 9-3 7 7-2 8z" fill="#a89f92"/><path d="M${u - 9} ${v + 6}l3-11 9-3 0 8z" fill="#d6cfc2"/><path d="M${u - 9} ${v + 6}l3-11 9-3 7 7-2 8z" fill="none" stroke="#5f564c" stroke-width="1.300"/>`); }
   return guardado[terra] = B.join('');
 }
 // pts: pontos marcados; trechos: resultado da conferência, para pintar os problemas
@@ -98,7 +97,7 @@ export function desenharRelevo(terra, { pecas = [], pts = [], trechos = null, ob
   pts.slice(1).forEach(p => { const q = u(p); S.push(`<circle cx="${q.u}" cy="${q.v}" r="7" fill="#fdf1da" stroke="#7e2712" stroke-width="4"/>`); }); const placa = (q, t, cor, baixo) => `<g transform="translate(${Math.min(TAMANHO - 62, Math.max(62, q.u))} ${q.v + (baixo ? 40 : -34)})"><rect x="-58" y="-15" width="116" height="26" rx="8" fill="${cor}"/><text y="5" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">${t}</text></g>`;
   if (camp) S.push(`<path d="M${C.u - 17} ${C.v + 13}L${C.u} ${C.v - 17}l17 30z" fill="#7e2712" stroke="#fdf1da" stroke-width="3" stroke-linejoin="round"/>`, placa(C, 'Partida', '#7e2712', terra === 'varzea')); S.push(`<g class="alvo-m"><path d="M${E.u - 17} ${E.v + 13}v-27h34v27" fill="none" stroke="#fdf1da" stroke-width="12"/><path d="M${E.u - 17} ${E.v + 13}v-27h34v27" fill="none" stroke="#a5341a" stroke-width="7"/></g>`, estacoes ? '' : placa(E, 'Chegada', '#a5341a', terra === 'encosta'));
   (estacoes || []).forEach((p, i) => { const q = u(p); q.u = Math.min(TAMANHO - 20, Math.max(20, q.u)); q.v = Math.min(ALTO - 42, Math.max(20, q.v)); S.push(`<circle cx="${q.u}" cy="${q.v}" r="16" fill="#f3b65c" stroke="#2a0e10" stroke-width="3"/><text x="${q.u}" y="${q.v + 7}" text-anchor="middle" font-size="20" font-weight="800" fill="#2a0e10">${i + 1}</text>`); }); if (cursor) { const q = u(cursor); S.push(`<path d="M${q.u - 16} ${q.v}h32M${q.u} ${q.v - 16}v32" stroke="#fff" stroke-width="7"/><path d="M${q.u - 16} ${q.v}h32M${q.u} ${q.v - 16}v32" stroke="#2a0e10" stroke-width="3"/>`); }
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" class="relevo" role="application" tabindex="0" aria-label="${rotulo}" font-family="Texto,Arial,Helvetica,sans-serif">${fundo(terra, obstaculos)}${S.join('')}<g transform="translate(${TAMANHO - 28} ${terra === 'varzea' ? 30 : ALTO - 34})"><circle r="21" fill="#fdf1da" stroke="#7e2712" stroke-width="2"/><path d="M0-14L5 2H-5z" fill="#a5341a"/><text y="16" text-anchor="middle" font-size="13" font-weight="800" fill="#7e2712">N</text></g><g transform="translate(10 ${ALTO - 18})"><path d="M0 0v10M0 5h${K * 5}M${K * 5} 0v10" stroke="#2a0e10" stroke-width="3" fill="none"/><text x="${K * 5 + 8}" y="11" font-size="17" font-weight="700" fill="#2a0e10" stroke="#fdf1da" stroke-width="4" paint-order="stroke">5 metros</text></g><rect x="1" y="1" width="${TAMANHO - 2}" height="${ALTO - 2}" fill="none" stroke="#7e2712" stroke-width="2"/></svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" class="relevo" role="application" tabindex="0" aria-label="${rotulo}" font-family="Texto,Arial,Helvetica,sans-serif">${fundo(terra, obstaculos)}${S.join('')}${rosaDosVentos(TAMANHO - 34, terra === 'varzea' ? 36 : ALTO - 38)}<g transform="translate(10 ${ALTO - 18})"><path d="M0 0v10M0 5h${K * 5}M${K * 5} 0v10" stroke="#2a0e10" stroke-width="3" fill="none"/><text x="${K * 5 + 8}" y="11" font-size="17" font-weight="700" fill="#2a0e10" stroke="#fdf1da" stroke-width="4" paint-order="stroke">5 metros</text></g><rect x="1" y="1" width="${TAMANHO - 2}" height="${ALTO - 2}" fill="none" stroke="#7e2712" stroke-width="2"/></svg>`;
 }
 // o perfil: o caminho visto de lado, com a altura aumentada para dar para ver
 export function desenharPerfil(terra, a, pintar) {

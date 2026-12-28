@@ -173,7 +173,7 @@ const vistaDoSinal = (s, q, de = camp.praca) => mirante({ x: q.x, z: q.z, raio: 
 async function cenaDoDesafio() {
   const c = J.carta, Q = D(), P = props(), narrar = l => { lente.ay = .08; return ui.falar(Q.nome, l).then(() => { lente.ay = 0; }); };
   if (c === 'cheia') {
-    const { zona } = estado7(J); await escuro([Q.cena[0]], () => { aHora(1.62); clima(.85, .8); fixarCamera(...doAlto()); }); const sobe = q => { mundo.estacao(.85 + .15 * q, .8); camp.encher(q, zona, performance.now() / 1000); }; let chove = true; await animar(J.suave ? .4 : 4.2, sobe); (function onda() { if (chove) { camp.encher(1, zona, performance.now() / 1000); requestAnimationFrame(onda); } })(); await narrar([Q.cena[1]]);
+    const { zona } = estado7(J); await escuro([Q.cena[0]], () => { aHora(1.8); clima(.85, .5); fixarCamera(...doAlto()); }); const sobe = q => { mundo.estacao(.85 + .15 * q, .5); camp.encher(q, zona); }; let chove = true; await animar(J.suave ? .4 : 4.2, sobe); (function onda() { if (chove) { camp.encher(1, zona); requestAnimationFrame(onda); } })(); await narrar([Q.cena[1]]);
     await escuro([], () => { chove = false; camp.encher(0, zona); definirChuva(0); porDesafio(); aHora(.45); const r = camp.sinais.ruina; fixarCamera(...vistaDoSinal('ruina', r)); }); return narrar([Q.cena[2]]);
   }
   if (c === 'recem') {

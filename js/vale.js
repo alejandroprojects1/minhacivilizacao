@@ -172,7 +172,10 @@ export function criarVale(cena, mundo) {
   const tN = mancha('240,240,236', .05), nevoa = Array.from({ length: 8 }, (_, i) => { const s = new T.Sprite(new T.SpriteMaterial({ map: tN, color: '#eef0ea', transparent: true, opacity: .2, depthWrite: false })); s.position.set(-20 - i * 3.6, .8, -21 - 3 * Math.sin(i * 1.7)); s.scale.set(10, 2.3, 1); s.userData.i = i; s.renderOrder = 4; cena.add(s); return s; });
   const vp = new Float32Array(22 * 6), gv = new T.BufferGeometry().setAttribute('position', new T.BufferAttribute(vp, 3)), vento = new T.LineSegments(gv, new T.LineBasicMaterial({ color: '#fff3d6', transparent: true, opacity: .4, depthWrite: false })); vento.frustumCulled = false; cena.add(vento);
 
-  mundo.sombras([...todos.map(g => ({ x: g.position.x, z: g.position.z, r: .7 })), { x: 0, z: 0, r: 1.25 }, { x: 10.6, z: 3, r: 2.5 }, { x: 6.6, z: 7.2, r: 2.3 }, { x: -3.6, z: 7.4, r: 2.4 }]);
+  const tendas = mundo.sombras([{ x: 10.6, z: 3, r: 2.5 }, { x: 6.6, z: 7.2, r: 2.3 }, { x: -3.6, z: 7.4, r: 2.4 }]);
+  // a mancha onde a pessoa toca o chão anda com ela e some com ela; a do fogo e as do acampamento também
+  const pes = mundo.sombras(Array(25).fill({ x: 0, z: 0, r: 0 })), pP = pes.geometry.attributes.position, pU = pes.geometry.attributes.uv, pisou = Array.from({ length: 25 }, () => ({ x: 0, z: 0, r: 0 })); pes.frustumCulled = false;
+  const pisar = () => { tendas.visible = aqui.visible; pisou.forEach((o, i) => { const g = i ? todos[i - 1] : fogo, x = i ? g?.position.x : fx, z = i ? g?.position.z : fz, r = !g?.visible ? 0 : !i ? 1.25 : Math.abs(g.position.y - altura(x, z)) < .5 ? .7 : 0; if (o.r === r && (!r || Math.hypot(o.x - x, o.z - z) < .015)) return; if (r) Object.assign(o, { x, z }); o.r = r; for (let j = i * 96; j < i * 96 + 96; j++) { const X = o.x + (pU.getX(j) - .5) * 2 * r, Z = o.z + (pU.getY(j) - .5) * 2 * r; pP.setXYZ(j, X, altura(X, Z) + .022, Z); } pP.needsUpdate = true; }); };
   const farol = criarFarol(cena);
 
   // ---------- a comunidade, no lugar escolhido e como a dupla desenhou
@@ -199,7 +202,7 @@ export function criarVale(cena, mundo) {
         if (p.t === 'praca') { const D = []; for (let j = 0; j < 5; j++) { const a = 1 + j * 1.05, X = Math.sin(a) * 1.75, Z = Math.cos(a) * 1.75; D.push(rocha([X, altura(x + X, z + Z) - y + .13, Z], [.3, .2, .25], ['#a89a8a', '#8d7f71'][j % 2], j + 9, { r: [0, a, 0] })); } G.add(malha(D)); const c = celeiro(); c.position.set(1.62, altura(x + 1.62, z + 1.35) - y, 1.35); c.rotation.y = -2.3; G.add(c); solido('vila', x + 1.62, z + 1.35, .6); const e = criarObjeto('cultura', pintar); e.position.set(-1.7, altura(x - 1.7, z - 1.3) - y - .03, -1.3); e.rotation.y = .9; e.scale.setScalar(.8); G.add(e); solido('vila', x - 1.7, z - 1.3, .7); camp.praca = { x, z }; }
         if (p.t === 'agua') { const D = [], [ax, az] = terra === 'varzea' ? [0, -1] : [Math.sign(N.x - x), Math.sign(N.z - z)], n = Math.hypot(ax, az) || 1; for (let j = 0; j < 6; j++) { const a = ax / n * (j * .62 - .9), b = az / n * (j * .62 - .9), s = (j % 2 ? .2 : -.2); D.push(rocha([a - az / n * s, altura(x + a, z + b) - y + .02, b + ax / n * s], [.32, .09, .26], ['#9b8f82', '#8d7f71'][j % 2], j + 4)); } const J = (a, b, r) => D.push(peca(new T.SphereGeometry(r, 14, 10), '#c98a3a', { p: [a, altura(x + a, z + b) - y + r * .9, b], s: [1, 1.05, 1], liso: true }), haste([a, altura(x + a, z + b) - y + r * 1.75, b], [a + .03, altura(x + a, z + b) - y + r * 2.5, b], r * .4, r * .28, '#b87a30', 10)); J(1.1, .7, .2); J(1.5, .35, .16); J(1.45, 1, .15); D.push(...cesto([-1.2, altura(x - 1.2, z + .7) - y, .7], .22, [])); G.add(malha(D)); camp.fonte = { x, z, ax: ax / n, az: az / n }; }
         if (p.t === 'curral') { const c = cerca(1.72, Math.atan2(Pm.x - x, Pm.z - z), .5), m = c.monta(x, z), q = c.porteira(x, z); G.add(m, q); c.pts.forEach(([a, b]) => solido('vila', x + a, z + b, .22)); solido('vila', x, z, 1.5); camp.curral = { x, z }; }
-        vila.add(G); erguer(0); partes.push({ ...p, x, z, erguer, crescer: maior });
+        vila.add(G); erguer(0); partes.push({ ...p, x, z, erguer, crescer: maior, cair(k) { G.visible = k < .97; G.scale.y = Math.max(.01, 1 - k); } });
       });
       vila.visible = true; return partes;
     },
@@ -254,7 +257,7 @@ export function criarVale(cena, mundo) {
       return lugares.map(([x, z], i) => { const m = add(['Viajante', 'Jovem viajante'][i], x, z, [camp.praca.x, camp.praca.z], [{ pose: 'em pe', tom: 1, roupa: '#8a5a3a', cabelo: 'coque', pintura: 'faces', brinco: '#f3ead8' }, { pose: 'em pe', tom: 3, roupa: '#7a4a2c', cabelo: 'curto', pintura: 'testa' }][i]), t = malha([bola([0, 1.24, -.27], .2, ['#9c6a3e', '#b98452'][i], [1.15, 1.25, .8], 1, { tex: 'couro' }), haste([-.3, 1.42, -.24], [.3, 1.42, -.24], .05, .05, '#c9a878', 8, { tex: 'fios' }), ...[-1, 1].map(l => haste([l * .1, 1.36, -.14], [l * .13, 1.1, .1], .014, .014, '#5b3018', 5))]); m.add(t); return m; });
     },
     atualizar(dt, t, jog, atento, cam) {
-      fogueira.atualizar(dt, t, { position: { x: cam.position.x - fx, y: cam.position.y - fy, z: cam.position.z - fz } }, this.brilho); farol.userData.pulsar(t); animarGente(this.gente.filter(g => g.visible), dt, t, jog, atento, cam, this);
+      fogueira.atualizar(dt, t, { position: { x: cam.position.x - fx, y: cam.position.y - fy, z: cam.position.z - fz } }, this.brilho); farol.userData.pulsar(t); animarGente(this.gente.filter(g => g.visible), dt, t, jog, atento, cam, this); pisar();
       moverCabras(dt, t, camp.pes || jog); moverCao(dt, t, camp.pes || jog);
       if (cam.position.x < -6) nevoa.forEach(s => { const i = s.userData.i; if (!s.visible) return; s.position.x = -20 - i * 3.6 + 1.6 * Math.sin(t * .1 + i); s.material.opacity = .2 + .06 * Math.sin(t * .4 + i * 2); });
       if (cam.position.x > 8) ondas.forEach((o, i) => { const f = (t * .22 + i / 3) % 1; o.scale.setScalar(.12 + f * 1.3); o.material.opacity = .5 * (1 - f); });

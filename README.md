@@ -68,13 +68,15 @@ O produto final é a planta da comunidade, uma imagem com legenda, escala, orien
 
 **Jornada 5, Organização social.** Quem decide, quem produz, quem ensina?
 
-1. Quem decide: em um círculo de pedras, a dupla observa quatro reuniões do passado (Egito, Roma, Atenas e povo Tupinambá), descobre pela forma de cada uma quem tinha o poder e escolhe como o seu povo decide, com um limite para esse poder.
-2. Quem produz: ouve a oleira e a tecelã e põe a olaria e o tear na planta feita na Jornada 4, onde o celeiro e o lugar das trocas já têm lugar. Depois, modela um pote que sirva para buscar água.
-3. Quem reparte: divide a colheita de um ano bom, enfrenta um ano de seca com o que guardou, testa três regras de partilha em três casas (quem come e quem fica sem?) e escolhe uma. Depois, cria duas coisas que passam a fazer parte da aldeia:
-   - **Os números do povo.** O guarda do celeiro se perde ao contar riscos. A dupla desenha dez sinais, de 0 a 9, e escreve 12 e 105 com eles: o mesmo sinal vale mais em outra casa, e o zero guarda o lugar vazio, como no sistema que usamos hoje.
-   - **A moeda do povo.** Cansada de trocar uma coisa por outra, a dupla escolhe o material (cada um tem um lado bom e um problema), a forma, o desenho e o nome da moeda. O valor aparece no verso, com os sinais do povo. Com ela, paga a obsidiana lendo o preço nos próprios números e descobre o que faz uma moeda valer.
-4. Quem ensina: repete a história do povo em batidas de tambor, escolhe como as crianças aprendem, lê três marcas de conflito na aldeia, ouve os dois lados de cada briga e combina as normas. Cada combinado muda o lugar. Um ano depois, uma norma falha, e a aldeia se reúne, na forma de governo escolhida pela dupla, para mudar o combinado.
-5. O dossiê: a dupla escreve em um documento de duas pessoas, revisa o texto da outra, acha uma frase que não combina com o resto, usa o histórico de versões e monta o infográfico "Como nossa sociedade funciona".
+1. Quem decide: duas famílias brigaram pela colheita, e o povo ainda não tem um jeito de resolver. Em um círculo de pedras, a dupla entra em quatro reuniões do passado e faz, em cada uma, o gesto que mostra o poder: no Egito, leva o pedido de um lavrador até o faraó e vê a ordem descer; em Roma, acha quem decide e quem espera do lado de fora; em Atenas, descobre quem pode levantar a mão; com o povo Tupinambá, passa a palavra de pessoa em pessoa. Depois leva a briga a um conselho, a uma assembleia e a uma liderança, sente a demora de um, a contagem do outro e a pressa da terceira, e escolhe como o seu povo decide, com um limite para esse poder.
+2. Quem produz: na roça, a dupla escolhe quem pode deixar a colheita sem faltar comida. Vista do alto, a aldeia da Jornada 4 recebe a olaria e o tear, e cada lugar passa por um teste: a água que se perde no caminho, a faísca que cai na palha, o fardo que cansa. Depois, a dupla molda um pote puxando a boca, a barriga e a base com o dedo, enche de água, anda com ele e o queima no fogo.
+3. Quem reparte: põe doze cestos em quatro pilhas (comida, semente, reserva e trocas) e passa por um ano de seca com o que guardou. Serve doze porções a três casas e testa três regras de partilha: quem come e quem fica sem? Depois, cria duas coisas que passam a fazer parte da aldeia:
+   - **Os números do povo.** O guarda do celeiro se perde nos riscos. A dupla desenha dez sinais, de 0 a 9, e conta os cestos com eles. No décimo, os sinais acabam: é preciso amarrar um grupo de dez. O mesmo sinal vale mais em outra casa, e o zero guarda o lugar vazio, como no sistema que usamos hoje.
+   - **A moeda do povo.** No lugar das trocas, cada pessoa quer uma coisa que está com outra, e ninguém quer o pote. A dupla bate em três materiais e tenta copiá-los, escolhe um, desenha a moeda, dá um nome a ela e faz o acordo com cada pessoa: sem acordo, ela não vale nada. Então vende o pote e paga a obsidiana lendo o preço nos próprios números.
+4. Quem ensina: a história do povo cabe em cinco batidas de tambor. A dupla repete, a Menina erra uma, e a dupla ajuda a corrigir. Escolhe como as crianças aprendem. Depois lê três marcas de conflito na aldeia, sempre com os mesmos passos (ver, descobrir como, ouvir os dois lados, combinar): segue o rastro das cabras, tenta passar pela cerca da água, conta os potes de duas portas. O combinado é feito com as mãos e muda o lugar. Um ano depois, uma norma falha, e a aldeia se reúne, na forma de governo escolhida pela dupla, para mudar o combinado.
+5. O dossiê: uma pessoa escreve, a outra lê e melhora, cada uma com uma cor. Alguém troca uma frase do documento, e a dupla puxa o histórico de versões até achar a última que estava certa. Monta o infográfico "Como nossa sociedade funciona" escolhendo o desenho que explica cada parte. No fim, puxa o tempo por mil anos: as casas caem, e ficam as marcas no chão.
+
+Há uma única pergunta do ancião, no fim. Nas outras tarefas, quem erra vê o que acontece, ouve o motivo e tenta de novo. As explicações mais longas ficam no Diário.
 
 Os produtos finais são o dossiê da civilização e o infográfico, duas imagens que podem ser salvas. As decisões da dupla aparecem no texto, no infográfico e na aldeia. A moeda e os sinais seguem com o povo: ficam em um couro de preços no lugar das trocas, nos diários, no cartaz da Mostra e no código da visita, em que outra dupla decifra os preços. Quem terminou a Jornada 5 antes de eles existirem pode criá-los no fim dela. As datas são aproximadas, e cada povo é mostrado de forma simplificada.
 
@@ -191,6 +193,11 @@ python3 -m http.server 8000
 | `js/passaros.js` | Jornada 4: os pássaros na roça |
 | `js/prova.js` | Jornada 4: a prova da planta, com pistas, esconderijos e bússola |
 | `js/visoes.js` | Jornada 5: círculo de pedras e reuniões feitas de luz |
+| `js/reunioes.js` | Jornada 5: o gesto de cada reunião do passado e a mesma briga em três formas de decidir |
+| `js/trabalho.js` | Jornada 5: quem deixa a roça, o teste do lugar de cada ofício e o pote moldado com o dedo |
+| `js/partilha.js` | Jornada 5: cestos e porções para repartir, contagem, trocas, provas da moeda e acordo |
+| `js/convivio.js` | Jornada 5: a história no tambor, as três marcas de conflito, os combinados e os mil anos |
+| `js/desenhos5.js` | Jornada 5: desenhos pequenos dos botões, das casas e do infográfico |
 | `js/aldeia.js` | Jornada 5: oficinas, pote, visitantes e marcas dos conflitos na aldeia da Jornada 4 |
 | `js/visita.js` | Jornada 6: caminho, água, obra, posto de vigia, portal, paradas e visitantes na aldeia |
 | `js/mudancas.js` | Jornada 7: o que cada desafio muda na aldeia, as construções novas e as marcas do tempo |
@@ -214,7 +221,7 @@ python3 -m http.server 8000
 | `js/paineis2.js` | Sonhos do ancião, legendas em peças, quadro das estações, foto e diário da Jornada 2 |
 | `js/paineis3.js` | Mapa digital, publicação segura, partidas e diário da Jornada 3 |
 | `js/paineis4.js` | Mapa dos primeiros cultivos, legenda, norte, planta digital, o que mudou em dez anos e diário da Jornada 4 |
-| `js/paineis5.js` | Formas de decidir, planta dos ofícios, pote, partilha, regras testadas em três casas, batidas, dossiê, infográfico e diário da Jornada 5 |
+| `js/paineis5.js` | Dossiê a quatro mãos, histórico de versões, infográfico e diário da Jornada 5 |
 | `js/moeda.js`, `js/sinais.js` | Jornadas 5 a 8: desenho dos dez sinais e da moeda, contagem, pagamento e couro dos preços |
 | `js/letras.js` | Jornadas 6 a 8: desenho das letras, nome no portal, palavra do povo, cartaz do alfabeto e leitura do portal na visita |
 | `js/paineis6.js` | Linha do tempo, porquês, caminho, canal, celeiro, obra, vigia, portal, ordem das paradas, descrição da planta, capa, guia e diário da Jornada 6 |
@@ -233,7 +240,7 @@ python3 -m http.server 8000
 | `js/som.js` | Sons das jornadas, todos gerados por código |
 | `cenario/` | Céus, texturas, plantas, bichos e pessoas das jornadas |
 | `imagens/` | Nome do jogo e da corrida, com textura de pigmento; fotografias da busca da Jornada 2 (`busca/`) e dos lugares de verdade (`lugares/`); relevo dos mapas e das plantas (`mapas/`); e fotos das cenas do jogo nas cartas da Jornada 7 (`desafios/`) |
-| `voz/` | As falas gravadas, em 151 pacotes, e o índice que diz onde está cada uma |
+| `voz/` | As falas gravadas, em 159 pacotes, e o índice que diz onde está cada uma |
 | `corrida/` | Modelos, texturas, céus e sons da corrida |
 
 O 3D usa Three.js 0.188.0 (licença MIT, em `vendor/`). As fontes são Bricolage Grotesque, Source Sans 3 e Chelsea Market, usada no nome do jogo (licença OFL, em `fontes/`).

@@ -103,13 +103,7 @@ export const escreverContagem = (J, k) => new Promise(fim => ui.livre(c => {
   ver(); c.append(el('h2', R.titulo), av, g, T1, b);
 }));
 
-// ---------- criar a moeda: primeiro o material, com um lado bom e um problema
-export const escolherFeita = J => new Promise(fim => ui.livre(c => {
-  const T = moeda5, g = el('div', null, 'opcoes tres'), q = el('div', null, 'com-moeda'), p = el('div', null, 'pros'), b = el('button', `0 de ${FEITAS.length}`, 'cheio'), vistas = new Set(), M = { forma: 'redonda', face: [] }; let sel = null; b.disabled = true; status(p).append(el('p', T.pedirFeita)); const mostra = el('div', null, 'mostra'); q.append(mostra, p);
-  FEITAS.forEach((id, i) => { const o = T.feitas[id], x = el('button', o.nome); x.setAttribute('aria-pressed', false); x.dataset.f = id; x.onclick = () => { som.toque(); sel = id; vistas.add(id); [...g.children].forEach(y => y.setAttribute('aria-pressed', y === x)); mostra.replaceChildren(moedaEm({ ...M, feita: id }, 92, { verso: 1, J })); const l = (r, t, k) => { const e = el('p', null, k); e.append(el('b', r + ' '), t); return e; }; p.replaceChildren(l(T.bom, o.ganho, 'bom'), l(T.problema, o.custo, 'risco')); const f = vistas.size < FEITAS.length; b.disabled = f; b.textContent = f ? `${vistas.size} de ${FEITAS.length}` : T.usar; }; g.append(x); });
-  mostra.append(moedaEm({ ...M, feita: 'barro' }, 92, { verso: 1, J })); mostra.firstChild.style.opacity = .35; b.onclick = () => { som.acerto(); ui.fecharPainel(); fim(sel); }; c.classList.add('com-feita'); c.append(el('p', T.sobreFeita, 'nota'), el('h2', T.perguntaFeita), g, q, b);
-}));
-// depois a forma, o desenho da frente e o nome
+// ---------- criar a moeda: a forma, o desenho da frente e o nome. O material já passou pelas provas (partilha.js)
 export function cunhar(raiz, J, feita, simbolo) {
   return new Promise(fim => {
     const T = moeda5, $ = s => raiz.querySelector(s), cv = $('canvas'), dica = $('.dica'), lado = $('.lado-p'), g = cv.getContext('2d'), TAM = 900, volta = []; let F = J.moeda?.forma || 'redonda', M = Array.from({ length: N }, (_, y) => [...(J.moeda?.face?.[y] || '0'.repeat(N))].map(Number)), espelho = true, foco = [5, 5], teclado = false;

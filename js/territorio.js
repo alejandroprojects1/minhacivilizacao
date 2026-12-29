@@ -10,14 +10,13 @@ import { noMundo } from './planta.js';
 import { J, cam, cena, mundo, render, voar, espera, golpear } from './motor.js';
 import { som, definirChuva } from './som.js';
 import { ui } from './interface.js';
-import { circulos, barraDoTempo, bandeja, gesto, animar, passoDoOlhar, tocarTodos } from './nacena.js';
+import { circulos, barraDoTempo, bandeja, repetir, animar, passoDoOlhar, tocarTodos } from './nacena.js';
 import { criarBuraco } from './motivos.js';
 const V = (x, y, z) => new T.Vector3(x, y, z), largo = () => innerWidth >= innerHeight, noChao = (x, z, h = 0) => V(x, altura(x, z) + h, z), limita = v => Math.max(0, Math.min(1, v)), calma = t => t * t * (3 - 2 * t), mistura = (a, b, k) => a + (b - a) * k;
 const aHora = v => mundo.definirHora(J.hora = J.horaAlvo = v), clima = (k, f = 0) => { mundo.estacao(k, f); definirChuva(f); };
 // com o celular em pé, a câmera se afasta do que mostra
 const ver = (de, foco, s = 1.1, longe = .32) => { const p = noChao(de[0], de[2], de[1]), a = noChao(foco[0], foco[2], foco[1]); if (!largo()) p.lerp(a, -longe); return voar(p, a, s); };
 const tira = (...L) => L.forEach(o => { cena.remove(o); o.traverse?.(m => m.geometry?.dispose()); });
-const repetir = (texto, vezes, fazer) => new Promise(ok => { let livre = true, n = 0; const b = gesto(texto, async () => { if (!livre || n >= vezes) return; livre = false; await fazer(n++); livre = true; if (n >= vezes) { b.fim(); ok(); } }); });
 
 // ---------- o que há em cada lugar: de onde se vê, onde se cava e onde os grãos ficam
 const VISTA = {

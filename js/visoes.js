@@ -15,10 +15,12 @@ const arco = (n, r, de, ate, f, x0 = 0, z0 = 0) => Array.from({ length: n }, (_,
 const FORMAS = {
   egito: () => [[0, -2.7, 1.3, 'sentado', 2], [-1.35, -2.2, 0, 'pe', 1], [1.35, -2.2, 0, 'pe', 1], ...Array.from({ length: 27 }, (_, i) => { const l = Math.floor(i / 7), n = l === 3 ? 6 : 7, k = i - l * 7; return [(k - (n - 1) / 2) * .92, -.5 + l * 1.05, 0, 'sentado', 1]; })],
   roma: () => [...arco(5, 2.1, Math.PI - 1.15, Math.PI + 1.15, (x, z) => [x, z, .34, 'sentado', 2], 0, -.6), ...arco(4, 2.9, Math.PI - .75, Math.PI + .75, (x, z) => [x, z, .72, 'sentado', 2], 0, -.6), ...arco(10, 3.9, -1.25, 1.25, (x, z) => [x, z, 0, 'pe', 0], 0, -.7), ...arco(11, 4.75, -1.15, 1.15, (x, z) => [x, z, 0, 'pe', 0], 0, -.7)],
-  atenas: () => [[0, -3, .62, 'pe', 2], ...arco(5, 1.7, -1.1, 1.1, (x, z) => [x, z, 0, 'braco', 2], 0, -2.2), ...arco(6, 2.6, -1.05, 1.05, (x, z) => [x, z, 0, 'braco', 2], 0, -2.2), ...arco(7, 3.5, -.95, .95, (x, z) => [x, z, 0, 'braco', 2], 0, -2.2), ...arco(5, 5.4, -1.35, -.72, (x, z) => [x, z, 0, 'pe', 0], 0, -1.6), ...arco(6, 5.4, .5, 1.35, (x, z) => [x, z, 0, 'pe', 0], 0, -1.6)],
+  // cidadãos no meio; mulheres à esquerda, pessoas escravizadas à direita e estrangeiros de costas para quem olha
+  atenas: () => [[0, -3, .62, 'pe', 2], ...arco(5, 1.7, -1.1, 1.1, (x, z) => [x, z, 0, 'pe', 2], 0, -2.2), ...arco(6, 2.6, -1.05, 1.05, (x, z) => [x, z, 0, 'pe', 2], 0, -2.2), ...arco(7, 3.5, -.95, .95, (x, z) => [x, z, 0, 'pe', 2], 0, -2.2), ...arco(4, 5.2, -1.62, -1.08, (x, z) => [x, z, 0, 'pe', 0], 0, -1.6), ...arco(3, 5.5, -.2, .2, (x, z) => [x, z, 0, 'pe', 0], 0, -1.6), ...arco(4, 5.2, 1.08, 1.62, (x, z) => [x, z, 0, 'pe', 0], 0, -1.6)],
   tupinamba: () => [...arco(9, 1.65, .35, TAU - .35, (x, z) => [x, z, 0, 'sentado', 2]), [0, 1.75, 0, 'pe', 2], ...arco(20, 3.7, .12, TAU - .19, (x, z, a, i) => [x, z, 0, i % 3 ? 'sentado' : 'pe', 1])],
   conselho: () => [...arco(9, 1.65, .35, TAU - .35, (x, z) => [x, z, 0, 'sentado', 2]), [0, 1.75, 0, 'pe', 2], ...arco(20, 3.7, .12, TAU - .19, (x, z, a, i) => [x, z, 0, i % 3 ? 'sentado' : 'pe', 1])],
-  assembleia: () => [...arco(6, 1.5, 0, TAU * 5 / 6, (x, z) => [x, z, 0, 'braco', 2]), ...arco(10, 2.7, .2, .2 + TAU * .9, (x, z) => [x, z, 0, 'braco', 2]), ...arco(14, 3.9, 0, TAU * 13 / 14, (x, z, a, i) => [x, z, 0, i % 4 ? 'braco' : 'pe', 2])],
+  // dezoito pessoas de um lado e doze do outro
+  assembleia: () => [...[[4, 1.8], [6, 2.9], [8, 4]].flatMap(([n, r]) => arco(n, r, -2.75, -.4, (x, z) => [x, z, 0, 'pe', 2])), ...[[3, 1.8], [4, 2.9], [5, 4]].flatMap(([n, r]) => arco(n, r, .6, 2.5, (x, z) => [x, z, 0, 'pe', 2]))],
   lideranca: () => [[0, -1.9, .3, 'pe', 2], ...arco(7, 1.9, -1.2, 1.2, (x, z) => [x, z, 0, 'sentado', 1], 0, -1.7), ...arco(9, 3, -1.25, 1.25, (x, z) => [x, z, 0, 'sentado', 1], 0, -1.7), ...arco(13, 4.2, -1.3, 1.3, (x, z) => [x, z, 0, 'pe', 1], 0, -1.7)]
 };
 // para onde cada reunião está voltada
@@ -62,6 +64,9 @@ function sinal(id) {
   if (id === 'tupinamba') for (let i = 0; i < 9; i++) { g.beginPath(); g.arc(64 + 34 * Math.cos(i * TAU / 9), 64 + 34 * Math.sin(i * TAU / 9), 6.5, 0, 7); g.fill(); } else g.stroke(new Path2D(SINAL[id])); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t;
 }
 
+// a luz que passa de pessoa em pessoa: um pedido, uma ordem ou a palavra
+function brilhar() { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 2, 32, 32, 32); r.addColorStop(0, '#ffffff'); r.addColorStop(.22, 'rgba(255,240,200,.95)'); r.addColorStop(.5, 'rgba(255,190,90,.35)'); r.addColorStop(1, 'rgba(255,170,60,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; const s = new T.Sprite(new T.SpriteMaterial({ map: t, transparent: true, depthWrite: false, blending: T.AdditiveBlending })); s.renderOrder = 7; s.scale.setScalar(.62); s.visible = false; return s; }
+
 const CORES = [new T.Color('#8f7fc0'), new T.Color('#8fc3ff'), new T.Color('#ffc14d')], IGUAL = new T.Color('#a9cfff');
 export function criarVisoes(cena, mundo) {
   const grupo = new T.Group(), M = Object.fromEntries(['pe', 'braco', 'sentado'].map(k => { const m = new T.InstancedMesh(figura(k), luz('#fff'), N); m.frustumCulled = false; m.renderOrder = 5; for (let i = 0; i < N; i++) m.setColorAt(i, IGUAL); grupo.add(m); return [k, m]; })), base = new T.Group(); grupo.add(base); cena.add(grupo); grupo.visible = false;
@@ -74,7 +79,8 @@ export function criarVisoes(cena, mundo) {
   for (let i = 0; i < 22; i++) { const a = i / 22 * TAU; if (Object.values(PEDRAS).some(p => Math.hypot(CENTRO.x + Math.sin(a) * RAIO - p.x, CENTRO.z + Math.cos(a) * RAIO - p.z) < 1.1) || Math.cos(a) > .9) continue; L.push(rocha(P(CENTRO.x + Math.sin(a) * RAIO, CENTRO.z + Math.cos(a) * RAIO, .08), [.26, .2, .22], ['#a39a8c', '#7f766b', '#b5aa9a'][i % 3], i + 1)); }
   const A = CIRCULO.anciao; L.push(rocha(P(A.x - .04, A.z - .13, .16), [.44, .3, .36], '#a08a78', 12), couroNoChao(P(A.x - .03, A.z - .09, .47), .24, '#8a5630', 3)); const pedras = malha(L); cena.add(pedras); mundo.capinar(CENTRO.x, CENTRO.z, 5.4);
   const aro = new T.Mesh(new T.RingGeometry(5.1, 5.2, 72).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: '#ffd98a', transparent: true, opacity: 0, depthWrite: false })); aro.position.set(CENTRO.x, altura(CENTRO.x, CENTRO.z) + .1, CENTRO.z); aro.renderOrder = 3; cena.add(aro);
-  let k = 1, brilho = 0, alvo = 0, forma = null, giro = 0;
+  let k = 1, brilho = 0, alvo = 0, forma = null, giro = 0; const recado = brilhar(), rasto = [brilhar(), brilhar(), brilhar()]; cena.add(recado, ...rasto);
+  const cabeca = (i, alto = .28) => { const p = pes[i].ate; return [p.x, altura(p.x, p.z) + p.h + (pes[i].postura === 'sentado' ? .98 : 1.75) + alto, p.z]; };
   const v = {
     luzes: [grupo, ...brasoes],
     pedras, vistas: new Set(),
@@ -82,15 +88,25 @@ export function criarVisoes(cena, mundo) {
     formar(id, a) {
       if (forma !== id) { base.children.forEach(m => m.geometry.dispose()); base.clear(); const Q = APOIO[id](); if (Q.length) { const g = juntar(Q); for (const q of Object.keys(g.attributes)) if (!/position|normal/.test(q)) g.deleteAttribute(q); const m = new T.Mesh(g, luz('#d9b87a')); m.renderOrder = 4; base.add(m); } }
       forma = id; giro = a; base.position.set(CENTRO.x, altura(CENTRO.x, CENTRO.z), CENTRO.z); base.rotation.y = a; const c = Math.cos(a), s = Math.sin(a), mundoDe = (x, z) => [CENTRO.x + x * c + z * s, CENTRO.z - x * s + z * c], [fx, fz] = mundoDe(...FOCO[id]); grupo.visible = true; alvo = 1; k = 0;
-      FORMAS[id]().slice(0, N).forEach(([x, z, h, postura, papel], i) => { const [X, Z] = mundoDe(x, z), p = pes[i], deTras = Math.hypot(X - fx, Z - fz) < .2; p.de = { x: p.x, z: p.z, h: p.h }; p.ate = { x: X, z: Z, h, g: deTras ? a : Math.atan2(fx - X, fz - Z) }; p.postura = postura; p.papel = papel; p.revela = false; });
+      FORMAS[id]().slice(0, N).forEach(([x, z, h, postura, papel], i) => { const [X, Z] = mundoDe(x, z), p = pes[i], deTras = Math.hypot(X - fx, Z - fz) < .2; p.de = { x: p.x, z: p.z, h: p.h }; p.ate = { x: X, z: Z, h, g: deTras ? a : Math.atan2(fx - X, fz - Z) }; p.postura = postura; p.papel = papel; p.revela = false; }); v.palavra(null);
     },
-    // acende em dourado quem decide
-    revelar() { pes.forEach(p => p.revela = true); },
-    apagar() { alvo = 0; },
+    // acende em dourado quem decide: todos ou só os da lista
+    revelar(quais = null) { pes.forEach((p, i) => { if (!quais || quais.includes(i)) p.revela = true; }); },
+    postura(quais, qual) { quais.forEach(i => { pes[i].postura = qual; }); },
+    // pontos no cenário: acima da cabeça de alguém e no meio de um grupo
+    cabeca, meio(quais, alto = .5) { const L = quais.map(i => cabeca(i, alto)); return [0, 1, 2].map(e => L.reduce((n, q) => n + q[e], 0) / L.length); },
+    // a luz fica com alguém ou some
+    palavra(i) { recado.visible = i !== null; rasto.forEach(r => { r.visible = false; }); if (i !== null) recado.position.set(...cabeca(i)); },
+    // e passa de uma pessoa a outra, em arco
+    levar(i, j, ms = 620) {
+      const a = cabeca(i), b = cabeca(j), alto = .35 + Math.hypot(a[0] - b[0], a[2] - b[2]) * .16, em = (s, q) => s.position.set(a[0] + (b[0] - a[0]) * q, a[1] + (b[1] - a[1]) * q + alto * 4 * q * (1 - q), a[2] + (b[2] - a[2]) * q); recado.visible = true;
+      return new Promise(ok => { const t0 = performance.now(), q = () => { const t = Math.min(1, (performance.now() - t0) / ms), e = t * t * (3 - 2 * t); em(recado, e); rasto.forEach((r, n) => { r.visible = t < 1; r.scale.setScalar(.42 - n * .1); em(r, Math.max(0, e - .07 * (n + 1))); }); t < 1 ? requestAnimationFrame(q) : ok(); }; q(); });
+    },
+    apagar() { alvo = 0; v.palavra(null); },
     visto(id) { v.vistas.add(id); },
     atualizar(dt, t) {
       for (const [id, m] of Object.entries(sinais)) m.opacity = v.vistas.has(id) ? .28 : .8 + .2 * Math.sin(t * 2.2); brilho += (alvo - brilho) * Math.min(1, dt * 2.6); if (!alvo && brilho < .02) { grupo.visible = false; aro.material.opacity = 0; return; } aro.material.opacity = .5 * brilho;
-      k = Math.min(1, k + dt / 1.7); const e = k * k * (3 - 2 * k); mats.forEach(m => { m.uniforms.uA.value = .95 * brilho; m.uniforms.uT.value = t; }); base.children.forEach(m => { m.material.uniforms.uA.value = .8 * brilho * Math.max(0, k * 2 - 1); m.material.uniforms.uT.value = t; });
+      k = Math.min(1, k + dt / 1.7); const e = k * k * (3 - 2 * k); mats.forEach(m => { m.uniforms.uA.value = .95 * brilho; m.uniforms.uT.value = t; }); recado.scale.setScalar(.62 + .08 * Math.sin(t * 5)); base.children.forEach(m => { m.material.uniforms.uA.value = .8 * brilho * Math.max(0, k * 2 - 1); m.material.uniforms.uT.value = t; });
       pes.forEach((p, i) => { if (!p.ate) return; p.x = p.de.x + (p.ate.x - p.de.x) * e; p.z = p.de.z + (p.ate.z - p.de.z) * e; p.h = p.de.h + (p.ate.h - p.de.h) * e; const anda = k < 1 && Math.hypot(p.ate.x - p.de.x, p.ate.z - p.de.z) > .3, dir = anda && k < .8 ? Math.atan2(p.ate.x - p.de.x, p.ate.z - p.de.z) : p.ate.g; p.g += Math.atan2(Math.sin(dir - p.g), Math.cos(dir - p.g)) * Math.min(1, dt * 7); const q = k < .92 ? 'pe' : p.postura;
         o.position.set(p.x, altura(p.x, p.z) + p.h + (anda ? .05 * Math.abs(Math.sin(t * 8 + i)) : 0), p.z); o.rotation.y = p.g; o.scale.setScalar(.96 + .09 * ((i * 7) % 5) / 4); o.updateMatrix(); for (const n in M) M[n].setMatrixAt(i, n === q ? o.matrix : zero); p.cor.lerp(p.revela ? CORES[p.papel] : IGUAL, Math.min(1, dt * 3)); for (const n in M) M[n].setColorAt(i, p.cor); });
       for (const n in M) { M[n].instanceMatrix.needsUpdate = true; M[n].instanceColor.needsUpdate = true; }

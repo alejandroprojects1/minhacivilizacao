@@ -42,8 +42,8 @@ const abrirPainel = (largo = false) => { ui.calarLegenda(); const p = $('#painel
 ui.fecharPainel = () => { calarVoz(); $('#painel').hidden = true; ui.aoFalar(false); };
 
 ui.pedirNome = () => new Promise(fim => {
-  const c = abrirPainel(), f = el('form'); const lb = el('label', 'Qual é o nome do seu povo?'), inp = el('input'), b = el('button', 'Este é o nosso nome', 'cheio');
-  lb.htmlFor = inp.id = 'nome-povo'; inp.maxLength = 22; inp.autocomplete = 'off'; inp.placeholder = 'Escreva um nome inventado'; f.append(lb, inp, el('p', 'Combinem o nome em dupla. Não use o nome de vocês.', 'nota'), b); c.append(f); if (!matchMedia('(pointer: coarse)').matches) inp.focus();
+  const c = abrirPainel(), f = el('form'); const lb = el('label', 'Qual é o nome do povo de vocês?'), inp = el('input'), b = el('button', 'Este é o nosso nome', 'cheio');
+  lb.htmlFor = inp.id = 'nome-povo'; inp.maxLength = 22; inp.autocomplete = 'off'; inp.placeholder = 'Escreva um nome inventado'; f.append(lb, inp, el('p', 'Combinem o nome em dupla. Não usem os nomes de vocês.', 'nota'), b); c.append(f); if (!matchMedia('(pointer: coarse)').matches) inp.focus();
   f.onsubmit = e => { e.preventDefault(); const v = inp.value.trim().replace(/\s+/g, ' '); if (v.length < 2) { inp.focus(); inp.classList.add('falta'); return; } inp.blur(); ui.fecharPainel(); som.acerto(); fim(v); };
 });
 

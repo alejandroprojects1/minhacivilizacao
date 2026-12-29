@@ -132,7 +132,7 @@ async function retomar(s) {
   await escuro([`${J.povo}: a jornada continua.`], () => {
     $('#titulo').hidden = true; J.camera = 'jogador'; V.apagar(); J.reunioes.forEach(V.visto); prepararVila();
     if (ja('olaria')) { if (J.oficinas.length !== 4 || !conferir5(J.terra, J.pecas, J.oficinas).every(x => x.ok)) J.oficinas = resolver5(J.terra, J.pecas) || J.oficinas; erguerOficinas().forEach(p => p.erguer(1)); camp.aoTrabalho(); }
-    if (ja('conflitos')) { camp.marcar(); Object.entries(J.normas).forEach(([k, i]) => camp.combinar(k, i)); }
+    if (ja('conflitos')) { camp.marcar(); Object.entries(J.normas).forEach(([k, i]) => camp.combinar(k, i)); if (J.normas.agua === undefined) meninaNaCerca(); }
     /^(visoes|governo|dossie)$/.test(etapa) ? aoCirculo() : aAldeia(); aHora(HORA[etapa]); ui.pontos({ memoria: J.memoria, territorio: J.territorio, codigo: J.codigo }); $('#povo').textContent = J.povo;
   });
   $('#hud').hidden = false; entrar(etapa); levar(carga()); controle(true); if (etapa === 'fim') { await espera(600); controle(false); painelFinal(); }
@@ -234,7 +234,12 @@ function sentarMenina() {
 }
 async function contarHistoria() {
   maos(true); if (J.salva !== 'tambor') entrar('tambor'); const daMenina = sentarMenina(); await aproximar(); await contar(falas5.noite); const e = await tocarHistoria(ritmo); await contar(ritmo.conta); premiar('memoria', e ? 2 : 4); soltarLente(); await voar(...daMenina(), 1); const f = await ensinarHistoria(ritmo, contar); premiar('memoria', f ? 1 : 2); ganhar(0); J.conversa = null;
-  J.ensino = await escolherEnsino(ensinos, contar); if (!J.selos.includes('educacao')) J.selos.push('educacao'); guardarCarta('grio'); ui.calarLegenda(); await escuro(['Alguns anos se passaram.'], () => { camp.marcar(); camp.aoTrabalho(); aAldeia(); J.camera = 'jogador'; aHora(.7); }); entrar('conflitos'); return voltar(falas5.conflitos);
+  J.ensino = await escolherEnsino(ensinos, contar); if (!J.selos.includes('educacao')) J.selos.push('educacao'); guardarCarta('grio'); ui.calarLegenda(); await escuro(['Alguns anos se passaram.'], () => { camp.marcar(); camp.aoTrabalho(); meninaNaCerca(); aAldeia(); J.camera = 'jogador'; aHora(.7); }); entrar('conflitos'); return voltar(falas5.conflitos);
+}
+// a Menina foi buscar água e parou do lado de fora da cerca, à vista de quem lê a marca
+function meninaNaCerca() {
+  const o = camp.marcas.agua, w = J.terra === 'encosta' ? camp.nascente : camp.fonte, f = camp.fonte, n = Math.hypot(o.x - f.x, o.z - f.z) || 1, lado = Math.sign((o.x - f.x) * (o.x - w.x) + (o.z - f.z) * (o.z - w.z)) || 1, ux = lado * (o.x - f.x) / n, uz = lado * (o.z - f.z) / n, [[x, z]] = [1.9, -1.9, 2.3, -2.3].map(l => [o.x - uz * l + ux * .4, o.z + ux * l + uz * .4]).sort((a, b) => Math.min(.5, folga(...b)) - Math.min(.5, folga(...a)));
+  camp.mudar(quem('Menina'), x, z, [w.x, w.z]);
 }
 function guiarConflito() { const k = proximo(); if (!k) return; const o = camp.marcas[k]; camp.apontar(o, 1.3); J.alvo = { ...o, h: 1.9, nome: conflitos[k].nome }; ui.objetivo(textosMarca.objetivo.replace('{alvo}', conflitos[k].alvo), `Marca ${Object.keys(J.normas).length + 1} de 3`, m[4]); }
 const VISTA = { cabras: { D: 3.9, h: 1.9, alto: .3 }, agua: { D: 3.3, h: 2.1, alto: .85 }, casa: { D: 6, h: 2.1, alto: 1.1, giro: .85 } };

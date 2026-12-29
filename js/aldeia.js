@@ -44,7 +44,7 @@ export function itemNaMao(id, forma, simbolo, pintura, pintar, face) {
   const L = id === 'sal' ? [...cesto([0, -.06, 0], .12, []), peca(new T.ConeGeometry(.105, .13, 14), '#fbf8f0', { p: [0, .1, 0], liso: true, var: .02 })] : [[0, 0, 0, .075], [.06, -.04, .04, .05], [-.07, -.03, .02, .045]].map(([x, y, z, s], i) => peca(new T.OctahedronGeometry(s, 0), ['#1d1a24', '#2b2634', '#15131a'][i], { p: [x, y, z], s: [1, 1.7, .55], r: [i, i * 2, .5 * i] })); const m = malha(L); m.castShadow = false; g.add(m); return g;
 }
 
-const VISITANTES = { 'Homem da montanha': { pose: 'em pe', tom: 1, roupa: '#6d5a4a', cabelo: 'curto', pintura: 'faixas', brinco: '#1d1a24' }, 'Mulher do litoral': { tom: 3, roupa: '#5f8a8c', cabelo: 'coque', brinco: '#f3ead8', pintura: 'pontos' } };
+const VISITANTES = { 'Homem da montanha': { pose: 'em pe', tom: 1, roupa: '#6d5a4a', cabelo: 'curto', rosto: 'homem2', pintura: 'faixas', brinco: '#1d1a24' }, 'Mulher do litoral': { tom: 3, roupa: '#5f8a8c', cabelo: 'coque', rosto: 'mulher2', brinco: '#f3ead8', pintura: 'pontos' } };
 
 export function criarAldeia(cena, mundo) {
   const camp = criarVale(cena, mundo), oficinas = new T.Group(), marcasG = new T.Group(), trilhas = new T.Group(), precosG = new T.Group(); cena.add(oficinas, marcasG, trilhas, precosG); const V = criarVisoes(cena, mundo), antes = camp.atualizar, lugares = {}, solidos = []; camp.visoes = V; camp.lugares = lugares; camp.forno = v => [...brasas, ...fumaca].forEach(b => { b.visible = v; });
@@ -103,7 +103,7 @@ export function criarAldeia(cena, mundo) {
     // duas pessoas que continuam na roça enquanto outras aprendem um ofício; sem lista, elas saem de cena
     lavradores(lista) {
       if (!lista) { ficam.forEach(m => { cena.remove(m); camp.todos.splice(camp.todos.indexOf(m), 1); mundo.obstaculos.splice(mundo.obstaculos.indexOf(m.userData.ob), 1); }); ficam.length = 0; return ficam; }
-      lista.forEach(([x, z], i) => { const m = pessoa([{ pose: 'em pe', tom: 2, roupa: '#8a6a3a', cabelo: 'curto', pintura: 'testa' }, { pose: 'em pe', tom: 0, roupa: '#9a5a34', cabelo: 'coque', brinco: '#d9b24f', mulher: true }][i]); Object.assign(m.userData, { nome: 'Da roça ' + (i + 1), ob: { x, z, r: .42 } }); m.position.set(...P(x, z)); cena.add(m); mundo.obstaculos.push(m.userData.ob); camp.todos.push(m); ficam.push(m); }); return ficam;
+      lista.forEach(([x, z], i) => { const m = pessoa([{ pose: 'em pe', tom: 2, roupa: '#8a6a3a', cabelo: 'curto', pintura: 'testa' }, { pose: 'em pe', tom: 0, roupa: '#9a5a34', cabelo: 'coque', rosto: 'mulher3', brinco: '#d9b24f', mulher: true }][i]); Object.assign(m.userData, { nome: 'Da roça ' + (i + 1), ob: { x, z, r: .42 } }); m.position.set(...P(x, z)); cena.add(m); mundo.obstaculos.push(m.userData.ob); camp.todos.push(m); ficam.push(m); }); return ficam;
     },
     // cada pessoa no lugar do seu ofício
     aoTrabalho() {

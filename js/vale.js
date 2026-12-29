@@ -16,7 +16,7 @@ export const PISTAS = {
   varzea: { agua: [-23, -34.5, -.4], solo: [-18.6, -17.4, .1], relevo: [-21.4, -15.2, 1.5], clima: [-44.2, -38.1, 8.6] },
   encosta: { agua: [28, -4, .1], solo: [40.5, -1, .1], relevo: [36, 12.4, .1], clima: [52.6, 10.8, 5.5] }
 };
-const JOVEM = { pose: 'em pe', tom: 2, roupa: '#a5673a', cabelo: 'trancas', pintura: 'testa', brinco: '#f3ead8' };
+const JOVEM = { pose: 'em pe', tom: 2, roupa: '#a5673a', cabelo: 'trancas', pintura: 'testa', brinco: '#f3ead8', rosto: 'mulher3' };
 
 // ---------- trigo: um pé com várias espigas, repetido muitas vezes
 let geoTrigo = null;
@@ -254,7 +254,7 @@ export function criarVale(cena, mundo) {
     },
     // quem segue viagem passa pela comunidade, com a bagagem nas costas
     chamarViajantes(lugares) {
-      return lugares.map(([x, z], i) => { const m = add(['Viajante', 'Jovem viajante'][i], x, z, [camp.praca.x, camp.praca.z], [{ pose: 'em pe', tom: 1, roupa: '#8a5a3a', cabelo: 'coque', pintura: 'faces', brinco: '#f3ead8' }, { pose: 'em pe', tom: 3, roupa: '#7a4a2c', cabelo: 'curto', pintura: 'testa' }][i]), t = malha([bola([0, 1.24, -.27], .2, ['#9c6a3e', '#b98452'][i], [1.15, 1.25, .8], 1, { tex: 'couro' }), haste([-.3, 1.42, -.24], [.3, 1.42, -.24], .05, .05, '#c9a878', 8, { tex: 'fios' }), ...[-1, 1].map(l => haste([l * .1, 1.36, -.14], [l * .13, 1.1, .1], .014, .014, '#5b3018', 5))]); m.add(t); return m; });
+      return lugares.map(([x, z], i) => { const m = add(['Viajante', 'Jovem viajante'][i], x, z, [camp.praca.x, camp.praca.z], [{ pose: 'em pe', tom: 1, roupa: '#8a5a3a', cabelo: 'coque', rosto: 'mulher3', pintura: 'faces', brinco: '#f3ead8' }, { pose: 'em pe', tom: 3, roupa: '#7a4a2c', cabelo: 'curto', rosto: 'homem2', pintura: 'testa' }][i]), t = malha([bola([0, 1.24, -.27], .2, ['#9c6a3e', '#b98452'][i], [1.15, 1.25, .8], 1, { tex: 'couro' }), haste([-.3, 1.42, -.24], [.3, 1.42, -.24], .05, .05, '#c9a878', 8, { tex: 'fios' }), ...[-1, 1].map(l => haste([l * .1, 1.36, -.14], [l * .13, 1.1, .1], .014, .014, '#5b3018', 5))]); m.add(t); return m; });
     },
     atualizar(dt, t, jog, atento, cam) {
       fogueira.atualizar(dt, t, { position: { x: cam.position.x - fx, y: cam.position.y - fy, z: cam.position.z - fz } }, this.brilho); farol.userData.pulsar(t); animarGente(this.gente.filter(g => g.visible), dt, t, jog, atento, cam, this); pisar();

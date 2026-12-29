@@ -14,9 +14,9 @@ export const LUGARES = { lagoa: { x: -13, z: 9 }, arbustos: { x: 9.4, z: 8.6 }, 
 export const RECIFES = [[3.4, -34], [-1.6, -46], [5.6, -55], [1.2, -66], [-4.4, -74], [4, -83], [-1, -94], [6.4, -101], [1.6, -112]];
 
 const COSTA = {
-  Jovem: { pose: 'em pe', tom: 2, roupa: '#a5673a', cabelo: 'trancas', pintura: 'testa', brinco: '#f3ead8' },
+  Jovem: { pose: 'em pe', tom: 2, roupa: '#a5673a', cabelo: 'trancas', pintura: 'testa', brinco: '#f3ead8', rosto: 'mulher3' },
   Pescadora: { pose: 'em pe', tom: 1, roupa: '#7f8d6a', cabelo: 'coque', pintura: 'faixas', brinco: '#fdf1da' },
-  Pescador: { tom: 3, roupa: '#8f9a78', cabelo: 'curto', pintura: 'pontos' },
+  Pescador: { tom: 3, roupa: '#8f9a78', cabelo: 'curto', rosto: 'homem2', pintura: 'pontos' },
   'Criança da costa': { tom: 1, roupa: '#8d9a72', cabelo: 'cheio', escala: .68, crianca: true, brinco: '#fdf1da' },
   'Quem chega': { pose: 'em pe', tom: 2, roupa: '#5f7f9a', cabelo: 'trancas', pintura: 'testa', brinco: '#f3b65c' },
   'Homem que chega': { pose: 'em pe', tom: 1, roupa: '#86684f', cabelo: 'curto', pintura: 'pontos' },

@@ -6,13 +6,13 @@ import { ui } from './interface.js';
 const { el } = ui, pt = new T.Vector3();
 export const animar = (ms, f) => new Promise(ok => { const t0 = performance.now(), q = () => { const t = Math.min(1, (performance.now() - t0) / (J.suave ? 1 : ms)); f(t); t < 1 ? requestAnimationFrame(q) : ok(); }; q(); });
 
-// círculos presos a pontos do cenário. Cada um: { id, p: [x, y, z], texto: o que aparece no círculo, rotulo: o nome que ele ganha }
+// círculos presos a pontos do cenário. Cada um: { id, p: [x, y, z], texto: o que aparece no círculo, rotulo: o nome que ele ganha , classe: outro jeito de mostrar }
 export function circulos(lista, aoTocar, baixo = 120) {
   const raiz = el('div', null, 'na-cena'); let vivo = true;
-  const B = lista.map((c, i) => { const b = el('button', null, 'pista-b'), s = el('span', c.rotulo && c.aberto ? c.rotulo : ''); if (c.icone) b.innerHTML = c.icone; else b.textContent = c.texto || '?'; b.append(s); b.setAttribute('aria-label', c.aberto ? c.rotulo : `Lugar ${i + 1}`); b.dataset.id = c.id; b.onclick = () => { if (!b.disabled) aoTocar(c.id, R); }; raiz.append(b); return { c, b, s }; });
+  const B = lista.map((c, i) => { const b = el('button', null, 'pista-b'), s = el('span', c.rotulo && c.aberto ? c.rotulo : ''); if (c.icone) b.innerHTML = c.icone; else b.textContent = c.texto || '?'; b.append(s); b.setAttribute('aria-label', c.aberto ? c.rotulo : `Lugar ${i + 1}`); b.dataset.id = c.id; if (c.classe) b.classList.add(c.classe); b.onclick = () => { if (!b.disabled) aoTocar(c.id, R); }; raiz.append(b); return { c, b, s }; });
   const R = {
     // certo: acende e mostra o nome; errado: fica apagado, e só ganha nome se ele for dado
-    marcar(id, certo, nome = certo && B.find(x => x.c.id === id).c.rotulo) { const q = B.find(x => x.c.id === id); q.b.disabled = true; q.b.classList.add(certo ? 'achada' : 'fora'); if (certo && !q.c.icone) q.b.firstChild.textContent = '✓'; if (nome) { q.s.textContent = nome; q.b.setAttribute('aria-label', nome); } },
+    marcar(id, certo, nome = certo && B.find(x => x.c.id === id).c.rotulo) { const q = B.find(x => x.c.id === id); q.b.disabled = true; q.b.classList.add(certo ? 'achada' : 'fora'); if (certo && !q.c.icone) q.b.firstChild.textContent = '✓'; if (nome) { q.s.textContent = nome; q.b.setAttribute('aria-label', nome); } else if (nome === '') q.b.classList.add('some'); },
     travar(v) { raiz.classList.toggle('travada', v); }, fim() { vivo = false; raiz.remove(); }, faltam: () => B.filter(x => !x.b.disabled).length
   };
   document.body.append(raiz);
@@ -29,7 +29,7 @@ export const acharNaCena = (lista, dizer) => new Promise(ok => {
   let ocupado = false; circulos(lista, async (id, R) => { const c = lista.find(x => x.id === id); if (ocupado) return; if (c.certo) { ocupado = true; som.acerto(); R.marcar(id, true); await dizer(c.diz); R.fim(); ok(); } else { som.erro(); R.marcar(id, false); dizer(c.diz); } });
 });
 // espera a dupla tocar em todos; cada um diz o que é
-export const tocarTodos = (lista, aoAchar) => new Promise(ok => { circulos(lista, (id, R) => { som.colher(); R.marcar(id, true); aoAchar(id); if (!R.faltam()) setTimeout(() => { R.fim(); ok(); }, 900); }); });
+export const tocarTodos = (lista, aoAchar, pede = '') => new Promise(ok => { const pedido = pede && bandeja([], () => {}, { texto: pede }); circulos(lista, (id, R) => { som.colher(); R.marcar(id, true); aoAchar(id); if (!R.faltam()) { if (pedido) pedido.fim(); setTimeout(() => { R.fim(); ok(); }, 900); } }); });
 
 // a barra do tempo: "de" e "ate" são os nomes das pontas; aoMudar recebe de 0 a 1, no máximo uma vez por quadro
 export function barraDoTempo({ de, ate, valor = 1, pedir = '', aoMudar }) {

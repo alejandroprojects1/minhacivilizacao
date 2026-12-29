@@ -1,6 +1,7 @@
-// Etapa 1 da Jornada 3: a dupla cava por água, procura os últimos frutos, reparte uma cabaça e, no conselho, pesa os motivos para ficar ou partir
+// Etapa 1 da Jornada 3: a dupla cava por água, procura os últimos frutos, reparte uma cabaça e, no conselho, pesa os motivos para ficar ou partir.
+// O buraco e a balança também servem à Jornada 4
 import * as T from '../vendor/three.min.js';
-import { altura, bola } from './mundo.js';
+import { altura, bola, peca, pedraGeo } from './mundo.js';
 import { mancha } from './texturas.js';
 import { malha } from './parada.js';
 import { J, cam, cena, mundo, voar, espera, golpear } from './motor.js';
@@ -12,10 +13,12 @@ const { el } = ui, V = (x, y, z) => new T.Vector3(x, y, z), largo = () => innerW
 const ir = (o, [a, b, c], [d, e, f], s = 1.2) => { const alvo = V(o.x + d, altura(o.x, o.z) + e, o.z + f), p = V(o.x + a, altura(o.x + a, o.z + c) + b, o.z + c); if (!largo()) p.lerp(alvo, -.32); return voar(p, alvo, s); };
 
 // ---------- a lagoa: cavar, achar só barro e puxar o tempo para ver a água ir embora
-function criarBuraco(o) {
+export function criarBuraco(o, { cores = ['#7a5136', '#8d6242', '#694429'], cor = '#2c180e', pedras = false } = {}) {
   const g = new T.Group(), y = altura(o.x, o.z), T0 = { tex: 'terra', liso: true }; g.position.set(o.x, y, o.z);
-  const L = []; for (let i = 0; i < 26; i++) { const a = i * 2.4, r = .62 + (i % 4) * .07; L.push(bola([Math.cos(a) * r, .03 + (i % 3) * .035, Math.sin(a) * r], .12 + (i % 3) * .035, ['#7a5136', '#8d6242', '#694429'][i % 3], [1.2, .7, 1], 0, T0)); }
-  const monte = malha(L), fundo = new T.Mesh(new T.CircleGeometry(.66, 36).rotateX(-Math.PI / 2), new T.MeshLambertMaterial({ color: '#2c180e', transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 })), parede = new T.Mesh(new T.CircleGeometry(.7, 36).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ map: mancha('0,0,0', .4), transparent: true, opacity: .75, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -5 }));
+  const L = []; for (let i = 0; i < 26; i++) { const a = i * 2.4, r = .62 + (i % 4) * .07; L.push(bola([Math.cos(a) * r, .03 + (i % 3) * .035, Math.sin(a) * r], .12 + (i % 3) * .035, cores[i % 3], [1.2, .7, 1], 0, T0)); }
+  // na terra rasa, a pedra aparece logo
+  if (pedras) for (let i = 0; i < 9; i++) { const a = i * 2.4 + .5, r = i < 5 ? .1 + i * .09 : .78 + (i % 3) * .06; L.push(peca(pedraGeo(i % 5 + 1, 0), ['#b5a794', '#8d7f71', '#cabba6'][i % 3], { p: [Math.cos(a) * r, .05 + (i > 4 ? .06 : 0), Math.sin(a) * r], s: [.17, .09, .13], r: [0, i, 0], tex: 'rocha', liso: true })); }
+  const monte = malha(L), fundo = new T.Mesh(new T.CircleGeometry(.66, 36).rotateX(-Math.PI / 2), new T.MeshLambertMaterial({ color: cor, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 })), parede = new T.Mesh(new T.CircleGeometry(.7, 36).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ map: mancha('0,0,0', .4), transparent: true, opacity: .75, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -5 }));
   const agua = new T.Mesh(new T.CircleGeometry(.34, 30).rotateX(-Math.PI / 2), new T.MeshStandardMaterial({ color: '#6b5137', roughness: .08, metalness: .1, transparent: true, opacity: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -6 })); [fundo, parede, agua].forEach((m, i) => { m.position.y = .035 + i * .004; m.renderOrder = 2 + i; });
   g.add(monte, fundo, parede, agua); g.scale.set(.01, .01, .01); cena.add(g); return { g, agua, fim() { cena.remove(g); g.traverse(m => { m.geometry?.dispose(); }); } };
 }
@@ -55,21 +58,25 @@ export async function repartir(o, d, { contar, memoria }) {
 }
 
 // ---------- o conselho: cada motivo é uma pedra na balança
-const IC = { casa: '<path d="M4 20L16 6l12 14M8 17v10h16V17" />', medo: '<path d="M16 6v13M16 25v1"/>', agua: '<path d="M16 5q9 11 9 16a9 8 0 0 1-18 0q0-5 9-16z"/>', comida: '<circle cx="11" cy="20" r="5"/><circle cx="21" cy="20" r="5"/><path d="M11 15q1-8 9-10M21 15q-2-5-1-10"/>', gente: '<circle cx="9" cy="11" r="3.500"/><circle cx="23" cy="11" r="3.500"/><circle cx="16" cy="9" r="4"/><path d="M4 25q0-8 5-8M28 25q0-8-5-8M9 27q0-11 7-11t7 11"/>', olho: '<path d="M3 16q13-15 26 0-13 15-26 0z"/><circle cx="16" cy="16" r="4"/>' };
-const COR = { ficar: '#c98a5a', partir: '#7fb3a6' };
-// os pratos descem com o peso: a inclinação segue a diferença entre os dois lados
-function desenhar(sv, lados) {
-  const f = lados.ficar.length, q = lados.partir.length, g = Math.max(-13, Math.min(13, (q - f) * 6.5)), r = g * Math.PI / 180, prato = (l, x) => { const s = l === 'ficar' ? -1 : 1, X = x + s * 88 * (Math.cos(r) - 1), Y = 34 + s * 88 * Math.sin(r); return `<g class="prato" style="transform:translate(${X}px,${Y}px)"><path d="M0 0L-30 44H30z" fill="none" stroke="#e3c08a" stroke-width="2"/><path d="M-37 44h74q-6 15-37 15t-37-15z" fill="#7a4a2c" stroke="#e3c08a" stroke-width="2"/>${lados[l].map((ic, i) => `<g transform="translate(${(i % 2) * 28 - (lados[l].length > 1 ? 14 : 0)} ${31 - Math.floor(i / 2) * 25})"><circle r="13" fill="${COR[l]}" stroke="#2a0e10" stroke-width="1.500"/><g transform="translate(-9.600 -9.600) scale(.6)" fill="none" stroke="#2a0e10" stroke-width="3.400" stroke-linecap="round" stroke-linejoin="round">${IC[ic]}</g></g>`).join('')}</g>`; };
-  sv.innerHTML = `<svg viewBox="0 0 280 132" aria-hidden="true"><path d="M140 34v84M112 122h56" stroke="#a5713f" stroke-width="7" stroke-linecap="round"/><g class="trave-c" style="transform:rotate(${g}deg)"><path d="M52 34h176" stroke="#e3c08a" stroke-width="6" stroke-linecap="round"/></g><circle cx="140" cy="34" r="6" fill="#f3b65c"/>${prato('ficar', 52)}${prato('partir', 228)}</svg>`;
+const IC = { casa: '<path d="M4 20L16 6l12 14M8 17v10h16V17" />', medo: '<path d="M16 6v13M16 25v1"/>', agua: '<path d="M16 5q9 11 9 16a9 8 0 0 1-18 0q0-5 9-16z"/>', comida: '<circle cx="11" cy="20" r="5"/><circle cx="21" cy="20" r="5"/><path d="M11 15q1-8 9-10M21 15q-2-5-1-10"/>', gente: '<circle cx="9" cy="11" r="3.500"/><circle cx="23" cy="11" r="3.500"/><circle cx="16" cy="9" r="4"/><path d="M4 25q0-8 5-8M28 25q0-8-5-8M9 27q0-11 7-11t7 11"/>', olho: '<path d="M3 16q13-15 26 0-13 15-26 0z"/><circle cx="16" cy="16" r="4"/>', trabalho: '<path d="M7 27L21 8M14 4q10 0 14 9l-6 2q-3-5-8-6z"/>', doenca: '<path d="M10 4q-5 8-3 15 2 9 9 9t9-9q2-7-3-15M12 17q4-4 8 0M12 22q4-4 8 0"/>' };
+const COR = ['#c98a5a', '#7fb3a6'], NOMES = ['ficar', 'partir'];
+export const icone = nome => `<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[nome]}</svg>`;
+// os pratos descem com o peso: a inclinação segue a diferença entre os dois lados. Cada pedra é um desenho; as que estão em "maior" crescem
+function desenhar(sv, lados, nomes = NOMES, { maior = [], g = null } = {}) {
+  const f = lados[nomes[0]].length, q = lados[nomes[1]].length; g ??= Math.max(-13, Math.min(13, (q - f) * 6.5)); const r = g * Math.PI / 180, prato = (l, x, n) => { const s = n ? 1 : -1, X = x + s * 88 * (Math.cos(r) - 1), Y = 34 + s * 88 * Math.sin(r); return `<g class="prato" style="transform:translate(${X}px,${Y}px)"><path d="M0 0L-30 44H30z" fill="none" stroke="#e3c08a" stroke-width="2"/><path d="M-37 44h74q-6 15-37 15t-37-15z" fill="#7a4a2c" stroke="#e3c08a" stroke-width="2"/>${lados[l].map((ic, i) => `<g transform="translate(${(i % 2) * 28 - (lados[l].length > 1 ? 14 : 0)} ${31 - Math.floor(i / 2) * 25})${maior[n] === ic ? ' scale(1.35)' : ''}"><circle r="13" fill="${maior[n] === ic ? '#ffd35c' : COR[n]}" stroke="#2a0e10" stroke-width="1.500"/><g transform="translate(-9.600 -9.600) scale(.6)" fill="none" stroke="#2a0e10" stroke-width="3.400" stroke-linecap="round" stroke-linejoin="round">${IC[ic]}</g></g>`).join('')}</g>`; };
+  sv.innerHTML = `<svg viewBox="0 0 280 132" aria-hidden="true"><path d="M140 34v84M112 122h56" stroke="#a5713f" stroke-width="7" stroke-linecap="round"/><g class="trave-c" style="transform:rotate(${g}deg)"><path d="M52 34h176" stroke="#e3c08a" stroke-width="6" stroke-linecap="round"/></g><circle cx="140" cy="34" r="6" fill="#f3b65c"/>${prato(nomes[0], 52, 0)}${prato(nomes[1], 228, 1)}</svg>`;
 }
-// "chegar" leva a câmera até quem fala
-export async function pesarMotivos(d, { contar, chegar }) {
-  const raiz = el('div', null, 'pesar'), sv = el('div'), bs = ['ficar', 'partir'].map(l => { const b = el('button', d[l]); b.dataset.lado = l; return b; }), p = el('p', d.ouvir), lados = { ficar: [], partir: [] }; let erros = 0, avisou = false, virou = false; raiz.append(p, bs[0], sv, bs[1]); desenhar(sv, lados); document.body.append(raiz);
+// "chegar" leva a câmera até quem fala. Uma fala pode ter os dois lados; "depois" continua a cena com a balança cheia
+export async function pesarMotivos(d, { contar, chegar, depois = null }) {
+  const nomes = d.lados || NOMES, raiz = el('div', null, 'pesar'), sv = el('div'), bs = nomes.map((l, i) => { const b = el('button', d[l]); b.dataset.lado = l; b.dataset.cor = i; return b; }), p = el('p', d.ouvir), lados = { [nomes[0]]: [], [nomes[1]]: [] }, ver = o => desenhar(sv, lados, nomes, o); let erros = 0, avisou = false, virou = false; raiz.append(p, bs[0], sv, bs[1]); ver(); document.body.append(raiz);
   for (const f of d.falas) {
-    bs.forEach(b => { b.disabled = true; }); await chegar(f.quem); contar(f.diz, f.quem); bs.forEach(b => { b.disabled = false; });
-    await new Promise(ok => bs.forEach(b => { b.onclick = () => { if (b.dataset.lado === f.lado) { bs.forEach(x => { x.onclick = null; }); return ok(); } erros++; som.erro(); b.classList.remove('nao'); void b.offsetWidth; b.classList.add('nao'); contar(d.errou).then(ok => ok && contar(f.diz, f.quem)); }; }));
-    ui.calarLegenda(); bs.forEach(b => { b.disabled = true; }); som.bater(); lados[f.lado].push(f.icone); desenhar(sv, lados); await espera(J.suave ? 200 : 800);
-    if (lados.partir.length === 1 && !avisou) { avisou = true; await contar(d.nao); } if (lados.partir.length > lados.ficar.length && !virou) { virou = true; som.acerto(); await contar(d.virou); }
+    bs.forEach(b => { b.disabled = true; }); await chegar(f.quem); contar(f.diz, f.quem); const faltam = [].concat(f.lado);
+    while (faltam.length) {
+      bs.forEach(b => { b.disabled = !faltam.includes(b.dataset.lado) && faltam.length < [].concat(f.lado).length; }); let foi = '';
+      await new Promise(ok => bs.forEach(b => { b.onclick = () => { if (faltam.includes(b.dataset.lado)) { bs.forEach(x => { x.onclick = null; }); foi = b.dataset.lado; return ok(); } erros++; som.erro(); b.classList.remove('nao'); void b.offsetWidth; b.classList.add('nao'); contar(d.errou).then(ok => ok && contar(f.diz, f.quem)); }; }));
+      ui.calarLegenda(); bs.forEach(b => { b.disabled = true; }); som.bater(); faltam.splice(faltam.indexOf(foi), 1); lados[foi].push(f.icone); ver(); await espera(J.suave ? 200 : 800); if (faltam.length) contar(d.outro);
+    }
+    if (d.nao && lados[nomes[1]].length === 1 && !avisou) { avisou = true; await contar(d.nao); } if (d.virou && lados[nomes[1]].length > lados[nomes[0]].length && !virou) { virou = true; som.acerto(); await contar(d.virou); }
   }
-  p.hidden = true; await contar(d.fim); raiz.remove(); return erros;
+  p.hidden = true; await contar(d.fim); if (depois) await depois({ raiz, p, bs, ver }); raiz.remove(); return erros;
 }

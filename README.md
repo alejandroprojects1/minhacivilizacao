@@ -56,11 +56,13 @@ O produto final é o mapa digital, uma imagem com a rota, as figuras e as legend
 
 **Jornada 4, Sedentarismo.** Vale a pena ficar?
 
-1. Sementes e cabras: a dupla semeia, vê o trigo crescer, espanta os pássaros da roça, escolhe espigas ao longo de muitas gerações e conduz as cabras até o cercado, andando atrás delas com calma.
-2. Ganhos e custos: ouve cinco pessoas do grupo, decide se cada mudança é um ganho, um custo ou os dois, pesa tudo em uma balança (o ganho e o custo que a dupla escolhe pesam mais) e vê no mapa que povos diferentes começaram a plantar em lugares e tempos diferentes.
-3. Dois lugares: compara a várzea e a encosta quanto à água, ao solo, ao relevo e ao clima, escolhe uma delas e pensa em como lidar com os riscos.
-4. A planta da comunidade: cria a legenda, acha o norte, usa a escala (um quadrado vale cinco passos) e põe na planta a água, as moradias, a área coletiva, os cultivos e o cercado. O jogo confere o que funciona, e o desenho vira lugar. Depois, a planta passa por uma prova: com três pistas, a bússola e a escala, a dupla acha no terreno três coisas escondidas.
-5. A paisagem muda: dez anos passam diante da câmera, e a dupla compara as duas imagens para achar o que mudou. Depois, lê as três marcas de perto, explica como e por que surgiram e combina como cuidar. No fim, dois viajantes que nunca pararam contam como vivem: não existe um caminho único para todos os povos.
+1. Sementes e cabras: a dupla solta os grãos na terra limpa e os cobre. Puxa os meses, da semeadura à colheita, arranca o mato que nasce junto e espanta os pássaros. Depois colhe três vezes, com muitas gerações entre uma e outra: o trigo selvagem solta os grãos no chão, e só as espigas que os seguram chegam ao cesto. É assim, colhendo e semeando, que ela muda a planta. No fim, conduz as cabras até o cercado, andando atrás delas com calma.
+2. Ganhos e custos: em volta da fogueira, cinco pessoas contam o que mudou, e a dupla põe cada fala na balança, como ganho, como custo ou como os dois. Diz que ganho pesa mais, que custo preocupa mais e para que lado a balança pende. Depois puxa o tempo sobre o mapa do mundo: de 12 mil anos atrás até hoje, sete luzes se acendem, cada uma em um lugar e em um tempo.
+3. Dois lugares: na várzea e na encosta, a dupla enche a cabaça, cava o solo, puxa as chuvas para ver o que a água faz com aquele chão e estende grãos ao ar por cinco dias. Do alto, compara os dois e escolhe um. Então testa o risco do lugar: na várzea, acha onde a casa fica seca quando o rio sobe; na encosta, põe degraus de pedra para a chuva não levar a terra.
+4. A planta da comunidade: cria a legenda, acha o norte, usa a escala (um quadrado vale cinco passos) e põe na planta a água, as moradias, a área coletiva, os cultivos e o cercado. O jogo confere o que funciona, e a dupla ergue a comunidade tocando em cada lugar, vista de cima como no desenho. Depois, a planta passa por uma prova: com três pistas, a bússola e a escala, a dupla acha no terreno três coisas escondidas.
+5. A paisagem muda: a dupla passa dez anos, um a um, e compara as duas imagens para achar o que mudou. Vai então até cada marca e a refaz com as próprias mãos: descobre para onde foi a madeira, colhe na mesma terra até ela se cansar, desce até a água dia após dia. Assim entende como e por que a marca surgiu, e cuida dela. No fim, dois viajantes que nunca pararam contam como vivem: não existe um caminho único para todos os povos.
+
+Há uma única pergunta do ancião, no fim. As explicações mais longas ficam no Diário, para ler com calma ou retomar em sala.
 
 O produto final é a planta da comunidade, uma imagem com legenda, escala, orientação e a justificativa da dupla, que pode ser salva. As duas escolhas de território funcionam até o fim. As datas são aproximadas.
 
@@ -172,18 +174,20 @@ python3 -m http.server 8000
 | `js/parada.js` | Lugar da Jornada 2: marcas, colheita, objetos da cena e o que fica no chão |
 | `js/marcas.js` | Jornada 2: as três marcas, que crescem do nada até hoje |
 | `js/refazer.js` | Jornada 2: os três passos diante de cada marca (ver, como e por quê) |
-| `js/nacena.js` | Jornadas 2 e 3: gestos sobre o cenário: círculos para tocar, bandeja de figuras, barra do tempo e botões grandes |
+| `js/nacena.js` | Jornadas 2, 3 e 4: gestos sobre o cenário: círculos para tocar, bandeja de figuras, barra do tempo e botões grandes |
 | `js/rastros.js`, `js/aves.js` | Jornada 2: os rastros dos três animais, o vento e a manada; as cegonhas sobre a água |
 | `js/estacoes.js` | Jornada 2: a seca, as chuvas, o abrigo e a cheia |
 | `js/foto.js`, `js/busca.js`, `js/carga.js` | Jornada 2: o visor da foto, a busca de imagem e a carga da partida |
 | `js/creditos.js` | Autoria, licença e fonte das fotografias da busca e dos lugares de verdade |
 | `js/memoria.js` | Cenas de luz: a memória dos lugares e as gerações |
 | `js/costa.js` | Lugar da Jornada 3: costa seca, Povo da Costa, jangada, mar e outra margem |
-| `js/motivos.js` | Jornada 3: cavar por água, procurar frutos, repartir a cabaça e pesar os motivos |
+| `js/motivos.js` | Jornada 3: cavar por água, procurar frutos, repartir a cabaça e pesar os motivos. O buraco e a balança também servem à Jornada 4 |
 | `js/sombra.js`, `js/corda.js` | Jornada 3: a sombra da vara, os pontos cardeais e a corda que mede as rotas |
 | `js/encontro.js` | Jornada 3: gestos, trocas, jangada e a chegada de outro grupo |
 | `js/climas.js`, `js/visitas3.js` | Jornada 3: os quatro climas em 3D e o roteiro de cada visita |
 | `js/vale.js` | Lugar da Jornada 4: vale, trigo, cabras, cão e a comunidade que nasce da planta |
+| `js/ficar.js` | Jornada 4: semear, puxar os meses, colher por gerações e dizer o que pesa mais |
+| `js/territorio.js` | Jornada 4: conhecer a várzea e a encosta, testar o risco do lugar, passar dez anos e cuidar das marcas |
 | `js/passaros.js` | Jornada 4: os pássaros na roça |
 | `js/prova.js` | Jornada 4: a prova da planta, com pistas, esconderijos e bússola |
 | `js/visoes.js` | Jornada 5: círculo de pedras e reuniões feitas de luz |
@@ -209,7 +213,7 @@ python3 -m http.server 8000
 | `js/paisagens.js` | Desenhos das três paisagens, antes e hoje |
 | `js/paineis2.js` | Sonhos do ancião, legendas em peças, quadro das estações, foto e diário da Jornada 2 |
 | `js/paineis3.js` | Mapa digital, publicação segura, partidas e diário da Jornada 3 |
-| `js/paineis4.js` | Colheita, ganhos e custos, balança, comparação, legenda, planta digital, o que mudou em dez anos e diário da Jornada 4 |
+| `js/paineis4.js` | Mapa dos primeiros cultivos, legenda, norte, planta digital, o que mudou em dez anos e diário da Jornada 4 |
 | `js/paineis5.js` | Formas de decidir, planta dos ofícios, pote, partilha, regras testadas em três casas, batidas, dossiê, infográfico e diário da Jornada 5 |
 | `js/moeda.js`, `js/sinais.js` | Jornadas 5 a 8: desenho dos dez sinais e da moeda, contagem, pagamento e couro dos preços |
 | `js/letras.js` | Jornadas 6 a 8: desenho das letras, nome no portal, palavra do povo, cartaz do alfabeto e leitura do portal na visita |
@@ -229,7 +233,7 @@ python3 -m http.server 8000
 | `js/som.js` | Sons das jornadas, todos gerados por código |
 | `cenario/` | Céus, texturas, plantas, bichos e pessoas das jornadas |
 | `imagens/` | Nome do jogo e da corrida, com textura de pigmento; fotografias da busca da Jornada 2 (`busca/`) e dos lugares de verdade (`lugares/`); relevo dos mapas e das plantas (`mapas/`); e fotos das cenas do jogo nas cartas da Jornada 7 (`desafios/`) |
-| `voz/` | As falas gravadas, em 144 pacotes, e o índice que diz onde está cada uma |
+| `voz/` | As falas gravadas, em 151 pacotes, e o índice que diz onde está cada uma |
 | `corrida/` | Modelos, texturas, céus e sons da corrida |
 
 O 3D usa Three.js 0.188.0 (licença MIT, em `vendor/`). As fontes são Bricolage Grotesque, Source Sans 3 e Chelsea Market, usada no nome do jogo (licença OFL, em `fontes/`).

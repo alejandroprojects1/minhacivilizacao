@@ -61,7 +61,7 @@ export async function contarCestos(D, { contar, lugar, sombra }) {
 const DESEJO = { sal: 'sal', tecido: 'tecido', obsidiana: 'obsidiana' };
 export async function oferecerPote(D, gente, { contar, falando }) {
   const pede = bandeja([], () => {}, { texto: D.pede }); contar(D.fazer); let volta;
-  await new Promise(ok => { volta = circulos(gente.map(([n, p]) => ({ id: n, p, texto: '?', rotulo: '' })), (id, R) => { const [fala, quer] = D.quer[id]; som.toque(); falando(id); R.rotular(id, '', desenho(DESEJO[quer], 34)); R.marcar(id, false, D.coisas[quer]); const ultima = !R.faltam(); contar(fala, id).then(() => { if (ultima) ok(); }); }); }); pede.fim(); falando(null);
+  await new Promise(ok => { volta = circulos(gente.map(([n, p]) => ({ id: n, p, texto: '?', rotulo: '', sobe: 60 })), (id, R) => { const [fala, quer] = D.quer[id]; som.toque(); falando(id); R.rotular(id, '', desenho(DESEJO[quer], 34)); R.marcar(id, false, D.coisas[quer]); const ultima = !R.faltam(); contar(fala, id).then(() => { if (ultima) ok(); }); }); }); pede.fim(); falando(null);
   await contar(D.volta[0]); volta.fim(); await contar(D.volta[1]);
 }
 // três materiais, duas provas e uma escolha: nenhum é perfeito

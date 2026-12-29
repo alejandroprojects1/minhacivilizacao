@@ -20,7 +20,7 @@ export function circulos(lista, aoTocar, baixo = 120) {
   document.body.append(raiz);
   const seguir = () => {
     if (!vivo) return; const w = innerWidth, h = innerHeight;
-    const P = B.map(({ c, b }) => { pt.set(...c.p).project(cam); let x = (pt.x * .5 + .5) * w, y = (-pt.y * .5 + .5) * h; if (pt.z > 1) { x = w - x; y = h * .5; } return { b, x: Math.max(54, Math.min(w - 54, x)), y: Math.max(92, Math.min(h - baixo, y)) }; });
+    const P = B.map(({ c, b }) => { pt.set(...c.p).project(cam); let x = (pt.x * .5 + .5) * w, y = (-pt.y * .5 + .5) * h - (c.sobe || 0); if (pt.z > 1) { x = w - x; y = h * .5; } return { b, x: Math.max(54, Math.min(w - 54, x)), y: Math.max(92, Math.min(h - baixo, y)) }; });
     // dois círculos nunca ficam um sobre o outro: afastam-se de lado ou na vertical, o que exigir menos
     P.sort((a, b) => a.x - b.x); for (let v = 0; v < 6; v++) for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) { const a = P[i], b = P[j], fx = (72 - Math.abs(b.x - a.x)) / 2, fy = ((a.b.lastChild.textContent || b.b.lastChild.textContent ? 80 : 62) - Math.abs(b.y - a.y)) / 2; if (fx <= 0 || fy <= 0) continue; if (fx <= fy) { const k = b.x < a.x ? -1 : 1; a.x = Math.max(40, Math.min(w - 40, a.x - fx * k)); b.x = Math.max(40, Math.min(w - 40, b.x + fx * k)); } else { const k = b.y < a.y ? -1 : 1; a.y -= fy * k; b.y += fy * k; } } P.forEach(({ b, x, y }) => { b.style.transform = `translate(${x - 26}px,${y - 26}px)`; });
     requestAnimationFrame(seguir);

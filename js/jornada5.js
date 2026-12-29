@@ -201,7 +201,7 @@ async function entregar(recebe) {
 // a tecelã vem ao lugar das trocas; "em" transforma o chão da feira em um ponto do mapa
 function chamarGente() {
   const P = L.feira.placa, c = Math.cos(P.giro), s = Math.sin(P.giro), em = (a, b) => [P.x + a * c + (b + 1.17) * s, P.z - a * s + (b + 1.17) * c], g = quem('Mulher do grupo'), [x, z] = [[2.25, -.35], [-2.25, -.35], [2.2, .6], [-2.2, .6]].map(q => em(...q)).sort((a, b) => Math.min(.5, folga(...b)) - Math.min(.5, folga(...a)))[0]; camp.mudar(g, x, z, [L.feira.x, L.feira.z]); camp.mudar(quem('Jovem'), ...em(.3, -3), [P.frente.x, P.frente.z]); sombra();
-  return ['Homem da montanha', 'Mulher do grupo', 'Mulher do litoral'].map(n => { const g = quem(n), p = g.position; return [n, [p.x, p.y + g.userData.alturaOlhos + .42, p.z]]; });
+  return ['Homem da montanha', 'Mulher do grupo', 'Mulher do litoral'].map(n => { const g = quem(n), p = g.position; return [n, [p.x, p.y + g.userData.alturaOlhos + .17, p.z]]; });
 }
 // um lugar de onde as três pessoas aparecem lado a lado, sem telhado na frente
 function daFeira(P, gente) {
@@ -211,7 +211,7 @@ function daFeira(P, gente) {
     const perto = Math.min(...G.map(o => { const t = Math.max(.35, Math.min(1, ((o.x - foco.x) * (x - foco.x) + (o.z - foco.z) * (z - foco.z)) / ((x - foco.x) ** 2 + (z - foco.z) ** 2))); return Math.hypot(foco.x + (x - foco.x) * t - o.x, foco.z + (z - foco.z) * t - o.z) - o.r - 1.1; }));
     const n = Math.min(.3, vao) * 6 + Math.min(.2, perto) * 2.5 - Math.max(0, cabe) * 20 - Math.abs(i) * .02 - D * .06; if (n > nota) { nota = n; m = [x, z, reto + (L[0] + L[2]) / 2, Math.hypot(foco.x - x, foco.z - z)]; }
   }
-  return [noChao(m[0], m[1], largo() ? 2 : 2.7), noChao(m[0] + Math.sin(m[2]) * m[3], m[1] + Math.cos(m[2]) * m[3], largo() ? 1 : .9)];
+  return [noChao(m[0], m[1], largo() ? 2 : 2.7), noChao(m[0] + Math.sin(m[2]) * m[3], m[1] + Math.cos(m[2]) * m[3], largo() ? 1.17 : .9)];
 }
 async function trocar() {
   maos(true); const P = L.feira.placa, gente = chamarGente(), cena5 = () => voar(...daFeira(P, gente), 1.1), deCada = n => voar(...pertoDe(quem(n)), .9); if (naMao) { naMao.visible = true; naMao.position.set(largo() ? .36 : .2, largo() ? -.37 : -.45, -.78); } await cena5();

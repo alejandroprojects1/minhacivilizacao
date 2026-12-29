@@ -57,17 +57,18 @@ const matCabelo = () => so('cabelo', () => { const m = new T.MeshStandardMateria
     float a=t<.01?step(.08+.7*h,L):step(t,alto)*smoothstep(r,r-.16,length(f));a=mix(a,t<.01?step(.4,L):step(t,L*.82),smoothstep(.7,1.7,px));if(a<.5)discard;
     diffuseColor.rgb*=mix(.38,1.12,clamp(t/max(L,.01),0.,1.))*(.72+.5*h); }`).replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n  reflectedLight.directSpecular*=.3;reflectedLight.indirectSpecular*=.25;').replace('#include <opaque_fragment>', REBATE); }; m.customProgramCacheKey = () => 'povo-cabelo'; return m; });
 
-// ---------- montagem: junta as peças de um corpo numa malha só para cada material
+// ---------- montagem: junta as peças de um corpo numa malha só para cada material; "comoSaia" dá à peça de baixo o couro da saia
 const lerPeca = (n, corpo, chave = `${n}_${corpo}`) => ({ g: M.malhas[n].g, p: M.dados[chave], n: M.dados[chave + '_n'] });
 function compor(corpo, partes, couro = false) {
   const L = partes.map(q => ({ ...q, ...lerPeca(q.n, corpo, q.chave) })), nv = L.reduce((t, q) => t + q.p.length / 3, 0), ni = L.reduce((t, q) => t + q.g.index.count, 0), E = M.H.escala, pos = new Float32Array(nv * 3), nor = new Int8Array(nv * 4), uv = new Uint16Array(nv * 2), cor = couro ? new Float32Array(nv * 3) : new Uint8Array(nv * 4), j = new Uint8Array(nv * 4), w = new Uint8Array(nv * 4), ix = new (nv > 65535 ? Uint32Array : Uint16Array)(ni), tx = couro && new Float32Array(nv); let o = 0, k = 0;
   for (const q of L) {
-    const a = q.g.attributes, n = q.p.length / 3, c = a.color.array, tinta = linear(q.cor || '#fff').map(x => x * (q.claro || 1)), v = V(0, 0, 0), m = V(0, 0, 0);
+    const a = q.g.attributes, n = q.p.length / 3, c = q.comoSaia ? new Uint8Array(n * 4).fill(238) : a.color.array, tinta = linear(q.cor || '#fff').map(x => x * (q.claro || 1)), v = V(0, 0, 0), m = V(0, 0, 0);
     nor.set(q.n, o * 4); uv.set(a.uv.array, o * 2); j.set(a.skinIndex.array, o * 4); w.set(a.skinWeight.array, o * 4); if (tx) tx.fill(camada(q.tex || 'couro'), o, o + n);
     for (let i = 0; i < n; i++) {
       v.set(q.p[i * 3], q.p[i * 3 + 1], q.p[i * 3 + 2]).multiplyScalar(1 / E); if (q.onde) { q.onde(v); m.set(q.n[i * 4], q.n[i * 4 + 1], q.n[i * 4 + 2]); q.gira(m); nor.set([m.x, m.y, m.z], (o + i) * 4); } q.mexe?.(v); pos.set([v.x, v.y, v.z], (o + i) * 3);
       if (couro) for (let z = 0; z < 3; z++) cor[(o + i) * 3 + z] = (c[i * 4 + z] / 255) ** 2.2 * tinta[z]; else { for (let z = 0; z < 3; z++) cor[(o + i) * 4 + z] = 255 * Math.min(1, c[i * 4 + z] / 255 * (tinta[z] / FORCA) ** (1 / 2.2)); cor[(o + i) * 4 + 3] = 255; }
     }
+    if (q.comoSaia) for (let i = 0; i < n; i++) uv.set([65535 * (.5 + pos[(o + i) * 3] * .9), 65535 * (.44 + .4 * (pos[(o + i) * 3 + 1] / JUNTAS[corpo][0][1] - .75))], (o + i) * 2);
     const I = q.g.index.array; for (let i = 0; i < I.length; i++) ix[k++] = I[i] + o; o += n;
   }
   const g = new T.BufferGeometry(), por = (n, a, t, norm) => g.setAttribute(n, new T.BufferAttribute(a, t, norm)); por('position', pos, 3); por('normal', nor, 4, true); por('color', cor, couro ? 3 : 4, !couro); if (!couro) por('uv', uv, 2, true); else por('aTex', tx, 1); por('skinIndex', j, 4); por('skinWeight', w, 4, true); g.setIndex(new T.BufferAttribute(ix, 1)); return g;
@@ -195,7 +196,8 @@ export function pessoa({ pose = 'sentado', tom = 0, roupa = '#b0713a', cabelo = 
   if (!agasalho) {
     P.push({ n: 'tunica', cor: roupa, claro: clara, mexe: corpo === 'mulher' ? folga : null });
     if (pe) P.push({ n: 'saia', cor: roupa, claro: clara * .92 }, { n: 'short', claro: .3 });
-    else { const h = S.B[0], inv = new T.Matrix4().copy(h.matrixWorld).invert(), r = h.getWorldQuaternion(new T.Quaternion()).invert(), j0 = V(...J[0]); P.push({ n: 'saia_solta', chave: solta, cor: roupa, claro: clara * .92, onde: v => v.applyMatrix4(inv).add(j0), gira: v => v.applyQuaternion(r) }); }
+    // no chão, com as pernas cruzadas, a saia só cobre uma coxa: a peça de baixo cobre a outra
+    else { const h = S.B[0], inv = new T.Matrix4().copy(h.matrixWorld).invert(), r = h.getWorldQuaternion(new T.Quaternion()).invert(), j0 = V(...J[0]); P.push({ n: 'saia_solta', chave: solta, cor: roupa, claro: clara * .92, onde: v => v.applyMatrix4(inv).add(j0), gira: v => v.applyQuaternion(r) }); if (base === 'chao') P.push({ n: 'short', cor: roupa, claro: clara * .92, comoSaia: true }); }
     conta(pe ? 'cinto' : 'cinto_alto'); if (velho || cabelo !== 'curto') conta('colar'); if (!crianca) { conta('pulseira'); if (cabelo !== 'curto') conta('pulseira2'); if (pe) conta('tornozelo'); }
   }
   if (velho || pintura === 'testa' || (cabelo === 'trancas' && !crianca)) if (!agasalho) conta('testeira'); if (cabelo === 'trancas') P.push({ n: 'trancas', cor: cabeloCor || '#fff', claro: cabeloCor ? 3 : 1 });

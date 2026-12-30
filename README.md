@@ -248,7 +248,7 @@ python3 -m http.server 8000
 | `js/som.js` | Sons das jornadas, todos gerados por código |
 | `cenario/` | Céus, texturas, plantas, bichos e pessoas das jornadas |
 | `imagens/` | Nome do jogo e da corrida, com textura de pigmento; fotografias da busca da Jornada 2 (`busca/`) e dos lugares de verdade (`lugares/`); relevo dos mapas e das plantas (`mapas/`); e fotos das cenas do jogo nas cartas da Jornada 7 (`desafios/`) |
-| `voz/` | As falas gravadas, em 171 pacotes, e o índice que diz onde está cada uma |
+| `voz/` | As falas gravadas, em 172 pacotes, e o índice que diz onde está cada uma |
 | `corrida/` | Modelos, texturas, céus e sons da corrida |
 
 O 3D usa Three.js 0.188.0 (licença MIT, em `vendor/`). As fontes são Bricolage Grotesque, Source Sans 3 e Chelsea Market, usada no nome do jogo (licença OFL, em `fontes/`).

@@ -189,7 +189,7 @@ function guiarAndar() {
   ui.objetivo(chega ? 'Sigam até a aldeia' : marcos.objetivo, marcos.nota.replace('{n}', i), m[2]);
 }
 async function porMarco(i) {
-  maos(true); const q = camp.marcosDe[i]; await olharPara(q.x, altura(q.x, q.z) + .4, q.z, 500); J.marcos = i + 1; salvar(); const g = camp.porMarcos(i + 1).at(-1); for (let n = 0; n < 4; n++) setTimeout(som.bater, n * 170); await animar(800, k => g.scale.set(1, Math.max(.01, k), 1)); sombra(); som.colher(); premiar('territorio', 1); etapas.andar(); maos(false); etapas.andar(); contar(marcos.falas[i]); await linhaDoOlhar(); controle(true);
+  maos(true); const q = camp.marcosDe[i]; await olharPara(q.x, altura(q.x, q.z) + .4, q.z, 500); J.marcos = i + 1; salvar(); const g = camp.porMarcos(i + 1).at(-1); for (let n = 0; n < 4; n++) setTimeout(som.bater, n * 170); await animar(800, k => g.scale.set(1, Math.max(.01, k), 1)); sombra(); som.colher(); premiar('territorio', 1); etapas.andar(); maos(false); etapas.andar(); contar(marcos.falas[i]); { const v = camp.noTrajeto(Math.min(camp.comprimento - .2, q.s + 3)); await olharPara(v.x, altura(v.x, v.z) + 1.1, v.z, 1100); } controle(true);   // os olhos seguem o caminho, que pode fazer uma curva
 }
 async function procurarAgua() {
   const v = J.terra === 'varzea'; maos(true); if (J.etapa !== 'agua') { entrar('agua'); maos(true); await contar([...falas6.chegou, ...falas6.agua[J.terra]]); } else { await aproximar(); await contar(falas6.agua[J.terra]); } soltarLente(); const antes = J.hora; aHora(HORA.agua);

@@ -57,7 +57,7 @@ export const tracarNoMapa = (terra, { entrada: E, obst, pecas, boa }) => new Pro
 export async function cavarPoco(Q, { contar, camp, lugares, deCima, mirante, sombra, clima }) {
   camp.construirAgua('varzea'); const G = camp.grupos.agua, W = G.children[0], onde = lugares(); G.visible = false; await voar(...deCima(onde), 1.4); contar(Q.pede); const P = bandeja([], () => {}, { texto: Q.pede });
   const feito = await new Promise(ok => {
-    const R = circulos(Object.entries(Q.lugares).map(([id, [nome]]) => ({ id, p: [onde[id].x, altura(onde[id].x, onde[id].z) + .3, onde[id].z], rotulo: nome, aberto: true, texto: '' })), async id => {
+    const R = circulos(Object.entries(Q.lugares).map(([id, [nome]]) => ({ id, p: [onde[id].x, altura(onde[id].x, onde[id].z) + .3, onde[id].z], rotulo: nome, aberto: true, icone: desenho6(id) })), async id => {
       const o = onde[id], certo = id === 'firme'; R.raiz.hidden = P.raiz.hidden = true; som.toque(); await voar(...mirante(o, { D: 3.5, h: 2.3, alto: .05, giro: 3 }), 1.2); const B = criarBuraco(o);
       await repetir(Q.gesto, 3, async n => { som.bater(); som.escovar(); const de = B.g.scale.x, k1 = .4 + .2 * (n + 1); await animar(260, k => { const e = de + (k1 - de) * k; B.g.scale.set(e, .4 + .6 * e, e); }); });
       B.agua.material.color.set(id === 'curral' ? '#6b5a2c' : certo ? '#3f8ea3' : '#6b5137'); som.agua(); await animar(900, k => { B.agua.material.opacity = .92 * k; B.agua.scale.setScalar(1 + .5 * k); });

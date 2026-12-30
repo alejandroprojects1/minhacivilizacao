@@ -44,7 +44,7 @@ export async function salvarCeleiro(Q, { contar, C, mirante, sombra, clima, larg
   clima(.85, .85);
   for (const [k, q] of Object.entries(Q.perigos)) {
     perigo = k; if (k === 'chuva') furos.forEach(m => { m.visible = true; }); if (k === 'umidade') { lama.forEach(m => { m.visible = true; }); poca.visible = true; } if (k === 'ratos') { ratos.forEach(m => { m.visible = true; }); som.tropeco(); } sombra(); contar(q.ver); const P = bandeja([], () => {}, { texto: q.ver });
-    await new Promise(ok => { const R = circulos(Object.entries(Q.partes).map(([id, rotulo]) => ({ id, p: onde[id], rotulo, aberto: true, texto: '' })), id => { if (id !== q.parte) { som.erro(); grao = Math.max(.35, grao - .07); return contar(Q.nao); } som.toque(); R.fim(); ok(); }); }); P.fim(); ui.calarLegenda();
+    await new Promise(ok => { const R = circulos(Object.entries(Q.partes).map(([id, rotulo]) => ({ id, p: onde[id], rotulo, aberto: true, icone: desenho6(id) })), id => { if (id !== q.parte) { som.erro(); grao = Math.max(.35, grao - .07); return contar(Q.nao); } som.toque(); R.fim(); ok(); }); }); P.fim(); ui.calarLegenda();
     await repetir(q.gesto, 3, async i => { const g = await ARRUMA[k](i); if (g) novas.push(g); sombra(); }); perigo = ''; som.acerto(); await contar(q.certo);
   }
   await pausa(300); vivo = false; ui.medidor(''); clima(.85, .25); [...furos, ...lama, ...ratos, ...pingos, poca].forEach(tira); sombra(); return grao;
@@ -71,7 +71,7 @@ export async function segurarAgua(Q, terra, { contar, camp, casas, deLado, dePer
   };
   const doAlto = deLado([0, 1, 2].map(centro)); await voar(...doAlto, 1.5); contar(Q.pede); const P = bandeja([], () => {}, { texto: Q.pede });
   await new Promise(ok => {
-    const R = circulos(Q.lugares.map(([nome], i) => ({ id: String(i), p: centro(i), rotulo: nome, aberto: true, texto: '' })), async id => {
+    const R = circulos(Q.lugares.map(([nome], i) => ({ id: String(i), p: centro(i), rotulo: nome, aberto: true, icone: desenho6('muro') })), async id => {
       const i = +id, bom = i === Q.certa; R.raiz.hidden = P.raiz.hidden = true; som.toque(); ui.calarLegenda(); let ergue, ruim = null, g = null; if (bom) { ergue = camp.construirObra(terra); ergue(0); } else { ergue = provisoria(i); g = ergue(0); ruim = inundar(i); }
       // de perto, para ver a linha subir e a água chegar às casas
       await voar(...dePerto(centro(i), bom ? .8 : .46), 1.1);

@@ -59,7 +59,7 @@ export async function provarCoisa(k, q, X, { g, contar, some, sol, primeira }) {
 
 // ---------- os porquês: a dupla toca na paisagem que explica cada escolha
 export async function apontarPorques(A, { terra, material, governo, contar, onde }) {
-  const dentro = Object.keys(onde), lista = (certo, diz, nao) => dentro.map(id => ({ id, p: onde[id], rotulo: A.lugares[id], aberto: true, texto: '', certo: id === certo, diz: id === certo ? diz : nao }));
+  const dentro = Object.keys(onde), lista = (certo, diz, nao) => dentro.map(id => ({ id, p: onde[id], rotulo: A.lugares[id], aberto: true, icone: desenho6(id), certo: id === certo, diz: id === certo ? diz : nao }));
   await perguntarNaCena(A.lugar.pede, lista(terra === 'encosta' ? 'nascente' : 'rio', A.lugar.certo[terra], A.lugar.nao), contar);
   await perguntarNaCena(A.casa.pede, lista(material === 'pedra' ? 'morro' : 'rio', A.casa.certo[terra][material === 'pedra' ? 'pedra' : 'barro'], A.casa.nao), contar);
   await perguntarNaCena(A.governo.pede, lista('praca', A.governo.certo[governo], A.governo.nao), contar);

@@ -2,6 +2,7 @@
 // No portal fica o nome; no computador, uma palavra, para descobrir que cada letra é um número e que a fonte é só o desenho dela
 import { som } from './som.js';
 import { ui } from './interface.js';
+import { narrar, calar } from './voz.js';
 import { letras6 } from './conteudo6.js';
 import { lerSave } from './qual.js';
 import { quadroDeSinais, riscar, doSinal, larguraDe, sinalSvg, cunho, temMoeda } from './moeda.js';
@@ -88,15 +89,16 @@ export const gravar = (J, por) => new Promise(fim => {
 // ---------- a palavra do povo: escrever com o próprio teclado, ver os números que o computador guarda e trocar a fonte
 const tecla = (J, c, ir) => { const b = el('button'); b.innerHTML = `${sinalSvg(letra(J.letras, c))}<small>${c}</small>`; b.dataset.c = c; b.setAttribute('aria-label', `${letras6.sinal} ${c}`); b.onclick = ir; return b; };
 export const escreverPalavra = J => new Promise(fim => ui.livre(c => {
-  const T = letras6.palavra, tit = el('h2', T.titulo), av = status(el('p', T.guia, 'guia')), visor = el('div', null, 'visor-p'), linha = el('div', null, 'ideias-p'), g = el('div', null, 'teclas-p'), b = el('button', T.enviar, 'cheio'), apagar = el('button', null, 'apaga-p'); let P = temPalavra(J) ? J.palavra : '', hoje = false, numeros = false, erros = 0;
+  const T = letras6.palavra, tit = el('h2', T.titulo), av = status(el('p', T.guia, 'guia')), visor = el('div', null, 'visor-p'), linha = el('div', null, 'ideias-p'), g = el('div', null, 'teclas-p'), b = el('button', T.enviar, 'cheio'), apagar = el('button', null, 'apaga-p'); let P = temPalavra(J) ? J.palavra : '', hoje = false, numeros = false;
   const casa = (x, i) => { const d = el('span', null, numeros ? 'com-n' : ''); d.style.setProperty('--i', i); d.innerHTML = (hoje ? `<b>${x}</b>` : sinalSvg(letra(J.letras, x))) + (numeros ? `<small>${x.charCodeAt(0)}</small>` : ''); return d; };
   const ver = () => { visor.replaceChildren(...(P ? [...P].map(casa) : [el('i', T.vazia)])); visor.setAttribute('aria-label', P ? `${T.mostra} ${[...P].map(x => numeros ? `${x}, ${x.charCodeAt(0)}` : x).join('; ')}` : T.vazia); b.disabled = !boaPalavra(P); apagar.disabled = !P; };
   const por = x => { if (P.length >= PALAVRA) return som.erro(); som.pincel(); P += x; ver(); }; [...LETRAS].forEach(x => g.append(tecla(J, x, () => por(x)))); apagar.innerHTML = '<svg viewBox="0 0 32 24" aria-hidden="true"><path d="M11 3h18v18H11L2 12z" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linejoin="round"/><path d="M16 8.500l7 7M23 8.500l-7 7" stroke="currentColor" stroke-width="2.500" stroke-linecap="round"/></svg>'; apagar.setAttribute('aria-label', T.apagar); apagar.onclick = () => { som.toque(); P = P.slice(0, -1); ver(); };
   T.ideias.forEach(x => { const k = el('button', x); k.onclick = () => { som.colher(); P = x; ver(); }; linha.append(k); }); linha.append(apagar); visor.setAttribute('role', 'img');
   // segunda parte: os números aparecem, e a dupla troca só o desenho das letras
   const computador = () => {
-    som.conta(); numeros = true; tit.textContent = T.titulo2; av.textContent = T.guia2; g.remove(); linha.remove(); b.remove(); visor.classList.add('com-n'); ver(); const f = el('div', null, 'fer fontes-p'), vistas = new Set(['povo']), F = [['povo', T.fontePovo], ['hoje', T.fonteHoje]].map(([k, n]) => { const x = el('button', n); x.dataset.f = k; x.onclick = () => { som.toque(); hoje = k === 'hoje'; vistas.add(k); marcar(); ver(); if (!perguntou && vistas.size > 1) perguntar(); }; f.append(x); return x; }), marcar = () => F.forEach(x => x.setAttribute('aria-pressed', (x.dataset.f === 'hoje') === hoje)); let perguntou = false; marcar(); c.append(f); foco(F[1]);
-    const perguntar = () => { perguntou = true; const Q = T.pergunta, o = el('div', null, 'opcoes tres'), h = el('h3', Q.pergunta); Q.opcoes.map((t, i) => [t, i]).sort(() => Math.random() - .5).forEach(([t, i]) => { const x = el('button', t); x.dataset.ok = i ? 0 : 1; x.onclick = () => { if (i) { erros++; som.erro(); x.disabled = true; av.className = 'guia tente'; av.textContent = Q.dicas[i - 1]; return; } som.acerto(); x.classList.add('sim'); av.className = 'guia certo'; av.textContent = Q.explicacao; const s = el('button', T.pronto, 'cheio'); s.onclick = () => { som.toque(); ui.fecharPainel(); fim({ palavra: P, erros }); }; h.remove(); o.replaceWith(s); foco(s); }; o.append(x); }); c.append(h, o); };
+    som.conta(); numeros = true; tit.textContent = T.titulo2; av.textContent = T.guia2; g.remove(); linha.remove(); b.remove(); visor.classList.add('com-n'); ver(); const f = el('div', null, 'fer fontes-p'), vistas = new Set(['povo']), F = [['povo', T.fontePovo], ['hoje', T.fonteHoje]].map(([k, n]) => { const x = el('button', n); x.dataset.f = k; x.onclick = () => { som.toque(); hoje = k === 'hoje'; vistas.add(k); marcar(); ver(); if (!perguntou && vistas.size > 1) entendeu(); }; f.append(x); return x; }), marcar = () => F.forEach(x => x.setAttribute('aria-pressed', (x.dataset.f === 'hoje') === hoje)); let perguntou = false; marcar(); c.append(f); foco(F[1]);
+    // vistas as duas fontes, fica claro o que mudou e o que não mudou
+    const entendeu = () => { perguntou = true; som.acerto(); av.className = 'guia certo'; av.textContent = T.achado; narrar(T.achado, { anciao: true }); const s = el('button', T.pronto, 'cheio'); s.onclick = () => { som.toque(); calar(); ui.fecharPainel(); fim({ palavra: P }); }; c.append(s); foco(s); };
   };
   b.onclick = computador; c.classList.add('com-palavra'); c.append(tit, av, visor, linha, g, b); ver();
 }));

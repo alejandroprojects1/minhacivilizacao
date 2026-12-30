@@ -10,7 +10,7 @@ export const animar = (ms, f) => new Promise(ok => { const t0 = performance.now(
 export function circulos(lista, aoTocar, baixo = 120) {
   const raiz = el('div', null, 'na-cena'); let vivo = true;
   const B = lista.map((c, i) => { const b = el('button', null, 'pista-b'), s = el('span', c.rotulo && c.aberto ? c.rotulo : ''); if (c.icone) b.innerHTML = c.icone; else b.append(c.texto ?? '?'); b.append(s); b.setAttribute('aria-label', c.aberto ? c.rotulo : `Lugar ${i + 1}`); b.dataset.id = c.id; if (c.classe) b.classList.add(c.classe); b.onclick = () => { if (!b.disabled) aoTocar(c.id, R); }; raiz.append(b); return { c, b, s }; });
-  const R = {
+  const R = { raiz,
     // certo: acende e mostra o nome; errado: fica apagado, e só ganha nome se ele for dado
     marcar(id, certo, nome = certo && B.find(x => x.c.id === id).c.rotulo) { const q = B.find(x => x.c.id === id); q.b.disabled = true; q.b.classList.add(certo ? 'achada' : 'fora'); if (certo && !q.c.icone) q.b.firstChild.textContent = '✓'; if (nome) { q.s.textContent = nome; q.b.setAttribute('aria-label', nome); } else if (nome === '') q.b.classList.add('some'); },
     // troca o nome ou o desenho de um círculo que continua valendo
@@ -55,10 +55,31 @@ export const repetir = (texto, vezes, fazer) => new Promise(ok => { let livre = 
 export function bandeja(itens, aoTocar, { texto = '' } = {}) {
   const raiz = el('div', null, 'bandeja'), p = el('p', texto), g = el('div'); p.hidden = !texto;
   const B = new Map(itens.map(({ id, icone, nome }) => { const b = el('button'); b.innerHTML = icone; b.append(el('span', nome)); b.dataset.id = id; b.onclick = () => { if (!raiz.classList.contains('travada')) aoTocar(id, R); }; g.append(b); return [id, b]; }));
-  const R = { raiz, errar(id) { const b = B.get(id); b.classList.remove('nao'); void b.offsetWidth; b.classList.add('nao'); }, usar(id) { const b = B.get(id); b.disabled = true; b.classList.add('foi'); }, travar(v) { raiz.classList.toggle('travada', v); }, texto(t) { p.textContent = t; p.hidden = !t; }, esconder(v) { raiz.hidden = v; }, marcar(id) { B.forEach((b, k) => b.setAttribute('aria-pressed', k === id)); }, por(b) { g.append(b); }, fim() { raiz.remove(); } };
+  const R = { raiz, errar(id) { const b = B.get(id); b.classList.remove('nao'); void b.offsetWidth; b.classList.add('nao'); }, usar(id) { const b = B.get(id); b.disabled = true; b.classList.add('foi'); }, riscar(id) { const b = B.get(id); b.disabled = true; b.classList.add('fora'); }, travar(v) { raiz.classList.toggle('travada', v); }, texto(t) { p.textContent = t; p.hidden = !t; }, esconder(v) { raiz.hidden = v; }, marcar(id) { B.forEach((b, k) => b.setAttribute('aria-pressed', k === id)); }, por(b) { g.append(b); }, fim() { raiz.remove(); } };
   raiz.append(p, g); document.body.append(raiz); return R;
 }
 // escolher com calma: um toque mostra a opção no cenário, e o botão confirma. "aoVer" pode mudar a cena a cada toque
 export const escolherComCalma = (itens, { texto = '', botao = 'Escolher este', aoVer = null } = {}) => new Promise(ok => {
   let foi = null; const b = el('button', botao, 'cheio confirma'), R = bandeja(itens, id => { if (foi === id) return; foi = id; som.toque(); R.marcar(id); b.hidden = false; aoVer?.(id); }, { texto }); b.hidden = true; b.onclick = () => { som.acerto(); R.fim(); ok(foi); }; R.marcar(null); R.por(b);
 });
+
+// uma pergunta escrita embaixo da tela, enquanto a dupla procura a resposta no cenário; quem erra ouve por quê
+export async function perguntarNaCena(texto, lista, dizer) { const p = bandeja([], () => {}, { texto }); dizer(texto); await acharNaCena(lista, dizer); p.fim(); }
+
+// bolinhas presas ao cenário, que a dupla puxa com o dedo ou com as setas. Cada uma corre por uma linha reta:
+// { id, nome, de(): ponto em que o valor é zero, dir(): quanto ela anda quando o valor aumenta 1, valor, min, max, passo, rotulo(v): o que fica escrito ao lado }
+export function puxadores(lista, { aoMudar = null, aoSoltar = null } = {}) {
+  const raiz = el('div', null, 'na-cena moldar'), a = new T.Vector3(), naTela = v => { v.project(cam); return [(v.x * .5 + .5) * innerWidth, (-v.y * .5 + .5) * innerHeight]; }; let vivo = true;
+  const em = (c, v) => naTela(a.copy(c.dir()).multiplyScalar(v).add(c.de())), H = lista.map(q => {
+    const c = { min: 0, max: 1, ...q }, b = el('button', null, 'alca'), n = el('span'); b.append(n); b.dataset.k = c.id; b.setAttribute('role', 'slider'); b.setAttribute('aria-label', c.nome); b.setAttribute('aria-valuemin', c.min); b.setAttribute('aria-valuemax', c.max); const h = { c, b, n, v: c.valor };
+    const mostrar = () => { const t = c.rotulo ? c.rotulo(h.v) : c.nome; n.textContent = t; b.setAttribute('aria-valuenow', +h.v.toFixed(2)); b.setAttribute('aria-valuetext', t); }; h.por = v => { h.v = v; mostrar(); }; mostrar();
+    const mudar = v => { v = Math.max(c.min, Math.min(c.max, v)); if (Math.abs(v - h.v) < 1e-4) return; h.por(v); b.classList.add('usada'); b.classList.remove('pede'); aoMudar?.(c.id, v); };
+    b.onpointerdown = e => { e.preventDefault(); b.setPointerCapture(e.pointerId); const [x, y] = em(c, h.v); h.dx = x - e.clientX; h.dy = y - e.clientY; b.classList.add('puxa'); };
+    // acha, na linha da bolinha, o ponto mais perto do dedo
+    b.onpointermove = e => { if (!b.classList.contains('puxa')) return; let v = h.v; const px = e.clientX + h.dx, py = e.clientY + h.dy, d = (c.max - c.min) / 40; for (let i = 0; i < 4; i++) { const [x, y] = em(c, v), [x2, y2] = em(c, v + d), tx = (x2 - x) / d, ty = (y2 - y) / d, m = tx * tx + ty * ty; if (m < 1) break; v = Math.max(c.min, Math.min(c.max, v + ((px - x) * tx + (py - y) * ty) / m)); } mudar(v); };
+    b.onpointerup = b.onpointercancel = () => { if (!b.classList.contains('puxa')) return; b.classList.remove('puxa'); aoSoltar?.(c.id, h.v); };
+    b.onkeydown = e => { const k = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.code]; if (!k) return; e.preventDefault(); mudar(h.v + k * (c.passo || (c.max - c.min) / 12)); }; b.onkeyup = e => { if (/^Arrow/.test(e.code)) aoSoltar?.(c.id, h.v); }; raiz.append(b); return h;
+  }); document.body.append(raiz);
+  (function seguir() { if (!vivo) return; const w = innerWidth, t = innerHeight; H.forEach(({ b, c, v }) => { const [x, y] = em(c, v), [x2, y2] = em(c, v + (c.max - c.min) / 40), px = Math.max(30, Math.min(w - 30, x)), py = Math.max(96, Math.min(t - 40, y)); b.style.transform = `translate(${px - 26}px,${py - 26}px)`; b.style.setProperty('--g', Math.atan2(y2 - y, x2 - x) * 57.3 + 'deg'); b.classList.toggle('esq', px > w - 190); }); requestAnimationFrame(seguir); })();
+  return { raiz, pede(id) { H.forEach(h => h.b.classList.toggle('pede', h.c.id === id)); }, travar(v) { raiz.classList.toggle('travada', v); }, valor: id => H.find(h => h.c.id === id).v, por(id, v) { H.find(h => h.c.id === id).por(v); }, fim() { vivo = false; raiz.remove(); } };
+}

@@ -24,14 +24,6 @@ export const ligarSonhos = () => new Promise(fim => ui.livre(c => {
   }; g.append(b); }); c.append(h, g, r); pedir();
 }));
 
-// Ver: pistas para tocar na própria cena; "onde" diz em que ponto da tela cada uma está
-export const procurarPistas = (d, onde, { botao = 'Como foi feita?', passos = true } = {}) => new Promise(fim => {
-  const total = Object.keys(d.pistas).length, raiz = el('div', null, 'pistas'), cx = el('div', null, 'pistas-cx'), tx = el('p', `Procurem ${total} pistas: toquem nos círculos.`), ok = el('button', botao, 'cheio'), n = el('b', `0 de ${total}`); tx.setAttribute('role', 'status'); const cab = el('div', null, 'topo-r'); cab.append(el('p', d.nome, 'nota'), n); cx.append(cab, ...(passos ? [ui.passosDoOlhar(passosDoOlhar, 0)] : []), tx, ok); ok.hidden = true; raiz.append(cx); document.body.append(raiz);
-  const botoes = Object.keys(d.pistas).map((id, i) => { const b = el('button', '?', 'pista-b'); b.setAttribute('aria-label', `Pista ${i + 1}`); b.onclick = () => { if (!b.classList.contains('achada')) som.colher(); else som.toque(); b.classList.add('achada'); b.textContent = '✓'; b.setAttribute('aria-label', d.pistas[id][0]); botoes.forEach(([, x]) => x.classList.toggle('atual', x === b)); tx.replaceChildren(el('b', d.pistas[id][0] + '. '), d.pistas[id][1]); const k = botoes.filter(([, x]) => x.classList.contains('achada')).length; n.textContent = `${k} de ${total}`; if (k === botoes.length && ok.hidden) { ok.hidden = false; ok.focus({ preventScroll: true }); } }; raiz.append(b); return [id, b]; });
-  let vivo = true; const f = () => { if (!vivo) return; const t = cx.getBoundingClientRect(), baixo = innerWidth >= innerHeight ? innerHeight : t.top, lado = innerWidth >= innerHeight ? t.left : innerWidth; botoes.forEach(([id, b]) => { const [x, y] = onde(id); b.style.transform = `translate(${Math.max(8, Math.min(lado - 56, x - 24))}px,${Math.max(8, Math.min(baixo - 56, y - 24))}px)`; }); requestAnimationFrame(f); }; f();
-  ok.onclick = () => { vivo = false; som.toque(); raiz.remove(); fim(); };
-});
-
 // ---------- quadro das duas estações
 export function quadro(feitos = null) {
   const t = el('table', null, 'quadro'), h = el('tr'); h.append(el('th', ''), el('th', 'Seca', 'seca'), el('th', 'Chuvas', 'chuva')); t.append(h);

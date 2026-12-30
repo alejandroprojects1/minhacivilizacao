@@ -6,7 +6,7 @@ import { imagemEm } from './atlas.js';
 
 // o pedaço do vale que aparece no mapa, em metros: [x do alto, x de baixo, z da esquerda, z da direita]. O norte é o lado -x.
 export const QUADRO = { varzea: [-28, 6, 8, -28], encosta: [-6, 28, 24, -12] };
-export const PARTIDA = { x: 0, z: 0 }, BREJO = .045, RAMPA = 1 / 12;   // abaixo do brejo, a chuva empoça; a rampa sobe no máximo 1 metro a cada 12
+export const PARTIDA = { x: 0, z: 0 }, BREJO = .045, SECO = 8.4, RAMPA = 1 / 12;   // abaixo do brejo, a chuva empoça (em volta do acampamento, o chão batido é firme); a rampa sobe no máximo 1 metro a cada 12
 const CHEGADA = { varzea: { x: -16.6, dx: -1, z: [-14, -14.8, -13.2, -15.6, -16.4, -17.2, -18, -12.4] }, encosta: { x: 16.6, dx: 1, z: [8, 8.8, 7.2, 9.6, 10.4, 11.2, 12, 12.8, 6.4, 13.6, 14.4, 4.8, 16, 3.2, 1.6, 0] } };
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 export const curva = pts => new T.CatmullRomCurve3(pts.map(p => new T.Vector3(p.x, 0, p.z)), false, 'centripetal');
@@ -18,7 +18,7 @@ export function avaliar(pts, obstaculos, chegada) {
   const l = passos(pts), comp = l.reduce((s, p, i) => i ? s + dist(p, l[i - 1]) : 0, 0), h = l.map(p => altura(p.x, p.z)); let subida = 0;
   const trechos = l.map((p, i) => {
     const a = Math.max(0, i - 2), b = Math.min(l.length - 1, i + 2), d = dist(l[a], l[b]) || 1, perto = dist(p, PARTIDA) < 3; if (i) subida += Math.max(0, h[i] - h[i - 1]);
-    const tipo = obstaculos.some(o => o.r > 0 && Math.hypot(o.x - p.x, o.z - p.z) < o.r + .35) && !perto ? 'pedra' : h[i] < BREJO && dist(p, PARTIDA) > 7 ? 'brejo' : Math.abs(h[b] - h[a]) / d > RAMPA ? 'ladeira' : null; return { ...p, h: h[i], tipo };
+    const tipo = obstaculos.some(o => o.r > 0 && Math.hypot(o.x - p.x, o.z - p.z) < o.r + .35) && !perto ? 'pedra' : h[i] < BREJO && dist(p, PARTIDA) > SECO ? 'brejo' : Math.abs(h[b] - h[a]) / d > RAMPA ? 'ladeira' : null; return { ...p, h: h[i], tipo };
   });
   const tem = t => trechos.filter(q => q.tipo === t).length, reta = dist(PARTIDA, chegada); return { comp, subida, trechos, chegou: l.length > 1 && dist(l.at(-1), chegada) < .6, seco: tem('brejo') < 2, suave: tem('ladeira') < 2, livre: !tem('pedra'), curto: comp <= reta * 1.7 };
 }
@@ -82,7 +82,7 @@ function curvasDeNivel(terra) {
 const guardado = {};
 function fundo(terra, obstaculos) {
   if (guardado[terra]) return guardado[terra]; const [x0, , z0] = QUADRO[terra], B = [`<rect class="liso-m" width="${TAMANHO}" height="${ALTO}" fill="#c9b478"/>`, imagemEm(`vale-${terra}`, 0, 0, TAMANHO, ALTO)];
-  if (terra === 'varzea') { const m = []; for (let x = x0 + .8; x < 6; x += 1.7) for (let z = z0 - .8, i = 0; z > -12; z -= 2.1, i++) { const p = { x, z: z - (Math.round(x * 10) % 2 ? .8 : 0) }; if (altura(p.x, p.z) < BREJO && Math.hypot(p.x, p.z) > 6.4) { const { u, v } = noMapa(terra, p); m.push(`M${u - 9} ${v}h18M${u - 3} ${v - 2}l-3-7M${u} ${v - 2}v-9M${u + 3} ${v - 2}l3-7`); } } B.push(`<path d="${m.join('')}" fill="none" stroke="#1d5866" stroke-width="2.400" stroke-linecap="round" opacity=".9"/>`); }
+  if (terra === 'varzea') { const m = []; for (let x = x0 + .8; x < 6; x += 1.7) for (let z = z0 - .8, i = 0; z > -12; z -= 2.1, i++) { const p = { x, z: z - (Math.round(x * 10) % 2 ? .8 : 0) }; if (altura(p.x, p.z) < BREJO && Math.hypot(p.x, p.z) > SECO - .7) { const { u, v } = noMapa(terra, p); m.push(`M${u - 9} ${v}h18M${u - 3} ${v - 2}l-3-7M${u} ${v - 2}v-9M${u + 3} ${v - 2}l3-7`); } } B.push(`<path d="${m.join('')}" fill="none" stroke="#1d5866" stroke-width="2.400" stroke-linecap="round" opacity=".9"/>`); }
   B.push(`<path d="${curvasDeNivel(terra)}" fill="none" stroke="#5a2f14" stroke-width="1.700" opacity=".66"/>`); const [a, b, c, d] = QUADRO[terra], A = AREAS[terra], cid = { x: A.x0, z: A.z0 };
   for (const o of obstaculos) if (o.r > 0 && o.x > a + 1 && o.x < b - 1 && o.z < c - 1 && o.z > d + 1 && !o.casa) { const { u, v } = noMapa(terra, o), naVila = o.x > cid.x && o.x < cid.x + 28 && o.z < cid.z && o.z > cid.z - 36; if (o.arvore) B.push(imagemEm('arvore', u - 25, v - 30, 56, 56)); else if (!naVila && o.r > .35 && Math.hypot(o.x, o.z) > 9) B.push(`<path d="M${u - 8} ${v + 9}l22 1 3-6-6-7z" fill="#1a0a08" opacity=".35"/><path d="M${u - 9} ${v + 6}l3-11 9-3 7 7-2 8z" fill="#a89f92"/><path d="M${u - 9} ${v + 6}l3-11 9-3 0 8z" fill="#d6cfc2"/><path d="M${u - 9} ${v + 6}l3-11 9-3 7 7-2 8z" fill="none" stroke="#5f564c" stroke-width="1.300"/>`); }
   return guardado[terra] = B.join('');

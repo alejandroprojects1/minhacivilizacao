@@ -22,7 +22,7 @@ float borda=pow(1.-max(dot(N,V),0.),3.);c+=vec3(.25,.55,.95)*borda*k*.75;gl_Frag
 const AR = { v: 'varying vec3 n,p;void main(){n=normalize(mat3(modelMatrix)*normal);vec4 w=modelMatrix*vec4(position,1.);p=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}', f: 'uniform float k;varying vec3 n,p;void main(){vec3 V=normalize(cameraPosition-p);float d=max(dot(-normalize(n),V),0.);float b=pow(smoothstep(0.,.62,d),2.2);float s=.35+.65*smoothstep(-.5,.8,dot(normalize(n),normalize(vec3(-.55,.5,.4))));gl_FragColor=vec4(vec3(.3,.62,1.)*b*s*k,1.);}' };
 
 // textos: { abre, guia, achou, abrir, plano, usar }; de e ate: { lon, lat, nome }
-export async function girarGlobo({ textos: Q, de, ate, suave: calmo = false }) {
+export async function girarGlobo({ textos: Q, de, ate, suave: calmo = false, soAchar = false }) {
   const img = await relevo('globo').catch(() => null); if (!img) return;   // sem a imagem, a jornada segue direto para o mapa
   const foto = new T.Texture(img); Object.assign(foto, { colorSpace: T.SRGBColorSpace, wrapS: T.RepeatWrapping, anisotropy: Math.min(8, render.capabilities.getMaxAnisotropy()), needsUpdate: true });
   const cena = new T.Scene(), cam = new T.PerspectiveCamera(32, 1, .1, 60), U = { mapa: { value: foto }, k: { value: 1 }, meio: { value: 0 }, linhas: { value: 0 } }, terra = new T.Mesh(new T.PlaneGeometry(Math.PI * 2, Math.PI, 144, 72), new T.ShaderMaterial({ uniforms: U, vertexShader: VERTICE, fragmentShader: PINTURA, side: T.DoubleSide })), eixo = new T.Group(), ar = new T.Mesh(new T.SphereGeometry(1.17, 64, 40), new T.ShaderMaterial({ uniforms: { k: U.k }, vertexShader: AR.v, fragmentShader: AR.f, side: T.BackSide, transparent: true, blending: T.AdditiveBlending, depthWrite: false }));
@@ -55,8 +55,8 @@ export async function girarGlobo({ textos: Q, de, ate, suave: calmo = false }) {
   // achou: a Terra para com o lugar à vista, e o ancião diz por que o povo vai pelo outro lado
   som.acerto(); E.dedo = null; E.vx = E.vy = 0; { const l0 = E.lon, f0 = E.lat, dl = volta(ate.lon + 14 - E.lon); caixa.classList.add('achou'); mover(900, t => { E.lon = l0 + dl * t; E.lat = mistura(f0, 2, t); }); } h.textContent = Q.achou[0]; p.textContent = Q.achou[1]; narrar(Q.achou, { anciao: true }); b.hidden = false; b.focus({ preventScroll: true });
   await new Promise(ok => { b.onclick = ok; }); b.hidden = true; som.toque(); som.escovar?.(); txt.style.opacity = 0;
-  // primeiro, a Terra vira até o meio do mapa; depois, a bola se abre
-  { const l0 = E.lon, f0 = E.lat, dl = volta(MEIO - E.lon); E.m = 1e-4; await mover(1300, t => { E.lon = l0 + dl * t; E.lat = f0 * (1 - t); }); E.lon = MEIO; E.lat = 0; let disse = false; await mover(2800, t => { E.k = Math.max(.0016, 1 - t); E.m = Math.max(1e-4, t); if (t > .55 && !disse) { disse = true; caixa.classList.add('plano'); txt.style.opacity = 1; h.textContent = Q.plano[0]; p.textContent = Q.plano[1]; narrar(Q.plano, { anciao: true }); } }); }
-  som.acerto(); b.textContent = Q.usar; b.hidden = false; b.focus({ preventScroll: true }); await new Promise(ok => { b.onclick = ok; }); som.toque(); caixa.classList.remove('on'); await espera(calmo ? 30 : 260);
+  // primeiro, a Terra vira até o meio do mapa; depois, a bola se abre. Quem só procura um lugar para aqui
+  if (!soAchar) { const l0 = E.lon, f0 = E.lat, dl = volta(MEIO - E.lon); E.m = 1e-4; await mover(1300, t => { E.lon = l0 + dl * t; E.lat = f0 * (1 - t); }); E.lon = MEIO; E.lat = 0; let disse = false; await mover(2800, t => { E.k = Math.max(.0016, 1 - t); E.m = Math.max(1e-4, t); if (t > .55 && !disse) { disse = true; caixa.classList.add('plano'); txt.style.opacity = 1; h.textContent = Q.plano[0]; p.textContent = Q.plano[1]; narrar(Q.plano, { anciao: true }); } }); }
+  if (!soAchar) { som.acerto(); b.textContent = Q.usar; b.hidden = false; b.focus({ preventScroll: true }); await new Promise(ok => { b.onclick = ok; }); som.toque(); } caixa.classList.remove('on'); await espera(calmo ? 30 : 260);
   caixa.remove(); M.palco = null; foto.dispose(); cena.traverse(o => { o.geometry?.dispose(); o.material?.dispose(); });
 }

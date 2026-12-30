@@ -82,16 +82,18 @@ Os produtos finais são o dossiê da civilização e o infográfico, duas imagen
 
 **Jornada 6, Construção digital.** Como tudo isso vira um lugar?
 
-1. O que é deste tempo: a dupla acha objetos fora de época na aldeia (anacronismos), põe cada um na linha do tempo e liga duas escolhas do seu povo aos seus porquês.
-2. Caminho, água e canoa: desenha no mapa o caminho do acampamento à aldeia, desviando do brejo, da ladeira e das pedras, e anda por ele. Traz água limpa: um poço na várzea ou um canal na encosta. Na beira do rio, faz uma canoa de um tronco só: escolhe o tronco, escava com fogo e raspador, equilibra a carga e pinta o símbolo do povo na proa.
-3. Guardar e proteger: levanta um celeiro contra a umidade e os ratos, ergue a obra que o terreno pede (um dique ou muretas), escolhe um posto de vigia e decide como receber quem chega à noite.
-4. Um só lugar: modela um portal em 3D, com largura, altura e profundidade, e reúne o acampamento, a rota, a planta e o dossiê em quatro paradas. O guia dá crédito a autores e fontes.
+1. O que é deste tempo: quatro coisas estranhas aparecem na aldeia. A dupla põe a mão em cada uma: sopra a lâmpada, esfrega a pedra negra até ver um rosto, debulha a espiga, empurra as rodas. Dá um palpite e confere: puxa o tempo de hoje até a aldeia e vê quando a coisa some, ou gira a Terra até achar onde o milho nasceu. Depois, aponta na própria paisagem os porquês do povo: por que mora ali, de onde veio a parede das casas, onde se decide.
+2. Caminho, água e canoa: risca com o dedo, no mapa do relevo, o caminho do acampamento à aldeia, desviando do brejo, da ladeira e das pedras. O caminho se abre no chão, e a dupla anda por ele e deixa três marcos. Traz água limpa: testa três lugares para o poço, na várzea, ou puxa a água da nascente até o tanque, na encosta. Na beira do rio, faz uma canoa de um tronco só: escolhe o tronco, escava com fogo e raspador, equilibra a carga, pinta o símbolo do povo na proa e a empurra para a água.
+3. Guardar e proteger: a chuva, a umidade e os ratos ameaçam o celeiro, e a dupla acha a parte que protege de cada perigo e a conserta. Ergue um dique (várzea) ou muretas (encosta), e a chuva grande mostra se o lugar funciona. Arrasta o posto de vigia pelo mapa, com a vista dele sempre acesa. Na noite, luzes chegam pelo caminho: apagar o fogo, gritar ou erguer a tocha muda o que elas fazem.
+4. Um só lugar: a dupla puxa três bolinhas (largura, altura e profundidade) para modelar um portal em 3D, testa com quem chega e troca a textura. Depois, põe o acampamento, a rota, a planta e o dossiê em quatro paradas no caminho, na ordem em que o povo viveu.
    - **O alfabeto do povo.** Entre o portal e as paradas, a dupla cria as próprias letras. Começa pelas letras do nome do povo, uma pessoa de cada vez, em um quadro de pontos igual ao dos números. Cada letra vem com uma imagem que pode virar desenho (P de peixe, M de montanha). Depois das cinco primeiras, o botão Completar o alfabeto cria as outras a partir dos traços da dupla, virados, com um ponto ou com uma barra, escolhendo os que ficam bem diferentes entre si. Qualquer uma pode ser redesenhada. Dois desenhos iguais não passam: seria impossível saber qual letra é qual.
    - **O nome no portal.** A dupla grava o nome do povo na viga, letra por letra.
    - **Uma palavra do povo.** Com o próprio teclado, a dupla escreve uma palavra de até dez letras e vê o número que o computador guarda para cada uma (A é 65, B é 66). Ao trocar as letras do povo pelas de hoje, os números continuam os mesmos: é assim que uma fonte funciona.
-5. A visita: observa uma visitante andar sem ajuda, descobre por que ela para e conserta o texto e o acesso. Na segunda visita, ela traz o filho, que não enxerga, e a dupla monta a descrição da planta para ele (texto alternativo). No fim, quem quiser troca a capa do guia.
+5. A visita: observa uma visitante andar sem ajuda e descobre por que ela para. Puxa a letra da placa até ela conseguir ler e a rampa até ela conseguir subir. Na segunda visita, ela traz o filho, que não enxerga: ele pergunta, a dupla acha a resposta na planta, e as respostas viram a descrição da imagem (texto alternativo).
 
-O produto final é a civilização virtual: um modo visita, em que outra pessoa anda sozinha do acampamento à aldeia, e o guia do visitante, uma imagem que pode ser salva. Nas paradas, o botão Ouvir lê o texto e a descrição da imagem, que a dupla escreveu, com a voz do próprio aparelho; ele só aparece quando o aparelho tem uma voz em português, e nenhum texto sai dele. A jornada usa o que a dupla fez nas anteriores; o que faltar é completado com um modelo. As datas são aproximadas.
+Há uma única pergunta do ancião, no fim. Nas outras tarefas, quem erra vê o que acontece, ouve o motivo e tenta de novo. As explicações mais longas ficam no Diário.
+
+O produto final é a civilização virtual: um modo visita, em que outra pessoa anda sozinha do acampamento à aldeia, e o guia do visitante, uma imagem que pode ser salva, com crédito a autores e fontes. Quem quiser troca a capa do guia no fim. Nas paradas, o botão Ouvir lê o texto e a descrição da imagem, que a dupla escreveu, com a voz do próprio aparelho; ele só aparece quando o aparelho tem uma voz em português, e nenhum texto sai dele. A jornada usa o que a dupla fez nas anteriores; o que faltar é completado com um modelo. As datas são aproximadas.
 
 O alfabeto e a palavra seguem com o povo: ficam no portal das Jornadas 7 e 8, no guia, nos diários, na galeria, no cartaz da Mostra e no código da visita. O botão Salvar o alfabeto cria um cartaz para imprimir, com as 26 letras, os números e a palavra. Quem terminou a jornada antes de o alfabeto existir encontra, no fim dela, o botão Criar o alfabeto do povo. O teclado não tem acentos nem cedilha: no portal, Garça e Garca se escrevem com os mesmos sinais.
 
@@ -146,7 +148,7 @@ python3 -m http.server 8000
 | `js/conteudo3.js` | Jornada 3: falas, sinais, conselho, gestos, trocas, paradas do mapa, climas e cartas |
 | `js/conteudo4.js` | Jornada 4: falas, colheitas, ganhos e custos, lugares, planta, marcas, perguntas e cartas |
 | `js/conteudo5.js` | Jornada 5: reuniões, formas de decidir, ofícios, partilha, números, moeda, trocas, batidas, conflitos, dossiê e cartas |
-| `js/conteudo6.js` | Jornada 6: objetos fora de época, caminho, água, celeiro, obra, vigia, portal, alfabeto, paradas, visita, guia e cartas |
+| `js/conteudo6.js` | Jornada 6: coisas fora do seu tempo, porquês, caminho, água, canoa, celeiro, obra, vigia, portal, alfabeto, paradas, visita, guia e cartas |
 | `js/conteudo7.js` | Jornada 7: falas, sorteio, debate, planta, mutirão, tempo, Diário, privacidade, visita e cartas |
 | `js/desafios7.js` | Jornada 7: os seis desafios, com sinais, causas, saídas, construções e o que muda depois |
 | `js/conteudo8.js` | Jornada 8: corda do tempo, partes da fala, perguntas dos convidados, galeria, revisão, autoavaliação e cartas |
@@ -176,14 +178,14 @@ python3 -m http.server 8000
 | `js/parada.js` | Lugar da Jornada 2: marcas, colheita, objetos da cena e o que fica no chão |
 | `js/marcas.js` | Jornada 2: as três marcas, que crescem do nada até hoje |
 | `js/refazer.js` | Jornada 2: os três passos diante de cada marca (ver, como e por quê) |
-| `js/nacena.js` | Jornadas 2, 3 e 4: gestos sobre o cenário: círculos para tocar, bandeja de figuras, barra do tempo e botões grandes |
+| `js/nacena.js` | Jornadas 2 a 6: gestos sobre o cenário: círculos para tocar, bandeja de figuras, bolinhas para puxar, barra do tempo e botões grandes |
 | `js/rastros.js`, `js/aves.js` | Jornada 2: os rastros dos três animais, o vento e a manada; as cegonhas sobre a água |
 | `js/estacoes.js` | Jornada 2: a seca, as chuvas, o abrigo e a cheia |
 | `js/foto.js`, `js/busca.js`, `js/carga.js` | Jornada 2: o visor da foto, a busca de imagem e a carga da partida |
 | `js/creditos.js` | Autoria, licença e fonte das fotografias da busca e dos lugares de verdade |
 | `js/memoria.js` | Cenas de luz: a memória dos lugares e as gerações |
 | `js/costa.js` | Lugar da Jornada 3: costa seca, Povo da Costa, jangada, mar e outra margem |
-| `js/motivos.js` | Jornada 3: cavar por água, procurar frutos, repartir a cabaça e pesar os motivos. O buraco e a balança também servem à Jornada 4 |
+| `js/motivos.js` | Jornada 3: cavar por água, procurar frutos, repartir a cabaça e pesar os motivos. A balança também serve à Jornada 4; o buraco, às Jornadas 4 e 6 |
 | `js/sombra.js`, `js/corda.js` | Jornada 3: a sombra da vara, os pontos cardeais e a corda que mede as rotas |
 | `js/encontro.js` | Jornada 3: gestos, trocas, jangada e a chegada de outro grupo |
 | `js/climas.js`, `js/visitas3.js` | Jornada 3: os quatro climas em 3D e o roteiro de cada visita |
@@ -199,6 +201,12 @@ python3 -m http.server 8000
 | `js/convivio.js` | Jornada 5: a história no tambor, as três marcas de conflito, os combinados e os mil anos |
 | `js/desenhos5.js` | Jornada 5: desenhos pequenos dos botões, das casas e do infográfico |
 | `js/aldeia.js` | Jornada 5: oficinas, pote, visitantes e marcas dos conflitos na aldeia da Jornada 4 |
+| `js/tempos.js` | Jornada 6: pôr a mão nas coisas estranhas, dar um palpite e puxar o tempo de hoje até a aldeia |
+| `js/rumo.js` | Jornada 6: riscar o caminho no mapa, cavar o poço, levar a água da nascente e fazer a canoa |
+| `js/protecao.js` | Jornada 6: os três perigos do celeiro, o dique ou as muretas na chuva, o posto de vigia e as luzes na noite |
+| `js/oportal.js` | Jornada 6: o portal puxado pelas três medidas, o material e a ordem das quatro paradas |
+| `js/acesso.js` | Jornada 6: a letra da placa, a rampa e a planta contada para quem não enxerga |
+| `js/desenhos6.js` | Jornada 6: desenhos pequenos dos botões |
 | `js/visita.js` | Jornada 6: caminho, água, obra, posto de vigia, portal, paradas e visitantes na aldeia |
 | `js/mudancas.js` | Jornada 7: o que cada desafio muda na aldeia, as construções novas e as marcas do tempo |
 | `js/ritmo.js` | Jornadas 1 e 7: o sopro na brasa e o tambor do mutirão, no ritmo |
@@ -224,7 +232,7 @@ python3 -m http.server 8000
 | `js/paineis5.js` | Dossiê a quatro mãos, histórico de versões, infográfico e diário da Jornada 5 |
 | `js/moeda.js`, `js/sinais.js` | Jornadas 5 a 8: desenho dos dez sinais e da moeda, contagem, pagamento e couro dos preços |
 | `js/letras.js` | Jornadas 6 a 8: desenho das letras, nome no portal, palavra do povo, cartaz do alfabeto e leitura do portal na visita |
-| `js/paineis6.js` | Linha do tempo, porquês, caminho, canal, celeiro, obra, vigia, portal, ordem das paradas, descrição da planta, capa, guia e diário da Jornada 6 |
+| `js/paineis6.js` | Imagens das paradas, placa do portal, capa, guia do visitante, fontes e diário da Jornada 6 |
 | `js/voz.js` | Leitura em voz alta: acha a gravação de cada fala, abre só o pedaço necessário e, sem ela, usa a voz do aparelho |
 | `js/paineis7.js` | Cartas, causas, saídas, planta depois do desafio, corrente do tempo, Diário, código e comentários da Jornada 7 |
 | `js/paineis8.js` | Linha do tempo, roteiro, ensaio, revisão, licença, autoavaliação, cartaz e diário da Jornada 8 |

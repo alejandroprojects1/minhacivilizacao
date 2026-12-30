@@ -553,3 +553,6 @@ button.casa-r{color:inherit;font-weight:400;font-size:16px;min-height:0;box-shad
 @media(orientation:portrait){.anos-b{bottom:calc(124px + var(--b))}.bandeja.com-fotos button{width:calc((100vw - 56px)/2);max-width:150px}}
 @media(max-height:430px){.anos-b{bottom:calc(90px + var(--b));padding:5px 16px 6px}.anos-b b{font-size:21px}.anos-b span{font-size:15px}.bandeja.com-fotos button{width:98px}.bandeja.com-fotos img{height:50px}.frases-d{gap:4px;font-size:15.5px;line-height:1.22}.frases-d li{padding:4px 9px}.com-final6 .foto img{max-height:calc(100vh - 150px)}}
 @media(prefers-reduced-motion:reduce){.mao-b,.ponta-m,.frases-d li{animation:none}}
+/* mapa do caminho em tela baixa: os metros e o botão de recomeçar dividem a mesma linha */
+@media(max-height:430px){.com-relevo .planta-t{display:grid;grid-template-columns:1fr auto;align-content:start;align-items:center}.com-relevo .planta-t>*{grid-column:1/-1}.com-relevo .planta-t>.conta-v:has(+.fer){grid-column:1;white-space:nowrap}.com-relevo .planta-t>.fer{grid-column:2}}
+@media(max-height:345px){.com-relevo .leg-r{display:none}}

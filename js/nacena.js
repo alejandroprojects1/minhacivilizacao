@@ -17,12 +17,12 @@ export function circulos(lista, aoTocar, baixo = 120) {
     rotular(id, nome, icone) { const q = B.find(x => x.c.id === id); q.s.textContent = nome; q.b.setAttribute('aria-label', nome || q.c.rotulo); if (icone) q.b.replaceChildren(document.createRange().createContextualFragment(icone), q.s); },
     travar(v) { raiz.classList.toggle('travada', v); }, fim() { vivo = false; raiz.remove(); }, faltam: () => B.filter(x => !x.b.disabled).length
   };
-  document.body.append(raiz);
+  document.body.append(raiz); const larguras = new Map(), letreiro = b => { const t = b.lastChild.textContent; if (!t) return 0; if (!larguras.has(t)) larguras.set(t, b.lastChild.offsetWidth); return larguras.get(t); };
   const seguir = () => {
     if (!vivo) return; const w = innerWidth, h = innerHeight;
-    const P = B.map(({ c, b }) => { pt.set(...c.p).project(cam); let x = (pt.x * .5 + .5) * w, y = (-pt.y * .5 + .5) * h - (c.sobe || 0); if (pt.z > 1) { x = w - x; y = h * .5; } return { b, x: Math.max(54, Math.min(w - 54, x)), y: Math.max(92, Math.min(h - baixo, y)) }; });
-    // dois círculos nunca ficam um sobre o outro: afastam-se de lado ou na vertical, o que exigir menos
-    P.sort((a, b) => a.x - b.x); for (let v = 0; v < 6; v++) for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) { const a = P[i], b = P[j], fx = (72 - Math.abs(b.x - a.x)) / 2, fy = ((a.b.lastChild.textContent || b.b.lastChild.textContent ? 80 : 62) - Math.abs(b.y - a.y)) / 2; if (fx <= 0 || fy <= 0) continue; if (fx <= fy) { const k = b.x < a.x ? -1 : 1; a.x = Math.max(40, Math.min(w - 40, a.x - fx * k)); b.x = Math.max(40, Math.min(w - 40, b.x + fx * k)); } else { const k = b.y < a.y ? -1 : 1; a.y -= fy * k; b.y += fy * k; } } P.forEach(({ b, x, y }) => { b.style.transform = `translate(${x - 26}px,${y - 26}px)`; });
+    const P = B.map(({ c, b }) => { pt.set(...c.p).project(cam); let x = (pt.x * .5 + .5) * w, y = (-pt.y * .5 + .5) * h - (c.sobe || 0); if (pt.z > 1) { x = w - x; y = h * .5; } const beira = Math.max(54, letreiro(b) / 2 + 8); return { b, x: Math.max(beira, Math.min(w - beira, x)), y: Math.max(92, Math.min(h - baixo, y)) }; });
+    // dois círculos nunca ficam um sobre o outro, nem os nomes deles: afastam-se de lado ou na vertical, o que exigir menos
+    P.sort((a, b) => a.x - b.x); for (let v = 0; v < 6; v++) for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) for (const nomes of [false, true]) { const a = P[i], b = P[j], na = nomes && letreiro(a.b), nb = nomes && letreiro(b.b); if (nomes && !(na && nb)) continue; const fx = ((nomes ? (na + nb) / 2 + 6 : 72) - Math.abs(b.x - a.x)) / 2, fy = ((nomes ? 30 : a.b.lastChild.textContent || b.b.lastChild.textContent ? 80 : 62) - Math.abs(b.y - a.y)) / 2; if (fx <= 0 || fy <= 0) continue; if (fx <= fy) { const k = b.x < a.x ? -1 : 1; a.x = Math.max(40, Math.min(w - 40, a.x - fx * k)); b.x = Math.max(40, Math.min(w - 40, b.x + fx * k)); } else { const k = b.y < a.y ? -1 : 1; a.y -= fy * k; b.y += fy * k; } } P.forEach(({ b, x, y }) => { b.style.transform = `translate(${x - 26}px,${y - 26}px)`; });
     requestAnimationFrame(seguir);
   }; seguir(); return R;
 }

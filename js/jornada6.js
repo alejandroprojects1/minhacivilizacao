@@ -8,7 +8,7 @@ import { ui } from './interface.js';
 import { M, espera, toque, render, cena, cam, mundo, lente, jog, J, ctl, acoes, olharPara, enquadrar, aproximar, afastar, controle, premiar, guardarCarta, escuro, abrirSom, reagir, voar, fixarCamera, fotografar, iniciarLaco, fixarNivel } from './motor.js';
 import { etapas6, missoes6, abertura6, falas6, nomes6, textosTempo, intrusos, apontar, marcos, poco, canoa6, guardar, obra, noite, portal, montagem, paradas6, boasVindas, teste, descrever, perguntaFinal6, visita, capas, agora6, letras6 } from './conteudo6.js';
 import { AREAS, doModelo, noMundo, conferir, conferir5, crescer, resolver5 } from './planta.js';
-import { PARTIDA, acharEntrada, avaliar, caminhoBom, melhorVigia, vePonto, oQueTapa, podeVigia } from './caminho.js';
+import { PARTIDA, acharEntrada, avaliar, caminhoBom, melhorVigia, podeVigia } from './caminho.js';
 import { provarCoisa, apontarPorques } from './tempos.js';
 import { tracarNoMapa, cavarPoco, puxarAgua, correrAgua, escolherTronco, equilibrar, pintarCanoa } from './rumo.js';
 import { salvarCeleiro, segurarAgua as testarLinhas, arrastarVigia, decidirNaNoite } from './protecao.js';
@@ -235,11 +235,16 @@ async function segurarAgua() {
   await testarLinhas({ ...obra[J.terra], chove: obra.chove, outro: obra.outro }, J.terra, { contar, camp, casas: casas(), sombra, clima, deLado: C => abranger([...casas(), ...C.map(([x, , z]) => ({ x, z }))], { giro: v ? .42 : -1.95, queda: v ? .6 : .5, dentro: .78, baixo: .5 }), dePerto: ([x, , z], queda = .46) => { const l = casas().sort((a, b) => Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z)).slice(0, 2); return semArvore([0, .45, -.45, .9, -.9].map(g => abranger([...l, { x, z }], { giro: (v ? .42 : -1.95) + g, queda, dentro: .74, baixo: .5, min: 8 }))); } });
   premiar('territorio', 2); ganhar(1); guardarCarta('hreiz'); aAldeia(); entrar('vigia'); maos(true); return escolherVigia();
 }
+// de que ponto do caminho as tochas aparecem: o mais distante em que nem pedra, nem casa, nem árvore fica na frente
+function ondeAparecem() {
+  const q = camp.posto, O = casasSolidas(), livre = s => { const p = camp.noTrajeto(s), dx = p.x - q.x, dz = p.z - q.z, n = dx * dx + dz * dz, y = altura(p.x, p.z) + .9; return Math.min(2, ...O.map(o => { const t = ((o.x - q.x) * dx + (o.z - q.z) * dz) / n; return t < .06 || t > .97 || q.olho + (y - q.olho) * t > altura(o.x, o.z) + (o.arvore ? 7 : 2.6) ? 2 : Math.hypot(q.x + dx * t - o.x, q.z + dz * t - o.z) - (o.arvore ? 1.3 : o.r + .3); })); };
+  const l = []; for (let s = 1.6; s < camp.sEntrada - 6; s += .5) l.push([Math.min(...[-1.1, 0, 1.4, 2.8, 4.2].map(d => livre(Math.max(.4, s + d)))) - s * .05, s]); return (l.sort((a, b) => b[0] - a[0])[0] || [0, 2])[1];
+}
 async function escolherVigia() {
-  maos(true); if (J.camera === 'jogador') await aproximar(); await contar(falas6.vigia); soltarLente(); const o = casasSolidas(), alvos = alvosDaVigia(), T0 = oQueTapa(o), melhor = melhorVigia(J.terra, alvos, o, camp.trajeto, tudo()); J.vigia = await arrastarVigia(J.terra, { entrada, obst: o, pecas: tudo(), trajeto: camp.trajeto.filter(p => p.s <= camp.sEntrada), alvos, meta: Math.max(1, Math.min(melhor.n, J.terra === 'varzea' ? 6 : 5)) }); premiar('territorio', 2); salvar();
+  maos(true); if (J.camera === 'jogador') await aproximar(); await contar(falas6.vigia); soltarLente(); const o = casasSolidas(), alvos = alvosDaVigia(), melhor = melhorVigia(J.terra, alvos, o, camp.trajeto, tudo()); J.vigia = await arrastarVigia(J.terra, { entrada, obst: o, pecas: tudo(), trajeto: camp.trajeto.filter(p => p.s <= camp.sEntrada), alvos, meta: Math.max(1, Math.min(melhor.n, J.terra === 'varzea' ? 6 : 5)) }); premiar('territorio', 2); salvar();
   // três noites depois: do alto do posto, a dupla vê as tochas chegando
-  const vistos = alvos.filter(a => vePonto(J.vigia, a, T0)), longe = vistos[0] || alvos[3], mira = p => { const q = camp.posto, d = Math.hypot(p.x - q.x, p.z - q.z) || 1; return ponto(q.x + (p.x - q.x) / d * .95, q.olho, q.z + (p.z - q.z) / d * .95); }; let G = [], s = Math.max(1.5, longe.s - 1.5), anda = true; const fim = Math.min(camp.sEntrada - 2.2, s + 9);
-  await escuro(['Três noites depois, no posto de vigia.'], () => { camp.construirVigia(J.vigia)(1); aHora(2); acender('aldeia'); G = camp.chegarGente(3); G[0].visible = false; G.slice(1).forEach((g, i) => { g.userData.s = null; g.userData.tocha && (g.userData.tocha.visible = true); camp.levar(g, s - i * 1.1, i ? .35 : -.2); }); sombra(); const p = camp.noTrajeto(s); fixarCamera(mira(p), noChao(p.x, p.z, .9)); lente.alvo = .8; });
+  const mira = p => { const q = camp.posto, d = Math.hypot(p.x - q.x, p.z - q.z) || 1; return ponto(q.x + (p.x - q.x) / d * .95, q.olho, q.z + (p.z - q.z) / d * .95); }; let G = [], s = 2, fim = 9, anda = true;
+  await escuro(['Três noites depois, no posto de vigia.'], () => { camp.construirVigia(J.vigia)(1); s = ondeAparecem(); fim = Math.min(camp.sEntrada - 2.2, s + 9); aHora(2); acender('aldeia'); G = camp.chegarGente(3); G[0].visible = false; G.slice(1).forEach((g, i) => { g.userData.s = null; g.userData.tocha && (g.userData.tocha.visible = true); camp.levar(g, s - i * 1.1, i ? .35 : -.2); }); sombra(); const p = camp.noTrajeto(s); fixarCamera(mira(p), noChao(p.x, p.z, .9)); lente.alvo = .8; });
   let ant = performance.now(), vel = .62; const tochas = G.slice(1).map(g => g.userData.tocha).filter(Boolean); (function chegam() { const agora = performance.now(), dt = Math.min(.05, (agora - ant) / 1000); ant = agora; if (!anda) return; s = Math.max(1.2, Math.min(fim, s + dt * vel)); G.slice(1).forEach((g, i) => camp.levar(g, s - i * 1.1, i ? .35 : -.2)); const p = camp.noTrajeto(s), c = mira(p); fixarCamera(c, noChao(p.x, p.z, .9)); if (tochas[0]?.visible) camp.fogueira.emprestar(noChao(p.x, p.z, 1.5).lerp(c, .12)); requestAnimationFrame(chegam); })(); som.estrela(); await espera(1200); lente.alvo = 1.15;
   await decidirNaNoite(noite, { contar, mover: v => { vel = v; }, luzes(k) { if (k === 'nossas') { camp.acenderTochas(); som.colher(); } if (k === 'sem') { camp.fogueira.emprestar(); camp.fogueira.mostrar(false); definirFogo(false); tochas.forEach(t => { t.visible = false; }); } if (k === 'deles') { camp.fogueira.mostrar(true); definirFogo(true); tochas.forEach(t => { t.visible = true; }); } } }); anda = false;
   await escuro([], () => { const { q, vista } = vistaDaChegada(G); G.slice(1).forEach((g, i) => { camp.levar(g, q - i * .5, i ? .55 : -.35); g.userData.s = q; }); fixarCamera(...vista); camp.fogueira.emprestar(vista[0].clone().lerp(G[1].position, .4).setY(vista[0].y + .5)); lente.alvo = .25; aHora(1.86); sombra(); }); await contar(noite.visita, 'Família do litoral');
@@ -291,7 +296,7 @@ async function comecarTeste() {
 }
 // cada trecho começa alguns passos antes do lugar em que ela vai parar
 async function proximoTrecho(texto) {
-  await escuro([texto], () => { const g = camp.chegarGente(1)[0], s = Math.max(1.5, ONDE()[falta()] - 5); Object.assign(V6, { s, parou: null, anda: false, dito: '' }); g.userData.s = null; g.userData.tocha.visible = false; camp.levar(g, s); acompanhar(s - 3.4); aHora(HORA.teste); });
+  await escuro([texto], () => { const g = camp.chegarGente(1)[0], s = Math.max(1.5, ONDE()[falta()] - 5); Object.assign(V6, { s, parou: null, anda: false, dito: '' }); g.visible = true; g.userData.s = null; g.userData.tocha.visible = false; camp.levar(g, s); acompanhar(s - 3.4); aHora(HORA.teste); });
   J.etapa = 'teste2'; J.camera = 'jogador'; maos(false); guiarVisita(); ui.passo(5); controle(true); await espera(900); V6.anda = true;
 }
 // põe a dupla atrás da visitante, fora do caminho
@@ -308,7 +313,8 @@ async function entender(k) {
     const E = entrada, l = [1, -1].sort((a, b) => folga(E.x - E.dx * 3.4, E.z + b * 4) - folga(E.x - E.dx * 3.4, E.z + a * 4))[0], K = largo() ? 1 : 1.45; await voar(noChao(E.x - E.dx * 3.6 * K, E.z + l * 4.4 * K, 1.9 * K), noChao(E.x - E.dx * 1.1, E.z, .55), 1); let s = V6.s; const andar = async (ate, ms) => { const de = s; await animar(ms, t => camp.levar(g, s = de + (ate - de) * t)); }; await andar(S - 3.2, 1200);
     let feito = false; await esticarRampa(q, { contar, quem: 'Visitante', camp, sombra, refazer(d) { if (d === 'rampa') return porPortal('rampa'); if (!feito) { feito = true; porPortal('nada'); } camp.porRampa(d.c); }, async subir(ok) { const topo = S - camp.portal.fundo / 2; if (ok) return andar(S + 1.6, 3000); await andar(topo - .5, 1100); som.tropeco(); await andar(S - 3.2, 600); } });
   }
-  g.visible = true; premiar('codigo', 2); J.consertos.push(k); salvar(); await contar(q.saber); if (k === 'letra') porParadas(); sombra(); som.tambores(); V6.parou = null; if (falta()) return proximoTrecho(teste.segue); await contar(teste.deNovo); return segundaVisita();
+  if (k !== 'letra') g.visible = true;   // na placa, a dupla vê o resultado sem ninguém na frente
+  premiar('codigo', 2); J.consertos.push(k); salvar(); await contar(q.saber); if (k === 'letra') porParadas(); sombra(); som.tambores(); V6.parou = null; if (falta()) return proximoTrecho(teste.segue); await contar(teste.deNovo); return segundaVisita();
 }
 // a segunda visita, vista do alto: agora ela chega sem parar
 async function segundaVisita() {
